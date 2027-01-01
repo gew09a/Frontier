@@ -1,48 +1,14 @@
-camp:2 by 5, power 108, seed 1: OURS, road, 12 men; empty after 2.7, banner 3.7, joined 4.8; 1 against it: 9 retake (killed on the road 42 m short of it); 7.3 min (fight 2.3, breath 0.5, walk 2.4, wait 2.0 of 7.2), 8 falls, 0 times nobody left, 42 fell, at most 11 on them, 7 stood by (4 s)
-   0.1 o872 (road), stage 2, 12 men, 145 m from o13 of ours
-   0.6 mage falls (9 on them) at -501,-1129, e_sweeping_blade of front:axe
-   0.8 ranger falls (6 on them) at -504,-1132, a blow of front:hound
-   0.8 warrior falls (5 on them) at -504,-1138, a blow of front:spear
-   0.9 ranger falls (3 on them) at -506,-1130, h_quarrel of front:slinger
-   1.1 mage falls (0 on them) at -506,-1131, h_quarrel of front:slinger
-   2.7 nobody of theirs is left
-   3.7 our banner is up
-   3.7 o872: theirs -> held by ours
-   4.5 9 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   4.8 o872: held by ours -> ours, 2 of ours there
-   6.8 ranger falls (7 on them) at -536,-1163, a blow of front:axe
-   6.8 ranger falls (6 on them) at -532,-1161, a blow of front:imp
-   6.9 mage falls (5 on them) at -536,-1163, e_sweeping_blade of front:axe
-   7.3 those 9: killed on the road 42 m short of it, on foot
-camp:2 by 5, power 108, seed 2: OURS, crossing, 12 men; empty after 0.7, banner 1.1, joined 2.0; 1 against it: 2 retake (killed on the road 36 m short of it); 6.8 min (fight 0.5, breath 0.1, walk 0.4, wait 5.6 of 6.7), 0 falls, 0 times nobody left, 13 fell, at most 9 on them, 3 stood by (3 s)
-   quiet: 4.7 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 2, 12 men, 120 m from o9 of ours
-   0.7 nobody of theirs is left
-   1.1 our banner is up
-   1.1 o6: theirs -> held by ours
-   1.9 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   2.0 o6: held by ours -> ours, 2 of ours there
-   6.8 those 2: killed on the road 36 m short of it, on foot
-camp:2 by 5, power 108, seed 3: OURS, road, 12 men; empty after 2.7, banner 3.6, joined 4.7; 1 against it: 9 retake (killed on the road 42 m short of it); 7.0 min (fight 2.0, breath 0.4, walk 2.5, wait 2.1 of 6.9), 6 falls, 0 times nobody left, 39 fell, at most 11 on them, 7 stood by (4 s)
-   0.1 o872 (road), stage 2, 12 men, 145 m from o13 of ours
-   0.6 mage falls (9 on them) at -501,-1126, e_sweeping_blade of front:axe
-   0.8 warrior falls (5 on them) at -506,-1132, h_quarrel of front:slinger
-   0.8 ranger falls (5 on them) at -505,-1129, e_lunge of front:spear
-   1.0 mage falls (4 on them) at -502,-1134, h_quarrel of front:slinger
-   1.0 ranger falls (0 on them) at -504,-1133, h_quarrel of front:slinger
-   2.7 nobody of theirs is left
-   3.6 our banner is up
-   3.6 o872: theirs -> held by ours
-   4.4 9 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   4.7 o872: held by ours -> ours, 2 of ours there
-   6.7 ranger falls (7 on them) at -536,-1164, a blow of front:hound
-   7.0 those 9: killed on the road 42 m short of it, on foot
-camp:2 by 5, power 108, seed 4: OURS, crossing, 12 men; empty after 0.7, banner 1.1, joined 2.0; 1 against it: 2 retake (killed on the road 38 m short of it); 6.7 min (fight 0.5, breath 0.1, walk 0.4, wait 5.6 of 6.6), 0 falls, 0 times nobody left, 13 fell, at most 10 on them, 3 stood by (2 s)
-   quiet: 4.8 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 2, 12 men, 120 m from o9 of ours
-   0.7 nobody of theirs is left
-   1.1 our banner is up
-   1.1 o6: theirs -> held by ours
-   1.8 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   2.0 o6: held by ours -> ours, 2 of ours there
-   6.7 those 2: killed on the road 38 m short of it, on foot
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 6471ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1337ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 600ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1585ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  08:15:35
+   Duration  13.85s (tests 47%, transform 44%, import 9%)
+
