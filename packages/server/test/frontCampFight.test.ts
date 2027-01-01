@@ -19,12 +19,12 @@ function game() {
     /** One of their camps in the ring, grown so far, with so many. */ camp(stage: number, men: number): OutpostDef { const d = m.o.postNear(f, f.plan.portal.x, f.plan.portal.z, (id) => { const w = f.war.front!.posts[id]!; return w.by === 'theirs' && w.camp !== undefined && w.men >= 3; })!; Object.assign(g.war(d.id), { built: stage, men }); g.before(d, 75); g.step(6000); expect(g.men(d.id).length).toBe(men); return d; },
   }; return g;
 }
-const busy = (e: EnemyEntity): boolean => e.threat.entries.size > 0;
+const busy = (e: EnemyEntity): boolean => e.threat.entries.size > 0, chief = (e: EnemyEntity): boolean => m.o.outpostSpawn(e.slot?.spawn)?.chief === true;
 
 describe('a camp of theirs that is attacked', () => {
   it('with tents only: one is hit, he shouts, and within a few seconds all of them come', () => {
     const g = game(); g.step(1000); const d = g.camp(2, 9), all = g.men(d.id); expect(all.some(busy)).toBe(false); g.before(d, 27); m.threat.addThreatTo(g.zone, all[0]!, g.p.id, 5); g.step(5500);
-    expect(g.men(d.id).filter((e) => !busy(e)).length).toBe(0); expect(g.men(d.id).some((e) => e.stand)).toBe(false); expect(g.said.join(' ')).toMatch(/arms|weapons|attack/); expect(Math.min(...g.men(d.id).map((e) => Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z)))).toBeLessThan(4);
+    expect(g.men(d.id).filter((e) => !busy(e)).length).toBe(0); expect(g.men(d.id).filter((e) => e.stand).map(chief)).toEqual([true]); expect(g.said.join(' ')).toMatch(/arms|weapons|attack/); expect(Math.min(...g.men(d.id).map((e) => Math.hypot(e.move.x - g.p.move.x, e.move.z - g.p.move.z)))).toBeLessThan(4);
     // He is gone: they do not run after him for ever, and sit down again.
     g.before(d, 190); g.step(25_000); for (const e of g.men(d.id)) { expect(busy(e)).toBe(false); expect(Math.hypot(e.move.x - d.x, e.move.z - d.z)).toBeLessThan(40); }
   }, 120_000);
@@ -49,6 +49,13 @@ describe('a camp of theirs that is attacked', () => {
     for (const i of net.keys) { const d = net.sites[i]!.post!, y = m.f.yardOf(g.f.plan, d, 'theirs'), v = { side: 'theirs' as const, level: 16, gone: false }, stands = m.f.standsAt(y, v), gate = stands.find((t) => t.kind === 'field_gate'); if (!gate) continue; n++; const w = world(m.f.builtOf(stands).colliders); for (let a = -2; a <= 5; a += 0.5) { const x = gate.x - Math.sin(gate.yaw) * a, z = gate.z - Math.cos(gate.yaw) * a, q = m.s.resolveCollisions(w, x, z, 0.5); expect(Math.hypot(q.x - x, q.z - z), `${d.id}, ${a} m inside`).toBeLessThan(0.4); } expect(m.f.standsAt(y, { ...v, shut: true }).length).toBeGreaterThan(stands.length); }
     expect(n).toBeGreaterThan(60);
   }, 120_000);
+  it('has one who commands it, as tough as the group it is made for, who stays inside until hardly anybody is left; once he has fallen it has none until men come from a town', () => {
+    const g = game(); g.step(1000); const d = g.camp(2, 9), lead = (): EnemyEntity[] => g.men(d.id).filter(chief), he = lead()[0]!, man = g.men(d.id).find((e) => !chief(e) && e.def.rank === 'normal')!; expect(lead().length).toBe(1); expect(he.stats.maxHp).toBeGreaterThan(man.stats.maxHp * 3);
+    g.before(d, 27); m.threat.addThreatTo(g.zone, man, g.p.id, 5); g.step(5000); expect(he.stand).toBeDefined(); for (const e of g.men(d.id).filter((q) => !chief(q)).slice(0, 6)) g.kill(e); g.step(1500); expect(he.stand).toBeUndefined(); expect(he.ai.state).not.toBe('stand');
+    g.kill(he); g.step(3000); expect(g.war(d.id).fallen).toBe(true); expect(lead().length).toBe(0); g.before(d, 200); g.step(9000); const town = g.f.plan.nodes.find((n) => n.ring === 1)!.id, band = (home: string) => ({ id: 900, side: 'theirs' as const, job: 'man' as const, load: 0, men: 3, came: 3, home, from: m.f.outpostNet(g.f.plan).sites[m.f.outpostNet(g.f.plan).near[m.f.siteNo(m.f.outpostNet(g.f.plan), d.id)]![0]!]!.id, via: [d.id], at: 1e5 });
+    g.f.war.front!.bands.push(band(town) as never); g.step(5000); expect(g.war(d.id).fallen).toBeUndefined(); expect(lead().length).toBe(1);
+  }, 120_000);
+  it('a small node has nobody who commands', () => { const g = game(); g.step(1000); const d = m.o.postNear(g.f, g.f.plan.portal.x, g.f.plan.portal.z, (id) => { const w = g.war(id); return w.by === 'theirs' && w.camp === undefined && w.men >= 3; })!; g.before(d, 60); g.step(6000); expect(g.men(d.id).length).toBeGreaterThan(2); expect(g.men(d.id).some(chief)).toBe(false); }, 120_000);
   it('over a fence one sees whoever stands on a tower, and not who stands behind it', () => {
     const world = { query: () => [{ k: 'box', x: 0, z: 5, hx: 3, hz: 0.4, yaw: 0, h: 2.6 }], height: () => 0 } as unknown as Parameters<typeof m.s.hiddenFromAbove>[0];
     expect(m.s.hiddenFromAbove(world, 0, 0, 0, 0, 0, 9)).toBe(true); expect(m.s.hiddenFromAbove(world, 0, 0, 0, 0, 6.5, 9)).toBe(false);

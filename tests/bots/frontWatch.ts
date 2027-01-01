@@ -22,6 +22,7 @@ export function createWatch(a: Arena, f: FrontWar, parties: readonly Group[], ab
       if (off_to(c.d) > NEAR_M) continue; const p = war.posts[c.d.id]!, sits = all.filter((e) => live(e) && outpostSpawn(e.slot?.spawn)?.outpost === c.d.id).length, foes = [...c.foes].filter((id) => live(zone.enemies.get(id))).length, counted = holderOf(c) === 'theirs' ? Math.ceil(p.men - 1e-6) : 0, left = p.fight ? Math.ceil(p.fight.left - 1e-6) : 0;
       if (off_to(c.d) < 70) odd(`men ${c.d.id}`, sits !== counted, () => `${c.d.id}: ${counted} counted, ${sits} in flesh, seated ${c.men.filter(Boolean).length}, ${Math.round(off_to(c.d))} m off`); odd(`foes ${c.d.id}`, foes !== left, () => `${c.d.id}: ${left} counted against it, ${foes} in flesh`);
     }
+    for (const [id, p] of Object.entries(war.posts)) odd(`held ${id}`, p.held?.by === 'ours' && about(id as OutpostId), () => `${id}: held for ten minutes and nobody of ours has come: ${JSON.stringify(p)}, on the way ${JSON.stringify(war.bands.filter((b) => b.side === 'ours' && b.via.at(-1) === id))}`, 600);
     // Whoever is after one of us and neither moves nor strikes; whoever is struck at and never hurt.
     const on = parties.flatMap((g) => g.on()); for (const e of all) {
       if (!live(e) || off_to(e.move) > 60 || !e.threat.entries.size) { still.delete(e.id); continue; } const q = still.get(e.id) ?? { x: e.move.x, z: e.move.z, s: 0, hp: e.hp, hurt: 0, told: false }; still.set(e.id, q);

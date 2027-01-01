@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { installLand } from '@frontier/shared';
-import { FRONT_PLAN as plan, MESH, POST, backed, backingOf, beginOutposts, copyOutposts, deed, gatesOf, grownBy, homeOf, isKey, layOf, neighbours, newWar, openFront, openToThem, outpostDeed, outpostNet, partyFor, ranksOf, siegeStep, siteNo, slowAt, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type OutpostWar, type Places, type War } from '@frontier/shared/frontline';
+import { FRONT_PLAN as plan, MESH, advance, POST, backed, backingOf, beginOutposts, copyOutposts, deed, gatesOf, grownBy, homeOf, isKey, layOf, neighbours, newWar, openFront, openToThem, outpostDeed, outpostNet, partyFor, ranksOf, siegeStep, siteNo, slowAt, tendOutposts, type NodeId, type OutpostId, type OutpostNews, type OutpostsAround, type OutpostsWar, type OutpostWar, type Places, type War } from '@frontier/shared/frontline';
 import { readLand } from '../src/world/land.ts';
 
 /** Small nodes hang on camps, camps on towns, towns on each other and on the roads out of the zone; and what happens when one of these ties is cut (shared outposts/mesh/). */
@@ -92,4 +92,13 @@ describe('a place of ours behind our line', () => {
   };
   it('is out of their reach as long as the ring round it is ours, and open to them where it is not', () => { expect(openToThem(plan, war60(false), TOWN)).toBe(false); expect(openToThem(plan, war60(true), TOWN)).toBe(true); });
   it('is never attacked by more than those who are on could hope to stop', () => { expect(partyFor(15, 60)).toBe(15); expect(partyFor(15, 4)).toBeLessThanOrEqual(6); expect(partyFor(8, 1)).toBeLessThanOrEqual(5); });
+  it('gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it', () => {
+    const play = (cut: boolean): { waves: number[]; from: number; back: number } => {
+      const id = plan.nodes.find((n) => n.name === 'Northwatch')!.id, w0 = newWar(plan, 0, 1); let w: War = { ...w0, online: 5, front: openFront(plan, w0, undefined) }; w.nodes[id].captain = 'out'; if (cut) w.front!.towns = { [id]: { cut: 0, sallyAt: 1e12 } }; const waves: number[] = []; let from = 0;
+      const a = (): Parameters<typeof deed>[3] => ({ now: w.now, online: 5 }) as never, hear = (r: ReturnType<typeof deed>): void => { w = r.war; for (const q of r.news) if (q.t === 'wave' && q.node === id) { waves.push(q.men); from += q.from.length; } };
+      hear(deed(plan, w, { t: 'captain', node: id }, a() as never)); expect(w.nodes[id].phase).toBe('contested'); hear(deed(plan, w, { t: 'plant', node: id }, a() as never)); for (let k = 0; k < 400 && w.nodes[id].phase === 'contested'; k++) { hear(advance(plan, w, { now: w.now + 5000, online: 5, near: { [id]: 5 } })); if (w.nodes[id].contest && waves.length === w.nodes[id].contest!.of) w.nodes[id].contest!.hold = 0; }
+      return { waves, from, back: w.budget[id]! };
+    };
+    const open = play(false), shut = play(true); expect(open.from).toBeGreaterThan(0); expect(shut.from).toBe(0); expect(shut.waves.length).toBe(open.waves.length); shut.waves.forEach((n, i) => expect(n).toBeLessThan(open.waves[i]! * 0.5)); expect(shut.back).toBeLessThan(open.back * 0.6);
+  });
 });

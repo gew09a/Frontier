@@ -18,6 +18,8 @@ const net = (): ReturnType<typeof outpostNet> => outpostNet(plan), lay = (f: Ret
 /** The outposts of theirs that touch ours, the best defended first. */
 const rim = (f: ReturnType<typeof field>): OutpostId[] => { const n = net(), l = lay(f); return n.sites.flatMap((s, i) => (s.post && l.side[i] === 'theirs' && neighbours(n, i).some((j) => l.side[j] === 'ours') ? [s.post.id] : [])).sort((a, b) => f.o.posts[b]!.men - f.o.posts[a]!.men || a.localeCompare(b)); };
 const at = (f: ReturnType<typeof field>, id: OutpostId): NonNullable<ReturnType<typeof outpostAt>> => outpostAt(net(), f.o, siteNo(net(), id))!;
+/** For every site the next one on the shortest way to ours. */
+const spreadFrom = (f: ReturnType<typeof field>): number[] => { const n = net(), l = lay(f), to = n.sites.map(() => -1), list = n.sites.flatMap((_, i) => (l.side[i] === 'ours' && l.fed[i] ? [i] : [])), seen = new Set(list); for (const i of list) for (const j of neighbours(n, i)) if (!seen.has(j)) { seen.add(j); to[j] = i; list.push(j); } return to; };
 /** Whoever sits there falls, and our banner goes up. */
 const take = (f: ReturnType<typeof field>, id: OutpostId): void => { outpostDeed(plan, f.o, f.p, { t: 'fell', id, n: at(f, id).men }, f.a); outpostDeed(plan, f.o, f.p, { t: 'raise', id }, f.a); };
 
@@ -129,6 +131,12 @@ describe('the front', () => {
   it('leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then', () => {
     const f = field(), n = net(), id = rim(f).find((q) => !lay(f).camp[siteNo(n, q)])!, i = siteNo(n, id); Object.assign(at(f, id), { men: 5, built: 2 }); for (const j of neighbours(n, i)) if (n.sites[j]!.post) Object.assign(at(f, n.sites[j]!.post!.id), { by: 'ours', men: 8, built: 3 }); expect(lay(f).fed[i]).toBe(false);
     f.pass(4); expect(at(f, id).men).toBeLessThanOrEqual(5); expect(at(f, id).built).toBeLessThan(2); expect(f.o.bands.some((b) => b.side === 'theirs' && b.via.at(-1) === id)).toBe(false); f.pass(18); expect(at(f, id).by).not.toBe('theirs');
+  });
+  it('holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again', () => {
+    for (const again of [false, true]) {
+      const f = field(), n = net(), l = lay(f), far = n.sites.findIndex((s, i) => s.post && l.side[i] === 'theirs' && !l.camp[i] && neighbours(n, i).every((j) => l.side[j] === 'theirs')), id = n.sites[far]!.post!.id, now = f.a.now; Object.assign(at(f, id), { by: 'ours', men: 2, built: 0, at: now, front: now }); f.o.bands = []; f.pass(9.5, { [id]: 1 }); expect(at(f, id).by).toBe('ours'); expect(at(f, id).men).toBe(2);
+      if (again) { for (let way = spreadFrom(f), i = way[far]!; i >= 0; i = way[i]!) { const q = n.sites[i]!.post; if (q && at(f, q.id).by !== 'ours') Object.assign(at(f, q.id), { by: 'ours', men: 4, built: 1, at: f.a.now, front: f.a.now }); } f.o.bands = []; f.pass(0.2, { [id]: 1 }); expect(at(f, id).cut).toBeUndefined(); expect(at(f, id).men).toBe(2); } else { f.pass(5, { [id]: 1 }); expect(at(f, id).men).toBeLessThan(1); }
+    }
   });
   it('never comes back to the portal', () => { const f = field({ alarm: 3 }); f.pass(200); net().sites.forEach((s, i) => { if (s.post && isHomely(plan, net(), i)) expect(at(f, s.post.id).by).toBe('ours'); }); });
   it('goes on at night with nobody on, but never throws us back much further than to where we stood a day before', () => {

@@ -6,7 +6,7 @@ import { layOf, wantOf, yields, type Lay } from './front.ts';
 import { grow, leaves, stir } from './grow.ts';
 import { hold, OTHER, tendHeld } from './held.ts';
 import { blows, etaMs, following, haul, look, walk, type Round } from './men.ts';
-import { forget, tendCut, tendDry, tendShut } from './mesh/cut.ts';
+import { forget, holdsOut, tendCut, tendDry, tendShut } from './mesh/cut.ts';
 import { tendEmpire } from './mesh/empire.ts';
 import { pushTheirs } from './mesh/push.ts';
 import { patrolTheirs, sendTheirs } from './mesh/send.ts';
@@ -82,7 +82,7 @@ function taken(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: Outpost
 function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   const { net, o, p } = s, q = net.sites[i]!, w = warAt(net, o, i), id = q.id as OutpostId;
   if (!w) { if (p.side(q.id as NodeId) === b.side) { if (b.side === 'ours' && q.id === homeOf(s.plan).id && o.reserve !== undefined) o.reserve += b.men; else p.move(q.id as NodeId, b.men); o.stock[q.id as NodeId] = (o.stock[q.id as NodeId] ?? 0) + b.load; } return; }
-  if (w.by === b.side || w.held?.by === b.side) { w.men += b.men; w.stuff += b.load; if (w.held && b.job !== 'take') w.held.came = true; return; }
+  if (w.by === b.side || w.held?.by === b.side) { /* With men from a town somebody comes who commands. */ if (w.fallen && b.side === 'theirs' && !net.sites[siteNo(net, b.home)]?.post) delete w.fallen; w.men += b.men; w.stuff += b.load; if (w.held && b.job !== 'take') w.held.came = true; return; }
   // Nobody is there who could keep them out.
   if (w.by === null && !w.held) { change(s, a, id, w, b.side, 'manned', b.men); return; }
   // Too few to do anything about it, or ours, who go for nobody without us: back to where they have just come from.
@@ -121,9 +121,9 @@ function tend(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostW
   if (w.by === 'theirs' && (!l.fed[i] || w.dry !== undefined)) {
     const was = s.o.ids, fate = l.fed[i] ? tendDry(s, i, w) : tendCut(s, i, w, here); if (fate === 'goes') a.news.push({ t: 'outpostGoes', id }); else if (fate) change(s, a, id, w, null, fate, 0); for (const b of s.o.bands) if (b.id >= was) a.news.push(outOf(s.plan, b)); return;
   }
-  if (w.by === 'theirs') { delete w.cut; delete w.gives; }
+  if (l.fed[i]) { delete w.cut; delete w.gives; }
   // Ours, cut off: nobody can bring them anything any more.
-  if (w.by === 'ours' && !l.fed[i] && !s.low) { const n = Math.floor(now / STARVES) - Math.floor((now - dt) / STARVES); if (n > 0 && w.men > 0) w.men = Math.max(0, w.men - n); if (w.men < 0.5 && here === 0) change(s, a, id, w, null, 'starved', 0); return; }
+  if (w.by === 'ours' && !l.fed[i] && !s.low) { w.cut ??= now; const n = now - w.cut < holdsOut(l, i, w) ? 0 : Math.floor(now / STARVES) - Math.floor((now - dt) / STARVES); if (n > 0 && w.men > 0) w.men = Math.max(0, w.men - n); if (w.men < 0.5 && here === 0) change(s, a, id, w, null, 'starved', 0); return; }
   const next = w.by === null && now - w.at >= TAKE.swept ? net.near[i]!.map((j) => l.side[j]) : []; if (next.length > 0) { if (!next.includes('theirs') && next.includes('ours') && following(s.o)) change(s, a, id, w, 'ours', 'swept', 0); else if (!next.includes('ours') && net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j])) change(s, a, id, w, 'theirs', 'swept', 0); }
 }
 
@@ -134,7 +134,7 @@ function tire(s: Round, i: number, w: OutpostWar): void {
 }
 
 export type OutpostDeed =
-  /** So many of whoever holds it have fallen; of those who have come for it; of a band on the road. */ | { t: 'fell'; id: OutpostId; n: number } | { t: 'foe'; id: OutpostId; n: number } | { t: 'band'; band: number; n: number }
+  /** So many of whoever holds it have fallen; of those who have come for it; of a band on the road. */ | { t: 'fell'; id: OutpostId; n: number; /** One of them was whoever commands there. */ chief?: true } | { t: 'foe'; id: OutpostId; n: number } | { t: 'band'; band: number; n: number }
   /** Somebody of ours has stood there long enough with none of theirs about: our banner is up, and has to be held. */ | { t: 'raise'; id: OutpostId }
   /** So many of theirs leave to look for people of ours behind their line, and are missing there; so many of them are back. If it is not theirs any more they go on to the place behind it. */ | { t: 'lend'; id: OutpostId; n: number } | { t: 'back'; id: OutpostId; n: number; fell: number }
   /** By hand of whoever tries it out, or of the game master: whose it is; and so many come for one of ours at once. */ | { t: 'give'; id: OutpostId; by: Side | null; men?: number; built?: number } | { t: 'attack'; id: OutpostId; n: number }
@@ -143,7 +143,7 @@ export function outpostDeed(plan: FrontPlan, o: OutpostsWar, p: Places, d: Outpo
   const net = netOf(plan), l: Lay = layOf(net, o, p, siteNo(net, homeOf(plan).id)), s: Round = { plan, net, o, p, l, now: a.now, dt: 0, alarm: a.alarm, ans: answersFor(net, l.side, o.crowd ?? a.online, o) };
   if (d.t === 'band') { const b = o.bands.find((q) => q.id === d.band); if (b) { b.men = Math.max(0, b.men - d.n); if (b.men < 0.5) o.bands = o.bands.filter((q) => q !== b); } return; }
   const i = siteNo(net, d.id), w = i < 0 ? null : warAt(net, o, i); if (!w) return;
-  if (d.t === 'fell') { w.men = Math.max(0, w.men - d.n); w.hitAt = a.now; if (w.by) stir(s, i, w.by, 0.05 * d.n); }
+  if (d.t === 'fell') { if (d.chief && w.by === 'theirs') w.fallen = true; w.men = Math.max(0, w.men - d.n); w.hitAt = a.now; if (w.by) stir(s, i, w.by, 0.05 * d.n); }
   else if (d.t === 'foe') { if (w.fight) { w.fight.left = Math.max(0, w.fight.left - d.n); w.hitAt = a.now; } }
   else if (d.t === 'raise') { if (w.by !== 'ours' && w.held?.by !== 'ours' && w.men < 0.5) { if (w.held?.was === 'ours') { change(s, a, d.id, w, 'ours', 'back', 0); w.won = a.now; } else taken(s, a, d.id, i, w, 'ours', 0); } }
   else if (d.t === 'lend') { const n = Math.min(d.n, w.men); w.men -= n; w.lent = (w.lent ?? 0) + n; }

@@ -36,6 +36,8 @@ interface Fight {
 }
 const fights = new WeakMap<Camp, Fight>();
 const live = (e: EnemyEntity | undefined): e is EnemyEntity => e !== undefined && e.state !== 'dead' && e.hp > 0, far = (a: Pt, b: Pt): number => Math.hypot(a.x - b.x, a.z - b.z), shoots = (e: EnemyEntity): boolean => e.def.preferredRange > 6;
+/** Whoever commands there stays inside, and comes out when hardly anybody is left. */
+const isChief = (e: EnemyEntity): boolean => outpostSpawn(e.slot?.spawn)?.chief === true, LAST = 2;
 const stageOf = (c: Camp): number => Math.floor(c.wire.lvl / 4);
 const isCamp = (f: FrontWar, c: Camp): boolean => c.wire.lvl >= 8 && holderOf(c) === 'theirs' && isCampGround(f.plan, c.d);
 /** The gate of a fort is shut as long as somebody is there to shut it, until a squad has come out. */
@@ -85,6 +87,8 @@ function tend(f: FrontWar, c: Camp, q: Fight, all: readonly EnemyEntity[]): bool
   const fresh: EnemyEntity[] = [];
   for (const e of all) { if (e.ai.state === 'evade') { q.heard.delete(e.id); q.out.delete(e.id); continue; } if (q.squad?.men.includes(e.id) || (e.march && !e.march.arrived && !us.some((p) => far(p.move, e.move) < 13))) continue; if (!q.heard.has(e.id)) { if (e.threat.entries.size === 0 && zone.now < q.since + HEARS_MS + far(e.move, q.at) * HEARS_M_MS) continue; q.heard.add(e.id); fresh.push(e); } know(e); }
   const up = all.filter((e) => q.heard.has(e.id)), taken = new Set(up.map((e) => e.stand)), place = (e: EnemyEntity, lists: readonly (readonly Stand[])[]): void => { for (const l of lists) { const s = l.filter((p) => !taken.has(p)).sort((a, b) => far(a, e.move) - far(b, e.move))[0]; if (s) { taken.add(s); e.stand = s; requestState(e, 'stand'); return; } } /* No room left: where he is at home. */ e.stand = { x: e.home.x, z: e.home.z, r: IN_M }; requestState(e, 'stand'); };
+  for (const e of fresh) if (isChief(e) && !e.stand) place(e, [q.inner]);
+  const chief = up.find(isChief); if (chief?.stand && up.length === all.length && all.length - 1 <= LAST) { leavePlace(zone, chief); requestState(chief, 'chase'); q.out.add(chief.id); }
   if (stage >= 3 && fresh.length) {
     // As many of those who strike as are to come out are the nearest to us; whoever shoots gets up on something, if there is room.
     const most = stage >= 4 ? 0 : Math.max(OUT.least, Math.round(all.length * OUT.works)); for (const e of [...fresh].sort((a, b) => far(a.move, nearest(a).move) - far(b.move, nearest(b).move))) { if (e.stand) continue; if (shoots(e)) place(e, [q.high, q.works, q.inner]); else if (q.sent < most) { q.sent++; q.out.add(e.id); } else place(e, [q.works, q.inner]); }
@@ -92,10 +96,10 @@ function tend(f: FrontWar, c: Camp, q: Fight, all: readonly EnemyEntity[]): bool
   if (stage < 3) return false; let opened = false;
   for (const id of q.out) if (!live(zone.enemies.get(id))) q.out.delete(id);
   // With half of them down whoever is still outside falls back.
-  if (!q.squad && q.out.size > 0 && q.out.size <= q.sent / 2 && up.some((e) => e.stand)) { const back = [...q.out].map((id) => zone.enemies.get(id)!).filter((e) => !e.march || e.march.arrived); cry(zone, back, BACK_CRIES); for (const e of back) { q.out.delete(e.id); e.march = null; place(e, [q.works, q.inner]); } if (!q.out.size) { q.sent = 0; q.outAt = zone.now; } }
+  if (!q.squad && q.out.size > 0 && q.out.size <= q.sent / 2 && up.some((e) => e.stand)) { const back = [...q.out].map((id) => zone.enemies.get(id)!).filter((e) => !e.march || e.march.arrived); cry(zone, back, BACK_CRIES); for (const e of back) { if (isChief(e)) continue; q.out.delete(e.id); e.march = null; place(e, [q.works, q.inner]); } if (!q.out.size) { q.sent = 0; q.outAt = zone.now; } }
   // Shot at by somebody he cannot get at.
   let shot = false; for (const e of up) { const had = q.hp.get(e.id) ?? e.hp; if (e.hp < had - 1 && e.stand && e.ai.state === 'stand') shot = true; q.hp.set(e.id, e.hp); } if (shot) q.shotAt ||= zone.now; else if (q.shotAt && zone.now - q.shotAt > SHOT_MS * 2.5) q.shotAt = 0;
-  const waits = up.filter((e) => e.stand && !shoots(e) && e.ai.state === 'stand'), due = (stage >= 4 && !q.open && zone.now - q.since > STANDS_OFF_MS) || (q.shotAt > 0 && zone.now - q.shotAt > SHOT_MS && zone.now - q.outAt > SHOT_MS);
+  const waits = up.filter((e) => e.stand && !shoots(e) && !isChief(e) && e.ai.state === 'stand'), due = (stage >= 4 && !q.open && zone.now - q.since > STANDS_OFF_MS) || (q.shotAt > 0 && zone.now - q.shotAt > SHOT_MS && zone.now - q.outAt > SHOT_MS);
   if (due && !q.squad && !q.out.size && waits.length) {
     const aim = us.reduce((a, b) => (far(b.move, d) > far(a.move, d) ? b : a)), n = Math.max(OUT.least, Math.round(waits.length * (stage >= 4 && !q.open ? OUT.fort / 0.6 : 0.5))), men = waits.sort((a, b) => far(a.move, q.gate?.in ?? aim.move) - far(b.move, q.gate?.in ?? aim.move)).slice(0, waits.length - n < 2 ? waits.length : n); q.shotAt = 0; q.outAt = zone.now; cry(zone, men, OUT_CRIES);
     // Out of a fort there is one way; from behind works they simply come.
