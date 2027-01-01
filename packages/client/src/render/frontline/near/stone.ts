@@ -5,9 +5,11 @@ import { createWorldMaterial } from '../../materials/index.ts';
  * What the giants are made of: the world's own stone, laid on from all three sides in the grain of a hand and once more in the grain of a house, so that they are rock from ten steps and from two miles. Courses one over the other, darker where rain runs
  * down, rust and pale lichen, moss where it can lie, and on the shoulders the heather of the moor.
  */
+const paint = (wood: boolean): string => (wood ? PAINT.replace('surfRound( SURF_STONE, P + 31.0, N, 8.5 )', 'surfRound( SURF_BARK, G, GN, 5.0 )').replace('surfRound( SURF_STONE, P, N, 1.7 )', 'surfRound( SURF_BARK, G, GN, 1.9 )').replace('// GRAIN', 'float lying = 1.0 - smoothstep( 4.0, 9.0, vRockUp ); vec3 G = mix( P, P.yxz, step( 0.5, lying ) ), GN = mix( N, N.yxz, step( 0.5, lying ) );').replace('wall * smoothstep( 0.44, 0.56, run )', '0.0') : PAINT);
 const PAINT = /* glsl */`
 {
   vec3 P = vRockAt, N = normalize( vRockN ); float far = length( vViewPosition ), ao = vColor.r;
+  // GRAIN
   Surf big = surfRound( SURF_STONE, P + 31.0, N, 8.5 ); vec3 slope = big.slope * 0.55; float h = big.h;
   vec3 tint = big.tint;
   if ( far < 420.0 ) { float near = 1.0 - smoothstep( 260.0, 420.0, far ); Surf s = surfRound( SURF_STONE, P, N, 1.7 ); tint *= mix( vec3( 1.0 ), s.tint, 0.85 * near ); slope += s.slope * near; h = mix( h, h * 0.5 + s.h * 0.5, near ); }
@@ -24,12 +26,12 @@ const PAINT = /* glsl */`
   sPos = P; sSlope = slope;
 }
 `;
-export interface StoneLook { readonly key: string; readonly dark: string; readonly pale: string; readonly rust: string; readonly moss: readonly [string, string]; readonly bloom: string; /** How much of what lies level is in bloom. */ readonly bloomed: number }
+export interface StoneLook { readonly key: string; readonly dark: string; readonly pale: string; readonly rust: string; readonly moss: readonly [string, string]; readonly bloom: string; /** How much of what lies level is in bloom. */ readonly bloomed: number; /** Not rock but a living tree: bark, its furrows along her limbs. */ readonly wood?: boolean }
 export function stoneMaterial(l: StoneLook): THREE.MeshToonMaterial {
   const u = { uStoneDark: { value: new THREE.Color(l.dark) }, uStonePale: { value: new THREE.Color(l.pale) }, uStoneRust: { value: new THREE.Color(l.rust) }, uMossDark: { value: new THREE.Color(l.moss[0]) }, uMossPale: { value: new THREE.Color(l.moss[1]) }, uBloom: { value: new THREE.Color(l.bloom) }, uBloomed: { value: l.bloomed } };
   return createWorldMaterial({ key: l.key, surfaced: false, seeThrough: true, fogBase: 0.3, patch: (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('void main() {', 'varying vec3 vRockAt, vRockN;\nvarying float vRockUp;\nvoid main() {').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRockAt = ( modelMatrix * vec4( position, 1.0 ) ).xyz; vRockN = mat3( modelMatrix ) * normal; vRockUp = position.y;');
-    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vRockAt, vRockN;\nvarying float vRockUp;\nuniform vec3 uStoneDark, uStonePale, uStoneRust, uMossDark, uMossPale, uBloom;\nuniform float uBloomed;\nvoid main() {').replace('#include <alphatest_fragment>', `${PAINT}\n#include <alphatest_fragment>`);
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'varying vec3 vRockAt, vRockN;\nvarying float vRockUp;\nuniform vec3 uStoneDark, uStonePale, uStoneRust, uMossDark, uMossPale, uBloom;\nuniform float uBloomed;\nvoid main() {').replace('#include <alphatest_fragment>', `${paint(l.wood === true)}\n#include <alphatest_fragment>`);
   } });
 }

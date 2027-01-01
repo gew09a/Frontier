@@ -1,3 +1,5 @@
+import { NEAR_ON } from '@frontier/shared';
+import { grownOver } from '@frontier/shared/frontline';
 import * as THREE from 'three';
 import type { Steps } from '../../../steps.ts';
 import type { RoadLine, Site } from '@frontier/shared';
@@ -61,7 +63,7 @@ export function bridgeProp(length: number, half: number, road: number, deep: num
 export interface Bridges { readonly object: THREE.Group; look(eye: THREE.Vector3): void; work(until: number): boolean; dispose(): void }
 
 export function createBridges(sites: readonly Site[], roads: readonly RoadLine[], height: (x: number, z: number) => number): Bridges {
-  const object = new THREE.Group(), bridges = sites.filter((s) => s.kind === 'bridge'), off = (s: Site): number => (s.level === undefined ? 0 : Math.abs(s.level - height(s.x, s.z)));
+  const object = new THREE.Group(), bridges = sites.filter((s) => s.kind === 'bridge' && !(NEAR_ON && grownOver(s.x, s.z))), off = (s: Site): number => (s.level === undefined ? 0 : Math.abs(s.level - height(s.x, s.z)));
   // Where two roads come together at a river each of them asks for a bridge: the one stands that the ground belongs to.
   const all = bridges.filter((s, i) => !bridges.some((o, k) => o !== s && Math.hypot(o.x - s.x, o.z - s.z) < 9 && (off(o) < off(s) - 0.02 || (Math.abs(off(o) - off(s)) <= 0.02 && k < i)))).map((s) => ({ s, mesh: null as THREE.Mesh | null, near: false }));
   object.name = 'bridges';

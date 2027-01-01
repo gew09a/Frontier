@@ -1,8 +1,10 @@
 import type { NearId } from '../zones.ts';
 import { moorSights } from './moors.ts';
+import { eastwoodSights } from './eastwood.ts';
 import type { Sights } from './types.ts';
 
 /** What the neighbor zones have of their own, each in a file of its own: asked once the zone's ground is here, for it may measure it. */
-export const SIGHTS: Partial<Record<NearId, () => Sights>> = { moors: moorSights };
+export const SIGHTS: Partial<Record<NearId, () => Sights>> = { moors: moorSights, eastwood: eastwoodSights };
 export * from './types.ts';
 export * from './moors.ts';
+export * from './eastwood.ts';
