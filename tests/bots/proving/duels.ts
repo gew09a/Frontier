@@ -1,16 +1,16 @@
 import { pathToFileURL } from 'node:url';
 import { Worker, isMainThread } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { TICK_MS, TREES, CLASS_IDS, type ServerMsg, type TreeId } from '@frontier/shared';
-import { EDGE, PIT, PVP, USUAL, type BotSkill, type Kit, type ModeId, type Report, type Side } from '@frontier/shared/proving';
+import { TICK_MS, mulberry32, TREES, CLASS_IDS, type ServerMsg, type TreeId } from '@frontier/shared';
+import { EDGE, LEAN, PIT, PVP, USUAL, type BotSkill, type Kit, type ModeId, type Report, type Side } from '@frontier/shared/proving';
 import { createWorld, spawnPlayer, tickWorld } from '../../../packages/server/src/sim/world.ts';
 import { openProving } from '../../../packages/server/src/world/proving/mode.ts';
 
 /**
  * Bots against bots in the pit, by the same match and the same bots as in the game: who wins against whom, and how long it takes.
- *   WORLD=frontline npx tsx tests/bots/proving/duels.ts [rounds per pair 20] [one, three]
+ *   WORLD=frontline npx tsx tests/bots/proving/duels.ts [rounds per pair 20] [one, three, five]
  *   SKILL=new|good|best, POWER=140, RANK=16; ONLY=red_harvest,hearthkeeper only pairs with one of these; WHAT=1 what each ability did; DAMAGE=0.4, HEALING=0.5 instead of what proving/pvp.ts says,
- *   EDGE='{"bulwark":0.9}' instead of proving/classes.ts
+ *   EDGE='{"bulwark":[1,1,1,1,0.9]}', LEAN='{"bulwark":1.1}' instead of proving/classes.ts
  */
 export interface Fight { mode: ModeId; line: [TreeId[], TreeId[]]; seed: number; power: number; rank: number; skill: BotSkill }
 export interface Outcome { winner: Side | 'draw'; seconds: number; reports: (Report & { side: Side; tree: TreeId })[] }
@@ -19,6 +19,7 @@ export const classOf = (tree: TreeId): Kit['classId'] => CLASS_IDS.find((c) => T
 /** To try another measure without touching the table: DAMAGE=0.4 HEALING=0.5. Every thread does the same. */
 for (const [key, name] of [['damage', 'DAMAGE'], ['healing', 'HEALING']] as const) if (process.env[name]) Object.assign(PVP, { [key]: Number(process.env[name]) });
 if (process.env.EDGE) Object.assign(EDGE, JSON.parse(process.env.EDGE));
+if (process.env.LEAN) Object.assign(LEAN, JSON.parse(process.env.LEAN));
 
 /** One round. Somebody has to be there to watch, or nothing is played. */
 export function fight(f: Fight): Outcome {
@@ -67,6 +68,8 @@ if (isMainThread && import.meta.url === pathToFileURL(process.argv[1] ?? '').hre
   const pairs = TREE_IDS.filter((t) => t !== 'hearthkeeper').flatMap((a, i, l) => l.slice(i + 1).map((b) => [a, b, 'hearthkeeper'] as TreeId[]));
   const plain = TREE_IDS.filter((t) => t !== 'hearthkeeper').flatMap((a, i, l) => l.slice(i + 1).flatMap((b, j) => l.slice(i + j + 2).map((c) => [a, b, c] as TreeId[])));
   if (what === 'three') { const teams = process.env.PLAIN ? [...pairs, ...plain] : pairs; for (let s = 1; s <= runs; s++) for (const [i, a] of teams.entries()) { const b = teams[(i + s * 7 + Math.floor(s / 3)) % teams.length]!; if (a !== b) fights.push({ mode: 'pit_3', line: [a, b], seed: s * 100 + i, power, rank, skill }); } }
+  // Five at random, of every kind at most two and of those who mend at most one; the same dice every time.
+  if (what === 'five') { const rng = mulberry32(5), five = (): TreeId[] => { const l: TreeId[] = []; while (l.length < 5) { const t = TREE_IDS[Math.floor(rng() * TREE_IDS.length)]!; if (l.filter((o) => o === t).length < (t === 'hearthkeeper' ? 1 : 2)) l.push(t); } return l; }; for (let s = 1; s <= runs; s++) fights.push({ mode: 'pit_5', line: [five(), five()], seed: s, power, rank, skill }); }
   const all = await fightAll(fights);
   if (what === 'one') {
     const cell = (a: TreeId, b: TreeId): string => { const mine = all.flatMap((o, i) => { const { line } = fights[i]!; return line[0][0] === a && line[1][0] === b ? [score(o, 0)] : line[1][0] === a && line[0][0] === b ? [score(o, 1)] : []; }); return mine.length === 0 ? '    .' : a === b ? '    -' : pct(mean(mine)); };
@@ -74,7 +77,7 @@ if (isMainThread && import.meta.url === pathToFileURL(process.argv[1] ?? '').hre
     for (const a of TREE_IDS) { const mine = all.flatMap((o, i) => { const { line } = fights[i]!; return line[0][0] === line[1][0] ? [] : line[0][0] === a ? [{ w: score(o, 0), s: o.seconds }] : line[1][0] === a ? [{ w: score(o, 1), s: o.seconds }] : []; }); console.log(a.padEnd(14) + TREE_IDS.map((b) => cell(a, b).padStart(8)).join('') + `   ${pct(mean(mine.map((m) => m.w)))}   ${mean(mine.map((m) => m.s)).toFixed(0).padStart(5)}`); }
   } else {
     const rows = new Map<string, number[]>(), put = (k: string, v: number): void => { rows.set(k, [...rows.get(k) ?? [], v]); };
-    for (const [i, o] of all.entries()) for (const side of [0, 1] as const) { const team = fights[i]!.line[side]; for (const t of new Set(team)) put(`  ${t}`, score(o, side)); put(team.join(' + '), score(o, side)); }
+    for (const [i, o] of all.entries()) for (const side of [0, 1] as const) { const team = fights[i]!.line[side]; for (const t of new Set(team)) put(`  ${t}`, score(o, side)); if (what === 'three') put(team.join(' + '), score(o, side)); }
     for (const [k, v] of [...rows].sort((a, b) => Number(b[0].startsWith(' ')) - Number(a[0].startsWith(' ')) || mean(b[1]) - mean(a[1]))) console.log(`${k.padEnd(48)}${pct(mean(v))}  of ${v.length}`);
   }
   const secs = all.map((o) => o.seconds).sort((a, b) => a - b), q = (k: number): string => (secs[Math.floor((secs.length - 1) * k)] ?? 0).toFixed(0);

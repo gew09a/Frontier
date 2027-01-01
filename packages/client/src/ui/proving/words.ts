@@ -1,12 +1,12 @@
-import { ABILITIES, type ProvingState } from '@frontier/shared';
+import { ABILITIES, AURAS, type ProvingState } from '@frontier/shared';
 import type { Blow, Report, Side } from '@frontier/shared/proving';
 import { blowName } from '../logic/blows.ts';
 
 export const SIDE_NAMES: readonly [string, string] = ['West', 'East'];
 export const clock = (ms: number): string => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export const tenths = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
-/** What a deed or a blow is called. A strike of the weapon has no name of its own. */
-export const deedName = (abil: string): string => (abil === '' ? 'Weapon' : ABILITIES[abil]?.name ?? blowName(abil, null) ?? abil.replaceAll('_', ' '));
+/** What a deed or a blow is called. Damage over time goes by the name of what is on him; a strike of the weapon has no name of its own. */
+export const deedName = (abil: string): string => (abil === '' ? 'Weapon' : ABILITIES[abil]?.name ?? AURAS[abil]?.name ?? blowName(abil, null) ?? abil.replaceAll('_', ' '));
 
 /** How it came out, for whoever reads it: on a side, or only watching. */
 export function roundWords(s: ProvingState, mine: Side | null): { head: string; tone: 'good' | 'bad' | '' } {

@@ -1,6 +1,6 @@
 import { type ProvingClientMsg, type ProvingPerson, type ProvingState } from '@frontier/shared';
 import {
-  PIT_GATES, USUAL_LINE_UP, createMatch, createMeter, finish, gateOf, isLive, modeOf, properKit, record, sameKit, standIns, startOf, stepMatch, usualKit,
+  PIT_GATES, USUAL_LINE_UP, createMatch, createMeter, finish, gateOf, isLive, modeOf, placesLeft, properKit, record, sameKit, standIns, startOf, stepMatch, usualKit,
   type BotSkill, type Kit, type LineUp, type Match, type MatchEvent, type Meter, type ModeId, type Side,
 } from '@frontier/shared/proving';
 import { callHound, dismissHound } from '../../sim/combat/companions.ts';
@@ -39,10 +39,11 @@ const NAMES: Readonly<Record<Kit['classId'], string>> = { warrior: 'Bot Warrior'
 export function openProving(world: World, zone: Zone): Proving {
   const people = new Map<number, Person>(), asked: { p: PlayerEntity; msg: ProvingClientMsg }[] = [];
   let mode: ModeId = 'pit_1', match = createMatch(mode, world.now), meter: Meter | null = null, shut = true, dirty = true, upAgainAt = Infinity;
-  let fill = true, skill: BotSkill = 'good', lineUp: LineUp = USUAL_LINE_UP, state: ProvingState;
+  // Whoever comes here for the first time meets somebody he can beat.
+  let fill = true, skill: BotSkill = 'new', lineUp: LineUp = USUAL_LINE_UP, state: ProvingState;
 
   const fighter = (id: number) => match.fighters.find((f) => f.id === id), sideOf = (id: number): Side | null => fighter(id)?.side ?? null;
-  const duel = zone.duel = createDuel(sideOf, () => isLive(match), (id) => people.get(id)?.kit.tree ?? null);
+  const duel = zone.duel = createDuel(sideOf, () => isLive(match), (id) => people.get(id)?.kit ?? null);
   const note = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
   const gates = (to: boolean): void => { if (shut === to) return; shut = to; if (to) zone.collision.swap([], PIT_GATES); else zone.collision.swap(PIT_GATES, []); dirty = true; };
   const humans = (): Person[] => [...people.values()].filter((o) => !o.bot);
@@ -84,7 +85,7 @@ export function openProving(world: World, zone: Zone): Proving {
     for (const o of humans()) {
       const { side } = o;
       if (side === null || fighter(o.p.id)) continue;
-      const bot = match.fighters.find((f) => f.side === side && people.get(f.id)?.bot);
+      const bot = placesLeft(match, side) > 0 ? undefined : match.fighters.find((f) => f.side === side && people.get(f.id)?.bot);
       match = stepMatch(match, bot ? { t: 'became', id: bot.id, to: o.p.id } : { t: 'join', id: o.p.id, side }, world.now);
       if (bot) dropBot(bot.id);
       dirty = true;

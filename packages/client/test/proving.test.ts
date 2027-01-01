@@ -38,6 +38,6 @@ describe('what the page says about it', () => {
     const blow = (abil: string, from: number, amount: number) => ({ abil, from, amount, hits: 1, largest: amount });
     const sums = blowsOf({ blows: [blow('firebolt', 1, 30), blow('', 2, 50), blow('firebolt', 2, 40)] } as unknown as Report);
     expect(sums).toEqual([{ abil: 'firebolt', from: [1, 2], amount: 70, hits: 2, largest: 40 }, { abil: '', from: [2], amount: 50, hits: 1, largest: 50 }]);
-    expect(deedName('')).toBe('Weapon'); expect(deedName('firebolt')).toBe('Firebolt'); expect(clock(61_000)).toBe('1:01'); expect(clock(-5)).toBe('0:00');
+    expect(deedName('')).toBe('Weapon'); expect(deedName('firebolt')).toBe('Firebolt'); expect(deedName('deep_wound')).toBe('Deep Wound'); expect(clock(61_000)).toBe('1:01'); expect(clock(-5)).toBe('0:00');
   });
 });

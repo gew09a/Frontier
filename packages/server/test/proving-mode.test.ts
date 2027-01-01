@@ -78,6 +78,7 @@ describe('the match in the pit', () => {
     expect(people(b).find((o) => o.id === back.id)).toMatchObject({ side: 1, in: false });
     b.run(300_000, () => b.proving.match.round === 2);
     expect(people(b).find((o) => o.id === back.id)).toMatchObject({ side: 1, in: true });
+    expect(b.proving.match.fighters.filter((f) => f.side === 1)).toHaveLength(3);
     const d = b.join('ranger'); b.side(d, 1); b.run(300_000, () => b.proving.match.round === 3 || b.proving.match.phase === 'over');
     if (b.proving.match.round === 3) { expect(people(b).find((o) => o.id === d.id)!.in).toBe(true); expect(b.proving.match.fighters.filter((f) => f.side === 1)).toHaveLength(3); expect(b.zone.players.size).toBe(6); }
   });

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 import { ABILITIES, TREES, abilitiesForClass, fillTree, type Ability, type ClassId } from '@frontier/shared';
-import { EDGE, PIT, PIT_GATES, PVP } from '@frontier/shared/proving';
+import { EDGE, PIT, PIT_GATES, PVP, edgeOf, edgeOver, usualKit } from '@frontier/shared/proving';
 import { createArena, emptyField, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 import { school } from '../../../tests/bots/school.ts';
 import { recalcStats } from '../src/sim/combat/progression.ts';
@@ -92,8 +92,16 @@ describe('everywhere else', () => {
 
 describe('what a blow is worth', () => {
   it('is less among people than against enemies, and depends on who they are', () => {
-    const d = createDuel(() => null, () => true, (id) => (id === 1 ? 'bulwark' : id === 2 ? 'cinderwright' : null));
+    const d = createDuel(() => null, () => true, (id) => (id === 1 ? usualKit('warrior', 'bulwark') : id === 2 ? usualKit('mage', 'cinderwright') : null));
     expect(d.worth(3, 4)).toBe(PVP.damage);
-    expect(d.worth(2, 1)).toBeCloseTo(PVP.damage * EDGE.cinderwright / EDGE.bulwark); expect(d.worth(1, 2) * d.worth(2, 1)).toBeCloseTo(PVP.damage ** 2);
+    expect(d.worth(2, 1)).toBeCloseTo(PVP.damage * edgeOver(usualKit('mage', 'cinderwright'), usualKit('warrior', 'bulwark'))); expect(d.worth(2, 1)).not.toBeCloseTo(d.worth(1, 2));
+  });
+  it('goes evenly from one rank to the next, and never makes anybody worth twice as much', () => {
+    for (const c of ['warrior', 'mage', 'ranger'] as const) for (const { id } of TREES[c]) {
+      const at = (rank: number): number => edgeOf({ tree: id, rank });
+      expect(at(0)).toBe(EDGE[id][0]); expect(at(1)).toBe(EDGE[id][0]); expect(at(4)).toBe(EDGE[id][1]); expect(at(16)).toBe(EDGE[id][4]); expect(at(99)).toBe(EDGE[id][4]);
+      expect(at(7)).toBeCloseTo((EDGE[id][1] + EDGE[id][2]) / 2);
+      for (let r = 1; r <= 16; r++) { expect(at(r)).toBeGreaterThan(0.85); expect(at(r)).toBeLessThan(1.15); }
+    }
   });
 });
