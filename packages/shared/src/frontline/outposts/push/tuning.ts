@@ -18,7 +18,7 @@ export const PUSH = {
     /** On stretches where it is quiet meanwhile: a camp has so much less; of a hundred fires so many are left to the patrols; the plainer ones keep one man, the others two. */ calm: 0.35, bare: 25, plain: 5,
     /** From so much strength on anywhere they thin out elsewhere; there is quiet where less than the second of it is felt. */ thins: 0.3, feels: 0.08,
   },
-  /** Who comes to help: from camps of quiet stretches no further than that on foot, then from the town behind and the next one. So many in one party; so much more does it matter that somebody is sent there. */ help: { camp: 2200, town: 3200, party: 8, matters: 9 },
+  /** Who comes to help: from camps of quiet stretches no further than that on foot, then from the town behind. Towns further off send one small party at a time, and that has a long way to walk: whoever keeps at it until the near ones are spent breaks through. So many in one party; so much more does it matter that somebody is sent there. */ help: { camp: 2200, town: 3200, party: 8, afar: 4, matters: 9 },
   /** They dig in where it threatens to go: so many times as fast do earthworks get up there (`MESH.camp.takes`), and so much sooner are they begun. A fort takes its days as ever. */ dig: { fast: 20, top: 3 },
   /**
    * And they push back: a camp or a town near it gathers a party, for everybody to see, and then it comes at the spot whose loss hurts us most. From so much strength on; the first time so long after it has
@@ -27,6 +27,7 @@ export const PUSH = {
   back: {
     from: 0.22, first: 9 * MIN, rest: [11 * MIN, 16 * MIN], /** With several groups of us at it at once they come more often, up to so many times as often. */ oftener: 2, /** They gather for so long, longer if those who are to come along are still on the road. */ gathers: [4 * MIN, 9 * MIN], waits: 2 * MIN,
     /** No fewer go than that; so many stay behind; and so long nobody is sent to that camp afterwards: whoever has beaten them off has it before him, short of men. */ least: 5, keeps: 3, short: 12 * MIN,
+    /** Not every time the same: so large a share of them comes the first time, the second, the third, and then from the beginning. The smaller ones go round the side, where nobody of us stands; the last for what hurts most. */ rounds: [0.5, 0.75, 1], side: { cuts: 0.3, near: 3 },
     /** So far from there they gather at most, over their own ground. */ reach: 950, /** By how many of us go together (`PRESS.men`), times these, by how serious it is. */ share: [0.85, 1.15],
     /** What makes a spot worth it: each one of ours that hangs on it, up to so many; and what speaks against it: every soldier, every stage of its works, every one of us beside it. */ cuts: 1.3, cutsMost: 6, man: 0.5, built: 1, near: 0.5,
     /** With nobody of us there no more of them go at it than it takes, and so much more. */ over: 1.25,

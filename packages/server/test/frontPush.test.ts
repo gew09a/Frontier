@@ -68,7 +68,7 @@ describe('more of them show up there', () => {
 
 describe('they dig in ahead', () => {
   it('a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day', () => {
-    const f = new Field(), calm = new Field(); f.press(EAST, 12, 12, 7); const ahead = new Set<OutpostId>(f.o.pushes![0]!.ahead); for (let k = 0; k < 6 && f.o.pushes; k++) { f.press(EAST, 1, 12, 20); for (const id of f.o.pushes?.[0]?.ahead ?? []) ahead.add(id); } calm.pass(210, 12);
+    const f = new Field(), calm = new Field(); const ahead = new Set<OutpostId>(); for (let k = 0; k < 24; k++) { f.press(EAST, 1, 12, 7); for (const id of f.o.pushes?.[0]?.ahead ?? []) ahead.add(id); } expect(ahead.size).toBeGreaterThan(2); calm.pass(210, 12);
     const top = (q: Field): number => Math.max(...[...ahead].filter((id) => q.o.posts[id]!.by === 'theirs').map((id) => q.o.posts[id]!.built)); expect(top(f)).toBeGreaterThanOrEqual(2.9); expect(top(calm)).toBeLessThan(2.3);
   }, 60_000);
 });
@@ -76,8 +76,8 @@ describe('they dig in ahead', () => {
 describe('they push back', () => {
   it('out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there', () => {
     for (const [people, least, most] of [[4, 8, 13], [12, 16, 26]] as const) {
-      const f = new Field(); f.press(EAST, 14, people, 6); const g = f.gathers(), b = f.backs(); expect(g.length).toBeGreaterThan(0); expect(b.length).toBeGreaterThan(0); expect(g[0]!.ms).toBeGreaterThanOrEqual(PUSH.back.gathers[0]); expect(g[0]!.ms).toBeLessThanOrEqual(PUSH.back.gathers[1] + 1);
-      expect(g[0]!.men, `${people} of us`).toBeGreaterThanOrEqual(least); expect(g[0]!.men).toBeLessThanOrEqual(most); for (const q of b) { expect(q.men).toBeGreaterThanOrEqual(PUSH.back.least); expect(q.men).toBeLessThanOrEqual(PRESS.mostMen); }
+      const f = new Field(); f.press(EAST, 18, people, 6); const g = f.gathers(), b = f.backs(); expect(g.length).toBeGreaterThan(0); expect(b.length).toBeGreaterThan(0); expect(g[0]!.ms).toBeGreaterThanOrEqual(PUSH.back.gathers[0]); expect(g[0]!.ms).toBeLessThanOrEqual(PUSH.back.gathers[1] + 1);
+      const large = Math.max(...g.map((q) => q.men)); expect(large, `${people} of us`).toBeGreaterThanOrEqual(least); expect(large).toBeLessThanOrEqual(most); /* The first is not yet the large one. */ expect(g[0]!.men).toBeLessThan(large); for (const q of b) { expect(q.men).toBeGreaterThanOrEqual(PUSH.back.least); expect(q.men).toBeLessThanOrEqual(PRESS.mostMen); }
     }
   }, 60_000);
   it('whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while', () => {

@@ -32,7 +32,7 @@ export function pushBack(s: Round, a: OutpostsAround): void {
     if (now < party.until || w?.fight) return; const chain = wayTo(s, from, aim), men = Math.min(hasFor(s, from), sizeOf(s, a, p, aim));
     // Those who are late are waited for, once.
     if (!chain || men < q.least || (men < party.men * 0.6 && !party.late)) { if (party.late || !chain) off(pause()); else set(k, { ...p, party: { ...party, until: now + q.waits, late: true } }); return; }
-    setOut(s, 'theirs', 'take', from, nextOf(chain), aim, men).why = 'back'; if (w) w.short = now + q.short; set(k, { ...rest, nextAt: now + pause() });
+    setOut(s, 'theirs', 'take', from, nextOf(chain), aim, men).why = 'back'; if (w) w.short = now + q.short; set(k, { ...rest, nextAt: now + pause(), rounds: (p.rounds ?? 0) + 1 });
   });
 }
 /** With nobody of us on they do not come: whoever is on his way stays where he has got to. */
@@ -42,16 +42,17 @@ const hasFor = (s: Round, from: number): number => { const w = warAt(s.net, s.o,
 /** As large as it takes for those of us who go together there, and a little by how serious it is. */
 function sizeOf(s: Round, a: OutpostsAround, p: Push, aim: number): number {
   const q = PUSH.back, x = s.net.sites[aim]!, there = Object.entries(a.near ?? {}).reduce((m, [id, n]) => { const t = s.net.sites[siteNo(s.net, id as OutpostId)]; return t && hypot(t.x - x.x, t.z - x.z) < PUSH.hears ? m + (n ?? 0) : m; }, 0), us = Math.max(3, Math.round(Math.max(there, p.knot))), ans = answerAt(s.net, s.ans, aim);
-  return Math.min(PRESS.mostMen, Math.round((PRESS.men[us] ?? us * PRESS.each) * (q.share[0] + (q.share[1] - q.share[0]) * Math.min(1, p.force)) * Math.sqrt(surgeAt(ans, s.l.push?.at[aim] ?? 0, 'come'))));
+  return Math.min(PRESS.mostMen, Math.round((PRESS.men[us] ?? us * PRESS.each) * (q.share[0] + (q.share[1] - q.share[0]) * Math.min(1, p.force)) * Math.sqrt(surgeAt(ans, s.l.push?.at[aim] ?? 0, 'come')) * shareOf(p)));
 }
+const shareOf = (p: Push): number => PUSH.back.rounds[(p.rounds ?? 0) % PUSH.back.rounds.length]!;
 /** Over their own ground, and the last step onto ours. */
 function wayTo(s: Round, from: number, aim: number): number[] | null { const { l } = s, { far, next } = spread(s.net, [aim], (j) => l.side[j] === 'theirs' && l.fed[j]!, PUSH.back.reach * 1.3); if (!(far[from]! < Infinity)) return null; const out = [from]; for (let i = from; i !== aim;) { i = next[i]!; out.push(i); } return out; }
 /** What they go for, where they gather, how many, and how long it takes until they are together. */
 function plan(s: Round, a: OutpostsAround, p: Push, k: number): Party | null {
-  const { net, o, l, now } = s, q = PUSH.back, x = (i: number): { readonly x: number; readonly z: number } => net.sites[i]!, aims: { i: number; v: number }[] = [];
+  const { net, o, l, now } = s, q = PUSH.back, side = shareOf(p) < 1, x = (i: number): { readonly x: number; readonly z: number } => net.sites[i]!, aims: { i: number; v: number }[] = [];
   net.sites.forEach((t, i) => {
     const w = warAt(net, o, i); if (!w || l.side[i] !== 'ours' || l.push?.of[i] !== k || !l.front[i] || w.fight || now - w.at < PRESS.grace || isHomely(s.plan, net, i) || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j])) return;
-    aims.push({ i, v: Math.min(q.cutsMost, hangOn(s, i)) * q.cuts + t.post!.worth * 0.25 - w.men * q.man - w.built * q.built - (a.near?.[t.id as OutpostId] ?? 0) * q.near + between(a.dice, 0, 1.5) });
+    aims.push({ i, v: Math.min(q.cutsMost, hangOn(s, i)) * q.cuts * (side ? q.side.cuts : 1) + t.post!.worth * 0.25 - w.men * q.man - w.built * q.built - (a.near?.[t.id as OutpostId] ?? 0) * q.near * (side ? q.side.near : 1) + between(a.dice, 0, 1.5) });
   });
   for (const { i } of aims.sort((b, c) => c.v - b.v || b.i - c.i).slice(0, 5)) {
     const { far } = spread(net, [i], (j) => l.side[j] === 'theirs' && l.fed[j]!, q.reach); let best = -1, least = Infinity;

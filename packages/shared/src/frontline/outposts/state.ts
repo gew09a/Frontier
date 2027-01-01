@@ -32,7 +32,7 @@ export interface Push {
   /** How much has been taken lately, and how many of us are there, evened out; how seriously they take it: 0 to about 1.3. */ readonly mass: number; readonly people: number; readonly force: number;
   /** How many of us go together, the largest number at one spot, evened out as well. */ readonly knot: number;
   /** What it threatens: camps and spots worth one, the next first; and the town behind them. */ readonly ahead: readonly OutpostId[]; readonly town: NodeId | null;
-  /** When they mean to push back next; and who gathers for it just now (push/back.ts). */ readonly nextAt?: number; readonly party?: Party;
+  /** When they mean to push back next; and who gathers for it just now (push/back.ts). */ readonly nextAt?: number; readonly party?: Party; /** How many have left so far. */ readonly rounds?: number;
 }
 /** So many of theirs gather at a camp or a place of theirs, to go for one of ours, until then. */
 export interface Party { readonly at: SiteId; readonly aim: OutpostId; readonly men: number; readonly since: number; readonly until: number; /** They have waited once already for those who are late. */ readonly late?: true }
