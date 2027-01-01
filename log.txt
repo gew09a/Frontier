@@ -1,30 +1,35 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (16 tests) 47140ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 3548ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 22546ms
-   ✓ what is cut off (5)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 869ms
-     ✓ lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on 1003ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 8470ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 468ms
-     ✓ leaves us alone with nobody on but for a few 8491ms
-   ✓ a place of ours behind our line (3)
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 665ms
- ✓ packages/client/test/front-outposts.test.ts (8 tests) 4716ms
- ✓ packages/server/test/frontHolds.test.ts (7 tests) 26288ms
-   ✓ what has been dug in (2)
-     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 5043ms
-     ✓ falls to a few where nobody has dug in yet 737ms
-   ✓ the towns (4)
-     ✓ have men lying ready round them for the front, and keep those who stand in their streets 18486ms
-     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 2003ms
+ ✓ packages/server/test/frontOutposts.test.ts (35 tests) 81339ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 2546ms
+     ✓ is the same every time, and another one on another land 2585ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1373ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 915ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 480ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 942ms
+   ✓ the front (15)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 4298ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 2378ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1033ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1330ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 446ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 680ms
+     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 683ms
+     ✓ never comes back to the portal 5528ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 15536ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 3788ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 4812ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 30847ms
 
- Test Files  3 passed (3)
-      Tests  31 passed (31)
-   Start at  16:30:33
-   Duration  85.89s (tests 91%, transform 6%, import 3%)
+ Test Files  1 passed (1)
+      Tests  35 passed (35)
+   Start at  16:30:39
+   Duration  85.68s (tests 95%, transform 4%, import 1%)
 
