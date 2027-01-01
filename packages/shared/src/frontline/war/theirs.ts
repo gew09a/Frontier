@@ -90,13 +90,13 @@ export function theirs(s: Step, id: NodeId, n: NodeWar): void {
   if (n.captain === 'out' && !town && n.until !== null) { if (w.online === 0) n.until += dt; else if (now >= n.until && people === 0) { n.captain = 'hidden'; n.until = null; s.news.push({ t: 'rallied', node: id }); } }
   callOut(s, id, n);
 }
-/** While it is being stormed: whoever has got in from outside (outposts/mesh/help.ts), or lies ready inside a place that is shut in, goes where men have fallen, a squad at a time; not to what has been lost already. */
+/** While it is being stormed: whoever has got in from outside (outposts/mesh/help.ts), or lies ready inside a place that is shut in, goes where men have fallen, a squad at a time; not to what has been lost already. In a place that goes hungry a squad is filled up to what its stores feed, not to what it was made for: otherwise the first blow there would bring back all whom hunger has taken. */
 function helped(s: Step, id: NodeId, n: NodeWar, us: number): void {
   const { w, plan, now } = s; if (now < (n.helpAt ?? 0)) return; n.helpAt = now + MESH.help.fills; const d = nodeOf(plan, id), squad = Math.round(placeSize(d).squad[1] * Math.max(1, us / placeSize(d).people)); let more = Math.floor(menAt(w, id) - onFeet(n) + 1e-6);
   if (more < squad && siegeStep(w.front, id)) { const k = Math.floor(Math.min(squad - Math.max(0, more), fieldAt(plan, w, id))); if (k > 0) { sendFrom(plan, w, id, k); w.budget[id] = menAt(w, id) + k; more = Math.max(0, more) + k; } }
-  if (more < 1) return; const k = Math.min(more, squad), street = n.siege && n.siege.won < 3 && n.camps.slice(0, d.camps.length).every((c) => c.men <= 0) ? n.siege.stages[n.siege.won] : undefined;
-  if (street) { const go = Math.min(k, Math.floor(street.full * STREET.crammed - street.men - street.due)); if (go > 0) { street.due += go; street.dueAt = Math.max(street.dueAt, now + STREET.runMs); } return; }
-  const c = [...n.quarters, ...n.camps.slice(0, d.camps.length)].filter((q) => q.men > 0 && q.men < q.full).sort((x, y) => x.hitAt - y.hitAt)[0]; if (c) c.men = Math.min(c.full, c.men + k);
+  if (more < 1) return; const fed = siegeStep(w.front, id) ? fedShare(w.front, id) : 1, room = (q: { full: number }, much = 1): number => Math.max(1, Math.round(q.full * much * fed)), k = Math.min(more, squad), street = n.siege && n.siege.won < 3 && n.camps.slice(0, d.camps.length).every((c) => c.men <= 0) ? n.siege.stages[n.siege.won] : undefined;
+  if (street) { const go = Math.min(k, Math.floor(room(street, STREET.crammed) - street.men - street.due)); if (go > 0) { street.due += go; street.dueAt = Math.max(street.dueAt, now + STREET.runMs); } return; }
+  const c = [...n.quarters, ...n.camps.slice(0, d.camps.length)].filter((q) => q.men > 0 && q.men < room(q)).sort((x, y) => x.hitAt - y.hitAt)[0]; if (c) c.men = Math.min(room(c), c.men + k);
 }
 /** More stand there than are alive: they have starved, run, or gone with a column. Nobody is shown who is not counted, however long the place has been shut in; the fullest squads give first, and an officer stays. */
 function thinOut(n: NodeWar, left: number, camps: number): void {

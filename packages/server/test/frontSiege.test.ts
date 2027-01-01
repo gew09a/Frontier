@@ -26,6 +26,11 @@ describe('a place that is shut in', () => {
     expect(r.w().front!.towns?.[r.id]?.cut).toBeDefined(); expect(fed).toBeLessThan(0.75); expect(m.f.menAt(r.w(), r.id)).toBeLessThanOrEqual(Math.round(whole * fed) + 1); expect(sallies).toBeGreaterThan(0); expect(strays).toBeLessThanOrEqual(1);
   }, 120_000);
   it('with nothing left to eat shows nobody who is not counted', () => { const r = ringed('Longbridge', 0), { strays } = r.pass(20), n = r.w().nodes[r.id]; expect(m.f.menAt(r.w(), r.id)).toBeLessThan(m.f.wholeAt(m.f.FRONT_PLAN, r.id) * 0.4); expect(strays).toBeLessThanOrEqual(1); expect(n.quarters.some((q) => q.officer && q.men < 1)).toBe(false); }, 120_000);
+  it('with half its stores gone is not full again as soon as somebody attacks it: whoever lies ready inside takes the place of the fallen, and no more', () => {
+    const r = ringed('Longbridge', 0.3); r.pass(75); const plan = m.f.FRONT_PLAN, lean = m.f.onFeet(r.w().nodes[r.id]), whole = m.f.wholeAt(plan, r.id), ready = m.f.fieldAt(plan, r.w(), r.id); expect(lean).toBeLessThan(whole * 0.65); expect(ready).toBeGreaterThan(50); let w = r.w(), most = 0;
+    for (let t = 0; t < 40; t++) { const q = w.nodes[r.id].quarters.findIndex((c) => c.men > 2); w = m.f.deed(plan, w, { t: 'quarter', node: r.id, quarter: q, worth: 2 }).war; w = m.f.advance(plan, { ...w, front: { ...w.front!, food: { ...w.front!.food, [r.id]: 0.3 } } }, { now: w.now + MIN / 2, online: 12, near: { [r.id]: 12 }, posts: { near: {}, seen: new Set() } }).war; most = Math.max(most, m.f.onFeet(w.nodes[r.id])); }
+    expect(m.f.fieldAt(plan, w, r.id)).toBeLessThan(ready - 30); expect(most).toBeLessThanOrEqual(lean + 9);
+  }, 120_000);
   it('once one of them has fallen in there it is an assault, as long as somebody is about: nobody spreads out again and nobody sets out', () => {
     const r = ringed('Longbridge', 1); let w = r.w(); const plan = m.f.FRONT_PLAN; r.pass(1); w = m.f.deed(plan, r.w(), { t: 'quarter', node: r.id, quarter: 0 }).war; expect(m.f.isAssault(w.nodes[r.id], w.now)).toBe(true);
     for (let t = 0; t < 14; t++) w = m.f.advance(plan, w, { now: w.now + MIN, online: 6, near: { [r.id]: 6 }, posts: { near: {}, seen: new Set() } }).war; expect(w.now - w.nodes[r.id].aboutAt).toBe(0);
