@@ -114,14 +114,14 @@ export function arch(w: number, h: number, seed: number, l: Level): Prop {
 // ── Over the edge ──
 /** A great cloth of the Vhar on a beam that stands out over the edge, looking to +z: `w` wide, `len` down. */
 export function redCloth(w: number, len: number, l: Level): Prop {
-  const n = l === 2 ? 2 : 8, rows = many(n + 1, (i): V3[] => { const y = -0.6 - (i / n) * len, z = 6 + Math.sin(i * 0.9) * 0.5, q = (w / 2) * (1 - 0.06 * Math.sin(i * 1.7)); return [[-q, y, z], [-q * 0.72, y, z + 0.05], [q * 0.72, y, z + 0.05], [q, y, z]]; }), red: Poly[] = [], black: Poly[] = [];
+  const n = l === 2 ? 2 : 8, rows = many(n + 1, (i): V3[] => { const y = -0.6 - (i / n) * len, z = 12 + Math.sin(i * 0.9) * 0.5, q = (w / 2) * (1 - 0.06 * Math.sin(i * 1.7)); return [[-q, y, z], [-q * 0.72, y, z + 0.05], [q * 0.72, y, z + 0.05], [q, y, z]]; }), red: Poly[] = [], black: Poly[] = [];
   for (let i = 0; i < n; i++) { const a = rows[i]!, b = rows[i + 1]!; red.push(leaf(a[1]!, a[2]!, b[2]!, b[1]!)); black.push(leaf(a[0]!, a[1]!, b[1]!, b[0]!), leaf(a[2]!, a[3]!, b[3]!, b[2]!)); }
-  const e = rows[n]!; red.push(leaf(e[0]!, e[1]!, [-w * 0.34, e[0]![1] - w * 0.55, 6]), leaf(e[2]!, e[3]!, [w * 0.34, e[0]![1] - w * 0.55, 6]));
+  const e = rows[n]!; red.push(leaf(e[0]!, e[1]!, [-w * 0.34, e[0]![1] - w * 0.55, 12]), leaf(e[2]!, e[3]!, [w * 0.34, e[0]![1] - w * 0.55, 12]));
   // Horns over a flame.
-  const y = -len * 0.34, sgn = (pts: readonly (readonly [number, number])[]): Poly => join(...many(pts.length - 2, (i) => leaf([pts[0]![0] * w, y + pts[0]![1] * w, 6.62], [pts[i + 1]![0] * w, y + pts[i + 1]![1] * w, 6.62], [pts[i + 2]![0] * w, y + pts[i + 2]![1] * w, 6.62])));
+  const y = -len * 0.34, sgn = (pts: readonly (readonly [number, number])[]): Poly => join(...many(pts.length - 2, (i) => leaf([pts[0]![0] * w, y + pts[0]![1] * w, 12.62], [pts[i + 1]![0] * w, y + pts[i + 1]![1] * w, 12.62], [pts[i + 2]![0] * w, y + pts[i + 2]![1] * w, 12.62])));
   black.push(...both((s) => sgn([[s * 0.05, -0.1], [s * 0.2, -0.02], [s * 0.3, 0.16], [s * 0.26, 0.34], [s * 0.2, 0.18], [s * 0.05, 0.1]])), sgn([[0, -0.5], [0.13, -0.26], [0.07, -0.12], [0, -0.02], [-0.07, -0.12], [-0.13, -0.26]]));
   const sway = (_x: number, yy: number): number => (l === 2 ? 0 : Math.max(0, -yy) * 0.035), c = (hex: string): Paint => ({ c: hex, surf: 'cloth', sway, v: 0.05, top: 0, ...(l === 2 ? { clear: 0.4 } : {}) });
-  return [part(join(...red), c('#8f1d18')), part(join(...black), c('#221616')), part(join(box(w + 1.6, 0.5, 0.5, [0, -0.7, 6]), ...both((s) => pole([s * w * 0.36, 0.6, -3], [s * w * 0.36, -0.2, 6.6], 0.3, 0.22, 5)), ...both((s) => pole([s * w * 0.36, -3.6, 1.2], [s * w * 0.36, -0.5, 4.6], 0.2, 0.2, 5))), POSTS)];
+  return [part(join(...red), c('#8f1d18')), part(join(...black), c('#221616')), part(join(box(w + 1.6, 0.5, 0.5, [0, -0.7, 12]), ...both((s) => pole([s * w * 0.36, 1.2, -4], [s * w * 0.36, -0.2, 12.8], 0.42, 0.26, 5)), ...both((s) => pole([s * w * 0.36, -7, 2.5], [s * w * 0.36, -0.7, 9], 0.28, 0.24, 5))), POSTS)];
 }
 /** A crane on the edge, its rope down to the water, a net with barrels half way, looking to +z. `drop`: metres to the sea. */
 export function hoist(drop: number, l: Level): Prop {
