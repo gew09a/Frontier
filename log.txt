@@ -1,1 +1,1 @@
-26.37 ms a step, 13 s
+19.75 ms a step, 19 s
