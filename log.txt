@@ -1,14 +1,1 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/hubDay.test.ts (7 tests) 6901ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 1412ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 651ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1705ms
-
- Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  20:25:29
-   Duration  15.25s (transform 46%, tests 46%, import 9%)
-
+N 5 seed 1: not ours after 30 days. 1798 hours played. 0.2 took Northwatch (post), 7 of us against 56 and 84 who lie ready, 141 to fell, stores 1.00, ring 0.11, chance 0.92; 2.1 took Saltmouth (village), 7 of us against 88 and 0 who lie ready, 114 to fell, stores 0.42, ring 0.85, chance 0.92; 2.2 took Greenfield (village), 6 of us against 37 and 0 who lie ready, 55 to fell, stores 0.10, ring 0.97, chance 0.92; 6.1 took Longbridge (village), 5 of us against 50 and 0 who lie ready, 65 to fell, stores 0.00, ring 0.98, chance 0.92; 7.1 took Northwood Mill (works), 6 of us against 44 and 1 who lie ready, 58 to fell, stores 0.07, ring 1.00, chance 0.92; 7.9 took Riverwatch (post), 5 of us against 40 and 30 who lie ready, 82 to fell, stores 0.34, ring 0.97, chance 0.92; 10.0 took Highridge Mine (post), 4 of us against 67 and 2 who lie ready, 89 to fell, stores 0.94, ring 1.00, chance 0.85; 13.1 took Southwood Camp (works), 5 of us against 46 and 0 who lie ready, 61 to fell, stores 0.13, ring 0.77, chance 0.92; 13.1 took Stonehill Quarry (works), 5 of us against 39 and 0 who lie ready, 51 to fell, stores 0.00, ring 0.91, chance 0.92; 15.1 took Eastbrook (village), 7 of us against 106 and 0 who lie ready, 143 to fell, stores 0.84, ring 1.00, chance 0.77; 22.2 took Southford (village), 7 of us against 126 and 2 who lie ready, 166 to fell, stores 0.85, ring 1.00, chance 0.49
