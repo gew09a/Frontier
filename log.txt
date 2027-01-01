@@ -1,26 +1,24 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (14 tests) 28822ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2677ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 13619ms
-   ✓ what is cut off (4)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 591ms
-     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 5704ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 340ms
-     ✓ leaves us alone with nobody on but for a few 5194ms
- ✓ packages/server/test/frontLine.test.ts (9 tests) 1241ms
-   ✓ the line (5)
-     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 799ms
- ✓ packages/client/test/dev-front.test.ts (2 tests) 249ms
- ✓ packages/client/test/ranges.test.ts (5 tests) 551ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 546ms
+ ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1853ms
+   ✓ the first land (5)
+     ✓ keeps what stands for good off the roads, and there is something by every road 613ms
+     ✓ lets nobody out over the mountains, on whichever side 1041ms
+ ✓ packages/server/test/frontAway.test.ts (6 tests) 9ms
+ ✓ packages/client/test/front-wild.test.ts (2 tests) 3954ms
+   ✓ what lives in the country (1)
+     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 3398ms
+   ✓ the caves (1)
+     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 554ms
+ ✓ packages/client/test/front-gain.test.ts (3 tests) 5ms
 
  Test Files  4 passed (4)
-      Tests  30 passed (30)
-   Start at  07:02:12
-   Duration  39.47s (tests 79%, transform 12%, import 9%)
+      Tests  16 passed (16)
+   Start at  07:02:35
+   Duration  21.15s (import 47%, tests 28%, transform 25%)
+
+     Import  1173 modules were evaluated 2312 times · 9.67s total, 47% of tracked time
+             ~4.76s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
+             learn more: https://vitest.dev/guide/improving-performance#test-isolation
 
