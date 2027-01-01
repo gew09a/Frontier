@@ -10,12 +10,14 @@ import { warIn, type FrontWar } from '../../packages/server/src/world/frontline/
 import { createArena, type Arena } from './arena.ts';
 import { createGroup, far, live, type Group } from './frontGroup.ts';
 import { isShut, layFor, nextOfRing, ringFor, stand, touchesUs, towards } from './frontStand.ts';
+import { shutIn } from './frontStorm.ts';
 import { createWatch, type Watch } from './frontWatch.ts';
 
 /**
  * A ring round a place of theirs, played by one party or two (frontCampaign.ts, `ring:` and `siege:`): post by post from our line until it is shut in, what has been cut off first; then it is held, and
  * whoever comes is met. Between two attacks the war's clock runs fast, never while anybody is on his way or fighting.
  *   HOLD=60:1,40:0.5,40:0.1   after the ring has closed: so many minutes of play with so much left in the stores, one after the other. 75 hours of hunger are more than any run plays.
+ *   GIVEN=1                   the ring is closed already, with five men and a fence at each post
  *   BEFORE=0                  our siege camp does not stand before it yet; otherwise it does from the beginning, and whoever falls wakes up there
  *   CAMPS=0                   nobody goes for the camp that keeps sending men; otherwise they do as soon as it has few left
  */
@@ -27,7 +29,7 @@ export const foesAt = ({ a, f }: Pick<Run, 'a' | 'f'>, d: { x: number; z: number
 export const barred = ({ a, f }: Pick<Run, 'a' | 'f'>, d: OutpostDef): boolean => { const c = frontIn(a.zone)?.camps.get(d.id); return c !== undefined && isBarred(f, c); };
 /** One step towards having a post: its men first, then the fire. True: it is ours, and joined. */
 export function take(r: Run, d: OutpostDef): boolean {
-  const { f, g, a } = r, p = warOf(f).posts[d.id]!; if (p.by === 'ours') return true; const head = g.lead(); if (!head) return false; const men = [...menOf(a, d.id), ...foesAt(r, d)];
+  const { f, g, a } = r, p = warOf(f).posts[d.id]!; if (p.by === 'ours') return true; const head = g.lead(); if (!head) return false; /* Whoever of them has run after somebody and is far away is missing there: nobody looks for him. */ const men = [...menOf(a, d.id).filter((e) => far(e.move, d) < 62), ...foesAt(r, d)];
   if (far(head.p.move, d) > 75) { g.doing = `on the way to ${d.id}`; g.to(d, 60); return false; }
   if (men.length) { g.doing = `looking for the men of ${d.id}`; if (barred(r, d)) { g.doing = `before the gate of ${d.id}`; g.to(d, 34); return false; } if (g.hunt(men)) return false; }
   g.doing = p.held?.by === 'ours' ? `waiting for our men at ${d.id}` : `raising the banner at ${d.id}`; g.to(d, 6); return false;
@@ -45,10 +47,11 @@ export function playRing(part: NodeId, crew: number | ClassId[], seed: number, o
   const a = createArena(CONTINENT, seed, { start: 'continent' }), f = warIn(a.zone)!, net = outpostNet(f.plan), n = f.plan.nodes.find((q) => q.id === part)!; a.run(1000);
   // The places behind them are ours, and so is the ground round those: nobody goes on to the next one with the last one still open at the side.
   const behind = f.plan.nodes.filter((q) => q.ring > 0 && q.ring < n.ring && far(q, n) < 1800).map((q) => q.id); if (part !== 'shore.1') { const own = towards(f, n.id); net.sites.forEach((v, i) => { if (v.post?.of && behind.includes(v.post.of) && far(v, n) > 560) own.add(i); }); stand(f, own, { days: n.ring, alert: 8 * n.ring, places: behind }); }
+  if (process.env.GIVEN) shutIn(f, n.id);
   const by = linksOf(f.plan, n.id).filter((l) => f.war.nodes[l.to].phase !== 'enemy').sort((x, y) => x.length - y.length)[0]; if (process.env.BEFORE !== '0' && by && part !== 'shore.1') f.war.nodes[n.id].before = { from: by.to, given: 99, need: 99, built: 1, engines: 9, rolling: 0, making: 0, wagonAt: 1e15 };
   // A war gate behind us is for those who have stayed at home.
   const h = troubleIn(a.zone); if (h && process.env.GATES !== '1') h.q = { ...h.q, nextAt: 1e15 };
-  const post = (id: string): OutpostDef => net.sites[siteNo(net, id)]!.post!, first = ringFor(f, n.id), start = nextOfRing(f, first, homeOf(f.plan)), at = nextOurs(f, start)!, say = { t: (_: string): void => {} };
+  const post = (id: string): OutpostDef => net.sites[siteNo(net, id)]!.post!, first = ringFor(f, n.id), start = process.env.GIVEN ? siteNo(net, n.id) : nextOfRing(f, first, homeOf(f.plan)), at = nextOurs(f, start)!, say = { t: (_: string): void => {} };
   // Ten and more go round it in two parties, one each way.
   const people = typeof crew === 'number' ? crew : crew.length, sizes = people >= 10 ? [Math.ceil(people / 2), Math.floor(people / 2)] : [people];
   const parties = sizes.map((k, i): Party => { const mark = sizes.length > 1 ? `${'AB'[i]}: ` : ''; return { g: createGroup(a, typeof crew === 'number' ? k : crew, { power: o_.power, rank: o_.rank, seed: seed * 3 + i, at, say: (t) => say.t(mark + t) }), mark, size: k, aim: -1, link: -2, began: a.now, askAt: 0, looseAt: 0 }; });

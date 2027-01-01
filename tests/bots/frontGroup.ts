@@ -89,7 +89,7 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
     if (alone !== 'steps') { if ((gap(s, e) > (melee ? 2.4 : 22) || (!melee && !canSee(zone, p, e))) && !p.casting) { go(s, e.move); s.face(e.id); } else s.halt(); }
     playGreedy(a, s, e, all.filter((q) => far(q.move, e.move) < 5).length, team.length > 1 ? EVERYDAY : { ...EVERYDAY, spendMs: all.length > 1 ? 120_000 : EVERYDAY.spendMs, leaves: wouldWake(a, s, e, all), enough: true });
   };
-  let now: EnemyEntity[] = [], resting = false, since = 0, calm = a.now, calmFor: Record<string, number> = {}, prey: EnemyEntity | null = null, first: SimPlayer | undefined; const slain = new Set<number>(), ways = new Map<SimPlayer, { at: number; m: number; fell: P }>();
+  let now: EnemyEntity[] = [], resting = false, since = 0, calm = a.now, calmFor: Record<string, number> = {}, prey: EnemyEntity | null = null, first: SimPlayer | undefined; const given = new Map<number, number>(), slain = new Set<number>(), ways = new Map<SimPlayer, { at: number; m: number; fell: P }>();
   const g: Group = {
     team, spent: { fight: 0, rest: 0, walk: 0, wait: 0 }, falls: 0, wipes: 0, most: 0, kills: 0, quiet: [], back: [], doing: '', also: () => [], up, lead() { const c = heart(); if (first?.p.state === 'dead' || (first && far(first.p.move, c) > 60)) first = undefined; return first = tanks.find((s) => s === first) ?? tanks.find((s) => s.p.state !== 'dead' && far(s.p.move, c) < 60) ?? first ?? [...up()].sort((x, y) => far(x.p.move, c) - far(y.p.move, c))[0]; }, on: () => now,
     busy() {
@@ -105,9 +105,9 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
     },
     to(at, near = 5) { const head = g.lead(); if (!head) return false; if (far(head.p.move, at) <= near && together(head, near + 24)) { g.spent.wait += 50; fidget(at); return true; } g.spent.walk += 50; if (far(head.p.move, at) > near && together(head)) go(head, at); follow(head); return false; },
     hunt(men) {
-      const head = g.lead(); if (!head) return true; if (!live(prey ?? undefined) || !men.includes(prey!)) { prey = [...men].filter(live).sort((x, y) => far(x.move, head.p.move) - far(y.move, head.p.move))[0] ?? null; since = a.now; } if (!prey) return false; g.spent.walk += 50;
+      const head = g.lead(); if (!head) return true; if (!live(prey ?? undefined) || !men.includes(prey!)) { prey = [...men].filter((e) => live(e) && (given.get(e.id) ?? 0) < a.now).sort((x, y) => far(x.move, head.p.move) - far(y.move, head.p.move))[0] ?? null; since = a.now; } if (!prey) return false; g.spent.walk += 50;
       if (!together(head)) { since = a.now; follow(head); return true; } const melee = head.p.classId === 'warrior', reach = melee ? 3 : Math.max(4, 22 - Math.max(0, a.now - since - 9000) / 800); if (far(prey.move, head.p.move) > reach) { go(head, prey.move); follow(head); } else for (const s of up()) strike(s, prey, [prey]);
-      if (a.now - since > 90_000) { o.say?.(`cannot get at ${prey.def.id} at ${Math.round(prey.move.x)},${Math.round(prey.move.z)} (${prey.state}, ${Math.round(far(prey.move, head.p.move))} m off)`); since = a.now + 1e9; } return true;
+      if (a.now - since > 90_000) { o.say?.(`cannot get at ${prey.def.id} at ${Math.round(prey.move.x)},${Math.round(prey.move.z)} (${prey.state}, ${Math.round(far(prey.move, head.p.move))} m off)`); given.set(prey.id, a.now + 180_000); prey = null; } return true;
     },
     send(s, at) { if (far(s.p.move, at) > 4) go(s, at); }, wait() { g.spent.wait += 50; fidget(heart()); }, end: () => ends(), place(at) { team.forEach((s, i) => { const q = resolveCollisions(zone.collision, at.x + Math.sin(i * 2.4) * (4 + i * 0.5), at.z + Math.cos(i * 2.4) * (4 + i * 0.5), 0.6); teleportPlayer(zone, s.p, q.x, q.z, 0); }); },
   };

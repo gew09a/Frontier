@@ -21,9 +21,11 @@ export interface StormOf { readonly power: number; readonly rank: number; readon
 function joinUp(f: FrontWar, id: NodeId, give: (i: number) => void): void {
   const net = outpostNet(f.plan); for (let k = 0; k < 60; k++) { const l = layFor(f), inside = new Set([siteNo(net, id)]); for (const i of inside) for (const j of net.near[i]!) if (l.side[j] === 'theirs') inside.add(j); const loose = roundIt(f, id).filter((i) => !l.fed[i]); if (!loose.length) return; const way = spread(net, net.sites.flatMap((_, i) => (l.side[i] === 'ours' && l.fed[i] ? [i] : [])), (i) => !inside.has(i), 1e6), i = loose.sort((a, b) => way.far[a]! - way.far[b]!)[0]!; let j = way.next[i]!; if (j < 0) return; for (; j >= 0; j = way.next[j]!) if (net.sites[j]!.post && l.side[j] !== 'ours') give(j); }
 }
+/** The smallest ring round it is ours, with men and works, and hangs together with our line. */
+export function shutIn(f: FrontWar, id: NodeId): void { const net = outpostNet(f.plan), give = (i: number): void => act(f, { t: 'front', d: { t: 'give', id: net.sites[i]!.post!.id, by: 'ours', men: 5, built: 2 } }) as never; for (const i of ringFor(f, id)) give(i); joinUp(f, id, give); }
 /** As a ring leaves it that has held until the stores were empty: the smallest one is ours, and of its men so many are there as are still fed. */
 function starve(f: FrontWar, id: NodeId): void {
-  const net = outpostNet(f.plan), give = (i: number): void => act(f, { t: 'front', d: { t: 'give', id: net.sites[i]!.post!.id, by: 'ours', men: 5, built: 2 } }) as never; for (const i of ringFor(f, id)) give(i); joinUp(f, id, give); const o = f.war.front!, n = f.war.nodes[id]; o.food = { ...(o.food ?? {}), [id]: 0 }; const share = fedShare(o, id), thin = (c: { men: number }): void => { c.men = Math.round(c.men * share); };
+  shutIn(f, id); const o = f.war.front!, n = f.war.nodes[id]; o.food = { ...(o.food ?? {}), [id]: 0 }; const share = fedShare(o, id), thin = (c: { men: number }): void => { c.men = Math.round(c.men * share); };
   f.war.budget[id] = wholeAt(f.plan, id) * share; n.camps.forEach(thin); n.quarters.forEach(thin); n.siege?.stages.forEach(thin);
 }
 interface Minute { kills: number; falls: number; most: number; on: number; n: number; up: number; idle: number; camps: string; counted: number; standing: number; help: number; /** Of theirs who stood there all at once, within 25 m of one of us. */ sudden: number; /** Still lying ready round the town. */ ready: number }
