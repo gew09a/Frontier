@@ -1,40 +1,40 @@
-camp:2 by ranger, power 108, seed 1: NOT TAKEN, road, 9 men; empty after -, banner -, joined -; 0 against it; 5.3 min (fight 0.7, breath 0.0, walk 4.2, wait 0.3 of 5.2), 4 falls, 4 times nobody left, 4 fell, at most 9 on them, 4 stood by (11 s)
-   0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
-   0.6 ranger falls (0 on them) at -497,-1132, h_quarrel of front:slinger
+camp:3 by ranger, power 118, seed 1: NOT TAKEN, road, 13 men; empty after -, banner -, joined -; 0 against it; 5.3 min (fight 0.7, breath 0.0, walk 4.2, wait 0.3 of 5.2), 4 falls, 4 times nobody left, 5 fell, at most 13 on them, 9 stood by (14 s)
+   0.1 o872 (road), stage 3, 13 men, 145 m from o13 of ours
+   0.6 ranger falls (0 on them) at -498,-1138, a blow of front:spear
    0.6 nobody is left standing
-   2.2 ranger falls (0 on them) at -502,-1126, a blow of front:spear
+   2.2 ranger falls (0 on them) at -497,-1130, a blow of front:axe
    2.2 nobody is left standing
-   3.7 ranger falls (0 on them) at -500,-1128, a blow of front:hound
+   3.7 ranger falls (0 on them) at -497,-1123, a blow of front:hound
    3.7 nobody is left standing
-   5.2 ranger falls (0 on them) at -498,-1127, a blow of front:hound
-   5.2 nobody is left standing
-camp:2 by ranger, power 108, seed 2: NOT TAKEN, crossing, 9 men; empty after -, banner -, joined -; 0 against it; 5.8 min (fight 0.8, breath 0.0, walk 4.5, wait 0.3 of 5.7), 4 falls, 4 times nobody left, 3 fell, at most 6 on them, 3 stood by (9 s)
-   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
-   0.6 ranger falls (0 on them) at 119,-444, h_quarrel of front:slinger
+   5.3 ranger falls (0 on them) at -496,-1127, a blow of front:hound
+   5.3 nobody is left standing
+camp:3 by ranger, power 118, seed 2: NOT TAKEN, crossing, 13 men; empty after -, banner -, joined -; 0 against it; 6.1 min (fight 1.2, breath 0.0, walk 4.5, wait 0.3 of 6.0), 4 falls, 4 times nobody left, 8 fell, at most 10 on them, 6 stood by (11 s)
+   0.1 o6 (crossing), stage 3, 13 men, 120 m from o9 of ours
+   0.6 ranger falls (0 on them) at 114,-444, a blow of front:hound
    0.6 nobody is left standing
-   2.3 ranger falls (0 on them) at 119,-443, h_quarrel of front:slinger
+   2.3 ranger falls (0 on them) at 113,-444, a blow of front:hound
    2.3 nobody is left standing
-   4.0 ranger falls (0 on them) at 119,-444, e_sweeping_blade of front:caller
-   4.0 nobody is left standing
-   5.8 ranger falls (0 on them) at 114,-443, a blow of front:caller
-   5.8 nobody is left standing
-camp:2 by ranger, power 108, seed 3: NOT TAKEN, road, 9 men; empty after -, banner -, joined -; 0 against it; 5.2 min (fight 0.7, breath 0.0, walk 4.1, wait 0.3 of 5.1), 4 falls, 4 times nobody left, 3 fell, at most 9 on them, 5 stood by (10 s)
-   0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
-   0.6 ranger falls (0 on them) at -486,-1132, h_quarrel of front:slinger
-   0.6 nobody is left standing
-   2.2 ranger falls (0 on them) at -493,-1123, a blow of front:hound
-   2.2 nobody is left standing
-   3.7 ranger falls (0 on them) at -492,-1125, a blow of front:spear
-   3.7 nobody is left standing
-   5.2 ranger falls (0 on them) at -500,-1120, h_quarrel of front:slinger
-   5.2 nobody is left standing
-camp:2 by ranger, power 108, seed 4: NOT TAKEN, crossing, 9 men; empty after -, banner -, joined -; 0 against it; 6.2 min (fight 1.3, breath 0.0, walk 4.5, wait 0.3 of 6.1), 4 falls, 4 times nobody left, 5 fell, at most 6 on them, 3 stood by (8 s)
-   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
-   0.6 ranger falls (0 on them) at 118,-442, a blow of front:hound
-   0.6 nobody is left standing
-   2.3 ranger falls (0 on them) at 119,-434, h_quarrel of front:slinger
-   2.3 nobody is left standing
-   4.1 ranger falls (0 on them) at 124,-420, h_quarrel of front:slinger
+   4.1 ranger falls (0 on them) at 114,-453, a blow of front:hound
    4.1 nobody is left standing
-   6.2 ranger falls (0 on them) at 132,-415, a blow of front:caller
-   6.2 nobody is left standing
+   6.1 ranger falls (0 on them) at 120,-446, h_quarrel of front:slings
+   6.1 nobody is left standing
+camp:3 by ranger, power 118, seed 3: NOT TAKEN, road, 13 men; empty after -, banner -, joined -; 0 against it; 5.2 min (fight 0.7, breath 0.0, walk 4.1, wait 0.3 of 5.2), 4 falls, 4 times nobody left, 5 fell, at most 13 on them, 9 stood by (13 s)
+   0.1 o872 (road), stage 3, 13 men, 145 m from o13 of ours
+   0.6 ranger falls (0 on them) at -497,-1124, e_lunge of front:elf_spear
+   0.6 nobody is left standing
+   2.1 ranger falls (0 on them) at -499,-1134, a blow of front:spear
+   2.1 nobody is left standing
+   3.7 ranger falls (0 on them) at -496,-1126, a blow of front:spear
+   3.7 nobody is left standing
+   5.2 ranger falls (0 on them) at -495,-1125, a blow of front:imp
+   5.2 nobody is left standing
+camp:3 by ranger, power 118, seed 4: NOT TAKEN, crossing, 13 men; empty after -, banner -, joined -; 0 against it; 6.1 min (fight 1.2, breath 0.0, walk 4.5, wait 0.3 of 6.0), 4 falls, 4 times nobody left, 8 fell, at most 10 on them, 6 stood by (13 s)
+   0.1 o6 (crossing), stage 3, 13 men, 120 m from o9 of ours
+   0.6 ranger falls (0 on them) at 120,-441, a blow of front:hound
+   0.6 nobody is left standing
+   2.3 ranger falls (0 on them) at 115,-441, a blow of front:imp
+   2.3 nobody is left standing
+   4.1 ranger falls (0 on them) at 110,-426, a blow of front:spear
+   4.1 nobody is left standing
+   6.1 ranger falls (0 on them) at 113,-430, h_quarrel of front:slings
+   6.1 nobody is left standing
