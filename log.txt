@@ -1,16 +1,31 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontRunner.test.ts (5 tests) 33350ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 17329ms
    ✓ somebody runs for help (2)
-     ✓ whoever goes after him at once has him, and no alarm is raised 10624ms
-     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 4320ms
+     ✓ whoever goes after him at once has him, and no alarm is raised 6292ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 3784ms
    ✓ the answer (2)
-     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 17769ms
-     ✓ off with the switch, and everybody is where he was 374ms
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 6748ms
 
  Test Files  1 passed (1)
       Tests  5 passed (5)
-   Start at  09:47:22
-   Duration  41.58s (tests 80%, transform 16%, import 3%)
+   Start at  09:47:24
+   Duration  23.95s (tests 73%, transform 22%, import 5%)
+
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 17254ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 6195ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 3813ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 6744ms
+     ✓ off with the switch, and everybody is where he was 301ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  09:47:48
+   Duration  19.40s (tests 89%, import 6%, transform 5%)
 
