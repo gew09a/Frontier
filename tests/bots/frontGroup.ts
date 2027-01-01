@@ -23,11 +23,13 @@ import { CARELESS, GOOD, INTERRUPT, answers, dodge, gap, mine, open, ready, type
 export interface P { x: number; z: number }
 export const far = (a: P, b: P): number => Math.hypot(a.x - b.x, a.z - b.z);
 export const live = (e: EnemyEntity | undefined): e is EnemyEntity => e !== undefined && e.state !== 'dead' && e.hp > 0;
-const PEOPLE_ARE: readonly Skill[] = [GOOD, NEWCOMER, CARELESS], QUIET_MS = 120_000;
+/** GOODS=1: all of them know what they do. */
+const PEOPLE_ARE: readonly Skill[] = process.env.GOODS ? [GOOD] : [GOOD, NEWCOMER, CARELESS], QUIET_MS = 120_000;
 export type Spent = Record<'fight' | 'rest' | 'walk' | 'wait', number>;
 export interface Group {
   readonly team: readonly SimPlayer[]; readonly spent: Spent; falls: number; wipes: number; /** At most so many on them at once. */ most: number; kills: number;
   /** Without a fight for two minutes and longer: what they were at meanwhile. */ readonly quiet: { what: string; min: number }[];
+  /** Whoever has woken up somewhere: metres to the others then, minutes until he was with them again, and whether he fell on the way. */ readonly back: { m: number; min: number; fell: boolean }[];
   /** What they are at now, for the record. */ doing: string; /** Whom they go for besides whoever is on them: those who are at a post of ours. */ also: () => readonly EnemyEntity[];
   up(): SimPlayer[]; lead(): SimPlayer | undefined; on(): readonly EnemyEntity[];
   /** One step of what goes by itself: falling, fighting, resting. True: they are busy with that. */ busy(): boolean;
@@ -52,7 +54,7 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
   const isTank = (i: number): boolean => !few && i % 5 === 0 && classes[i] === 'warrior', isHealer = (i: number): boolean => !few && i % 5 === 1 && classes[i] === 'mage';
   const team = classes.map((c, i) => { const s = a.join(c); dress(s, o, o.seed * 20 + i, isTank(i) ? 'bulwark' : isHealer(i) ? 'hearthkeeper' : undefined); put(s, i); return s; }), no = new Map(team.map((s, i) => [s, i]));
   for (let i = 1; i < team.length; i++) if (i % 5) { const head = team[i - (i % 5)]!.p; partyCommand(a.world, head, { k: 'invite', id: team[i]!.p.id }); partyCommand(a.world, team[i]!.p, { k: 'accept' }); }
-  const skills = team.map((_, i) => PEOPLE_ARE[(i + o.seed) % 3]!), tanks = team.filter((_, i) => isTank(i)), healers = team.filter((_, i) => isHealer(i)), up = (): SimPlayer[] => team.filter((s) => s.p.state !== 'dead');
+  const skills = team.map((_, i) => PEOPLE_ARE[(i + o.seed) % PEOPLE_ARE.length]!), tanks = team.filter((_, i) => isTank(i)), healers = team.filter((_, i) => isHealer(i)), up = (): SimPlayer[] => team.filter((s) => s.p.state !== 'dead');
 
   // ── Feet ────────────────────────────────────────────────────────────────────
   interface Feet { way: P[]; at: number; stuck: P & { at: number }; aside: number; turn: number; lost: number; downAt: number }
@@ -87,13 +89,14 @@ export function createGroup(a: Arena, who: number | readonly ClassId[], o: { pow
     if (alone !== 'steps') { if ((gap(s, e) > (melee ? 2.4 : 22) || (!melee && !canSee(zone, p, e))) && !p.casting) { go(s, e.move); s.face(e.id); } else s.halt(); }
     playGreedy(a, s, e, all.filter((q) => far(q.move, e.move) < 5).length, team.length > 1 ? EVERYDAY : { ...EVERYDAY, spendMs: all.length > 1 ? 120_000 : EVERYDAY.spendMs, leaves: wouldWake(a, s, e, all), enough: true });
   };
-  let now: EnemyEntity[] = [], resting = false, since = 0, calm = a.now, calmFor: Record<string, number> = {}, prey: EnemyEntity | null = null, first: SimPlayer | undefined; const slain = new Set<number>();
+  let now: EnemyEntity[] = [], resting = false, since = 0, calm = a.now, calmFor: Record<string, number> = {}, prey: EnemyEntity | null = null, first: SimPlayer | undefined; const slain = new Set<number>(), ways = new Map<SimPlayer, { at: number; m: number; fell: P }>();
   const g: Group = {
-    team, spent: { fight: 0, rest: 0, walk: 0, wait: 0 }, falls: 0, wipes: 0, most: 0, kills: 0, quiet: [], doing: '', also: () => [], up, lead() { const c = heart(); if (first?.p.state === 'dead' || (first && far(first.p.move, c) > 60)) first = undefined; return first = tanks.find((s) => s === first) ?? tanks.find((s) => s.p.state !== 'dead' && far(s.p.move, c) < 60) ?? first ?? [...up()].sort((x, y) => far(x.p.move, c) - far(y.p.move, c))[0]; }, on: () => now,
+    team, spent: { fight: 0, rest: 0, walk: 0, wait: 0 }, falls: 0, wipes: 0, most: 0, kills: 0, quiet: [], back: [], doing: '', also: () => [], up, lead() { const c = heart(); if (first?.p.state === 'dead' || (first && far(first.p.move, c) > 60)) first = undefined; return first = tanks.find((s) => s === first) ?? tanks.find((s) => s.p.state !== 'dead' && far(s.p.move, c) < 60) ?? first ?? [...up()].sort((x, y) => far(x.p.move, c) - far(y.p.move, c))[0]; }, on: () => now,
     busy() {
       for (const e of zone.enemies.values()) if (e.state === 'dead' && !slain.has(e.id)) { slain.add(e.id); if (team.some((s) => e.credit.has(s.p.id))) g.kills++; }
       const own = [...zone.enemies.values()].filter((e) => live(e) && !e.friend && e.state !== 'evade' && team.some((s) => s.p.state !== 'dead' && e.threat.entries.has(s.p.id) && far(e.move, s.p.move) < 70)); now = [...new Set([...own, ...g.also().filter(live)])]; g.most = Math.max(g.most, own.length);
-      for (const s of team) if (s.p.state === 'dead') { const q = feet.get(s)!; if (!q.downAt) { q.downAt = a.now; g.falls++; o.say?.(`${s.p.classId} falls (${now.length} on them) at ${Math.round(s.p.move.x)},${Math.round(s.p.move.z)}, ${blowOf(a, s)}`); if (!up().length) { g.wipes++; o.say?.('nobody is left standing'); } } else if (a.now - q.downAt > (up().length ? 20_000 : 6000)) { q.downAt = 0; q.way = []; s.do({ t: 'respawn' }); s.halt(); } }
+      for (const s of team) if (s.p.state === 'dead') { const q = feet.get(s)!; if (!q.downAt) { q.downAt = a.now; const r = ways.get(s); if (r) { ways.delete(s); if (r.m > 0) g.back.push({ m: r.m, min: (a.now - r.at) / 60_000, fell: true }); } g.falls++; o.say?.(`${s.p.classId} falls (${now.length} on them) at ${Math.round(s.p.move.x)},${Math.round(s.p.move.z)}, ${blowOf(a, s)}`); if (!up().length) { g.wipes++; o.say?.('nobody is left standing'); } } else if (a.now - q.downAt > (up().length ? 20_000 : 6000)) { q.downAt = 0; q.way = []; s.do({ t: 'respawn' }); s.halt(); ways.set(s, { at: a.now, m: -1, fell: { x: s.p.move.x, z: s.p.move.z } }); } }
+      for (const [s, r] of ways) { if (s.p.state === 'dead') continue; const m = far(s.p.move, r.fell); if (r.m < 0) r.m = m; if (m < 50 || (up().length > team.length / 2 && far(s.p.move, heart()) < 40)) { ways.delete(s); g.back.push({ m: r.m, min: (a.now - r.at) / 60_000, fell: false }); } }
       const who = up(); if (!who.length) { g.spent.wait += 50; return true; } for (const s of who) s.halt();
       if (now.length) { ends(); g.spent.fight += 50; resting = true; prey = null; fightAll(who); return true; }
       calmFor[g.doing] = (calmFor[g.doing] ?? 0) + 50;
