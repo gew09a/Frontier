@@ -1,15 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (14 tests) 87475ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 80587ms
-     ✓ remembers who was killed, also while nobody is there 1203ms
-   ✓ getting about (6)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4440ms
+ ✓ packages/client/test/feel.test.ts (4 tests) 26054ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 25395ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 25692ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25869ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26051ms
 
  Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  20:34:51
-   Duration  96.06s (tests 91%, transform 7%, import 1%)
+      Tests  4 passed (4)
+   Start at  20:37:11
+   Duration  31.07s (tests 84%, transform 13%, import 3%)
 
