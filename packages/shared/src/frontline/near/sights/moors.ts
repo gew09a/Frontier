@@ -14,6 +14,9 @@ const of = (id: string): Seat => SITTERS.find((s) => s.id === id)!;
 /** The houses before the chest of the first giant: metres to his left and before him, and how they are turned towards him. Look 3: burnt out. */
 const HOUSES: readonly (readonly [left: number, ahead: number, turned: number, look: number])[] = [[-14, 30, 2, 0], [13, 31, -4, 1], [-3, 46, 3, 2], [25, 52, 76, 0], [-26, 50, 104, 1], [-15, 66, -14, 3], [66, 14, 78, 2], [72, 44, 97, 0], [-72, 36, 100, 1], [-66, 6, 84, 2], [44, 84, 24, 1], [-50, 84, -20, 0]];
 export interface MoorHouse extends Put { readonly look: number }
+/** Where people and carts have trodden the heather away round the houses, and out to the road: metres to his left and before him, how wide. */
+const TRODDEN: readonly (readonly [left: number, ahead: number, r: number])[] = [[-2, 38, 15], [14, 44, 11], [-18, 41, 10], [8, 58, 13], [-6, 72, 13], [3, 88, 10], [-5, 100, 8], [-9, 112, 9], [-13, 125, 11], [-20, 139, 9], [56, 28, 8], [60, 46, 7], [-58, 24, 8], [-60, 40, 7], [38, 72, 8], [-36, 74, 8]];
+export const moorYards = (): { x: number; z: number; r: number }[] => TRODDEN.map(([l, a, r]) => ({ ...before(of('watcher'), l, a), r }));
 /** Half as long and half as deep as such a house is, metres. */
 export const MOOR_HOUSE = { hx: 8.3, hz: 3.5 } as const;
 export const moorHouses = (): MoorHouse[] => { const g = of('watcher'); return HOUSES.map(([l, a, t, look], i) => ({ ...before(g, l, a), yaw: g.yaw + (t * Math.PI) / 180, s: 1.36 + 0.07 * ((i * 7) % 4 - 1.5), seed: i * 97 + 5, look })); };
