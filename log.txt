@@ -1,46 +1,72 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontHalls.test.ts (19 tests) 21516ms
-   ✓ what they are inside (6)
-     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 313ms
-     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 6855ms
-   ✓ a shrine (1)
-     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1527ms
-   ✓ one of them in the land (6)
-     ✓ a door one goes through, a fight, and out again before it 402ms
-     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 880ms
-     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 838ms
-     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1839ms
- ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 26698ms
-   ✓ the front, where somebody stands before it (12)
-     ✓ has taken the place of the line and of the checkpoints 7248ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3482ms
-     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 833ms
-     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 1591ms
-     ✓ comes back to them if nobody stays 1755ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 907ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 371ms
-     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2983ms
-     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 4560ms
-     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 502ms
-     ✓ is told in small pieces while nothing happens 880ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46515ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 600ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9643ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 956ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35158ms
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 1214ms
- ✓ packages/server/test/frontBell.test.ts (2 tests) 11040ms
-   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 8857ms
-   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 860ms
- ✓ packages/client/test/front-wagon.test.ts (2 tests) 344ms
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 1109ms
+   ✓ beasts (3)
+     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 327ms
+ ✓ packages/server/test/frontOutposts.test.ts (35 tests) 98011ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 3059ms
+     ✓ is the same every time, and another one on another land 3123ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1750ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1079ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 564ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1076ms
+   ✓ the front (15)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 5049ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 2815ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1263ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1556ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 538ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 768ms
+     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 826ms
+     ✓ never comes back to the portal 6452ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 18361ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 4461ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 5614ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 38279ms
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 8995 m round
+slow_thunder: 5724 m round
+nine_oaks: 4206 m round
+longest: 3414 m round
+offering: 4535 m round
+
+ ✓ packages/server/test/frontWild.test.ts (16 tests) 25858ms
+   ✓ the country (7)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 8656ms
+     ✓ has others about by night, and nobody close by is seen to change 1690ms
+     ✓ sits at the edge of the firelight after dark, and looks in 973ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 728ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 401ms
+     ✓ tells whoever wants hides where the next herd is, and that herd is there 310ms
+   ✓ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 392ms
+     ✓ none of them stands anywhere for good 4947ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 746ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 744ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 639ms
+     ✓ by night draws something large, and says so 758ms
+   ✓ the caves (1)
+     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 3893ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 24177ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 7409ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 3206ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 13056ms
+     ✓ off with the switch, and everybody is where he was 319ms
+ ✓ packages/server/test/frontAway.test.ts (6 tests) 7ms
+ ✓ packages/client/test/front-theatre.test.ts (4 tests) 324ms
 
  Test Files  6 passed (6)
-      Tests  43 passed (43)
-   Start at  16:15:07
-   Duration  114.66s (tests 94%, transform 3%, import 3%)
+      Tests  98 passed (98)
+   Start at  16:14:19
+   Duration  159.28s (tests 94%, transform 3%, import 3%)
 
