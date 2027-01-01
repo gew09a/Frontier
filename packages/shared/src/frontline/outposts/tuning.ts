@@ -100,8 +100,8 @@ export const MESH = {
   push: { every: 9 * MIN, per: 20, men: [2, 4], keeps: 1 },
   /** Of all they could take back: so much more does it count if it is what a town or a camp hangs on; and for what has fallen within so long. */
   retake: { gate: 9, fresh: 5, within: 40 * MIN },
-  /** A town strikes out by itself as soon as so much of the ground round it is ours: at first once in the first of these, with all of it ours in the second; so many men at first and at last. Shut in it goes on with what it has, a tenth of its men at most. */
-  sally: { from: 0.35, every: [45 * MIN, 12 * MIN], men: [6, 14], tenth: 0.1 },
+  /** A town strikes out by itself as soon as so much of the ground round it is ours: at first once in the first of these, with all of it ours in the second; so many men at first and at last. Shut in it goes on, once in `shut`, with those its stores do not feed any more: whoever keeps its streets stays there. */
+  sally: { from: 0.35, every: [45 * MIN, 12 * MIN], men: [6, 14], shut: 40 * MIN },
   /** Of a town that is shut in: the next one sends a column to break the ring, first after so long, then again in so long; so many men, more with more of us on, one for each `per`. */
   relief: { after: 35 * MIN, again: 100 * MIN, men: 8, per: 6, most: 18 },
   cut: {
@@ -110,8 +110,11 @@ export const MESH = {
     /** Then they give up: one in so long goes, first the enslaved, who are so many of ten; whoever is left goes at the nearest of ours, so many at once at most. */ leaves: 40 * S, slaves: 4, last: 8,
   },
   siege: {
-    /** What a town that is shut in has in store lasts so many hours, by kind of place, times the weight of the zone; with nobody of us on it goes down only so fast. The way open again, it is full after `fills` hours. */
-    hours: { post: 6, works: 20, village: 20, warcamp: 36, town: 60 }, night: 0.35, fills: 10,
+    /**
+     * What a town that is shut in has in store lasts so many hours, by kind of place, times the weight of the zone. It takes people to keep their carriers from slipping through at night: with so many of us about (`about`, as
+     * they have been lately) it goes down so many times as fast, and with nobody at all hardly any more. The way open again, it is full after `fills` hours.
+     */
+    hours: { post: 8, works: 84, village: 84, warcamp: 130, town: 170 }, about: [0, 2, 10, 30, 60], goes: [0.15, 0.28, 0.8, 1.5, 2], fills: 24,
     /** What one sees of it in three steps: with more than the first of its stores left, with more than the second, with less. So many times as slowly do men come back into its streets; at the last nobody does any more. */ steps: [0.66, 0.33], slow: [2, 4, Infinity],
   },
   /** Patrols go out from the camps, along their small nodes and back: one for so many nodes at the front, so many men, never more than so many; the next one no sooner than after so long. */

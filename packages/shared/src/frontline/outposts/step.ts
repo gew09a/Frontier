@@ -60,7 +60,7 @@ export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: num
   for (let k = 0; k < 4 && now >= o.lookAt; k++) {
     o.lookAt = Math.max(o.lookAt, now - MEN.look) + MEN.look / 4; const what = (o.phase = ((o.phase ?? 3) + 1) % 4), was = o.ids, fresh: Round = { ...s, l: layOf(net, o, p, home), urgent: brokenIn(net, o) }; o.turn = what === 0 ? 'ours' : 'theirs';
     if (what === 0) { haul(fresh, 'ours'); look(fresh, 'ours'); } else if (what === 1) { seePushes(fresh, a.near, now - (o.sawAt ?? now)); o.sawAt = now; sendTheirs({ ...fresh, l: layOf(net, o, p, home) }, a.online); } else if (what === 2) { haul(fresh, 'theirs'); patrolTheirs(fresh); }
-    else { const ms = Math.min(5 * 60_000, now - (o.shutAt ?? now)); o.shutAt = now; tendShut(fresh, ms, a.online, (node, shut) => a.news.push({ t: 'shutIn', node, shut })); tendEmpire(fresh, ms, a.online); pushTheirs(fresh, a); }
+    else { const ms = Math.min(5 * 60_000, now - (o.shutAt ?? now)); o.shutAt = now; tendShut(fresh, ms, (node, shut) => a.news.push({ t: 'shutIn', node, shut })); tendEmpire(fresh, ms, a.online); pushTheirs(fresh, a); }
     for (const b of o.bands) if (b.id >= was) a.news.push(outOf(s.plan, b));
   }
 }

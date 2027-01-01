@@ -64,9 +64,9 @@ function towns(s: Round, a: OutpostsAround): void {
   const { net, o, l, now, plan, p } = s, q = MESH.sally, r = MESH.relief, shares = sharesOf(s), { shut, town } = backingOf(net, o, l), all = (o.towns ??= {}), night = a.online > 0 ? 1 : PACE.night.asleep;
   for (const d of plan.nodes) {
     const share = shares.get(d.id) ?? 0, lone = shut.has(d.id); if (d.ring === 0 || p.side(d.id) !== 'theirs' || (share < q.from && !lone)) { if (all[d.id]?.cut === undefined) delete all[d.id]; continue; }
-    const k = lone ? 1 : (share - q.from) / (1 - q.from), every = q.every[0] + (q.every[1] - q.every[0]) * k, t = (all[d.id] ??= { sallyAt: now + every * between(a.dice, 0.5, 1) }), from = siteNo(net, d.id);
+    const k = lone ? 1 : (share - q.from) / (1 - q.from), every = lone ? q.shut : q.every[0] + (q.every[1] - q.every[0]) * k, t = (all[d.id] ??= { sallyAt: now + every * between(a.dice, 0.5, 1) }), from = siteNo(net, d.id);
     if (now >= t.sallyAt) {
-      t.sallyAt = now + every * between(a.dice, 0.8, 1.2) * night; const out = wayOut(s, from), aim = out?.ours[0] ?? nearestOurs(s, d.id), can = lone ? Math.floor(p.men(d.id) * q.tenth) : canGive(s, from, true), men = Math.min(can, Math.round((q.men[0] + (q.men[1] - q.men[0]) * k) * Math.sqrt(answerAt(net, s.ans, from).come)));
+      t.sallyAt = now + every * between(a.dice, 0.8, 1.2) * night; const out = wayOut(s, from), aim = out?.ours[0] ?? nearestOurs(s, d.id), can = canGive(s, from, true), men = Math.min(can, Math.round((q.men[0] + (q.men[1] - q.men[0]) * k) * Math.sqrt(answerAt(net, s.ans, from).come)));
       const chain = aim >= 0 && men >= 4 && open(s, a, aim) ? outTo(s, from, aim) : null; if (chain) { go(s, 'sally', chain, men); continue; }
     }
     if (!lone || a.online <= 0) continue; t.reliefAt ??= now + r.after; if (now < t.reliefAt) continue; const out = wayOut(s, from), aim = out?.ours.at(-1) ?? -1, by = out ? town.from[out.to]! : -1; if (!out || by < 0 || !open(s, a, aim)) continue;

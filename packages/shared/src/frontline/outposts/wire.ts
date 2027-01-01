@@ -4,6 +4,7 @@ import { placeOf } from '../places/types.ts';
 import { nodeOf, roomOf } from '../theatre.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
 import { sizeOfZone } from './pace.ts';
+import { emptiesAt } from './mesh/cut.ts';
 import { MESH } from './tuning.ts';
 import { layNow, type Front } from './ask.ts';
 import { etaMs, linkBetween, paceOf } from './men.ts';
@@ -56,7 +57,9 @@ export type WireOurs = readonly (readonly [WallId, WallLevel])[];
 export const wireOurs = (o: OutpostsWar): WireOurs => Object.entries(o.line ?? {}).map(([id, w]) => [id, levelOf(w)] as const).filter(([, l]) => l !== 0);
 /** `left`: in twentieths, what is in its stores; `ms`: so long until they are empty, if the ring holds. */
 export interface WireShut { readonly id: NodeId; readonly left: number; readonly ms: number }
-export function wireShut(f: Front): WireShut[] { return Object.entries(f.o.towns ?? {}).flatMap(([id, t]) => { if (t.cut === undefined) return []; const left = f.o.food?.[id as NodeId] ?? 1; return [{ id: id as NodeId, left: Math.ceil(left * 20) / 20, ms: Math.round((left * MESH.siege.hours[placeOf(nodeOf(f.plan, id as NodeId))] * sizeOfZone(landOf(id as NodeId)) * 3_600_000) / 60_000) * 60_000 }]; }); }
+/** Of supplies that last for days nobody needs the minutes. */
+const SAYS = 10 * 60_000;
+export function wireShut(f: Front): WireShut[] { return Object.entries(f.o.towns ?? {}).flatMap(([id, t]) => { if (t.cut === undefined) return []; const left = f.o.food?.[id as NodeId] ?? 1; return [{ id: id as NodeId, left: Math.ceil(left * 20) / 20, ms: Math.round((left * MESH.siege.hours[placeOf(nodeOf(f.plan, id as NodeId))] * sizeOfZone(landOf(id as NodeId)) * 3_600_000) / /* As fast as it goes with as many of us as are about. */ emptiesAt(f.o) / SAYS) * SAYS }]; }); }
 
 /** Since when and until when, on the server's clock of the war, is nobody's business: `ms` is how long it still takes until they set out. */
 export interface WireGather { readonly at: SiteId; readonly aim: OutpostId; readonly men: number; readonly ms: number }
