@@ -39,7 +39,9 @@ export function nextOfRing(f: FrontWar, all: readonly number[], from: { x: numbe
   const ring = all.filter((i) => !not.includes(i));
   const net = outpostNet(f.plan), l = layFor(f), { posts } = f.war.front!, own: number[] = []; net.sites.forEach((s, i) => { if (l.side[i] === 'ours' && l.fed[i]) own.push(i); });
   const touches = ring.filter((i) => net.near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j])), near = (i: number): number => Math.hypot(net.sites[i]!.x - from.x, net.sites[i]!.z - from.z); if (touches.length) return touches.sort((a, b) => near(a) - near(b))[0]!;
-  const q = spread(net, own, (i) => net.sites[i]!.post !== null, 1e6, (i) => (l.side[i] === 'ours' ? 0.1 : 1 + (posts[net.sites[i]!.post!.id]?.men ?? 0) * 0.15)), to = [...ring].sort((a, b) => q.far[a]! - q.far[b]!)[0]; if (to === undefined) return -1; let at = to; while (q.next[at]! >= 0 && l.side[q.next[at]!] !== 'ours') at = q.next[at]!; return not.includes(at) ? -1 : at;
+  const q = spread(net, own, (i) => net.sites[i]!.post !== null, 1e6, (i) => (l.side[i] === 'ours' ? 0.1 : 1 + (posts[net.sites[i]!.post!.id]?.men ?? 0) * 0.15)), to = [...ring].sort((a, b) => q.far[a]! - q.far[b]!)[0]; if (to === undefined) return -1;
+  // The first on the way out from our ground that is neither ours nor held by us: what hangs on nothing is ours already, and standing there joins nothing.
+  const taken = (i: number): boolean => { const w = posts[net.sites[i]!.post!.id]; return l.side[i] === 'ours' || w?.held?.by === 'ours'; }; let at = -1; for (let i = to; i >= 0 && !own.includes(i); i = q.next[i]!) if (net.sites[i]!.post && !taken(i)) at = i; return at < 0 || not.includes(at) ? -1 : at;
 }
 export const isShut = (f: FrontWar, id: NodeId): boolean => backingOf(outpostNet(f.plan), f.war.front!, layFor(f)).shut.has(id);
 /** What of ours lies right round the ground a place still has: if one of these goes, the ring may be open. */
