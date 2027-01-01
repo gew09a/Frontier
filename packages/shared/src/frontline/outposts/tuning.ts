@@ -112,7 +112,7 @@ export const MESH = {
    * So many are on their way at any time for each of us who is there, in parties of so many (one for so many of us), and they fill the streets again, a squad in `fills`. Nobody is kept from storming such a town; but whoever does not hold
    * the ring, or at least the ways in, fights all of them. So long after the last of them has fallen in there nobody is sent any more.
    */
-  help: { each: 3, party: [4, 14], per: 2, hits: 4 * MIN, fills: 40 * S, far: 2600, /** Of a post that five can take from the road so much. */ post: 0.35 },
+  help: { each: 3, party: [4, 14], per: 2, hits: 4 * MIN, fills: 40 * S, far: 2600, /** Of the first post, which five can take from the road, so much. */ first: 0.35 },
   cut: {
     /** Cut off, they go on for so long: a small node; a camp, by its stage. */ node: 10 * MIN, camp: [60 * MIN, 60 * MIN, 75 * MIN, 95 * MIN, 120 * MIN],
     /** When so much of that has gone by they try to break out, with half of those who are left, if they are so many. */ tries: [0.3, 0.65], least: 4,
