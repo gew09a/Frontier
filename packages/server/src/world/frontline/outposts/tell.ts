@@ -18,8 +18,8 @@ export function tellFront(f: FrontWar, o: Front): void {
   for (const id of o.told.keys()) if (!o.wires.has(id)) { o.told.delete(id); list.push(emptyWire(id)); }
   const road = f.zone.now >= o.bandsAt || warOf(f).bands.some((b) => !o.toldBands.has(bandKey(b))) ? roadOf(f, o) : null; if (road) o.bandsAt = f.zone.now + ROAD_MS;
   const shut = shutOf(f), text = JSON.stringify(shut.map((q) => [q.id, q.left])), other = text !== o.toldShut; o.toldShut = text;
-  const meet = JSON.stringify((warOf(f).pushes ?? []).map((p) => [p.party?.at, p.party?.aim, p.party?.men, p.party?.until])), met = meet !== o.toldGathers; o.toldGathers = meet;
-  if (list.length || road || other || met) f.tell({ t: 'outposts', full: false, list, ...(road ? { bands: road } : {}), ...(other ? { shut } : {}), ...(met ? { gathers: wireGathers(warOf(f), f.war.now) } : {}) } satisfies OutpostServerMsg);
+  const meets = wireGathers(warOf(f), f.war.now), meet = JSON.stringify(meets.map((q) => [q.at, q.aim, q.men, warOf(f).pushes?.find((p) => p.party?.at === q.at)?.party?.until])), met = meet !== o.toldGathers; o.toldGathers = meet;
+  if (list.length || road || other || met) f.tell({ t: 'outposts', full: false, list, ...(road ? { bands: road } : {}), ...(other ? { shut } : {}), ...(met ? { gathers: meets } : {}) } satisfies OutpostServerMsg);
 }
 const shutOf = (f: FrontWar): NonNullable<OutpostServerMsg['shut']> => { const q = frontOf(f.plan, f.war); return q ? wireShut(q) : []; };
 function roadOf(f: FrontWar, o: Front): NonNullable<OutpostServerMsg['bands']> | null {
