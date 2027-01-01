@@ -5,6 +5,9 @@ import { siteNo } from '../net.ts';
 import { answerAt } from '../pace.ts';
 import { roundFrom } from '../ring.ts';
 import { warAt } from '../state.ts';
+import { quietAt } from '../push/field.ts';
+import { helpFor } from '../push/help.ts';
+import { PUSH } from '../push/tuning.ts';
 import { MEN, MESH, POST } from '../tuning.ts';
 import { backingOf } from './mesh.ts';
 import { chainTo } from './spread.ts';
@@ -33,20 +36,23 @@ function townFor(s: Round, i: number, least: number): Giver | null {
 }
 /** So many failures and nobody looks any further this time. */
 const TRIES = 10;
-export function sendTheirs(s: Round): void {
-  const { net, o, l, now } = s, b = backingOf(net, o, l), list: { i: number; men: number; v: number }[] = [], idle: number[] = [];
+/** `online`: with nobody of us on nobody is fetched from elsewhere. */
+export function sendTheirs(s: Round, online: number): void {
+  const { net, o, l, now } = s, b = backingOf(net, o, l), felt = (i: number): number => l.push?.at[i] ?? 0, list: { i: number; men: number; v: number }[] = [], idle: number[] = [];
   net.sites.forEach((q, i) => {
     const w = warAt(net, o, i); if (!w) return; if (l.side[i] !== 'theirs') { if (openTo(s, i, w, 'theirs')) list.push({ i, men: MEN.least, v: weightOf(net, o, l, i, 0) }); return; }
     if (l.camp[i]) w.camp ??= now; else if (w.built < 1) delete w.camp; const want = wants(s, i).men; if (w.men > want + 0.5) { w.idle ??= now; idle.push(i); } else delete w.idle;
     if (!l.fed[i]) return; const lost = l.camp[i] ? b.town.far[i]! > MESH.camp.town : l.front[i] && b.by.from[i]! < 0; if (lost) { w.dry ??= now; return; } delete w.dry;
-    const lack = Math.round(want - w.men - (w.lent ?? 0) - coming(o, q.id, 'theirs')); if (lack > 0) list.push({ i, men: lack, v: weightOf(net, o, l, i, want) + (l.camp[i] ? 6 : 0) });
+    const lack = Math.round(want - w.men - (w.lent ?? 0) - coming(o, q.id, 'theirs')); if (lack > 0) list.push({ i, men: lack, v: weightOf(net, o, l, i, want) + (l.camp[i] ? 6 : 0) + felt(i) * PUSH.help.matters });
   });
   list.sort((x, y) => y.v - x.v || x.i - y.i); let sent = 0, failed = 0, about = o.bands.filter((q) => q.side === 'theirs' && q.job === 'man').length; const most = MEN.about.theirs + s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more));
   for (const { i, men } of list) {
-    if (sent >= MEN.atOnce || about >= most || failed >= TRIES) break; const least = Math.min(men, MEN.least), g = l.camp[i] ? townFor(s, i, least) : giverFor(s, i, least, false); if (!g) { failed++; continue; }
-    const n = Math.min(men, g.can, l.camp[i] ? MESH.camp.party : MESH.node.party); setOut(s, 'theirs', 'man', g.from, nextOf(g.chain), i, n, packs(s, g.from, n)); sent++; about++;
+    if (sent >= MEN.atOnce || about >= most || failed >= TRIES) break; const least = Math.min(men, MEN.least), hard = online > 0 && felt(i) > PUSH.men.feels, near = l.camp[i] ? null : giverFor(s, i, least, false), g = near ?? (hard ? helpFor(s, i, least, (k) => canGive(s, k, false)) : null) ?? (l.camp[i] ? townFor(s, i, least) : null); if (!g) { failed++; continue; }
+    const n = Math.min(men, g.can, l.camp[i] ? (hard ? PUSH.help.party : MESH.camp.party) : MESH.node.party); setOut(s, 'theirs', 'man', g.from, nextOf(g.chain), i, n, packs(s, g.from, n)); sent++; about++;
   }
-  if (sent) return;
+  // Whoever is not needed on a quiet stretch any more goes back to his camp at once, whatever else is going on, and from there to where he is needed.
+  let off = 0; if (l.push && online > 0) for (const i of idle) { const k = b.by.from[i]!; if (off >= 2 || l.camp[i] || k < 0 || k === i || !l.fed[i] || quietAt(l.push, i) <= 0) continue; const n = Math.floor(surplus(s, i)); if (n < 1) continue; setOut(s, 'theirs', 'home', i, nextOf(chainTo(b.by, i).reverse()), k, n); off++; }
+  if (sent || off) return;
   // Whoever is wanted nowhere goes back to his camp, or to the town.
   let home = 0; for (const i of idle) {
     const w = warAt(net, o, i)!; if (home >= 3 || w.idle === undefined || now - w.idle < POST.stays * 3 || !l.fed[i]) continue; const n = Math.floor(surplus(s, i)); if (n < 1) continue; const via = !l.camp[i] && b.by.from[i]! >= 0 && b.by.from[i] !== i ? b.by : b.town; if (via.from[i]! < 0) continue;

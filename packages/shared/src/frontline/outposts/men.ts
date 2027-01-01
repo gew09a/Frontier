@@ -5,7 +5,7 @@ import { linkNo, metresAll, metresOf, netOf, siteNo } from './net.ts';
 import { grownBy } from './mesh/want.ts';
 import { roundFrom } from './ring.ts';
 import { warAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
-import { answerAt, type Answer } from './pace.ts';
+import { answerAt, surgeAt, type Answer } from './pace.ts';
 import { backerOf, lineNeeds } from './ours/rules.ts';
 import { OURS } from './ours/tuning.ts';
 import { CLASH, HEAT, MEN, PACE, POST, STRIP, STUFF, TAKE } from './tuning.ts';
@@ -26,7 +26,7 @@ export const coming = (o: OutpostsWar, id: SiteId, side: Side): number => o.band
 const bringing = (o: OutpostsWar, id: SiteId, side: Side): number => o.bands.reduce((m, b) => (b.side === side && STAY.has(b.job) && b.via.at(-1) === id ? m + b.load : m), 0);
 export const wants = (s: Round, i: number): { stage: number; men: number } => wantHere(s, i);
 /** With what the zone answers by now: more men at each of theirs, and nobody thinks any more that it is quiet. */
-function wantHere(s: Round, i: number): { stage: number; men: number } { const a = answerAt(s.net, s.ans, i); return wantOf(s.net, s.o, s.l, i, Math.max(s.alarm, a.tier, grownBy(s.o).tier), s.now, a.men); }
+function wantHere(s: Round, i: number): { stage: number; men: number } { const a = answerAt(s.net, s.ans, i); return wantOf(s.net, s.o, s.l, i, Math.max(s.alarm, a.tier, grownBy(s.o).tier), s.now, a.men * surgeAt(a, s.l.push?.at[i] ?? 0, 'men')); }
 /** Something still stands there that has to come down, or lies there to be loaded: as long as that is so two of them stay. */
 const busy = (s: Round, i: number, w: OutpostWar): boolean => !s.l.front[i] && (w.built > wants(s, i).stage + 0.01 || w.stuff >= STUFF.least);
 /** More of them there than are wanted, who may leave. */

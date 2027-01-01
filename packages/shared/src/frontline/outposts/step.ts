@@ -13,6 +13,7 @@ import { netOf, siteNo } from './net.ts';
 import { beginLine, breakLine, tendLine } from './ours/rules.ts';
 import { OURS } from './ours/tuning.ts';
 import { isHomely, isSettled, newOutposts } from './first.ts';
+import { seePushes } from './push/see.ts';
 import { copyOutposts, warAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
 import { answersFor, atFloor, ebb, sizeOfZone } from './pace.ts';
 import { CLASH, HEAT, MEN, MESH, PACE, POST, PRESS, STARVES, TAKE } from './tuning.ts';
@@ -55,7 +56,7 @@ export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: num
   // They look round in four rounds, one after the other, each in a step of its own: ours; theirs, who sends whom; their wagons and patrols; and what they do against us.
   for (let k = 0; k < 4 && now >= o.lookAt; k++) {
     o.lookAt = Math.max(o.lookAt, now - MEN.look) + MEN.look / 4; const what = (o.phase = ((o.phase ?? 3) + 1) % 4), was = o.ids, fresh: Round = { ...s, l: layOf(net, o, p, home), urgent: brokenIn(net, o) }; o.turn = what === 0 ? 'ours' : 'theirs';
-    if (what === 0) { haul(fresh, 'ours'); look(fresh, 'ours'); } else if (what === 1) sendTheirs(fresh); else if (what === 2) { haul(fresh, 'theirs'); patrolTheirs(fresh); }
+    if (what === 0) { haul(fresh, 'ours'); look(fresh, 'ours'); } else if (what === 1) { seePushes(fresh, a.near, now - (o.sawAt ?? now)); o.sawAt = now; sendTheirs({ ...fresh, l: layOf(net, o, p, home) }, a.online); } else if (what === 2) { haul(fresh, 'theirs'); patrolTheirs(fresh); }
     else { const ms = Math.min(5 * 60_000, now - (o.shutAt ?? now)); o.shutAt = now; tendShut(fresh, ms, a.online, (node, shut) => a.news.push({ t: 'shutIn', node, shut })); tendEmpire(fresh, ms, a.online); pushTheirs(fresh, a); }
     for (const b of o.bands) if (b.id >= was) a.news.push(outOf(s.plan, b));
   }
@@ -67,7 +68,7 @@ const outOf = (plan: FrontPlan, b: Band): OutpostNews => ({ t: 'bandOut', ms: et
 
 /** It is somebody's from now on. */
 function change(s: Round, a: OutpostsAround, id: OutpostId, w: OutpostWar, by: Side | null, why: Extract<OutpostNews, { t: 'outpost' }>['why'], men: number): void {
-  if (why !== 'swept') leaves(w, by); const was = w.held ? w.held.was : w.by; Object.assign(w, { by, at: s.now, men, built: why === 'swept' ? w.built : Math.min(w.built, TAKE.left) } satisfies Partial<OutpostWar>); delete w.fight; delete w.idle; delete w.held; delete w.lent; forget(w); a.news.push({ t: 'outpost', id, by, was, why });
+  if (why !== 'swept') leaves(w, by); const was = w.held ? w.held.was : w.by; Object.assign(w, { by, at: s.now, men, built: why === 'swept' ? w.built : Math.min(w.built, TAKE.left) } satisfies Partial<OutpostWar>); delete w.fight; delete w.idle; delete w.held; delete w.lent; if (by !== 'ours') delete w.won; forget(w); a.news.push({ t: 'outpost', id, by, was, why });
 }
 /** Thrown out: whoever has lost it hears of it, those behind him as well; and whoever has it now has to hold it. */
 function taken(s: Round, a: OutpostsAround, id: OutpostId, i: number, w: OutpostWar, by: Side, men: number): void {
@@ -136,7 +137,7 @@ export function outpostDeed(plan: FrontPlan, o: OutpostsWar, p: Places, d: Outpo
   const i = siteNo(net, d.id), w = i < 0 ? null : warAt(net, o, i); if (!w) return;
   if (d.t === 'fell') { w.men = Math.max(0, w.men - d.n); w.hitAt = a.now; if (w.by) stir(s, i, w.by, 0.05 * d.n); }
   else if (d.t === 'foe') { if (w.fight) { w.fight.left = Math.max(0, w.fight.left - d.n); w.hitAt = a.now; } }
-  else if (d.t === 'raise') { if (w.by !== 'ours' && w.held?.by !== 'ours' && w.men < 0.5) { if (w.held?.was === 'ours') change(s, a, d.id, w, 'ours', 'back', 0); else taken(s, a, d.id, i, w, 'ours', 0); } }
+  else if (d.t === 'raise') { if (w.by !== 'ours' && w.held?.by !== 'ours' && w.men < 0.5) { if (w.held?.was === 'ours') { change(s, a, d.id, w, 'ours', 'back', 0); w.won = a.now; } else taken(s, a, d.id, i, w, 'ours', 0); } }
   else if (d.t === 'lend') { const n = Math.min(d.n, w.men); w.men -= n; w.lent = (w.lent ?? 0) + n; }
   else if (d.t === 'back') { if (w.lent === undefined) { const of = net.sites[i]!.post!.of; if (of && p.side(of) === 'theirs') p.move(of, d.n); return; } w.men += d.n; w.lent = Math.max(0, w.lent - d.n - d.fell); if (w.lent < 1e-6) delete w.lent; }
   else if (d.t === 'attack') { if (w.by !== 'ours' && w.held?.by !== 'ours') return; const from = net.near[i]!.find((j) => l.side[j] === 'theirs') ?? i; w.fight = { left: (w.fight?.left ?? 0) + d.n, came: (w.fight?.came ?? 0) + d.n, from: net.sites[from]!.id, at: w.fight?.at ?? a.now }; a.news.push({ t: 'outpostAsked', id: d.id, men: Math.round(w.fight.left) }); }
