@@ -13,7 +13,7 @@ export function helpFor(s: Round, i: number, least: number, town: (k: number) =>
   for (const k of order) { if (far[k]! > PUSH.help.camp) break; if (k === i || !l.camp[k] || (l.push?.at[k] ?? 0) > PUSH.men.feels) continue; const w = warAt(net, o, k)!; if (w.fight || !l.fed[k]) continue; const can = Math.floor(w.men - wants(s, k).men); if (can >= least) return from(k, can); }
   let first = true; for (const k of order) {
     if (far[k]! > PUSH.help.town) break; const id = net.sites[k]!.id; if (net.sites[k]!.post || k === i) continue; const near = first; first = false; if (!near && o.bands.some((b) => b.home === id && b.job === 'man')) continue;
-    const can = Math.min(town(k), near ? Infinity : PUSH.help.afar); if (can >= least) return from(k, can);
+    const can = Math.min(town(k) - (near && !l.push?.gathers.has(i) ? PUSH.help.holds : 0), near ? Infinity : PUSH.help.afar); if (can >= least) return from(k, can);
   }
   return null;
 }

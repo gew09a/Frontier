@@ -481,6 +481,27 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 - **On the map** (`tiesOf` in `ui/frontline/post.ts`): camps are seen from afar. Pointing at a camp draws a line to each of its small nodes and a broken one to its town; at a place, to its camps. A place that is shut in says "Cut off" under its name and how long its supplies last; the board there says the same. Of any other it says how much of the ground round it is ours.
 - **Four rounds:** ours; theirs, who sends whom; their wagons and patrols; what they do against us. Each in a step of its own, so that no single step of the server does all of it (`step.ts`).
 
+### Where we push
+
+`outposts/push/`, every number in `PUSH` (`push/tuning.ts`). The owner, 31 December: "Where the players push, more show up to solidify the new front and push back"; 30 December: "The secondary line is in response to what the players are doing. Where are they threatening to break through and what spots will need to be built up next once they do?" His notes: the Vhar have finite troops, and an army sent to answer one thing leaves another front weaker. All of it happens within an evening and at that spot; how long a zone takes is the matter of `PACE`.
+
+| | where |
+|---|---|
+| **A push is seen.** Whatever one of us takes counts 1 at its spot (`OutpostWar.won`) and half after 40 minutes. Enough of it close together, and enough of us there, is a push: how serious it is (`force`, 0 to 1.3), the one furthest out (`tip`), the camps and good spots ahead (`ahead`), the town behind them. One or two people are none. Up to four at once; they share what the Vhar have, the larger one gets more | `see.ts`, every 10 seconds; `OutpostsWar.pushes` |
+| How strongly that is felt at each site, and where it is quiet meanwhile | `field.ts`, as `Lay.push` |
+| **More show up there:** up to twice as many at the fires before it, three already at those of the second row, half as many again in the camps. They come on foot: out of the camp there, then out of camps of quiet stretches, then out of the town behind. Towns further off send four at a time, a long way. Who keeps at it until the near towns are spent breaks through | `help.ts`, `mesh/send.ts`, `mesh/want.ts` |
+| **Elsewhere there are fewer:** one or two at a fire, a quarter of the fires left to the patrols, a third less in the camps. That is how a feint works: they walk, so a second push somewhere else has an hour to an hour and a half before as many stand there | `quietAt`, `quietMen` in `field.ts` |
+| **They dig in ahead:** the camps it threatens and one good spot behind them get men and timber first and build up to twenty times as fast, up to earthworks. That is the second line. A fort takes its days as ever | `digsAt`, `campsWith` in `field.ts`, `grow.ts` |
+| **They push back:** a camp or a town near it gathers a party for four to nine minutes, in ranks before its tents; it is said in words and marked on the map, with a line to what they are going for. The first two of every three go round the side, where nobody of us stands; the third is the large one and goes for the spot on which most of ours hangs, as large as it takes for those of us who go together. They walk as one body, and whoever strikes one has all of them on him (server `outposts/bands.ts`) | `back.ts`, `Push.party`, `Band.why` = `back` |
+| Whoever falls while they gather does not come. Once they have left, the camp keeps three men, and nobody is sent there for twelve minutes (`OutpostWar.short`): the moment to go for it | `back.ts` |
+| **It ebbs:** an hour or two after the last one has been taken it is over, and they go home. What they have built stays, and is taken apart by the rules there are. With nobody on nobody gathers, nobody is fetched, and whoever is on his way stays where he is | `see.ts`, `back.ts` |
+| The answer to the pace of the whole zone (`PACE.surge`): more men and more who come only where a push is felt (`surgeAt`); how often, how well armed and how many from inland as before | `pace.ts` |
+
+- **An evening by numbers** (`scripts/frontline/axis.ts`, four hours, mean of three seeds, people as in `GUESS` there): see the table below; `GROUPS`, `SECOND` (a second group another way, later), `SKILL`, `SAY=1` (every attack). `STEP=1000` says what a step costs: 2.4 ms on average, 2.2 before all this.
+
+@@TABLE@@
+- **To try it:** `/post push` says what they make of the nearest push: how serious, the tip, where they dig in, who gathers where and when they come. `/post push 12` beside outposts of ours beyond the ring: as if twelve of us had just taken them, and the large party gathers at once. `/war fast 10` for the waiting. Tests: `server/test/frontPush.test.ts`; in the world and on the page in `frontOutpostsWorld.test.ts` and `client/test/front-outposts.test.ts` ("gather").
+
 ### How long it takes
 
 One block, `PACE` in `outposts/tuning.ts`; what it does is in `pace.ts`. The owner's measure (30 December): the first zone days or weeks on launch, the continent more than a year.
@@ -488,7 +509,7 @@ One block, `PACE` in `outposts/tuning.ts`; what it does is in `pace.ts`. The own
 | What makes it slow | Number |
 |---|---|
 | The answer: by the share of the zone's outposts we have, more men at each post, more and larger attacks, better armed, more men from inland | `answer`, `crowd` |
-| **How fast we push:** what we have gained within a day against what a zone gives away in a day (`surge.day`, a share of its outposts). For every time as much again more of them show up, come more often and are better armed. This is the number that says how long a zone takes, and it does not matter how many of us are on | `surge`, `surgeOf` |
+| **How fast we push:** what we have gained within a day against what a zone gives away in a day (`surge.day`, a share of its outposts). For every time as much again more of them show up where we push ("Where we push"), and everywhere they come more often and are better armed. This is the number that says how long a zone takes, and it does not matter how many of us are on | `surge`, `surgeOf` |
 | Our men go one road past the last place we hold and no further: an outpost beyond that is never joined | `pace.ts`, `reachOf` |
 | A town starves only while it is shut in ("The mesh"); with full stores `full` times as many men stand in it | `siege`, `MESH.siege` |
 | Our men go home after a while, sooner the further they are from a place of ours | `tires` |

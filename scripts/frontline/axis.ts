@@ -33,7 +33,7 @@ function hear(news: readonly F.News[]): void {
   for (const n of news) {
     if (n.t === 'bandOut' && n.side === 'theirs' && n.job === 'take') { const i = F.siteNo(net, n.to as OutpostId), s = net.sites[i]!; let near = 0; for (const g of groups) if (Math.hypot(g.x - s.x, g.z - s.z) < 260) near += g.n; attacks.push({ at: w.now, why: n.why ?? '', men: n.men, near, to: n.to }); if (SAY) console.log(`      ${Math.round(w.now / MIN)} min ${n.why} ${n.men} from ${n.from} at ${n.to}, ${near} of us near, there in ${(n.ms / MIN).toFixed(1)} min`); }
     if (n.t === 'outpost') { if (n.by === 'ours' && n.why === 'joined') won++; else if (n.was === 'ours' && n.by !== 'ours') lost++; } else if (n.t === 'outpostTaken' && n.by === 'theirs' && n.was === 'ours') lost++;
-    if ((n as { t: string }).t === 'gathers') gathers.push(`${Math.round(w.now / MIN)} ${JSON.stringify(n)}`);
+    if ((n as { t: string }).t === 'gathers' || (n as { t: string }).t === 'gathersOff') gathers.push(`${Math.round(w.now / MIN)} ${JSON.stringify(n)}`);
   }
 }
 const loses = (foes: number, n: number, tier: number): boolean => rnd() < clamp(0.04 + 0.42 * ((foes * (1 + 0.15 * tier)) / (n * GUESS.even) - 0.55), 0.03, 0.9);

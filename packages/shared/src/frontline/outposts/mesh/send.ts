@@ -52,7 +52,7 @@ export function sendTheirs(s: Round, online: number): void {
   for (const { i, men } of list) {
     if (sent >= MEN.atOnce || about >= most || failed >= TRIES) break; const least = Math.min(men, MEN.least), hard = online > 0 && felt(i) > PUSH.men.feels, near = l.camp[i] ? null : giverFor(s, i, least, false), g = near ?? (hard ? helpFor(s, i, least, (k) => canGive(s, k, !behind.has(net.sites[k]!.id as NodeId))) : l.camp[i] ? townFor(s, i, least) : null); if (!g) { failed++; continue; }
     // Whoever would not be there before the party leaves is not sent after it.
-    const party = o.pushes?.find((p) => p.party?.at === net.sites[i]!.id)?.party; if (party && now + walkMs(s, g.chain) > party.until + PUSH.back.waits) { failed++; continue; }
+    const party = o.pushes?.find((p) => p.party?.at === net.sites[i]!.id)?.party; if (party && now + walkMs(s, g.chain) > party.until + PUSH.back.patience) { failed++; continue; }
     const n = Math.min(men, g.can, l.camp[i] ? (hard ? PUSH.help.party : MESH.camp.party) : MESH.node.party); setOut(s, 'theirs', 'man', g.from, nextOf(g.chain), i, n, packs(s, g.from, n)); sent++; about++;
   }
   // Whoever is not needed on a quiet stretch any more goes back to his camp at once, whatever else is going on, and from there to where he is needed.
