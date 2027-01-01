@@ -1,39 +1,58 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontLearning.test.ts (12 tests) 1070ms
-   ✓ what there is to learn (4)
-     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 1007ms
- ✓ packages/client/test/front-wear.test.ts (8 tests) 8390ms
-   ✓ the Vhar (4)
-     ✓ are told apart by their outline alone, rank by rank 918ms
-     ✓ have more on the graver it is, and other colours in another land 546ms
-   ✓ our soldiers (2)
-     ✓ are known from every Vhar by his outline, and cold against warm 1366ms
-   ✓ everybody in his clothes (2)
-     ✓ stays within what a body may cost, and says how tall he is 804ms
-     ✓ fights, falls and lies on the ground without a broken bone 413ms
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 2223ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 714ms
-     ✓ lets nobody out over the mountains, on whichever side 1299ms
- ✓ packages/server/test/frontPower.test.ts (8 tests) 5053ms
-   ✓ what gear can do and what it cannot (2)
-     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 2168ms
-     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 2852ms
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 8858ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 456ms
-     ✓ dens, ruins, war gates, caches and caves: one gets there, dry and level, off the roads and lines, each nearest to the place it belongs to 310ms
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 622ms
- ✓ packages/server/test/frontCache.test.ts (2 tests) 10532ms
-   ✓ an ancient cache (2)
-     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 6916ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 2303ms
- ✓ packages/client/test/front-gain.test.ts (3 tests) 5ms
+ ✓ packages/server/test/frontJobs.test.ts (17 tests) 33603ms
+   ✓ where they are (1)
+     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 6129ms
+   ✓ people let out of cages (2)
+     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 6752ms
+     ✓ once for both of a party, and not for somebody who is nobody's friend 585ms
+   ✓ things set on fire (2)
+     ✓ burn, count once, stay black for a while, and are there again 1768ms
+     ✓ and who owns the place is what it was 597ms
+   ✓ a spot that is held (5)
+     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 1103ms
+     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1508ms
+     ✓ is over even if one of them hangs behind a rock where nobody gets to him 1166ms
+     ✓ is lost when nobody stands by it any more, and nothing is lost by that 774ms
+   ✓ somebody walked along a road (4)
+     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 2655ms
+     ✓ fights a little himself, and when he falls one asks him again 1214ms
+     ✓ gets back onto the road even if something stands all round him 630ms
+     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 782ms
+   ✓ tracks (2)
+     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 604ms
+     ✓ end at a chest where nobody lives 518ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3307ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1553ms
+     ✓ lets a wagon through on every way in every state 515ms
+   ✓ how it wakes (3)
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 882ms
+ ✓ packages/server/test/frontBusy.test.ts (4 tests) 9295ms
+   ✓ the line, where somebody stands before it (2)
+     ✓ is manned, comes out when its guard is down, is open when those are down too, and can be burnt 5600ms
+     ✓ opens for a column of their own and shuts behind it 695ms
+   ✓ ground that is theirs, and ground that is ours (2)
+     ✓ has their people about, as numbers until somebody is near, and nobody sent after whoever fights there 1342ms
+     ✓ is left by all of them when the place is ours, and our own people are about instead 613ms
+ ✓ packages/client/test/front-way.test.ts (4 tests) 13376ms
+   ✓ the way the arrow leads (4)
+     ✓ leads from the camp to everything a newcomer is sent for 7407ms
+     ✓ and from each heap to the next ones, from whichever side he comes 2294ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1867ms
+     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 925ms
+ ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 5959ms
+   ✓ what stands at a node (7)
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1593ms
+     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 4218ms
+ ✓ packages/server/test/frontSlaves.test.ts (5 tests) 46ms
+ ✓ packages/client/test/front-feed.test.ts (6 tests) 1846ms
+   ✓ nodes in the picture (6)
+     ✓ lays out the land we have a foot in, and of the others only what somebody comes near to 1576ms
 
  Test Files  7 passed (7)
-      Tests  44 passed (44)
-   Start at  20:57:02
-   Duration  57.66s (tests 64%, import 23%, transform 13%)
+      Tests  51 passed (51)
+   Start at  20:57:22
+   Duration  71.64s (tests 95%, import 4%, transform 1%)
 
