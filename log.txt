@@ -1,6 +1,13 @@
-POST warrior o784 rim seed 1: cleared, not held; empty after 4.1, banner -, end 10.7 min; 6 falls, 3 sat there, at most 4 at once, lost again 1; also came: wild_grass_widow, wild_rick, men sent for it, wild_chaff_tick
-POST warrior o273 rise seed 2: not cleared; empty after -, banner -, end 4.0 min; 0 falls, 3 sat there, at most 0 at once
-POST warrior o960 rim seed 3: OURS; empty after 3.1, banner 3.8, end 5.0 min; 3 falls, 3 sat there, at most 4 at once; also came: wild_hull_crab, men sent for it, wild_chaff_tick
-POST warrior o543 rise seed 4: OURS; empty after 1.4, banner 1.8, end 3.5 min; 1 falls, 3 sat there, at most 2 at once; also came: wild_low_wolf, men sent for it
-POST warrior o1036 open seed 5: OURS; empty after 2.6, banner 4.5, end 5.5 min; 2 falls, 3 sat there, at most 4 at once; also came: wild_rick, wild_low_wolf, men sent for it, wild_scapegoat
-POST warrior o711 road seed 6: OURS; empty after 1.0, banner 1.4, end 2.3 min; 0 falls, 3 sat there, at most 2 at once
+camp:4 by 5, power 128, seed 1: NOT TAKEN, road, 19 men; empty after -, banner -, joined -; 0 against it; 40.1 min (fight 0.0, breath 0.0, walk 0.5, wait 39.5 of 40.0), 0 falls, 0 times nobody left, 0 fell, at most 0 on them, 0 stood by (0 s)
+   quiet: 40.1 min before the gate of o872
+   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
+   2.0 cannot get at front:slinger at -506,-1150 (idle, 31 m off)
+camp:4 by 5, power 128, seed 2: NOT TAKEN, crossing, 19 men; empty after -, banner -, joined -; 0 against it; 40.1 min (fight 0.6, breath 0.5, walk 0.4, wait 38.5 of 40.0), 0 falls, 0 times nobody left, 16 fell, at most 4 on them, 0 stood by (0 s)
+   quiet: 18.0 min before the gate of o6; 11.1 min before the gate of o6; 3.7 min before the gate of o6; 3.8 min before the gate of o6
+   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
+   2.0 cannot get at front:slinger at 116,-421 (idle, 32 m off)
+   9.6 cannot get at front:spear at 130,-418 (idle, 37 m off)
+camp:4 by 5, power 128, seed 3: NOT TAKEN, road, 19 men; empty after -, banner -, joined -; 0 against it; 40.1 min (fight 0.0, breath 0.0, walk 0.6, wait 39.4 of 40.0), 0 falls, 0 times nobody left, 0 fell, at most 0 on them, 0 stood by (0 s)
+   quiet: 40.1 min before the gate of o872
+   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
+   2.0 cannot get at front:slinger at -506,-1149 (idle, 34 m off)
