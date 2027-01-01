@@ -1,66 +1,70 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontMesh.test.ts (15 tests | 1 failed) 34160ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2821ms
-     ✓ backs every small node of the first morning from a camp or a place, and every camp from a town; more nodes than one hang on most camps 48ms
-     ✓ sends the men of a small node out of its camp, and those of a camp out of a town 135ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 16051ms
-   ❯ what is cut off (4)
-     ✓ leaves the small nodes of a fallen camp to dry up, unless another one takes them over 128ms
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 671ms
-     ✓ shuts a town in when the ring round it is closed, and not a moment before 219ms
-     × wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 6644ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 367ms
-     ✓ leaves us alone with nobody on but for a few 6258ms
-   ✓ the empire (2)
-     ✓ sends columns on the roads out of the zone to whoever is short of men, and nobody once these are ours 90ms
-     ✓ gets slowly harder with the days on which somebody plays, up to a ceiling, and stands still while nobody does 200ms
-   ✓ a place of ours behind our line (3)
-     ✓ is out of their reach as long as the ring round it is ours, and open to them where it is not 14ms
-     ✓ is never attacked by more than those who are on could hope to stop 0ms
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 506ms
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 4865ms
-   ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1460ms
-     ✓ an even fight is the same fight 358ms
-   ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 2972ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 12600ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 8828ms
-     ✓ whoever lets go of a post has his breath back before it mends 1531ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 566ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 537ms
- ✓ packages/server/test/frontReign.test.ts (5 tests) 1917ms
-   ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1491ms
- ✓ packages/client/test/fronts.test.ts (7 tests) 144ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
+ ✓ packages/server/test/frontRules.test.ts (15 tests) 3454ms
+   ✓ a place of theirs (5)
+     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 508ms
+   ✓ what we hold (5)
+     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 529ms
+     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 673ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 84 at this stretch of 139 m 22 all living 350 ms a step 3.59
+moved 29 hammers 10
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 168 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
+
+ ❯ packages/server/test/frontOurLine.test.ts (10 tests | 1 failed) 29712ms
+   ❯ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 3124ms
+     ✓ is manned far better than theirs, and everybody at it belongs to a strong point 6ms
+     ✓ is the same for whoever knows no more than its name 27ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1785ms
+     ✓ bends back where nobody was left, and is dug anew behind it 47ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1251ms
+     × gets one man after the other through the portal, and no more 3851ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 6001ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 8247ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1411ms
+ ✓ packages/server/test/frontWar.test.ts (5 tests) 15895ms
+   ✓ node 1, with flesh on it (5)
+     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 12313ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 948ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 539ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 962ms
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 152 ms
+
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 12394ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 1796ms
+     ✓ moves the war on a server for building the game 3665ms
+ ✓ packages/client/test/front-next.test.ts (9 tests) 810ms
+stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
+67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
+
+ ✓ packages/server/test/frontAssault.test.ts (1 test) 9674ms
+   ✓ a post (1)
+     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 8578ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontMesh.test.ts > what is cut off > wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step
-AssertionError: expected 1 to be 3 // Object.is equality
-
-- Expected
-+ Received
-
-- 3
-+ 1
-
- ❯ packages/server/test/frontMesh.test.ts:62:351
+ FAIL  packages/server/test/frontOurLine.test.ts > our own line, by the rules > gets one man after the other through the portal, and no more
+AssertionError: expected 93.6313270440499 to be less than 18.142857142857142
+ ❯ packages/server/test/frontOurLine.test.ts:56:391
 
 
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
  Test Files  1 failed | 5 passed (6)
-      Tests  1 failed | 49 passed (50)
-   Start at  12:43:52
-   Duration  64.88s (tests 83%, transform 11%, import 6%)
+      Tests  1 failed | 43 passed (44)
+   Start at  12:43:49
+   Duration  76.06s (tests 95%, transform 4%, import 1%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontMesh.test.ts,title=packages/server/test/frontMesh.test.ts > what is cut off > wears a town down that is shut in%3A it strikes out%2C the next one sends a column%2C and what it has in store goes down step by step,line=62,column=351::AssertionError: expected 1 to be 3 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 3%0A+ 1%0A%0A ❯ packages/server/test/frontMesh.test.ts:62:351%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOurLine.test.ts,title=packages/server/test/frontOurLine.test.ts > our own line%2C by the rules > gets one man after the other through the portal%2C and no more,line=56,column=391::AssertionError: expected 93.6313270440499 to be less than 18.142857142857142%0A ❯ packages/server/test/frontOurLine.test.ts:56:391%0A%0A
