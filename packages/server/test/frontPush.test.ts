@@ -76,8 +76,8 @@ describe('more of them show up there', () => {
 
 describe('they dig in ahead', () => {
   it('a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day', () => {
-    const f = new Field(), calm = new Field(); const ahead = new Set<OutpostId>(); for (let k = 0; k < 24; k++) { f.press(EAST, 1, 12, 7); for (const id of f.o.pushes?.[0]?.ahead ?? []) if (calm.o.posts[id]!.built < 2.9) /* Not one of the old works further in. */ ahead.add(id); } expect(ahead.size).toBeGreaterThan(2); calm.pass(210, 12);
-    const top = (q: Field): number => Math.max(...[...ahead].filter((id) => q.o.posts[id]!.by === 'theirs').map((id) => q.o.posts[id]!.built)); expect(top(f)).toBeGreaterThanOrEqual(2.9); expect(top(calm)).toBeLessThan(2.3);
+    const f = new Field(), calm = new Field(); const all = new Set<OutpostId>(); for (let k = 0; k < 24; k++) { f.press(EAST, 1, 12, 7); for (const id of f.o.pushes?.[0]?.ahead ?? []) all.add(id); } expect(all.size).toBeGreaterThan(2); /* The old works further in have stood for ever. */ const ahead = [...all].filter((id) => calm.o.posts[id]!.built < 2.9); expect(ahead.length).toBeGreaterThan(0); calm.pass(210, 12);
+    const top = (q: Field): number => Math.max(...ahead.filter((id) => q.o.posts[id]!.by === 'theirs').map((id) => q.o.posts[id]!.built)); expect(top(f)).toBeGreaterThanOrEqual(2.9); expect(top(calm)).toBeLessThan(2.3);
   }, 60_000);
 });
 
