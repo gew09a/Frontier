@@ -11,6 +11,7 @@ export interface OutpostWar {
   /** Of theirs (mesh/): since when it is a camp; since when it is cut off, and how many were left when they gave up; since when nobody backs it. */ camp?: number; cut?: number; gives?: number; dry?: number;
   /** Of ours (ours/): which way it looks, in sixteenths of a turn; the strong point it belongs to, itself if it is one; and since when that one is lost. */ face?: number; under?: OutpostId; lostAt?: number;
   /** How much has happened here lately: they send more, and build higher. */ heat: number;
+  /** Of theirs: its men have left to push back, and nobody is sent there until then. */ short?: number;
   /** When we took it last: what has been taken lately, and lies together, is a push (push/). */ won?: number;
   /** Last time somebody fell here. */ hitAt?: number; /** Since when nobody is there, or there are more than are needed. */ idle?: number;
   /**
@@ -22,15 +23,19 @@ export interface OutpostWar {
 }
 /** Some of them on the way from one site to the next, on foot. */
 export interface Band {
-  id: number; side: Side; /** To stay there; to join one that is held to their own ground; to take one of the others'; with a wagon, to stay; home. */ job: 'man' | 'join' | 'take' | 'haul' | 'home' | /** Along the line, from one strong point to the next and back. */ 'round'; /** How often they have turned: each time their way is another one. */ turn?: number; /** Of theirs who come for one of ours: a few out of a small node; a camp that wants one back; a town that strikes out; a column to a town that is shut in; whoever is cut off and has come to his end. */ why?: 'push' | 'retake' | 'sally' | 'relief' | 'last'; /** Loads on their wagon, or on their backs. */ load: number; men: number; /** How many set out, and from where. */ came: number; home: SiteId;
+  id: number; side: Side; /** To stay there; to join one that is held to their own ground; to take one of the others'; with a wagon, to stay; home. */ job: 'man' | 'join' | 'take' | 'haul' | 'home' | /** Along the line, from one strong point to the next and back. */ 'round'; /** How often they have turned: each time their way is another one. */ turn?: number; /** Of theirs who come for one of ours: a few out of a small node; a camp that wants one back; a town that strikes out; a column to a town that is shut in; whoever is cut off and has come to his end. */ why?: 'push' | 'retake' | 'sally' | 'relief' | 'last' | /** What a camp or a town has gathered against a push of ours. */ 'back'; /** Loads on their wagon, or on their backs. */ load: number; men: number; /** How many set out, and from where. */ came: number; home: SiteId;
   /** The last site they passed, those to come, and metres on the way to the next. */ from: SiteId; via: SiteId[]; at: number;
 }
 /** Where we are pushing, as they see it (push/see.ts): never written into, a new list takes its place. Plain JSON. */
 export interface Push {
   readonly id: number; /** Since when. */ readonly since: number; /** The middle of what has been taken, and the one of it that is furthest out. */ readonly x: number; readonly z: number; readonly tip: OutpostId;
   /** How much has been taken lately, and how many of us are there, evened out; how seriously they take it: 0 to about 1.3. */ readonly mass: number; readonly people: number; readonly force: number;
+  /** How many of us go together, the largest number at one spot, evened out as well. */ readonly knot: number;
   /** What it threatens: camps and spots worth one, the next first; and the town behind them. */ readonly ahead: readonly OutpostId[]; readonly town: NodeId | null;
+  /** When they mean to push back next; and who gathers for it just now (push/back.ts). */ readonly nextAt?: number; readonly party?: Party;
 }
+/** So many of theirs gather at a camp or a place of theirs, to go for one of ours, until then. */
+export interface Party { readonly at: SiteId; readonly aim: OutpostId; readonly men: number; readonly since: number; readonly until: number; /** They have waited once already for those who are late. */ readonly late?: true }
 export interface OutpostsWar {
   /** Of the net it belongs to: on another land it begins anew. */ key: string;
   posts: Record<OutpostId, OutpostWar>; bands: Band[]; ids: number;

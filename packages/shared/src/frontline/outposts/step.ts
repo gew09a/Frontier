@@ -14,10 +14,11 @@ import { beginLine, breakLine, tendLine } from './ours/rules.ts';
 import { OURS } from './ours/tuning.ts';
 import { isHomely, isSettled, newOutposts } from './first.ts';
 import { seePushes } from './push/see.ts';
+import { PUSH } from './push/tuning.ts';
 import { copyOutposts, warAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
 import { answersFor, atFloor, ebb, sizeOfZone } from './pace.ts';
 import { CLASH, HEAT, MEN, MESH, PACE, POST, PRESS, STARVES, TAKE } from './tuning.ts';
-import type { Net, OutpostId, Side } from './types.ts';
+import type { Net, OutpostId, Side, SiteId } from './types.ts';
 
 /**
  * The front by rules alone: `tendOutposts` lets time pass, `outpostDeed` is what people have done. Both write to what they are given (a copy, `copyOutposts`) and say what has happened.
@@ -30,6 +31,7 @@ export type OutpostNews =
   | { t: 'outpost'; id: OutpostId; by: Side | null; was: Side | null; why: 'joined' | 'back' | 'starved' | 'swept' | 'manned' | 'left' | 'order' }
   /** Shut in, and at the end of their time: one of the enslaved among them walks off. A place of theirs is shut in, or not any more. */
   | { t: 'outpostGoes'; id: OutpostId } | { t: 'shutIn'; node: NodeId; shut: boolean }
+  /** Where we push so many of them gather at a camp or a place of theirs, to go for one of ours in so long; and it has come to nothing. */ | { t: 'gathers'; from: SiteId; aim: OutpostId; men: number; ms: number } | { t: 'gathersOff'; from: SiteId; aim: OutpostId }
   | { t: 'outpostAsked'; id: OutpostId; men: number } | { t: 'outpostHeld'; id: OutpostId; by: Side } /** It has grown into its next stage; or so much of it has been taken down again. */ | { t: 'outpostGrown' | 'outpostStripped'; id: OutpostId; by: Side; stage: number } | { t: 'bandOut'; band: number; side: Side; job: Band['job']; why?: Band['why']; men: number; load: number; from: string; to: string; /** How long they will need, if nobody stops them. */ ms: number };
 export interface OutpostsAround {
   /** World time; how many are playing; how seriously the land takes us, 0 to 3. */ now: number; online: number; alarm: number; dice: { dice: number };
@@ -83,11 +85,13 @@ function arrive(s: Round, a: OutpostsAround, b: Band, i: number): void {
   // Too few to do anything about it, or ours, who go for nobody without us: back to where they have just come from.
   if (b.side === 'ours' || (b.job !== 'take' && b.men < 3)) { sendBack(s, b, b.men, b.load); return; }
   // They were sent for whoever was there. If he is gone, more than are needed go back again: nobody is run over by a crowd that was meant for five of us.
-  const here = a.near?.[id] ?? 0, most = here > 0 || w.held ? Infinity : Math.max(0, PRESS.alone[Math.max(0, Math.min(3, Math.floor(s.alarm))) as 0] - (w.fight?.left ?? 0)), over = Math.floor(b.men - most);
+  const here = a.near?.[id] ?? 0, most = here > 0 || w.held ? Infinity : b.why === 'back' ? takesIt(w) : Math.max(0, PRESS.alone[Math.max(0, Math.min(3, Math.floor(s.alarm))) as 0] - (w.fight?.left ?? 0)), over = Math.floor(b.men - most);
   if (over >= 1) { sendBack(s, b, over); b.men -= over; if (b.men < 0.5) return; }
   w.fight = { left: (w.fight?.left ?? 0) + b.men, came: (w.fight?.came ?? 0) + b.men, from: b.from, at: w.fight?.at ?? s.now }; a.news.push({ t: 'outpostAsked', id, men: Math.round(b.men) });
 }
 
+/** So many of them it takes for one of ours that only its own men defend. */
+function takesIt(w: OutpostWar): number { const k = Math.min(4, Math.floor(w.built + 0.05)) as 0; return Math.ceil(w.men * Math.sqrt(CLASH.gives[k] / CLASH.spares[k]) * PUSH.back.over) + 1; }
 /** The way they have come, to where they set out from. */
 function sendBack(s: Round, b: Band, men: number, load = 0): void {
   const { net, o, p } = s, j = siteNo(net, b.from), at = warAt(net, o, j); if (at?.by === b.side) { at.men += men; at.stuff += load; } else if (!at && p.side(b.from as NodeId) === b.side) { p.move(b.from as NodeId, men); o.stock[b.from as NodeId] = (o.stock[b.from as NodeId] ?? 0) + load; }

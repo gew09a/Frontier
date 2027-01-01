@@ -8,6 +8,7 @@ import { warAt, type Band, type OutpostsWar, type OutpostWar, type Places } from
 import { answerAt, surgeAt, type Answer } from './pace.ts';
 import { backerOf, lineNeeds } from './ours/rules.ts';
 import { OURS } from './ours/tuning.ts';
+import { PUSH } from './push/tuning.ts';
 import { CLASH, HEAT, MEN, PACE, POST, STRIP, STUFF, TAKE } from './tuning.ts';
 import type { Net, Side, SiteId } from './types.ts';
 
@@ -104,7 +105,7 @@ export function haul(s: Round, side: Side): void {
   net.sites.forEach((q, i) => {
     const w = warAt(net, o, i); if (!w || l.side[i] !== side || !(side === 'theirs' ? l.camp[i] : l.front[i]) || !l.fed[i] || w.fight) return; const want = wants(s, i), top = Math.max(want.stage, want.stage && w.heat >= HEAT.calm ? 2 : 0); const line = side === 'ours' ? lineNeeds(net, o, q.id) : 0; if (top <= w.built && line <= w.stuff) return;
     // Where there is fighting tents and a barricade are sent for before anybody may put them up.
-    let need = 0; for (let k = Math.floor(w.built + 0.001) + 1; k <= top; k++) need += POST.loads[k as 1] * Math.min(1, k - w.built); need += line - w.stuff - bringing(o, q.id, side); if (need > 0.02) list.push({ i, need: Math.max(STUFF.least, need + 0.5), v: weightOf(net, o, l, i, want.men) });
+    let need = 0; for (let k = Math.floor(w.built + 0.001) + 1; k <= top; k++) need += POST.loads[k as 1] * Math.min(1, k - w.built); need += line - w.stuff - bringing(o, q.id, side); if (need > 0.02) list.push({ i, need: Math.max(STUFF.least, need + 0.5), v: weightOf(net, o, l, i, want.men) + (side === 'theirs' ? (l.push?.at[i] ?? 0) * PUSH.help.matters : 0) });
   });
   list.sort((a, b) => b.v - a.v || a.i - b.i); const crew = STUFF.crew, first = list.length > LOOKS ? (Math.floor(s.now / MEN.look) * LOOKS) % list.length : 0;
   for (const { i, need } of [...list.slice(first), ...list.slice(0, first)].slice(0, LOOKS)) {
