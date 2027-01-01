@@ -1,26 +1,20 @@
-first {"x":-189,"z":-876,"n":56,"near":["Wren","Old Harbin","Edda Kettle","Liss Thorne","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Silas Sorrel","Dorrit Ashcombe","Petra Bell","Sander Tuck","Field Bench","Ysa Yarrow"]}
-gather 30 o143 686.1 -244.2 for o704 576 -768
-camp 0 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 5 with 5 soldiers
-camp 1 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 4 with 5 soldiers
-camp 2 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 4 with 5 soldiers
-camp 3 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 3 with 5 soldiers
-camp 4 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 3 with 5 soldiers
-camp 5 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 2 with 5 soldiers
-camp 6 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 2 with 5 soldiers
-camp 7 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 1 with 7 soldiers
-camp 8 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 1 with 7 soldiers
-camp 9 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 0 with 7 soldiers
-camp 10 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 0 with 7 soldiers
-camp 11 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 0 with 6 soldiers
-camp 12 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 0 with 6 soldiers
-camp 13 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 0 with 6 soldiers
-camp 14 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 0 with 6 soldiers
-camp 15 About 30 gather at the camp in the pass southeast of Portal Camp to attack the outpost on the road east of Portal Camp in 0 with 26 soldiers
-camp 16 They gather next in undefined
-road 0 3 13 [[524.3,-342.6,"Red Stag"],[520.5,-380.3,"Scapegoat"],[478.4,-320,"Red Stag"]]
-road 1 3 13 [[524.3,-342.6,"Red Stag"],[520.5,-380.3,"Scapegoat"],[478.4,-320,"Red Stag"]]
-road 2 3 14 [[524.8,-344.5,"Red Stag"],[520.5,-380.3,"Scapegoat"],[478.4,-320,"Red Stag"]]
-road 3 3 15 [[522.8,-342.8,"Red Stag"],[520.5,-380.3,"Scapegoat"],[478.4,-320,"Red Stag"]]
-road 4 3 14 [[522.7,-340.8,"Red Stag"],[518.2,-377,"Scapegoat"],[478.4,-320,"Red Stag"]]
-road 5 3 15 [[521.6,-340.8,"Red Stag"],[520.3,-379.3,"Scapegoat"],[478.4,-320,"Red Stag"]]
-errors 0 []
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
+kill -9: 9 nodes, day 2.156 (was 2.098, 3 s down), quest at 3/6, turned-in quest on cooldown for 296 s
+
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
+kill -9 while turning in a quest, 6 times: 2 stored completely, 4 not at all, 0 in between
+
+ ✓ tests/integration/restart-world.test.ts (3 tests) 86257ms
+   ✓ restart: the living world (3)
+     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 23993ms
+     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 49966ms
+     ✓ graceful: the map is stored to the last point of experience 12235ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  10:15:56
+   Duration  92.63s (tests 93%, transform 6%, import 1%)
+
