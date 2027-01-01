@@ -1,133 +1,43 @@
-camp:4 by 5, power 128, seed 1: NOT TAKEN, road, 19 men; empty after -, banner -, joined -; 0 against it; 7.4 min (fight 2.3, breath 0.2, walk 4.9, wait 0.0 of 7.4), 20 falls, 4 times nobody left, 26 fell, at most 19 on them, 10 stood by (60 s)
-   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
-   0.8 warrior falls (15 on them) at -511,-1161, h_quarrel of front:slinger
-   0.8 mage falls (15 on them) at -507,-1138, a blow of front:hound
-   0.8 ranger falls (15 on them) at -509,-1140, a blow of front:spear
-   0.9 ranger falls (14 on them) at -509,-1141, a blow of front:dwarf_spear
-   0.9 mage falls (0 on them) at -507,-1138, a blow of front:spear
-   0.9 nobody is left standing
-   2.8 warrior falls (12 on them) at -516,-1162, h_ember of front:pyre
-   2.9 mage falls (11 on them) at -505,-1137, a blow of front:hound
-   2.9 ranger falls (11 on them) at -509,-1143, a blow of front:axe
-   3.0 ranger falls (10 on them) at -511,-1140, a blow of front:hound
-   3.0 mage falls (0 on them) at -509,-1145, a blow of front:hound
-   3.0 nobody is left standing
-   4.9 mage falls (9 on them) at -508,-1140, e_sweeping_blade of front:axe
-   5.0 ranger falls (8 on them) at -523,-1162, h_ember of front:singer
-   5.0 warrior falls (8 on them) at -530,-1164, a blow of front:spear
-   5.1 ranger falls (6 on them) at -523,-1167, e_lunge of front:spear
-   5.2 mage falls (0 on them) at -521,-1165, e_lunge of front:spear
-   5.2 nobody is left standing
-   7.1 mage falls (9 on them) at -507,-1139, a blow of front:hound
-   7.1 warrior falls (9 on them) at -514,-1167, h_ember of front:singer
-   7.2 ranger falls (7 on them) at -509,-1141, a blow of front:hound
-   7.3 ranger falls (7 on them) at -510,-1148, a blow of front:hound
-   7.4 mage falls (0 on them) at -508,-1150, h_quarrel of front:slinger
-   7.4 nobody is left standing
-camp:4 by 5, power 128, seed 2: OURS, crossing, 19 men; empty after 1.3, banner 1.5, joined 2.4; 1 against it: 7 retake (killed on the road 38 m short of it); 7.3 min (fight 1.3, breath 0.1, walk 1.7, wait 4.0 of 7.2), 1 falls, 0 times nobody left, 27 fell, at most 16 on them, 9 stood by (20 s)
-   quiet: 4.6 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
-   0.9 warrior falls (8 on them) at 117,-409, e_sweeping_blade of front:dwarf_axe
-   1.1 ODD front:slinger is not hurt by anybody, combat, at 98,-403, o6
-   1.2 ODD front:singer is not hurt by anybody, combat, at 108,-389, o6
-   1.3 nobody of theirs is left
-   1.5 our banner is up
-   1.5 o6: theirs -> held by ours
-   2.3 7 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   2.4 o6: held by ours -> ours, 2 of ours there
-   7.3 those 7: killed on the road 38 m short of it, on foot
-camp:4 by 5, power 128, seed 3: OURS, road, 19 men; empty after 3.4, banner 8.7, joined 9.8; 2 against it: 5 retake (killed on the road 40 m short of it), 2 retake (killed on the road 40 m short of it); 12.8 min (fight 3.3, breath 0.6, walk 5.1, wait 3.7 of 12.7), 15 falls, 1 times nobody left, 48 fell, at most 19 on them, 13 stood by (66 s)
-   quiet: 3.2 min standing at o872, which is ours
-   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
-   0.8 mage falls (15 on them) at -509,-1141, e_sweeping_blade of front:axe
-   0.8 warrior falls (14 on them) at -516,-1164, searing of front:pyre
-   0.9 ranger falls (14 on them) at -509,-1146, a blow of front:spear
-   0.9 ranger falls (14 on them) at -509,-1146, a blow of front:hound
-   0.9 mage falls (0 on them) at -507,-1146, a blow of front:spear
-   0.9 nobody is left standing
-   2.9 mage falls (7 on them) at -508,-1140, a blow of front:spear
-   3.0 ranger falls (6 on them) at -511,-1147, e_sweeping_blade of front:axe
-   3.3 warrior falls (2 on them) at -516,-1158, a blow of front:spear
-   3.4 nobody of theirs is left
-   3.5 mage falls (1 on them) at -511,-1156, a blow of front:spear
-   3.5 ranger falls (0 on them) at -510,-1157, e_lunge of front:spear
-   5.7 ranger falls (11 on them) at -516,-1147, a blow of front:spear
-   5.8 warrior falls (9 on them) at -517,-1148, a blow of front:slinger
-   6.0 mage falls (8 on them) at -516,-1150, h_quarrel of front:slinger
-   6.1 ODD front:singer is not hurt by anybody, combat, at -506,-1178, o872
-   6.1 ranger falls (6 on them) at -517,-1147, e_hamstring of front:hound
-   6.3 mage falls (0 on them) at -509,-1141, e_sweeping_blade of front:axe
-   8.7 our banner is up
-   8.7 o872: theirs -> held by ours
-   9.4 5 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   9.8 o872: held by ours -> ours, 2 of ours there
-   11.7 2 set out (retake) from the outpost on the ridge west of Portal Camp for the camp on the road northwest of Portal Camp (o872), 182 m
-   11.8 those 5: killed on the road 40 m short of it, on foot
-   12.8 those 2: killed on the road 40 m short of it, on foot
-camp:4 by 5, power 128, seed 4: OURS, crossing, 19 men; empty after 3.4, banner 3.9, joined 4.8; 1 against it: 9 retake (killed on the road 38 m short of it); 9.7 min (fight 1.7, breath 0.2, walk 2.1, wait 5.6 of 9.7), 5 falls, 0 times nobody left, 28 fell, at most 17 on them, 8 stood by (32 s)
-   quiet: 4.7 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
-   0.8 ranger falls (11 on them) at 121,-428, e_sweeping_blade of front:axe
-   0.9 ranger falls (6 on them) at 129,-414, h_ember of front:singer
-   1.1 mage falls (8 on them) at 123,-422, a blow of front:spear
-   1.1 warrior falls (7 on them) at 136,-423, a blow of front:axe
-   1.1 ODD front:slinger is not hurt by anybody, combat, at 98,-403, o6
-   1.1 ODD front:singer is not hurt by anybody, combat, at 115,-399, o6
-   1.2 ODD front:singer is not hurt by anybody, combat, at 107,-388, o6
-   1.2 mage falls (0 on them) at 138,-424, e_hamstring of front:hound
-   3.4 nobody of theirs is left
-   3.9 our banner is up
-   3.9 o6: theirs -> held by ours
-   4.6 9 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   4.8 o6: held by ours -> ours, 2 of ours there
-   9.7 those 9: killed on the road 38 m short of it, on foot
-camp:4 by 5, power 128, seed 5: OURS, road, 19 men; empty after 10.3, banner 10.5, joined 11.6; 3 against it: 5 retake (killed on the road 42 m short of it), 2 retake (killed on the road 39 m short of it), 2 retake (killed on the road 40 m short of it); 15.8 min (fight 3.7, breath 0.7, walk 6.9, wait 4.3 of 15.7), 20 falls, 3 times nobody left, 51 fell, at most 19 on them, 12 stood by (99 s)
-   quiet: 2.9 min standing at o872, which is ours
-   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
-   0.8 mage falls (15 on them) at -504,-1136, a blow of front:spear
-   0.8 mage falls (14 on them) at -508,-1139, a blow of front:hound
-   0.8 warrior falls (13 on them) at -517,-1159, h_ember of front:pyre
-   0.9 ranger falls (13 on them) at -511,-1142, a blow of front:spear
-   0.9 ranger falls (0 on them) at -511,-1144, a blow of front:spear
-   0.9 nobody is left standing
-   2.9 mage falls (11 on them) at -505,-1137, a blow of front:spear
-   3.0 ranger falls (10 on them) at -511,-1150, a blow of front:axe
-   3.1 warrior falls (10 on them) at -512,-1156, a blow of front:spear
-   3.1 mage falls (9 on them) at -511,-1152, a blow of front:spear
-   3.2 ranger falls (0 on them) at -511,-1148, a blow of front:hound
-   3.2 nobody is left standing
-   5.0 mage falls (10 on them) at -505,-1137, a blow of front:spear
-   5.1 ranger falls (9 on them) at -527,-1157, a blow of front:spear
-   5.2 warrior falls (8 on them) at -530,-1164, a blow of front:spear
-   5.2 mage falls (8 on them) at -525,-1155, a blow of front:hound
-   5.3 ranger falls (0 on them) at -529,-1159, a blow of front:spear
-   5.3 nobody is left standing
-   7.5 ranger falls (13 on them) at -511,-1156, e_sweeping_blade of front:dwarf_axe
-   7.5 mage falls (10 on them) at -510,-1160, a blow of front:spear
-   7.6 warrior falls (8 on them) at -508,-1143, a blow of front:axe
-   7.8 mage falls (8 on them) at -508,-1141, h_quarrel of front:slinger
-   7.9 ranger falls (0 on them) at -509,-1143, a blow of front:spear
-   10.3 nobody of theirs is left
-   10.5 our banner is up
-   10.5 o872: theirs -> held by ours
-   11.2 5 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-   11.6 o872: held by ours -> ours, 2 of ours there
-   13.5 2 set out (retake) from the outpost in the pass west of Portal Camp for the camp on the road northwest of Portal Camp (o872), 340 m
-   13.5 2 set out (retake) from the outpost on the ridge west of Portal Camp for the camp on the road northwest of Portal Camp (o872), 182 m
-   13.6 those 5: killed on the road 42 m short of it, on foot
-   14.6 those 2: killed on the road 40 m short of it, on foot
-   15.8 those 2: killed on the road 39 m short of it, on foot
-camp:4 by 5, power 128, seed 6: OURS, crossing, 19 men; empty after 1.7, banner 1.9, joined 2.8; 1 against it: 9 retake (killed on the road 38 m short of it); 7.8 min (fight 1.8, breath 0.2, walk 1.2, wait 4.5 of 7.7), 2 falls, 0 times nobody left, 29 fell, at most 17 on them, 9 stood by (30 s)
-   quiet: 4.6 min standing at o6, which is ours
-   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
-   0.8 warrior falls (15 on them) at 138,-421, a blow of front:hound
-   0.8 ranger falls (14 on them) at 134,-425, a blow of front:axe
-   1.1 ODD front:slinger is not hurt by anybody, combat, at 98,-403, o6
-   1.1 ODD front:singer is not hurt by anybody, combat, at 107,-388, o6
-   1.1 ODD front:singer is not hurt by anybody, combat, at 115,-399, o6
-   1.7 nobody of theirs is left
-   1.9 our banner is up
-   1.9 o6: theirs -> held by ours
-   2.6 9 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
-   2.8 o6: held by ours -> ours, 2 of ours there
-   7.8 those 9: killed on the road 38 m short of it, on foot
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontDeeds.test.ts (11 tests) 16449ms
+   ✓ the war horn (4)
+     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 5475ms
+     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 415ms
+   ✓ a wagon that is lost (2)
+     ✓ lies there with something in it, and those who have the rest run for home 995ms
+     ✓ does not stand there for ever because one of them has been drawn away and lain down 665ms
+   ✓ the ward in the gate of a main place (1)
+     ✓ keeps their lord inside until several voices have spoken it down 846ms
+   ✓ a column on its way to a captain who has fallen (1)
+     ✓ turns round, is home again by the rules, and does not come on top of the waves 681ms
+   ✓ our siege camp before a place of theirs (1)
+     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 328ms
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 12177ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 4801ms
+     ✓ shows sums and places, and nobody's name 471ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 854ms
+   ✓ a night attack (3)
+     ✓ can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 1162ms
+     ✓ without an order nobody loses anything while he sleeps 2387ms
+ ✓ packages/server/test/frontTrouble.test.ts (11 tests) 515ms
+   ✓ a war gate (4)
+     ✓ makes a place at peace a place at the front, and gives it its peace back 424ms
+ ✓ packages/server/test/frontRefuge.test.ts (9 tests) 387ms
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 209387ms
+   ✓ does not lead in circles round the camp, whatever the road says 2546ms
+   ✓ nor from one trunk to the next with the camp between them 206578ms
+ ✓ packages/client/test/front-wild.test.ts (2 tests) 3211ms
+   ✓ what lives in the country (1)
+     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2750ms
+   ✓ the caves (1)
+     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 459ms
+
+ Test Files  6 passed (6)
+      Tests  52 passed (52)
+   Start at  08:31:20
+   Duration  244.68s (tests 99%, import 1%)
+
