@@ -1,18 +1,26 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 7786ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 359ms
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 535ms
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 2888ms
- ✓ packages/client/test/near-way.test.ts (2 tests) 4901ms
-   ✓ Eastgate (2)
-     ✓ is led through in both directions, also by an arrow that was there before 2237ms
- ✓ packages/client/test/front-theatre.test.ts (4 tests) 428ms
+ ✓ packages/client/test/front-wear.test.ts (8 tests) 14335ms
+   ✓ the Vhar (4)
+     ✓ are told apart by their outline alone, rank by rank 919ms
+     ✓ have more on the graver it is, and other colours in another land 586ms
+   ✓ our soldiers (2)
+     ✓ are known from every Vhar by his outline, and cold against warm 1425ms
+   ✓ everybody in his clothes (2)
+     ✓ stays within what a body may cost, and says how tall he is 816ms
+     ✓ fights, falls and lies on the ground without a broken bone 414ms
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 198 ms
+
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 13220ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 2264ms
+ ✓ packages/server/test/nearLands.test.ts (7 tests) 382ms
+ ✓ packages/client/test/front-guide.test.ts (2 tests) 5ms
 
  Test Files  4 passed (4)
-      Tests  15 passed (15)
-   Start at  04:01:47
-   Duration  23.31s (tests 70%, transform 21%, import 9%)
+      Tests  21 passed (21)
+   Start at  04:01:44
+   Duration  29.65s (tests 96%, import 4%)
 
