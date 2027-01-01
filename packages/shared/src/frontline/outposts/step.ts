@@ -1,5 +1,5 @@
 import { hypot } from '../../exact.ts';
-import { homeOf } from '../theatre.ts';
+import { homeOf, nodeOf } from '../theatre.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
 import { aloneAt } from './ask.ts';
 import { layOf, wantOf, yields, type Lay } from './front.ts';
@@ -12,6 +12,7 @@ import { helpTowns } from './mesh/help.ts';
 import { pushTheirs } from './mesh/push.ts';
 import { patrolTheirs, sendTheirs } from './mesh/send.ts';
 import { netOf, siteNo } from './net.ts';
+import { isKey } from './mesh/keys.ts';
 import { beginLine, breakLine, tendLine } from './ours/rules.ts';
 import { OURS } from './ours/tuning.ts';
 import { isHomely, isSettled, newOutposts } from './first.ts';
@@ -48,6 +49,7 @@ export function beginOutposts(plan: FrontPlan, p: Places, now: number, alarm = 0
   const net = netOf(plan), home = siteNo(net, homeOf(plan).id), o = newOutposts(plan, p, now); beginLine(net, o, layOf(net, o, p, home).side, now); const lay = layOf(net, o, p, home), l: Lay = { ...lay, ours: { ...lay.ours, thin: 1 } };
   net.sites.forEach((_, i) => {
     const w = warAt(net, o, i); if (!w || !l.fed[i]) return; const long = STOOD[Math.max(0, Math.min(3, alarm)) as 0]; if (l.front[i]) w.front = now - Math.max(long, l.side[i] === 'theirs' && isSettled(net, i) ? MESH.node.after : /* Ours have dug in since the night they came. */ l.side[i] === 'ours' ? OURS.after[3] : 0); else w.rear = now;
+    const of = net.sites[i]!.post?.of, old = of && l.side[i] === 'theirs' && !l.camp[i] && !l.front[i] && isKey(net, i) ? MESH.camp.old[Math.min(4, nodeOf(plan, of).ring) as 0] : 0; if (old) { w.built = old; w.men = POST.fort; w.rear = now; return; }
     if (l.camp[i]) { w.camp = now - Math.max(long, MESH.camp.stood); w.built = 2; } const want = wantOf(net, o, l, i, alarm, now); w.men = want.men; w.built = want.stage;
   }); return o;
 }
