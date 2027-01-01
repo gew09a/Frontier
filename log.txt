@@ -1,262 +1,156 @@
-   0.1 Longbridge: 155 men; the smallest ring is 9 posts (o21 o324 o438 o645 o741 o862 o864 o1188 o1238), nearest to ours o645
-   0.1 Northwatch IS SHUT IN, stores 100%
-   0.1 our army: 358 men on 182 posts (101 empty), 46 waiting, 0 on the road, 0 fallen and not replaced
-   1.6 o645: theirs -> held by ours
-   2.3 9 set out (retake) from the camp in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 428 m
-   2.5 o645: held by ours -> ours, 4 of ours there
-   5.4 ranger falls (3 on them) at 1024,-675, h_quarrel of front:slinger
-   5.6 those 9: killed on the road 48 m short of it, on foot
-   6.0 o645 joined, 5.9 min for it
-   8.3 ranger falls (0 on them) at 646,-1073, a blow of front:ghoul_queen
-   10.9 ranger falls (0 on them) at 647,-1073, a blow of front:picker
-   11.2 o864: theirs -> held by ours
-   11.9 7 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road southwest of Longbridge (o864), 447 m
-   12.8 o864: held by ours -> ours, 5 of ours there
-   13.7 ranger falls (0 on them) at 646,-1076, a blow of front:ghoul_queen
-   14.9 warrior falls (8 on them) at 1131,-671, a blow of front:spear
-   14.9 ranger falls (8 on them) at 1123,-652, a blow of front:hound
-   14.9 mage falls (6 on them) at 1126,-653, a blow of front:axe
-   15.0 mage falls (0 on them) at 1126,-653, a blow of front:axe
-   15.0 o864 joined, 9.1 min for it
-   15.5 those 7: there, 4 at o864, on foot
-   16.3 ranger falls (0 on them) at 649,-1070, a blow of front:picker
-   18.9 ranger falls (0 on them) at 645,-1076, a blow of front:ghoul_queen
-   21.4 ranger falls (0 on them) at 646,-1075, a blow of front:picker
-   24.0 ranger falls (0 on them) at 645,-1076, a blow of front:picker
-   24.6 o136: theirs -> held by ours
-   25.3 7 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
-   25.6 7 set out (retake) from the camp at the crossroads south of Longbridge for the outpost on the road southwest of Longbridge (o864), 540 m
-   26.5 ranger falls (0 on them) at 648,-1073, a blow of front:picker
-   27.0 o136: held by ours -> ours, 5 of ours there
-   27.4 ranger falls (7 on them) at 1229,-658, a blow of front:spear
-   27.6 mage falls (8 on them) at 1230,-656, h_quarrel of front:slinger
-   27.7 warrior falls (1 on them) at 1231,-685, a blow of front:elf_spear
-   27.8 mage falls (0 on them) at 1233,-667, a blow of front:elf_spear
-   27.8 o136 joined, 12.8 min for it
-   28.7 ranger falls (23 on them) at 1350,-1008, a blow of front:spear
-   28.8 mage falls (16 on them) at 1351,-1008, h_quarrel of front:elf_sling
-   28.8 those 7: there, 7 at o136, on foot
-   28.8 warrior falls (7 on them) at 1379,-1019, e_hamstring of front:hound
-   28.9 mage falls (0 on them) at 1356,-1013, a blow of front:hound
-   29.3 ranger falls (0 on them) at 646,-1075, bleeding of front:ghoul_queen
-   29.6 those 7: there, 3 at o864, nobody has seen them walk
-   30.1 our army: 816 men on 196 posts (102 empty), 776 waiting, 141 on the road, 2 fallen and not replaced
-   31.6 7 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 439 m
-   31.9 ranger falls (0 on them) at 647,-1073, a blow of front:picker
-   34.5 ranger falls (0 on them) at 645,-1077, a blow of front:picker
-   34.8 those 7: there, 3 at o225, on foot
-   35.8 7 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road southwest of Longbridge (o864), 447 m
-   37.6 ranger falls (0 on them) at 648,-1072, a blow of front:ghoul_queen
-   39.0 ranger falls (5 on them) at 1125,-619, a blow of front:axe
-   39.2 mage falls (3 on them) at 1126,-624, h_quarrel of front:slinger
-   39.3 o428: theirs -> ours, 2 of ours there
-   39.5 those 7: killed on the road 37 m short of it, on foot
-   39.9 o910: theirs -> held by ours
-   40.1 7 set out (retake) from the camp at the crossroads south of Longbridge for the outpost on the road southwest of Longbridge (o864), 540 m
-   40.2 ranger falls (2 on them) at 644,-1077, a blow of front:ghoul_queen
-   40.6 2 set out (retake) from Longbridge for the outpost on the road northwest of Longbridge (o910), 269 m
-   40.9 o910: held by ours -> theirs
-   42.6 those 2: killed on the road 0 m short of it, on foot
-   42.8 ranger falls (0 on them) at 645,-1076, bleeding of front:ghoul_queen
-   44.0 those 7: there, 3 at o864, nobody has seen them walk
-   45.3 ranger falls (0 on them) at 645,-1075, a blow of front:ghoul_queen
-   47.9 ranger falls (0 on them) at 646,-1074, a blow of front:ghoul_queen
-   50.4 ranger falls (0 on them) at 645,-1076, a blow of front:ghoul_queen
-   51.0 o21: theirs -> held by ours
-   51.8 8 set out (retake) from the camp at the crossroads south of Longbridge for the outpost at the crossroads south of Longbridge (o21), 247 m
-   53.0 ranger falls (0 on them) at 647,-1074, a blow of front:ghoul_queen
-   53.5 ranger falls (9 on them) at 1374,-479, a blow of front:spear
-   53.6 warrior falls (7 on them) at 1369,-463, h_ember of front:singer
-   53.7 mage falls (6 on them) at 1374,-482, a blow of front:spear
-   53.7 mage falls (0 on them) at 1372,-463, h_quarrel of front:slinger
-   53.9 those 8: came to o21, no fight, on foot
-   53.9 o21: held by ours -> theirs
-   55.7 ranger falls (4 on them) at 1324,-1027, a blow of front:dwarf_spear
-   56.0 ranger falls (1 on them) at 646,-1075, a blow of front:ghoul_queen
-   57.8 3 set out (push) from the outpost on the hill southwest of Longbridge for the outpost on the road southwest of Longbridge (o864), 137 m
-   58.6 ranger falls (0 on them) at 645,-1077, bleeding of front:ghoul_queen
-   58.8 those 3: there, 3 at o864, nobody has seen them walk
-   60.1 our army: 1268 men on 203 posts (100 empty), 1069 waiting, 70 on the road, 5 fallen and not replaced
-   61.2 ranger falls (0 on them) at 645,-1076, a blow of front:picker
-   62.6 3 set out (push) from the outpost at the crossroads south of Longbridge for the outpost in the pass southwest of Longbridge (o136), 228 m
-   63.8 ranger falls (0 on them) at 646,-1073, a blow of front:ghoul_queen
-   64.3 those 3: killed on the road 28 m short of it, on foot
-   66.7 ranger falls (0 on them) at 645,-1077, a blow of front:ghoul_queen
-   67.0 ranger falls (7 on them) at 1287,-591, a blow of front:axe
-   67.3 mage falls (1 on them) at 1287,-593, h_quarrel of front:slinger
-   68.2 o910: theirs -> held by ours
-   68.9 4 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road northwest of Longbridge (o910), 84 m
-   69.4 ranger falls (0 on them) at 645,-1075, a blow of front:ghoul_queen
-   69.5 those 4: there, 4 at o910, on foot
-   72.0 ranger falls (0 on them) at 646,-1075, a blow of front:ghoul_queen
-   74.6 ranger falls (0 on them) at 645,-1075, a blow of front:picker
-   77.2 ranger falls (0 on them) at 647,-1073, bleeding of front:ghoul_queen
-   78.2 ODD o910: held for ten minutes and nobody of ours has come: {"by":null,"at":4091000,"men":0,"built":0,"stuff":0,"heat":0.9054247613083192,"held":{"by":"ours","was":"theirs","at":4091000,"nextAt":4376000,"sentAt":4092000,"tries":1},"won":4091000,"fight":{"left":4,"came":4,"from":"o372","at":4173000},"hitAt":4173000}, on the way []
-   79.7 ranger falls (0 on them) at 647,-1073, a blow of front:ghoul_queen
-   82.3 ranger falls (0 on them) at 647,-1073, a blow of front:picker
-   84.9 ranger falls (0 on them) at 645,-1077, a blow of front:ghoul_queen
-   87.4 ranger falls (0 on them) at 646,-1077, a blow of front:picker
-   90.1 our army: 1397 men on 216 posts (106 empty), 1173 waiting, 69 on the road, 7 fallen and not replaced
-   90.1 ranger falls (0 on them) at 645,-1076, a blow of front:ghoul_queen
-   92.7 ranger falls (0 on them) at 647,-1073, a blow of front:ghoul_queen
-   95.3 ranger falls (0 on them) at 645,-1076, a blow of front:picker
-   97.8 ranger falls (0 on them) at 646,-1074, bleeding of front:ghoul_queen
-   100.4 8 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 439 m
-   100.5 ranger falls (0 on them) at 649,-1070, e_rend of front:ghoul_queen
-   103.0 ranger falls (0 on them) at 645,-1077, a blow of front:picker
-   103.6 those 8: there, 3 at o225, on foot
-   104.2 3 set out (push) from the outpost at the crossroads south of Longbridge for the outpost in the pass southwest of Longbridge (o136), 228 m
-   105.6 ranger falls (0 on them) at 647,-1075, a blow of front:picker
-   105.9 those 3: there, 3 at o136, nobody has seen them walk
-   108.2 ranger falls (0 on them) at 646,-1074, bleeding of front:ghoul_queen
-   109.1 12 set out (retake) from the camp in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 428 m
-   110.8 ranger falls (0 on them) at 648,-1071, bleeding of front:ghoul_queen
-   112.2 those 12: there, 3 at o645, on foot
-   113.5 ranger falls (0 on them) at 646,-1074, a blow of front:ghoul_queen
-   114.6 12 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o428), 360 m
-   116.0 ranger falls (0 on them) at 647,-1075, a blow of front:picker
-   117.2 those 12: there, 3 at o428, on foot
-   118.6 ranger falls (0 on them) at 645,-1077, a blow of front:picker
-   120.1 our army: 1449 men on 237 posts (118 empty), 1380 waiting, 162 on the road, 4 fallen and not replaced
-   121.1 ranger falls (0 on them) at 649,-1069, a blow of front:ghoul_queen
-   123.7 ranger falls (0 on them) at 646,-1075, a blow of front:ghoul_queen
-   126.3 ranger falls (0 on them) at 647,-1073, bleeding of front:ghoul_queen
-   128.8 ranger falls (0 on them) at 645,-1075, a blow of front:picker
-   131.4 ranger falls (0 on them) at 646,-1073, a blow of front:ghoul_queen
-   134.0 ranger falls (0 on them) at 645,-1076, a blow of front:ghoul_queen
-   136.6 ranger falls (0 on them) at 645,-1075, bleeding of front:ghoul_queen
-   139.1 ranger falls (0 on them) at 649,-1071, a blow of front:ghoul_queen
-   141.7 ranger falls (0 on them) at 645,-1076, a blow of front:ghoul_queen
-   144.3 ranger falls (0 on them) at 645,-1077, a blow of front:ghoul_queen
-   146.8 ranger falls (0 on them) at 645,-1076, a blow of front:ghoul_queen
-   149.4 ranger falls (0 on them) at 646,-1074, a blow of front:picker
-   150.1 our army: 1516 men on 253 posts (134 empty), 1593 waiting, 166 on the road, 1 fallen and not replaced
-   152.0 ranger falls (0 on them) at 645,-1076, a blow of front:ghoul_queen
-   154.1 13 set out (retake) from the camp in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 428 m
-   154.5 ranger falls (0 on them) at 646,-1074, a blow of front:picker
-   157.1 ranger falls (0 on them) at 647,-1073, bleeding of front:ghoul_queen
-   157.2 those 13: there, 3 at o645, on foot
-   159.7 ranger falls (0 on them) at 647,-1073, a blow of front:ghoul_queen
-   160.9 13 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 447 m
-   162.3 ranger falls (0 on them) at 647,-1074, bleeding of front:ghoul_queen
-   164.2 those 13: there, 3 at o710, on foot
-   164.9 ranger falls (0 on them) at 646,-1075, a blow of front:ghoul_queen
-   167.4 ranger falls (0 on them) at 645,-1076, a blow of front:picker
-   169.7 13 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 439 m
-   170.0 ranger falls (0 on them) at 645,-1077, a blow of front:ghoul_queen
-   172.6 ranger falls (0 on them) at 647,-1075, a blow of front:ghoul_queen
-   172.9 those 13: there, 3 at o225, on foot
-   175.1 ranger falls (0 on them) at 646,-1075, a blow of front:picker
-   175.9 13 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
-   177.7 ranger falls (0 on them) at 647,-1075, bleeding of front:ghoul_queen
-   178.7 those 13: there, 3 at o136, on foot
-   180.1 our army: 1497 men on 262 posts (153 empty), 1367 waiting, 132 on the road, 0 fallen and not replaced
-   180.2 ranger falls (0 on them) at 645,-1077, a blow of front:picker
-   182.8 ranger falls (0 on them) at 645,-1077, a blow of front:ghoul_queen
-   185.3 ranger falls (0 on them) at 647,-1073, a blow of front:ghoul_queen
-   187.9 ranger falls (0 on them) at 647,-1072, a blow of front:ghoul_queen
-   188.2 4 set out (push) from the outpost at the crossroads south of Longbridge for the outpost in the pass southwest of Longbridge (o136), 228 m
-   189.9 those 4: there, 3 at o136, nobody has seen them walk
-   190.5 ranger falls (0 on them) at 646,-1074, a blow of front:ghoul_queen
-   192.4 13 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o428), 360 m
-   193.1 ranger falls (0 on them) at 645,-1077, a blow of front:ghoul_queen
-   195.0 those 13: there, 3 at o428, on foot
-   195.7 ranger falls (0 on them) at 647,-1075, a blow of front:ghoul_queen
-   198.2 ranger falls (0 on them) at 646,-1075, bleeding of front:ghoul_queen
-   198.9 13 set out (retake) from the camp at the crossroads south of Longbridge for the outpost on the road southwest of Longbridge (o864), 540 m
-   200.8 ranger falls (0 on them) at 645,-1076, a blow of front:ghoul_queen
-   202.8 those 13: there, 3 at o864, nobody has seen them walk
-   203.3 ranger falls (0 on them) at 646,-1074, a blow of front:picker
-   205.1 13 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
-   205.9 ranger falls (0 on them) at 645,-1077, a blow of front:picker
-   207.9 those 13: there, 3 at o136, on foot
-   208.5 ranger falls (0 on them) at 645,-1075, a blow of front:picker
-   210.1 our army: 1500 men on 271 posts (165 empty), 1243 waiting, 81 on the road, 0 fallen and not replaced
-   211.0 ranger falls (0 on them) at 647,-1073, a blow of front:picker
-   213.6 ranger falls (0 on them) at 647,-1073, a blow of front:ghoul_queen
-   216.2 ranger falls (0 on them) at 645,-1076, bleeding of front:ghoul_queen
-   218.8 ranger falls (0 on them) at 646,-1074, a blow of front:ghoul_queen
-   221.4 13 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o428), 360 m
-   221.4 ranger falls (0 on them) at 645,-1077, bleeding of front:ghoul_queen
-   224.0 ranger falls (0 on them) at 648,-1074, a blow of front:ghoul_queen
-   224.0 those 13: there, 3 at o428, on foot
-   226.5 ranger falls (0 on them) at 645,-1077, a blow of front:picker
-   229.6 ranger falls (0 on them) at 646,-1073, a blow of front:ghoul_queen
-   232.1 ranger falls (0 on them) at 645,-1076, bleeding of front:ghoul_queen
-   234.7 ranger falls (0 on them) at 646,-1076, bleeding of front:ghoul_queen
-   237.3 ranger falls (0 on them) at 645,-1077, a blow of front:ghoul_queen
-   240.1 our army: 1524 men on 280 posts (172 empty), 1330 waiting, 68 on the road, 0 fallen and not replaced
-   242.2 13 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
-   242.3 ranger falls (0 on them) at 1231,-938, a blow of front:spear
-   245.0 those 13: there, 3 at o136, on foot
-   248.7 4 set out (push) from the outpost on the road west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 187 m
-   250.1 those 4: there, 3 at o136, nobody has seen them walk
-   254.6 13 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 447 m
-   257.8 those 13: there, 3 at o710, on foot
-   264.2 13 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
-   267.0 those 13: there, 3 at o136, on foot
-   270.1 our army: 1478 men on 287 posts (177 empty), 1435 waiting, 74 on the road, 0 fallen and not replaced
-   286.9 13 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 439 m
-   288.9 10 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o428), 360 m
-   290.1 those 13: there, 3 at o225, on foot
-   291.5 those 10: there, 3 at o428, on foot
-   295.4 13 set out (retake) from the camp in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 428 m
-   298.5 those 13: there, 3 at o645, on foot
-   300.1 our army: 1438 men on 293 posts (186 empty), 1378 waiting, 87 on the road, 0 fallen and not replaced
-   301.2 4 set out (push) from the outpost in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 180 m
-   302.6 those 4: there, 3 at o225, nobody has seen them walk
-   303.7 19 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 447 m
-   307.0 those 19: there, 3 at o710, on foot
-   311.2 19 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
-   314.0 those 19: there, 3 at o136, on foot
-   315.6 2 set out (push) from the outpost in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 133 m
-   316.5 those 2: there, 2 at o645, nobody has seen them walk
-   322.6 19 set out (retake) from the camp in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 428 m
-   325.7 those 19: there, 3 at o645, on foot
-   328.4 19 set out (retake) from the camp at the crossroads south of Longbridge for the outpost on the road southwest of Longbridge (o864), 540 m
-   329.6 14 set out (retake) from the camp at the crossroads south of Longbridge for the outpost on the road southwest of Longbridge (o864), 540 m
-   330.1 our army: 1459 men on 303 posts (188 empty), 1522 waiting, 74 on the road, 0 fallen and not replaced
-   332.3 those 19: there, 3 at o864, nobody has seen them walk
-   333.5 those 14: there, 3 at o864, nobody has seen them walk
-   336.4 19 set out (retake) from the camp in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 428 m
-   337.6 17 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 439 m
-   339.5 those 19: there, 3 at o645, on foot
-   340.8 those 17: there, 3 at o225, on foot
-   343.6 19 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o428), 360 m
-   346.2 those 19: there, 3 at o428, on foot
-   348.9 19 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
-   351.7 those 19: there, 3 at o136, on foot
-   360.1 our army: 1499 men on 306 posts (192 empty), 1471 waiting, 34 on the road, 0 fallen and not replaced
-   376.1 3 set out (push) from the outpost on the road west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 187 m
-   377.4 those 3: there, 3 at o136, nobody has seen them walk
-   387.9 20 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 447 m
-   390.1 our army: 1507 men on 315 posts (197 empty), 1213 waiting, 12 on the road, 1 fallen and not replaced
-   391.1 those 20: there, 3 at o710, on foot
-   400.9 20 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
-   401.4 3 set out (push) from the outpost in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 152 m
-   402.5 those 3: there, 3 at o710, nobody has seen them walk
-   403.7 those 20: there, 3 at o136, on foot
-   409.2 20 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o428), 360 m
-   411.9 those 20: there, 3 at o428, on foot
-   420.1 our army: 1533 men on 315 posts (198 empty), 839 waiting, 17 on the road, 0 fallen and not replaced
-   426.9 20 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 447 m
-   428.1 17 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 439 m
-   430.1 those 20: there, 3 at o710, on foot
-   431.3 those 17: there, 3 at o225, on foot
-   441.6 19 set out (retake) from the camp at the crossroads south of Longbridge for the outpost on the road southwest of Longbridge (o864), 540 m
-   444.2 20 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o136), 386 m
-   445.5 those 19: there, 3 at o864, nobody has seen them walk
-   447.0 those 20: there, 3 at o136, on foot
-   450.1 our army: 1550 men on 315 posts (200 empty), 701 waiting, 21 on the road, 0 fallen and not replaced
-   455.1 20 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass west of Longbridge (o225), 439 m
-   458.3 those 20: there, 3 at o225, on foot
-   459.2 20 set out (retake) from the camp in the pass west of Longbridge for the outpost on the hill southwest of Longbridge (o645), 428 m
-   462.3 those 20: there, 3 at o645, on foot
-   471.9 20 set out (retake) from the camp in the pass west of Longbridge for the outpost on the road west of Longbridge (o710), 447 m
-   473.2 20 set out (retake) from the camp in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o428), 360 m
-   475.1 those 20: there, 3 at o710, on foot
-   475.9 those 20: there, 3 at o428, on foot
-   476.4 4 set out (push) from the outpost in the pass west of Longbridge for the outpost in the pass southwest of Longbridge (o428), 100 m
-   477.1 those 4: there, 3 at o428, nobody has seen them walk
-siege:shore.5 by 5, power 118, seed 1: NOT CLOSED, 3 posts taken, 0 lost, open again 0 times; 480 min in all; stores 100%, fed for 100%, 141 of 140 men inside (before it 18/20/18, within 14/14/13/13/13/18), ready 1350; our army: 1579 men on 315 posts (201 empty), 627 waiting, 25 on the road, 0 fallen and not replaced; 57 against it: 9 retake (killed on the road 48 m short of it), 7 retake (there, 4 at o864), 7 retake (there, 7 at o136), 7 retake (there, 3 at o864), 7 retake (there, 3 at o225), 7 retake (killed on the road 37 m short of it), 7 retake (there, 3 at o864), 2 retake (killed on the road 0 m short of it), 8 retake (came to o21, no fight), 3 push (there, 3 at o864), 3 push (killed on the road 28 m short of it), 4 retake (there, 4 at o910), 8 retake (there, 3 at o225), 3 push (there, 3 at o136), 12 retake (there, 3 at o645), 12 retake (there, 3 at o428), 13 retake (there, 3 at o645), 13 retake (there, 3 at o710), 13 retake (there, 3 at o225), 13 retake (there, 3 at o136), 4 push (there, 3 at o136), 13 retake (there, 3 at o428), 13 retake (there, 3 at o864), 13 retake (there, 3 at o136), 13 retake (there, 3 at o428), 13 retake (there, 3 at o136), 4 push (there, 3 at o136), 13 retake (there, 3 at o710), 13 retake (there, 3 at o136), 13 retake (there, 3 at o225), 10 retake (there, 3 at o428), 13 retake (there, 3 at o645), 4 push (there, 3 at o225), 19 retake (there, 3 at o710), 19 retake (there, 3 at o136), 2 push (there, 2 at o645), 19 retake (there, 3 at o645), 19 retake (there, 3 at o864), 14 retake (there, 3 at o864), 19 retake (there, 3 at o645), 17 retake (there, 3 at o225), 19 retake (there, 3 at o428), 19 retake (there, 3 at o136), 3 push (there, 3 at o136), 20 retake (there, 3 at o710), 20 retake (there, 3 at o136), 3 push (there, 3 at o710), 20 retake (there, 3 at o428), 20 retake (there, 3 at o710), 17 retake (there, 3 at o225), 19 retake (there, 3 at o864), 20 retake (there, 3 at o136), 20 retake (there, 3 at o225), 20 retake (there, 3 at o645), 20 retake (there, 3 at o710), 20 retake (there, 3 at o428), 4 push (there, 3 at o428)
-   fight 22, breath 3, walk 193, wait 261 of 480 min; 112 falls, 0 times nobody left, 311 fell; back after a fall: 542 m and 1.6 min on average, 1 fell on the way; quiet: 2.7 meeting whoever comes for o645; 2.3 on the way to o864; 2.0 looking for the men of o864; 2.3 on the way to o136; 2.4 on the way to o136; 2.4 looking for the men of o136; 2.0 waiting for our men at o136; 2.2 on the way to o21; 2.4 on the way to o21; 2.2 meeting whoever comes for o864; 2.0 on the way to o21; 2.4 on the way to o21; 2.4 looking for the men of o21; 2.1 on the way to o21; 2.4 on the way to o21; 2.3 on the way to o21; 2.2 on the way to o21; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.2 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.0 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.1 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.2 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.3 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.2 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.0 waiting for our men at o910; 2.4 waiting for our men at o910; 2.3 waiting for our men at o910; 2.4 waiting for our men at o910; 2.4 waiting for our men at o910; 2.1 waiting for our men at o910; 2.7 waiting for our men at o910; 7.0 waiting for our men at o910; 7.6 waiting for our men at o910; 5.8 waiting for our men at o910; 6.3 waiting for our men at o910; 7.3 waiting for our men at o910; 7.4 waiting for our men at o910; 6.3 waiting for our men at o910; 6.0 waiting for our men at o910; 7.2 waiting for our men at o910; 6.2 waiting for our men at o910; 7.3 waiting for our men at o910; 7.0 waiting for our men at o910; 7.4 waiting for our men at o910; 6.1 waiting for our men at o910; 6.0 waiting for our men at o910; 6.5 waiting for our men at o910; 10.7 waiting for our men at o910; 6.4 waiting for our men at o910; 6.9 waiting for our men at o910; 9.8 waiting for our men at o910; 7.3 waiting for our men at o910; 6.4 waiting for our men at o910; 11.0 waiting for our men at o910; 6.3 waiting for our men at o910; 5.9 waiting for our men at o910; 7.2 waiting for our men at o910; 6.5 waiting for our men at o910; 7.4 waiting for our men at o910; 5.9 waiting for our men at o910; 14.2 waiting for our men at o910; 6.1 waiting for our men at o910; 7.4 waiting for our men at o910
+storm:shore.5 by 24 at once, power 118, seed 2: NOT TAKEN after 150.1 min, 1109 falls, 0 times nobody left, 1887 fell; at first 155 men counted, 155 standing, at the end 134 and 80; 10.1 min with nobody to fight, in lulls of 45 s and more
+   0.1 enemy
+   help: 305 parties with 2652 men got in, 50 parties with 414 men stopped, 9 parties with 67 men on the road; 0 of them met by those on the roads
+   stood there all at once within 25 m of somebody: 0
+   struck down by: 322 a blow of spear, 174 h_quarrel of slinger, 131 a blow of hound, 85 e_lunge of spear, 78 a blow of axe, 60 a blow of imp, 55 h_quarrel of elf_sling, 55 h_ember of singer
+   min killed falls  on them (most)  up  nobody on them  help sent  counted/standing  ready  camps, quarters
+     0     8     1     4.1 (14)   24.0     36 s       72      148/148   1304  20/20/20 8/15/15/15/15*/20*
+     1    10     1     2.4 (13)   23.8     22 s        0      139/137   1304  20/20/20 0/15/12/15/15*/20*
+     2    15     0     2.8 (13)   23.9     23 s        0      127/125   1304  20/20/20 0/15/0/15/15*/20*
+     3    18     2     2.8 (15)   23.7     23 s       12      119/117   1292  20/20/20 0/15/0/15/7/20*
+     4    30     4     6.7 (19)   23.5     19 s       24      114/108   1256  20/20/20 0/15/0/13/0/20*
+     5    25     8     7.1 (21)   22.5      1 s       17      120/109   1239  20/20/20 0/15/0/14/0/20*
+     6     5     0     0.4 (3)   23.9     48 s        0      120/110   1242  20/20/20 0/15/0/15/0/20*
+     7    38     0     5.2 (20)   24.0     21 s       18      112/110   1227  20/20/20 0/15/0/15/0/20*
+     8    25    11    10.7 (24)   22.4     13 s       25      106/102   1204  20/20/20 0/15/0/15/0/12*
+     9    20     9     7.6 (21)   21.5      0 s       30      112/101   1177  20/20/20 0/15/0/15/0/11*
+    10     9     5     2.7 (26)   23.2     41 s       26      129/110   1160  20/20/20 0/15/0/15/0/20*
+    11    24     1     6.2 (25)   23.8     28 s       10      116/95   1153  20/20/20 0/0/0/15/0/20*
+    12    15    21    12.4 (33)   20.2     12 s       22      126/95   1134  20/20/20 0/0/0/15/0/20*
+    13    12     4     4.9 (20)   23.1     28 s       40      140/95   1119  20/20/20 0/0/0/15/0/20*
+    14    10     6     7.4 (11)   23.1      5 s       22      130/95   1109  20/20/20 0/0/0/15/0/20*
+    15    19     8     7.8 (24)   22.8      4 s       20      140/95   1097  20/20/20 0/0/0/15/0/20*
+    16     8    17     5.6 (23)   21.1     25 s        0      140/95   1114  20/20/20 0/0/0/15/0/20*
+    17    10     0     1.5 (10)   24.0     41 s       40      130/85   1110  10/20/20 0/0/0/15/0/20*
+    18    22     0     2.8 (10)   24.0     28 s       24      132/95   1089  20/20/20 0/0/0/15/0/20*
+    19    17    13     7.8 (19)   22.0     17 s       20      131/79   1076  20/4/20 0/0/0/15/0/20*
+    20    10     0     1.1 (7)   23.5     44 s       23      140/95   1059  20/20/20 0/0/0/15/0/20*
+    21     3    11    15.7 (39)   22.5     10 s       24      137/93   1062  19/19/20 0/0/0/15/0/20*
+    22     4     5     0.9 (6)   22.6     44 s       24      140/93   1057  20/18/20 0/0/0/15/0/20*
+    23     8     8     8.8 (36)   22.4     15 s       20      132/87   1060  15/17/20 0/0/0/15/0/20*
+    24     3     5     7.7 (27)   23.4     26 s        9      137/92   1055  19/18/20 0/0/0/15/0/20*
+    25    12    11     5.9 (17)   21.9     17 s       47      140/84   1073  9/20/20 0/0/0/15/0/20*
+    26    15    14     9.4 (33)   21.5     23 s       27      138/95   1060  20/20/20 0/0/0/15/0/20*
+    27     7     8     6.9 (29)   22.6     26 s       17      135/88   1058  14/19/20 0/0/0/15/0/20*
+    28    12     1     2.6 (28)   23.7     30 s       27      140/93   1043  20/18/20 0/0/0/15/0/20*
+    29    12    16    14.2 (30)   21.7      9 s       18      138/89   1042  16/18/20 0/0/0/15/0/20*
+    30     6     9     4.1 (22)   22.2     40 s       29      140/95   1040  20/20/20 0/0/0/15/0/20*
+    31    16     4     8.5 (16)   23.3      2 s       33      134/83   1030  13/15/20 0/0/0/15/0/20*
+    32     5     2     1.6 (16)   23.9     47 s        5      134/90   1028  20/15/20 0/0/0/15/0/20*
+    33    15    11    11.6 (28)   22.2      0 s        4      124/88   1026  20/13/20 0/0/0/15/0/20*
+    34    19    11     9.1 (33)   21.4      2 s       44      140/95   1004  20/20/20 0/0/0/15/0/20*
+    35    14     6     6.6 (20)   23.2     13 s       35      140/95    997  20/20/20 0/0/0/15/0/20*
+    36    17    12    10.6 (20)   21.5      0 s       21      139/93    983  20/18/20 0/0/0/15/0/20*
+    37     8    18     9.8 (22)   21.0      5 s        7      140/93    992  19/19/20 0/0/0/15/0/20*
+    38    20     1     6.2 (19)   23.7     24 s       20      122/80    981  17/8/20 0/0/0/15/0/20*
+    39    18     0     3.7 (12)   24.0     27 s       16      120/81    967  18/8/20 0/0/0/15/0/20*
+    40    35     0     3.5 (12)   24.0     17 s       39      125/95    931  20/20/20 0/0/0/15/0/20*
+    41    21     2     4.6 (19)   23.8     15 s       17      120/84    921  20/20/20 0/0/0/4/0/20*
+    42    28     1     6.1 (16)   23.8     15 s       30      124/80    900  20/20/20 0/0/0/0/0/20*
+    43    22     5     6.8 (20)   23.2     19 s        4      114/70    899  20/20/20 0/0/0/0/0/10*
+    44    21    24    12.6 (33)   19.2      8 s       35      131/80    866  20/20/20 0/0/0/0/0/20*
+    45    10     0     0.9 (10)   24.0     51 s        0      131/80    869  20/20/20 0/0/0/0/0/20*
+    46    13     4     5.8 (21)   23.6     28 s       37      140/80    858  20/20/20 0/0/0/0/0/20*
+    47     6     0     0.4 (5)   24.0     55 s       13      140/80    857  20/20/20 0/0/0/0/0/20*
+    48    13     3     4.4 (13)   23.7     20 s       18      131/79    860  20/19/20 0/0/0/0/0/20*
+    49    14     2     2.5 (12)   23.7     34 s       32      139/79    841  20/19/20 0/0/0/0/0/20*
+    50    25     2     4.8 (19)   23.8     12 s       23      138/80    820  20/20/20 0/0/0/0/0/20*
+    51     5     2     3.7 (15)   23.8     22 s       17      140/79    829  20/19/20 0/0/0/0/0/20*
+    52    17    10     9.8 (21)   22.7     11 s       21      133/79    811  20/19/20 0/0/0/0/0/20*
+    53    16     8     8.2 (36)   22.4     21 s       32      137/79    802  20/19/20 0/0/0/0/0/20*
+    54    15    12     5.7 (31)   21.3     12 s       29      140/80    786  20/20/20 0/0/0/0/0/20*
+    55     0     0     0.0 (0)   24.0     60 s       11      140/80    786  20/20/20 0/0/0/0/0/20*
+    56    12     2     2.5 (19)   23.9     36 s       18      138/78    779  20/20/20 0/0/0/0/0/18*
+    57     9    24    11.1 (30)   19.9     16 s        7      139/77    802  18/20/20 0/0/0/0/0/19*
+    58    11     0     2.0 (8)   24.0     20 s       47      138/78    798  19/19/20 0/0/0/0/0/20*
+    59    13     2     2.0 (9)   23.7     26 s        9      138/77    794  18/19/20 0/0/0/0/0/20*
+    60    10     7     6.4 (20)   22.9     36 s        9      130/70    795  10/20/20 0/0/0/0/0/20*
+    61    11    12     4.6 (11)   21.7     13 s        7      126/76    790  17/19/20 0/0/0/0/0/20*
+    62     1     2     6.1 (33)   23.7     24 s       24      140/80    796  20/20/20 0/0/0/0/0/20*
+    63     7    24    13.7 (37)   19.8     10 s       26      135/75    785  15/20/20 0/0/0/0/0/20*
+    64     7     0     0.6 (7)   24.0     52 s        0      135/80    787  20/20/20 0/0/0/0/0/20*
+    65    26    30    15.4 (31)   18.3      0 s       37      140/75    770  15/20/20 0/0/0/0/0/20*
+    66    19     2     2.1 (10)   23.8     35 s       33      140/79    752  19/20/20 0/0/0/0/0/20*
+    67    17     1     4.2 (19)   23.9     25 s       20      131/70    737  20/10/20 0/0/0/0/0/20*
+    68    10     3     7.1 (49)   23.8     26 s       27      140/80    721  20/20/20 0/0/0/0/0/20*
+    69    11    10    11.0 (49)   22.2     11 s       34      135/80    729  20/20/20 0/0/0/0/0/20*
+    70     4    18    15.4 (56)   21.3      6 s       11      138/80    735  20/20/20 0/0/0/0/0/20*
+    71     8     3     4.6 (27)   23.3     14 s       15      140/79    728  20/19/20 0/0/0/0/0/20*
+    72     9     8    11.4 (32)   22.4      0 s       35      139/78    734  20/18/20 0/0/0/0/0/20*
+    73     3     8     7.3 (32)   23.1     31 s       10      140/78    733  20/18/20 0/0/0/0/0/20*
+    74    10    15    15.7 (46)   21.3      5 s       18      139/80    740  20/20/20 0/0/0/0/0/20*
+    75     3     2     2.2 (31)   23.8     39 s       11      140/80    747  20/20/20 0/0/0/0/0/20*
+    76     8     9     8.7 (22)   22.0      9 s       21      140/78    739  19/19/20 0/0/0/0/0/20*
+    77    10     9     9.6 (23)   22.2     17 s       40      137/69    732  10/19/20 0/0/0/0/0/20*
+    78     9     8     4.8 (9)   22.4      5 s       12      131/64    728  5/19/20 0/0/0/0/0/20*
+    79     5     6     5.6 (26)   23.3     41 s       24      135/74    722  16/18/20 0/0/0/0/0/20*
+    80     9    14    10.7 (22)   21.1      1 s       10      138/73    714  13/20/20 0/0/0/0/0/20*
+    81     8    20    13.9 (30)   19.9      0 s       37      137/77    717  19/18/20 0/0/0/0/0/20*
+    82     3     5     3.8 (16)   23.2     33 s       20      137/77    727  18/19/20 0/0/0/0/0/20*
+    83    16     6     7.9 (16)   22.6      1 s        5      135/70    724  17/13/20 0/0/0/0/0/20*
+    84     4     2     3.4 (24)   23.8     31 s       31      139/79    722  19/20/20 0/0/0/0/0/20*
+    85    25     4     8.5 (22)   23.1      9 s       36      130/74    711  19/15/20 0/0/0/0/0/20*
+    86    21    25    19.5 (38)   19.0      0 s       12      130/80    703  20/20/20 0/0/0/0/0/20*
+    87    18     7     9.1 (24)   22.9      9 s       32      140/73    692  13/20/20 0/0/0/0/0/20*
+    88    10     0     2.0 (10)   24.0     40 s       12      130/80    695  20/20/20 0/0/0/0/0/20*
+    89     9     1     2.2 (26)   24.0     31 s       12      131/76    685  20/16/20 0/0/0/0/0/20*
+    90    15     6     6.6 (32)   23.1      5 s       33      137/78    679  18/20/20 0/0/0/0/0/20*
+    91    12    12     9.0 (32)   22.0     24 s        0      133/77    682  20/17/20 0/0/0/0/0/20*
+    92    18     8     8.1 (24)   22.2      9 s       21      133/75    685  15/20/20 0/0/0/0/0/20*
+    93     8     6     6.0 (25)   23.4     40 s       31      132/72    688  13/19/20 0/0/0/0/0/20*
+    94     8    16     5.2 (15)   21.2     19 s        4      128/67    686  7/20/20 0/0/0/0/0/20*
+    95    11    21    11.5 (25)   20.8     21 s       12      129/69    677  12/17/20 0/0/0/0/0/20*
+    96     4     6     3.1 (18)   22.4     27 s        9      135/80    671  20/20/20 0/0/0/0/0/20*
+    97    11     4     7.3 (18)   23.1      4 s       43      134/71    662  11/20/20 0/0/0/0/0/20*
+    98    11     4     3.3 (24)   23.8     43 s       24      139/79    659  19/20/20 0/0/0/0/0/20*
+    99     9    16    13.1 (32)   20.5      1 s       14      139/76    655  16/20/20 0/0/0/0/0/20*
+   100    10    25    19.6 (48)   18.8      1 s       23      140/80    644  20/20/20 0/0/0/0/0/20*
+   101     1     1     0.6 (16)   23.9     58 s       21      140/80    655  20/20/20 0/0/0/0/0/20*
+   102    16     9    11.9 (31)   22.2      7 s       30      137/71    651  12/19/20 0/0/0/0/0/20*
+   103    12     6     5.1 (21)   23.1     16 s       30      140/70    660  10/20/20 0/0/0/0/0/20*
+   104    17     2     4.7 (17)   23.8     33 s       33      140/80    635  20/20/20 0/0/0/0/0/20*
+   105    18    11     8.3 (16)   21.9      0 s       19      134/74    625  14/20/20 0/0/0/0/0/20*
+   106     8     5     5.5 (30)   23.1     34 s       18      139/80    616  20/20/20 0/0/0/0/0/20*
+   107     6     8     5.0 (14)   22.3     11 s       24      138/75    614  16/19/20 0/0/0/0/0/20*
+   108     0     0     0.0 (0)   24.0     60 s       18      140/80    624  20/20/20 0/0/0/0/0/20*
+   109    16     1     3.6 (10)   23.8     21 s       30      130/71    609  14/17/20 0/0/0/0/0/20*
+   110    18     3     6.2 (14)   23.8      6 s       14      128/77    598  17/20/20 0/0/0/0/0/20*
+   111    20     3     4.6 (12)   23.1     16 s       19      125/78    581  20/18/20 0/0/0/0/0/20*
+   112    15     4     7.1 (13)   23.2      0 s       28      140/78    561  20/18/20 0/0/0/0/0/20*
+   113    11     8     7.2 (41)   22.8      7 s       12      140/78    568  18/20/20 0/0/0/0/0/20*
+   114     7     3     3.8 (13)   23.3     14 s       11      137/79    568  19/20/20 0/0/0/0/0/20*
+   115    15    11     9.8 (62)   22.0      6 s       21      132/80    561  20/20/20 0/0/0/0/0/20*
+   116     5    13    10.2 (53)   22.2     16 s       24      140/79    574  19/20/20 0/0/0/0/0/20*
+   117     6     0     2.9 (59)   24.0     43 s       24      139/79    580  19/20/20 0/0/0/0/0/20*
+   118    23    26    17.0 (60)   19.5      4 s       12      132/74    571  14/20/20 0/0/0/0/0/20*
+   119     9     0     0.7 (5)   24.0     39 s       16      128/77    557  20/17/20 0/0/0/0/0/20*
+   120     3     8     5.8 (29)   22.8     22 s       28      139/80    558  20/20/20 0/0/0/0/0/20*
+   121    18    18    10.7 (32)   21.0      5 s       17      139/79    548  20/19/20 0/0/0/0/0/20*
+   122    11     3     3.8 (19)   23.8     41 s       11      140/80    548  20/20/20 0/0/0/0/0/20*
+   123    10    13     9.6 (18)   21.2      0 s       14      139/76    542  17/19/20 0/0/0/0/0/20*
+   124    12     6     4.4 (10)   22.8     12 s       21      132/78    545  18/20/20 0/0/0/0/0/20*
+   125     7     4     4.0 (15)   23.2     25 s        6      131/73    541  13/20/20 0/0/0/0/0/20*
+   126    21     6     8.8 (16)   22.8      2 s       32      138/77    526  17/20/20 0/0/0/0/0/20*
+   127    10     3     7.6 (20)   23.5     23 s       25      137/73    524  13/20/20 0/0/0/0/0/20*
+   128    12    14     6.4 (17)   21.4     20 s        4      134/76    522  16/20/20 0/0/0/0/0/20*
+   129     6     0     1.1 (4)   24.0     39 s       10      133/77    515  18/19/20 0/0/0/0/0/20*
+   130    24    10    11.0 (25)   22.4      2 s       49      137/77    508  18/19/20 0/0/0/0/0/20*
+   131    12    21     6.5 (17)   19.8     19 s       16      132/71    506  12/19/20 0/0/0/0/0/20*
+   132     9     2     5.1 (16)   23.7     27 s       10      140/80    506  20/20/20 0/0/0/0/0/20*
+   133    18     6     6.1 (18)   23.1     20 s       24      129/72    497  20/12/20 0/0/0/0/0/20*
+   134     2     2     4.3 (23)   23.7     17 s       19      139/78    488  20/18/20 0/0/0/0/0/20*
+   135    17    17    15.5 (30)   21.0      0 s       25      139/73    481  14/19/20 0/0/0/0/0/20*
+   136    13    14     7.4 (36)   21.4     15 s       27      140/77    481  20/17/20 0/0/0/0/0/20*
+   137     4     2     4.2 (24)   23.6     29 s        5      140/76    486  16/20/20 0/0/0/0/0/20*
+   138     5     3     3.1 (26)   23.8     43 s       28      137/76    481  16/20/20 0/0/0/0/0/20*
+   139    19    16     7.9 (17)   20.6      0 s       12      135/59    471  2/17/20 0/0/0/0/0/20*
+   140    13    12    10.2 (42)   21.7     18 s       29      128/73    463  13/20/20 0/0/0/0/0/20*
+   141     8     6     6.4 (20)   22.8      8 s       22      139/73    474  13/20/20 0/0/0/0/0/20*
+   142    11    17    11.2 (17)   20.7      0 s       17      133/73    459  15/18/20 0/0/0/0/0/20*
+   143     7     7     5.3 (9)   22.5      0 s       10      140/69    453  10/19/20 0/0/0/0/0/20*
+   144    14     5     8.8 (34)   23.2     11 s       21      137/78    468  18/20/20 0/0/0/0/0/20*
+   145    12     9     5.0 (32)   22.2     12 s       41      137/76    451  18/18/20 0/0/0/0/0/20*
+   146     9     0     1.2 (5)   23.9     35 s        5      133/76    449  18/18/20 0/0/0/0/0/20*
+   147    15     0     5.2 (43)   24.0     19 s       10      129/72    441  18/14/20 0/0/0/0/0/20*
+   148    35     9    12.1 (49)   22.5     10 s       23      117/80    421  20/20/20 0/0/0/0/0/20*
+   149     9    10     9.6 (40)   22.4     28 s       22      134/80    406  20/20/20 0/0/0/0/0/20*
