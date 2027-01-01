@@ -60,7 +60,7 @@ def grown(m, Z):
     wall = smooth(0.75, 1.15, steep); rock = getattr(Z, 'ROCK', 'scree')
     # Under every crag lies what has come down from it.
     above = cv2.dilate(np.where(steep > 0.95, h, -1e3).astype(np.float32), np.ones((9, 9), np.uint8))
-    A[k['scree']] += getattr(Z, 'FALLEN', 0.8) * smooth(3, 12, above - h) * smooth(1.0, 0.6, steep) * smooth(-0.2, 0.2, g['n2'])
+    A[k['scree']] += getattr(Z, 'FALLEN', 0.8) * smooth(3, 12, above - h) * smooth(1.0, 0.6, steep) * smooth(-0.2, 0.2, g['n2']) * np.where(m['opened'], smooth(300, 262, h), 1)
     A *= 1 - 0.85 * wall; near_sea = smooth(1100, 700, inland) if rock != 'scree' else 1.0
     A[k[rock]] += 1.6 * wall * near_sea; A[k['scree']] += 1.6 * wall * (1 - near_sea)
     high = smooth(getattr(Z, 'SNOW', 430), getattr(Z, 'SNOW', 430) + 90, h + 40 * w.noise(410, 210, 4)); A *= 1 - high; A[k['snowpeak']] += 1.5 * high
