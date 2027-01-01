@@ -1,1 +1,21 @@
-types clean
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontDoor.test.ts (6 tests) 648ms
+   ✓ the door to the second world (6)
+     ✓ does not wait for ever for one that is there and says nothing 323ms
+ ✓ packages/server/test/frontAway.test.ts (6 tests) 8ms
+ ✓ packages/client/test/front-feed.test.ts (6 tests) 1882ms
+   ✓ nodes in the picture (6)
+     ✓ lays out the land we have a foot in, and of the others only what somebody comes near to 1584ms
+ ✓ packages/client/test/front-wild.test.ts (2 tests) 3106ms
+   ✓ what lives in the country (1)
+     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2565ms
+   ✓ the caves (1)
+     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 539ms
+
+ Test Files  4 passed (4)
+      Tests  20 passed (20)
+   Start at  04:01:44
+   Duration  12.23s (tests 48%, transform 40%, import 13%)
+
