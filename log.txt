@@ -1,33 +1,42 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
-moved 3 fresh 4 stood after 11 min, gone 1
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 8995 m round
+slow_thunder: 5724 m round
+nine_oaks: 4206 m round
+longest: 3414 m round
+offering: 4535 m round
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
-men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.02
-moved 31 hammers 11
+ ✓ packages/server/test/frontWild.test.ts (16 tests) 35893ms
+   ✓ the country (7)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 9862ms
+     ✓ has others about by night, and nobody close by is seen to change 2107ms
+     ✓ sits at the edge of the firelight after dark, and looks in 1089ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 580ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 562ms
+   ✓ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 516ms
+     ✓ none of them stands anywhere for good 5047ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 1086ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 836ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 879ms
+     ✓ by night draws something large, and says so 640ms
+   ✓ the caves (1)
+     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4549ms
+ ✓ packages/server/test/frontBusy.test.ts (4 tests) 11914ms
+   ✓ the line, where somebody stands before it (2)
+     ✓ is manned, comes out when its guard is down, is open when those are down too, and can be burnt 7259ms
+     ✓ opens for a column of their own and shuts behind it 867ms
+   ✓ ground that is theirs, and ground that is ours (2)
+     ✓ has their people about, as numbers until somebody is near, and nobody sent after whoever fights there 1683ms
+     ✓ is left by all of them when the place is ours, and our own people are about instead 778ms
+ ✓ packages/server/test/frontPace.test.ts (8 tests) 197ms
+ ✓ packages/client/test/front-gain.test.ts (3 tests) 5ms
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
-attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
-
- ✓ packages/server/test/frontOurLine.test.ts (10 tests) 24969ms
-   ✓ our own line, by the rules (7)
-     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 2279ms
-     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1367ms
-     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1013ms
-     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 3905ms
-   ✓ our own line, where somebody stands behind it (3)
-     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 4316ms
-     ✓ holds a small attack without us, from behind it, and helps up who has gone down 5767ms
-     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1014ms
- ✓ packages/server/test/frontTrouble.test.ts (11 tests) 541ms
-   ✓ a war gate (4)
-     ✓ makes a place at peace a place at the front, and gives it its peace back 431ms
- ✓ packages/server/test/frontAway.test.ts (6 tests) 6ms
-
- Test Files  3 passed (3)
-      Tests  27 passed (27)
-   Start at  18:54:05
-   Duration  26.63s (tests 97%, import 3%)
+ Test Files  4 passed (4)
+      Tests  31 passed (31)
+   Start at  18:54:14
+   Duration  50.74s (tests 95%, import 4%, transform 1%)
 
