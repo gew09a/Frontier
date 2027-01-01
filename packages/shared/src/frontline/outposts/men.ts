@@ -53,7 +53,7 @@ export const packs = (s: Round, from: number, men: number): number => Math.min(m
 /** Where some of them could come from: the nearest outpost, or place, that can spare any. `lend`: it is urgent, an outpost keeps only one or two for itself. `through`: they go over ground of the others if they have to. `than`: so much does it matter; an outpost at the front that matters a good deal less gives of its own then, down to who sits at a fire. */
 export function sourceFor(s: Round, side: Side, to: number, least: number, o: { lend?: boolean; through?: boolean; than?: number; /** Nobody from where they have been for less than this; round the portal they always have. */ settled?: number } = {}): { from: number; next: Int32Array; men: number } | null {
   const { net, l } = s, foreign = (j: number): number => ((warAt(net, s.o, j)?.men ?? 9) >= 0.5 && l.side[j] !== null ? TAKE.manned : TAKE.foreign), fire = POST.men[side][1];
-  const { order, next } = waysTo(net, l, side, to, metres(s), o.through ? foreign : undefined);
+  const { order, next } = waysTo(net, l, side, to, metres(s), o.through ? foreign : undefined, side === 'ours' ? OURS.far : MEN.far);
   for (const i of order) {
     if (i === to || l.side[i] !== side || !l.fed[i]) continue; const w = warAt(net, s.o, i), free = w !== null && !w.fight; if (w && o.settled && s.now - w.at < o.settled && !isHomely(s.plan, net, i)) continue; const men = Math.floor(Math.max(spareAt(s, i), o.lend && free ? w.men - TAKE.keeps : 0, o.than !== undefined && free && w.men > fire + 1 && weightOf(net, s.o, l, i, wants(s, i).men) + MEN.gives < o.than ? w.men - fire : 0));
     if (men >= least) return { from: i, men, next };
@@ -98,7 +98,7 @@ export function look(s: Round, side: Side): void {
   });
 }
 /** Of ours: its strong point sends one of those it has over, and asks for others in his stead. */
-function fromBacker(s: Round, i: number, back: number, least: number): ReturnType<typeof sourceFor> { const w = warAt(s.net, s.o, back); if (!w || w.fight) return null; const men = Math.floor(w.men - wants(s, back).men + OURS.spare); if (men < least) return null; const { next } = waysTo(s.net, s.l, 'ours', i, metres(s)); return next[back]! < 0 ? null : { from: back, men, next }; }
+function fromBacker(s: Round, i: number, back: number, least: number): ReturnType<typeof sourceFor> { const w = warAt(s.net, s.o, back); if (!w || w.fight) return null; const men = Math.floor(w.men - wants(s, back).men + OURS.spare); if (men < least) return null; const { next } = waysTo(s.net, s.l, 'ours', i, metres(s), undefined, OURS.far); return next[back]! < 0 ? null : { from: back, men, next }; }
 /** The way to the nearest place of one's own: the way from there, turned round. */
 function homeward(s: Round, side: Side, i: number): { to: number; next: Int32Array } | null {
   const { order, next } = waysTo(s.net, s.l, side, i, metres(s)), to = order.find((j) => s.net.sites[j]!.post === null); if (to === undefined) return null;
@@ -122,7 +122,7 @@ export function haul(s: Round, side: Side): void {
   if (side === 'ours') { /* Timber comes through the portal as men do: as much as is missing out there. */ const lacks = list.reduce((m, q) => m + q.need, 0), full = Math.min(lacks, OURS.timber); net.sites.forEach((q, i) => { const had = o.stock[q.id as NodeId] ?? 0; if (!q.post && l.side[i] === 'ours' && had < full) o.stock[q.id as NodeId] = had + (full - had) * (1 - 0.5 ** (MEN.look / OURS.calls)); }); if (about >= STUFF.about + Math.min(OURS.wagons[1], Math.floor(lacks / OURS.wagons[0]))) return; }
   list.sort((a, b) => b.v - a.v || a.i - b.i); const crew = STUFF.crew, first = list.length > LOOKS ? (Math.floor(s.now / MEN.look) * LOOKS) % list.length : 0;
   for (const { i, need } of [...list.slice(first), ...list.slice(0, first)].slice(0, LOOKS)) {
-    const { far, next, order } = waysTo(net, l, side, i, metres(s)); let from = -1, d = Infinity, load = 0, men = 0;
+    const { far, next, order } = waysTo(net, l, side, i, metres(s), undefined, side === 'ours' ? OURS.far : MEN.far); let from = -1, d = Infinity, load = 0, men = 0;
     for (const j of order) {
       if (j === i || l.side[j] !== side) continue; const w = warAt(net, o, j), id = net.sites[j]!.id as NodeId, at = far[j]! + (w ? 0 : STUFF.rather); if (far[j]! >= d) break; if (at >= d) continue;
       if (w) { const c = cartload(s, j, w); if (c) { d = at; from = j; load = c.load; men = c.men; } continue; }
