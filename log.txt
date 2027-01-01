@@ -1,1 +1,1 @@
-packages/shared/src/frontline/index.ts(52,1): error TS2308: Module './rules.ts' has already exported a member named 'roomAt'. Consider explicitly re-exporting to resolve the ambiguity.
+types clean
