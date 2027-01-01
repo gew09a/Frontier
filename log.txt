@@ -1,2 +1,2 @@
-storm:shore.5 at once by 24, power 118, seed 1: TAKEN after 26.2 min, 30 falls, 0 times nobody left, 267 fell; at first 155 men counted, 155 standing, at the end 0 and 0
-   0.1 enemy | 14.6 captain out, camps down | 16.6 contested | 26.2 staging
+storm:shore.11 at once by 24, power 118, seed 1: NOT TAKEN after 45.1 min, 378 falls, 0 times nobody left, 490 fell; at first 180 men counted, 179 standing, at the end 17 and 0
+   0.1 enemy | 7.1 speaking | 7.4 speaking | 7.7 speaking | 8.1 speaking | 8.4 speaking | 8.8 speaking | 9.1 speaking | 9.4 speaking | 9.8 speaking | 10.1 speaking | 10.4 speaking | 10.8 speaking | 11.1 speaking | 19.6 stage 1 ours | 25.4 stage 2 ours | 43.7 captain out, camps down | 44.5 stage 3 ours
