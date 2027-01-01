@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { inflateSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type * as Shared from '@frontier/shared';
 import type * as Front from '@frontier/shared/frontline';
@@ -23,5 +26,9 @@ describe('what the neighbor zones have of their own', () => {
   it('has no rings of stones, and a wall four hundred metres high for the fall', () => {
     for (const b of ['moorheath', 'silvergrass'] as const) expect(JSON.stringify(s.BIOME_GROWTH[b])).not.toContain('stonering');
     const { x, z, out: [dx, dz], pool } = f.LONG_FALL, high = Array.from({ length: 40 }, (_, i) => s.contHeight(x + dx * (i * 2 - 10), z + dz * (i * 2 - 10))); expect(Math.max(...high) - pool).toBeGreaterThan(390); expect(Array.from({ length: 24 }, (_, i) => s.waterAt(x + dx * 90 + Math.sin(i) * 45, z + dz * 90 + Math.cos(i) * 45)).filter((w) => w?.kind === 'lake').length).toBeGreaterThan(8);
+  });
+  it('has sound blocks for the page to lay its skin over', () => {
+    const dir = fileURLToPath(new URL('../../client/src/render/frontline/near/blocks/', import.meta.url)), all = readdirSync(dir).filter((n) => n.endsWith('.bin')); expect(all.length).toBeGreaterThanOrEqual(8);
+    for (const n of all) { const b = readFileSync(dir + n), k = b.readUInt32LE(0), head = JSON.parse(b.subarray(4, 4 + k).toString()) as { n: [number, number, number] }; expect(inflateSync(b.subarray(4 + k)).length, n).toBe(head.n[0] * head.n[1] * head.n[2]); expect(b.length, n).toBeLessThan(260_000); }
   });
 });
