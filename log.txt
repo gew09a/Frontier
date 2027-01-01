@@ -1,40 +1,44 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
-moved 3 fresh 4 stood after 11 min, gone 1
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
-men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.92
-moved 31 hammers 13
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
-attack: seconds 171 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
-
- ✓ packages/server/test/frontOurLine.test.ts (10 tests) 41029ms
-   ✓ our own line, by the rules (7)
-     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 3926ms
-     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 2063ms
-     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1496ms
-     ✓ gets one man after the other through the portal, and no more 4707ms
-   ✓ our own line, where somebody stands behind it (3)
-     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 7633ms
-     ✓ holds a small attack without us, from behind it, and helps up who has gone down 10140ms
-     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1828ms
- ✓ packages/server/test/frontOutpostsWorld.test.ts (10 tests) 22177ms
-   ✓ the front, where somebody stands before it (10)
-     ✓ has taken the place of the line and of the checkpoints 7245ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3669ms
-     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 894ms
-     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 1686ms
-     ✓ comes back to them if nobody stays 1797ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 1000ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 381ms
-     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2984ms
-     ✓ is told in small pieces while nothing happens 903ms
+ ✓ packages/server/test/frontOutposts.test.ts (34 tests) 79664ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 3053ms
+     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 301ms
+     ✓ is the same every time, and another one on another land 3047ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1587ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 869ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 443ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 792ms
+   ✓ the front (14)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 3927ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 2415ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1037ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1265ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 449ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 669ms
+     ✓ never comes back to the portal 5225ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 15842ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 3718ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 4421ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 29721ms
+ ✓ packages/server/test/frontMesh.test.ts (14 tests) 25956ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2359ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 12081ms
+   ✓ what is cut off (4)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 523ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 5245ms
+   ✓ what they do against us (2)
+     ✓ leaves us alone with nobody on but for a few 4815ms
 
  Test Files  2 passed (2)
-      Tests  20 passed (20)
-   Start at  07:27:09
-   Duration  63.62s (tests 100%)
+      Tests  48 passed (48)
+   Start at  07:27:24
+   Duration  111.01s (tests 95%, transform 3%, import 1%)
 
