@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { contHeight } from '@frontier/shared';
-import { MOOR_AT, MOOR_HERDS, moorHouses, moorStones, moorYards, SITTERS } from '@frontier/shared/frontline';
-import { structureFeed } from '../../env/continent/feed.ts';
+import { MOOR_AT, MOOR_HERDS, moorHouses, moorStones, SITTERS } from '@frontier/shared/frontline';
 import type { Marvel } from '../../env/continent/marvels.ts';
 import { propGeometry, type Prop } from '../../env/kit/prop.ts';
 import { overhead } from '../../camera.ts';
@@ -41,7 +40,6 @@ export function scene(): Marvel {
   const heaps = new Map<string, { x: number; y: number; z: number; yaw: number; roll: number; pitch: number; s: number }[]>(); for (const q of stones) { const v = q.seed % 4, k = `${v}:${Math.floor(q.x / 600)}:${Math.floor(q.z / 600)}`, l = heaps.get(k) ?? []; heaps.set(k, l); l.push({ ...q, y: low(q.x, q.z, 1), roll: ((q.seed >> 3) % 100 / 100 - 0.5) * 0.28, pitch: ((q.seed >> 7) % 100 / 100 - 0.5) * 0.2 }); }
   for (const [k, l] of heaps) own.push(manyOf(rowStone(Number(k[0])), l, `row of stones ${k}`));
   const g = SITTERS[0]!, iron = chains(), red = new THREE.Mesh(propGeometry(greatBanner()), toonStructureMaterial()); own.push(iron); red.name = 'the great banner'; red.position.set(g.x + Math.sin(g.yaw) * 21.5, g.y + 47, g.z + Math.cos(g.yaw) * 21.5); red.rotation.y = g.yaw; red.castShadow = red.receiveShadow = true;
-  const yards = moorYards().map((y) => ({ ...y, grade: 0.35 })); structureFeed.add({ id: 'near moors', structures: () => [], yards: () => yards }); structureFeed.trodden++;
   const horses = createRunning(MOOR_HERDS, MOOR_AT); object.add(...own, red, horses.object);
-  return { id: 'near-moors', object, update(dt, x, z) { let m = 1e9; for (const s of SITTERS) m = Math.min(m, Math.hypot(s.x - x, s.z - z)); if (m < 2000) overhead.great = Math.min(1, Math.max(0, (260 - m) / 110)); horses.update(dt, x, z); }, dispose() { overhead.great = 0; structureFeed.remove('near moors'); for (const a of all) a.dispose(); for (const m of own) { m.geometry.dispose(); m.dispose(); } red.geometry.dispose(); horses.dispose(); stone.dispose(); } };
+  return { id: 'near-moors', object, update(dt, x, z) { let m = 1e9; for (const s of SITTERS) m = Math.min(m, Math.hypot(s.x - x, s.z - z)); if (m < 2000) overhead.great = Math.min(1, Math.max(0, (260 - m) / 110)); horses.update(dt, x, z); }, dispose() { overhead.great = 0; for (const a of all) a.dispose(); for (const m of own) { m.geometry.dispose(); m.dispose(); } red.geometry.dispose(); horses.dispose(); stone.dispose(); } };
 }
