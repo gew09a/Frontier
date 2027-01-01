@@ -10,7 +10,6 @@ import { WAR } from './tuning.ts';
 import { isOurs, type SiegeCamp, type War } from './state.ts';
 import type { WireLine } from './line/types.ts';
 import type { OutpostServerMsg } from './outposts/wire.ts';
-import { restsAt } from './outposts/pace.ts';
 import { homeOf, idsOf } from './theatre.ts';
 import { ageOf } from './refuge/homes.ts';
 import type { ConvoyKind, FrontPlan, Good, Growth, LandId, LandMode, NodeId, NodeState, Phase, PlotKind } from './types.ts';
@@ -23,7 +22,7 @@ export interface WireNode {
   /** Those within, quarter by quarter (places/quarters.ts), and which of them still have their officer. */ quarters?: readonly number[]; boss?: readonly boolean[]; /** Somebody of ours is about, or was until just now: what falls stays down. */ hot?: true; /** Our siege camp before it: goods, what it takes, how far it is built (in twentieths), rams that stand there and are wanted, and how far the next one is. */ siege?: { goods: number; need: number; built: number; rams: number; of: number; next: number; from: NodeId };
   /** Why whoever commands there does not come out. */ inside?: Why; /** Of a town: the way through it (places/streets.ts). */ street?: WireStreet;
   tier: Tier; /** While it is theirs: how awake (places/types.ts). */ rdy?: Ready; gar: number; /** Of ours: its stores last less than a day. */ low?: true; gro: Growth; goods: Partial<Record<Good, number>>; /** Spare gear in store for its soldiers, in tenths of an hour. */ arm?: Armoury; plots: Partial<Record<PlotKind, number>>;
-  /** Ours, and somebody has come for it. */ keeping?: true; /** With the front: ours for so short a time that our army does not go on from there for so many ms, to the hour (outposts/pace.ts). */ rests?: number;
+  /** Ours, and somebody has come for it. */ keeping?: true;
   /** Round the banner: which wave, how many of theirs are left, how firm it stands (in twentieths), and ms until the next wave. */ fight?: { planted: boolean; wave: number; of: number; men: number; hold: number; next: number };
   /** Wagons for it: where they are loaded, how far (in fiftieths), ms that will still take, and which convoy it is once they roll. */ load?: { from: NodeId; done: number; ms: number; convoy: number | null };
   /** Of the camp at the portal: how old it is, in steps of the war's clock (refuge/homes.ts); left out: new. */ age?: number;
@@ -51,7 +50,6 @@ export type FrontServerMsg =
   /** Somebody of this node listens to what one has brought: opens the window. */
   | { t: 'depot'; npc: number; node: NodeId };
 
-const SAYS = 3_600_000;
 const at = (v: number, step: number): number => Math.round(Math.round(v / step) * step * 1000) / 1000;
 /** Rounded down, so that nothing is finished before it is. */
 const part = (v: number): number => Math.floor(v * 50 + 1e-6) / 50;
@@ -67,7 +65,7 @@ export function wireNode(plan: FrontPlan, w: War, id: NodeId): WireNode {
     ...(n.armoury && Object.values(n.armoury).some((h) => h! >= 0.1) ? { arm: whole(n.armoury, (h) => Math.floor(h * 10) / 10) } : {}),
     ...(n.phase === 'enemy' && n.siege ? { street: wireStreet(n)! } : {}), ...(inside ? { inside } : {}), ...(n.phase === 'enemy' && n.quarters.length ? { quarters: n.quarters.map((q) => Math.ceil(q.men)), boss: n.quarters.map((q) => q.officer === true) } : {}), ...(n.phase === 'enemy' && isAssault(n, w.now) && w.now > WAR.place.holds ? { hot: true as const } : {}),
     ...(b ? { siege: wireSiege(plan, id, b) } : {}), ...(isOurs(n) && lastsAt(plan, n, id) < WAR.goods.low ? { low: true as const } : {}),
-    ...(c?.why === 'keeping' ? { keeping: true as const } : {}), ...(w.front && isOurs(n) && restsAt(w, plan, id) > 0 ? { rests: Math.ceil(restsAt(w, plan, id) / SAYS) * SAYS } : {}),
+    ...(c?.why === 'keeping' ? { keeping: true as const } : {}),
     ...(c ? { fight: { planted: c.planted, wave: c.wave, of: c.of, men: Math.ceil(c.left), hold: at(c.hold, 0.05), next: Math.max(0, Math.round(c.nextAt - w.now)) } } : {}),
     ...(l ? { load: { from: l.from, done: part(l.done), ms: n.until === null ? 0 : Math.max(0, Math.round(n.until - w.now)), convoy: l.convoy } } : {}),
     ...(yard >= 0 ? { yard } : {}), ...(homeOf(plan).id === id && ageOf(w.now, n.ownSince) ? { age: ageOf(w.now, n.ownSince) } : {}),

@@ -120,6 +120,7 @@ export type Deed =
 
 export const INSIDE: Readonly<Record<Why, string>> = {
   fed: 'The settlements that supply this place are still in Vhar hands. Take them or build a siege camp at each of them first.', camp: 'You need a siege camp here before you can attack the walls.', rams: 'The siege camp is ready. Siege engines are being built in our nearest workshop.',
+  stores: 'They still have supplies, and their leader won\'t come out. Surround the place and wait until the supplies run low.',
   ward: 'A ward protects the gate. Several players have to break it together.', streets: 'The warlord is at the end of the streets. Fight your way through them first.', men: 'Clear all quarters first. Then the captain will appear.',
 };
 /** Why nobody can plant a banner there; null: go on. */

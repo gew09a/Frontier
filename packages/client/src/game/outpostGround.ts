@@ -62,9 +62,8 @@ export const outposts = {
   fires: (): readonly { id: OutpostId; x: number; z: number; by: 'ours' | 'theirs' }[] => list.flatMap((d) => { const w = wireOf(d.id); return w.men >= 1 && w.by ? [{ id: d.id, x: d.x, z: d.z, by: w.by }] : []; }),
   /** Said whenever another one burns, or one has gone out. */ stoked(fn: () => void): () => void { stoking.add(fn); return () => { stoking.delete(fn); }; },
   /** A place of theirs that is shut in, and what is left in its stores; undefined: it is not. */ shut: (id: NodeId): (WireShut & { readonly said: number }) | undefined => shut.get(id),
-  /** So many of ours are cut off if this one falls; and for how many ms more our army does not go on from a place. */
+  /** So many of ours are cut off if this one falls. */
   hangs(id: OutpostId): number { const f = outposts.front(); if (!f) return 0; if (hung.of !== f) hung = { of: f, by: new Map() }; let n = hung.by.get(id); if (n === undefined) hung.by.set(id, n = hangsOn(FRONT_PLAN, outpostNet(FRONT_PLAN), layNow(f), siteNo(outpostNet(FRONT_PLAN), id))); return n; },
-  rests: (id: NodeId): number => of(id)?.rests ?? 0,
   /** So much of the ground round a place is ours, 0 to 1. */ share(id: NodeId): number { const m = meshNow(); return m ? groundShares({ net: outpostNet(FRONT_PLAN), l: layNow(m.f) }).get(id) ?? 0 : 0; },
   /** On ground that is worth a camp. */ isCamp: (id: OutpostId): boolean => there() && isKey(outpostNet(FRONT_PLAN), siteNo(outpostNet(FRONT_PLAN), id)),
   /** Who hangs on whom, of theirs: the camp or place that sends one its men, and all that get theirs from here. */
