@@ -1,13 +1,2 @@
-camp:4 by 5, power 128, seed 1: NOT TAKEN, road, 19 men; empty after -, banner -, joined -; 0 against it; 40.1 min (fight 0.0, breath 0.0, walk 0.5, wait 39.5 of 40.0), 0 falls, 0 times nobody left, 0 fell, at most 0 on them, 0 stood by (0 s)
-   quiet: 40.1 min before the gate of o872
-   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
-   2.0 cannot get at front:slinger at -506,-1150 (idle, 31 m off)
-camp:4 by 5, power 128, seed 2: NOT TAKEN, crossing, 19 men; empty after -, banner -, joined -; 0 against it; 40.1 min (fight 0.6, breath 0.5, walk 0.4, wait 38.5 of 40.0), 0 falls, 0 times nobody left, 16 fell, at most 4 on them, 0 stood by (0 s)
-   quiet: 18.0 min before the gate of o6; 11.1 min before the gate of o6; 3.7 min before the gate of o6; 3.8 min before the gate of o6
-   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
-   2.0 cannot get at front:slinger at 116,-421 (idle, 32 m off)
-   9.6 cannot get at front:spear at 130,-418 (idle, 37 m off)
-camp:4 by 5, power 128, seed 3: NOT TAKEN, road, 19 men; empty after -, banner -, joined -; 0 against it; 40.1 min (fight 0.0, breath 0.0, walk 0.6, wait 39.4 of 40.0), 0 falls, 0 times nobody left, 0 fell, at most 0 on them, 0 stood by (0 s)
-   quiet: 40.1 min before the gate of o872
-   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
-   2.0 cannot get at front:slinger at -506,-1149 (idle, 34 m off)
+packages/shared/src/frontline/outposts/mesh/want.ts(26,97): error TS2339: Property 'secondAt' does not exist on type '{ readonly node: 0.7; readonly camp: 0.5; readonly nodeMost: 7; readonly calm: 0.35; readonly bare: 25; readonly plain: 5; readonly thins: 0.3; readonly feels: 0.08; }'.
+packages/shared/src/frontline/outposts/mesh/want.ts(26,206): error TS2339: Property 'second' does not exist on type '{ readonly node: 0.7; readonly camp: 0.5; readonly nodeMost: 7; readonly calm: 0.35; readonly bare: 25; readonly plain: 5; readonly thins: 0.3; readonly feels: 0.08; }'.
