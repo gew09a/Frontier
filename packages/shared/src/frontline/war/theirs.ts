@@ -90,6 +90,11 @@ export function theirs(s: Step, id: NodeId, n: NodeWar): void {
   if (n.captain === 'out' && !town && n.until !== null) { if (w.online === 0) n.until += dt; else if (now >= n.until && people === 0) { n.captain = 'hidden'; n.until = null; s.news.push({ t: 'rallied', node: id }); } }
   callOut(s, id, n);
 }
+/** For so many more there is room in the camps, quarters and streets that are still theirs, beyond those who wait inside already: whoever gets in goes where men have fallen, never to what has been lost. */
+export function roomIn(plan: FrontPlan, w: War, id: NodeId): number {
+  const n = w.nodes[id], fed = siegeStep(w.front, id) ? fedShare(w.front, id) : 1, all = [...n.quarters, ...n.camps.slice(0, nodeOf(plan, id).camps.length)].filter((c) => c.men > 0), street = n.siege ? n.siege.stages.reduce((m, c, k) => m + (k >= n.siege!.won ? Math.max(0, c.full * STREET.crammed * fed - c.men - c.due) : 0), 0) : 0;
+  return Math.max(0, all.reduce((m, c) => m + Math.max(0, c.full * fed - c.men), 0) + street - Math.max(0, menAt(w, id) - onFeet(n)));
+}
 /** While it is being stormed: whoever has got in from outside (outposts/mesh/help.ts), or lies ready inside a place that is shut in, goes where men have fallen, a squad at a time; not to what has been lost already. In a place that goes hungry a squad is filled up to what its stores feed, not to what it was made for: otherwise the first blow there would bring back all whom hunger has taken. */
 function helped(s: Step, id: NodeId, n: NodeWar, us: number): void {
   const { w, plan, now } = s; if (now < (n.helpAt ?? 0)) return; n.helpAt = now + MESH.help.fills; const d = nodeOf(plan, id), squad = Math.round(placeSize(d).squad[1] * Math.max(1, us / placeSize(d).people)); let more = Math.floor(menAt(w, id) - onFeet(n) + 1e-6);
@@ -131,7 +136,8 @@ export function backToThem(s: Step, id: NodeId, strong: number): void {
   Object.assign(n, { phase: 'enemy', since: now, until: null, captain: 'hidden', contest: null, loading: null, garrison: 0, growth: 0, ownSince: now, calmSince: null, /* Those who have taken it back are still there; and nobody goes to sleep after a fight. */ ready: strong >= 1 ? 0 : strong > 0.6 ? 2 : (Math.max(1, n.ready) as NodeWar['ready']), readyAt: now, column: null, answer: null, fillAt: now, sentAt: now } satisfies Partial<NodeWar>);
   // What lay in store for our soldiers now lies in theirs.
   delete n.armoury; delete n.siege; delete n.shares; delete n.hungry; delete n.hunts; if (strong > 0.6) delete n.before;
-  w.budget[id] = wholeAt(plan, id) * strong;
+  // Of a place that is shut in no more come back than its stores feed.
+  if (w.front) strong = Math.min(strong, fedShare(w.front, id)); w.budget[id] = wholeAt(plan, id) * strong;
   n.camps = d.camps.map(() => ({ full, men: Math.round(full * strong), hitAt: now })); n.quarters = freshQuarters(d, now).map((c) => ({ ...c, men: Math.round(c.full * strong) }));
   weigh(n);
 }

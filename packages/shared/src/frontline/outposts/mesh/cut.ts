@@ -48,7 +48,7 @@ export function tendCut(s: Round, i: number, w: OutpostWar, here: number): Fate 
 export function tendShut(s: Round, ms: number, say: (id: NodeId, shut: boolean) => void): void {
   const { plan, net, o, l, p, now } = s, { shut } = backingOf(net, o, l), food = (o.food ??= {}), all = (o.towns ??= {}), q = MESH.siege;
   for (const d of plan.nodes) {
-    if (d.ring === 0) continue; if (p.side(d.id) !== 'theirs') { delete food[d.id]; delete all[d.id]; delete o.field?.[d.id]; continue; } const t = all[d.id];
+    if (d.ring === 0 || /* While the banner is fought over nothing of this changes: if it falls they have what they had, and no more. */ p.contested?.(d.id)) continue; if (p.side(d.id) !== 'theirs') { delete food[d.id]; delete all[d.id]; delete o.field?.[d.id]; continue; } const t = all[d.id];
     if (shut.has(d.id)) { const w = (all[d.id] ??= { sallyAt: now }); if (w.cut === undefined) { w.cut = now; w.sallyAt = now + MESH.ring.first; say(d.id, true); } else if (w.open !== undefined) { delete w.open; say(d.id, true); } w.ring = ringOfTown(s, d.id); }
     // Broken open: everybody hears of it at once, and for a while nothing else changes. Whoever closes it again in time has lost nothing.
     else if (t?.cut !== undefined) { if (t.open === undefined) { t.open = now; say(d.id, false); } else if (now - t.open >= q.opens) all[d.id] = { sallyAt: now + MESH.sally.every[1] }; }
