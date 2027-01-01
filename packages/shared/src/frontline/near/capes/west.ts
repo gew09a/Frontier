@@ -1,4 +1,4 @@
-import { contHeight } from '../../../continent/index.ts';
+import { contHeight, contRoadDistance } from '../../../continent/index.ts';
 import { atan2, cos, hypot, sin } from '../../../exact.ts';
 import type { Structure } from '../../../frontier/layout.ts';
 import { mulberry32 } from '../../../rng.ts';
@@ -17,10 +17,12 @@ export interface Part { readonly from: number; readonly to: number; readonly x: 
 export interface Wreck { readonly id: number; readonly kind: Hulk; readonly size: number; readonly x: number; readonly z: number; readonly seed: number; /** How much of her sides is gone, and of what stood on her. */ readonly strip: number; readonly holes: number; readonly rig: number; readonly parts: readonly Part[]; /** Only ribs are left: one walks through her. */ readonly bones: boolean; /** Keel to the sky. */ readonly over: boolean }
 /** Where she stands upright on the reef before the island: larger than any other, and hardly touched. */
 export const KING = { x: -2085, z: 1085, yaw: 0.62, size: 1.42 } as const;
+/** And one the great flood has left on a hill, seen from the whole of the shore: nobody knows how high the water stood. */
+export const HIGH_AND_DRY = { x: -985, z: 372, yaw: 2.5, size: 1.3 } as const;
 export const PORT = { x: -1775, z: 815 } as const;
 /** The sand: circles in which ships lie, and how many tries each gets. */
 const SAND: readonly (readonly [x: number, z: number, r: number])[] = [[-2450, 650, 560], [-2250, 1500, 620], [-2950, 1150, 520], [-1850, 1250, 340], [-2450, -150, 430], [-1900, 1950, 420]];
-const MANY: readonly (readonly [Hulk, number])[] = [['great', 15], ['brig', 27], ['cog', 31], ['smack', 27], ['dinghy', 16]];
+const MANY: readonly (readonly [Hulk, number])[] = [['great', 20], ['brig', 32], ['cog', 32], ['smack', 26], ['dinghy', 16]];
 let here: { wrecks: readonly Wreck[]; houses: readonly HullHouse[]; lamps: readonly (readonly [number, number, number])[]; goods: readonly Structure[] } | null = null, listens = false;
 
 function wrecks(): Wreck[] {
@@ -36,10 +38,10 @@ function wrecks(): Wreck[] {
     else if (how < 0.64 && L > 12) out.push({ ...base, strip: 0.15, holes: 0.35, rig: 0.5, parts: whole(0.2 + r() * 0.3, -(0.3 + r() * 0.28), L * 0.13 + D * 0.1), bones: false, over: false });
     else { const heel = how < 0.86 ? 0.35 + r() * 0.5 : 0.06 + r() * 0.14; out.push({ ...base, strip: r() * 0.3, holes: 0.1 + r() * 0.35, rig: 0.35 + r() * 0.75, parts: whole(heel, (r() - 0.5) * 0.06, lie(heel)), bones: false, over: false }); }
   };
-  const [ox, oz] = WEST_AT; put('great', KING.x + ox, KING.z + oz, KING.yaw, KING.size, 0.99);
+  const [ox, oz] = WEST_AT; put('great', KING.x + ox, KING.z + oz, KING.yaw, KING.size, 0.99); put('great', HIGH_AND_DRY.x + ox, HIGH_AND_DRY.z + oz, HIGH_AND_DRY.yaw, HIGH_AND_DRY.size, 0.8);
   for (const [kind, many] of MANY) for (let n = 0, tries = 0; n < many && tries < 4000; tries++) {
-    const c = SAND[Math.floor(r() * SAND.length)]!, a = r() * 6.2832, d = Math.sqrt(r()) * c[2], x = ox + c[0] + sin(a) * d, z = oz + c[1] + cos(a) * d, yaw = r() * 6.2832, size = 0.88 + r() * 0.3, how = r(), L = HULKS[kind][0] * size; if (hypot(x - ox - PORT.x, z - oz - PORT.z) < 190 + L / 2) continue;
-    if (out.some((w) => hypot(w.x - x, w.z - z) < (HULKS[w.kind][0] * w.size + L) * 0.56 + 5)) continue; const y = contHeight(x, z); if (y < -0.55 || y > 1.9) continue;
+    const c = SAND[Math.floor(r() * SAND.length)]!, a = r() * 6.2832, d = Math.sqrt(r()) * c[2], x = ox + c[0] + sin(a) * d, z = oz + c[1] + cos(a) * d, yaw = r() * 6.2832, size = (kind === 'great' ? 1 : 0.9) + r() * 0.34, how = r(), L = HULKS[kind][0] * size; if (hypot(x - ox - PORT.x, z - oz - PORT.z) < 190 + L / 2) continue;
+    if (out.some((w) => hypot(w.x - x, w.z - z) < (HULKS[w.kind][0] * w.size + L) * 0.47 + 4)) continue; const y = contHeight(x, z); if (y < -0.55 || y > 1.9) continue;
     // All of her on the sand, no half in a runnel.
     const e = [0.45, -0.45].map((k) => contHeight(x + sin(yaw) * L * k, z + cos(yaw) * L * k)); if (e.some((v) => v < -1.3 || v > 3)) continue; put(kind, x, z, yaw, size, how); n++;
   }
@@ -60,6 +62,8 @@ function port(): { houses: HullHouse[]; lamps: [number, number, number][]; goods
     houses.push({ x: mx + ox, y: (low + top) / 2 + 0.2, z: mz + oz, yaw, size, big, seed: Math.floor(r() * 1e6), foot: top - low + 1.4 });
     const side = r() < 0.5 ? -1 : 1, px = mx + ox - sin(yaw) * (L * size * 0.5 + 1.2) + cos(yaw) * side * (B + 0.6), pz = mz + oz - cos(yaw) * (L * size * 0.5 + 1.2) - sin(yaw) * side * (B + 0.6); if (toRoad(px - ox, pz - oz) < 3.6) continue; if (r() < 0.45) lamps.push([px, contHeight(px, pz), pz]); else goods.push({ kind: LOOSE[Math.floor(r() * LOOSE.length)]!, x: px, z: pz, yaw: yaw + r(), s: 1, seed: Math.floor(r() * 1e6) });
   }
+  // Shepherds live the same way, each by himself on his hill.
+  for (let tries = 0, n = 0; tries < 400 && n < 15; tries++) { const x = ox - 1950 + r() * 2300, z = oz - 2500 + r() * 5000, y = contHeight(x, z), yaw = r() * 6.28, size = 0.85 + r() * 0.2; if (y < 12 || y > 150 || hypot(x - ox - PORT.x, z - oz - PORT.z) < 420 || contRoadDistance(x, z) < 14 || hypot(x - ox - HIGH_AND_DRY.x, z - oz - HIGH_AND_DRY.z) < 90 || houses.slice(-n || houses.length).some((h) => hypot(h.x - x, h.z - z) < 260)) continue; const c = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([p, q]) => contHeight(x + cos(yaw) * 3.5 * p! + sin(yaw) * 7 * q!, z - sin(yaw) * 3.5 * p! + cos(yaw) * 7 * q!)), low = Math.min(...c), top = Math.max(...c); if (top - low > 2.6) continue; n++; houses.push({ x, y: (low + top) / 2 + 0.2, z, yaw, size, big: false, seed: Math.floor(r() * 1e6), foot: top - low + 1.4 }); }
   // Who holds it now.
   const vhar = (kind: Structure['kind'], x: number, z: number, yaw: number): void => { goods.push({ kind, x: x + ox, z: z + oz, yaw, s: 1, seed: goods.length }); };
   vhar('vhar_firetower', -1862, 905, 2.4); vhar('vhar_banner', -1890, 938, 2.2); vhar('vhar_banner', -1903, 922, 2.2); vhar('vhar_banner', -1502, 722, 5.2); vhar('vhar_banner', -1512, 704, 5.2); vhar('vhar_hide', -1850, 922, 2.2); vhar('vhar_cages', -1838, 912, 2.3); vhar('vhar_torch', -1896, 946, 2.2);
@@ -72,3 +76,5 @@ export const capePort = (): { readonly houses: readonly HullHouse[]; readonly la
 /** The horn that once called everybody off the sand, on the head beside the port; and ships of the Vhar out where the water is. x, z, which way. */
 export const HORN = { x: -1640, z: 905, yaw: 3.9 } as const;
 export const OFF_SHORE: readonly (readonly [x: number, z: number, yaw: number])[] = [[-3720, 900, 2.1], [-3820, 1500, 0.5], [-3600, 250, 4.4]];
+/** Old masts along the roads, so many metres from one to the next. */
+export const WAY_MASTS = { apart: 105, off: 6.5, high: 15 } as const;
