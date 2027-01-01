@@ -50,7 +50,7 @@ export const MEN = {
    * The deeper in the land, the more (`fieldDeep`, by its ring). When it is shut in they are in there, and go where streets have been lost, as long as the stores feed them.
    * Of those who keep the streets hardly anybody goes: so large a share of them stays, and where we have broken in on its ground this one. Of ours, `place` stay in any place of ours; who goes to our line waits there besides (ours/).
    */
-  field: 0.6, fieldDeep: [1, 1, 1.7, 2.6, 2.6], keeps: { share: 0.95, reserve: 0.8, ours: 9, place: 9 },
+  field: 1.2, fieldDeep: [1, 1, 1.5, 2, 2.4], keeps: { share: 0.95, reserve: 0.8, ours: 9, place: 9 },
 } as const;
 export const HEAT = {
   /** Where they have lost one, the next ones hear of it, and those behind them. */ next: 1, second: 0.45, /** One of theirs has fallen there. */ man: 0.06, most: 4, /** Half of it is forgotten in so long. */ half: 70 * MIN,
@@ -93,6 +93,7 @@ export const MESH = {
     /** They build from the first day on, whether anybody fights there or not: so long after it has become a camp it may grow into that, and so long the work takes with all hands. Where there is fighting `hot` times as fast. */
     after: [0, 0, 0, 3 * HOUR, 36 * HOUR], takes: [0, 1 * MIN, 10 * MIN, 20 * HOUR, 40 * HOUR], hot: 2,
     /** On the first morning they have been there for so long. */ stood: 2 * HOUR,
+    /** Further in, by the ring of the place on whose ground it lies, the good ground has long been dug in, with a few to look after it: crossings and passes of a country that has always had enemies. */ old: [0, 0, 3, 4, 4],
   },
   node: { /** Whoever sits there is so much weaker than those in a camp, in strength, as long as the land is quiet: one careful player in what he has made on his first evening can take them one after the other. */ weaker: 0.9, /** At a fire; where there is fighting; at most. */ men: 3, hot: 4, most: 6, /** How far one is built: a fire and one tent, which comes after so long. */ top: 1.25, after: 40 * MIN, /** In one party from the camp. */ party: 3 },
   /** Nobody backs it any more: so long they wait for another camp to take them over, then one goes in so long. A camp whose town is lost and that finds no other goes as a whole after `camp`, back to the next one. */
