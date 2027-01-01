@@ -1,23 +1,20 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
+kill -9: 9 nodes, day 2.220 (was 2.130, 3 s down), quest at 3/6, turned-in quest on cooldown for 294 s
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
+kill -9 while turning in a quest, 6 times: 3 stored completely, 3 not at all, 0 in between
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 117655ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 111966ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 5225ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 443ms
+ ✓ tests/integration/restart-world.test.ts (3 tests) 120537ms
+   ✓ restart: the living world (3)
+     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 30013ms
+     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 73093ms
+     ✓ graceful: the map is stored to the last point of experience 17300ms
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  04:13:21
-   Duration  122.19s (tests 96%, transform 3%, import 1%)
+      Tests  3 passed (3)
+   Start at  04:13:19
+   Duration  130.02s (tests 93%, transform 6%, import 1%)
 
