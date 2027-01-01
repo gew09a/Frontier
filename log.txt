@@ -1,8 +1,12 @@
-POST warrior o784 rim seed 1: held, nobody came; empty after 2.8, banner 6.7, end 9.6 min; 6 falls, 3 sat there, at most 4 at once; also came: wild_rick, men sent for it, axe, hound
-POST warrior o273 rise seed 2: not cleared; empty after -, banner -, end 4.0 min; 0 falls, 3 sat there, at most 0 at once
-POST warrior o960 rim seed 3: OURS; empty after 4.5, banner 5.1, end 6.4 min; 4 falls, 3 sat there, at most 4 at once; also came: wild_hull_crab, men sent for it, wild_chaff_tick
-POST warrior o543 rise seed 4: held, nobody came; empty after 2.3, banner 9.1, end 10.1 min; 6 falls, 3 sat there, at most 3 at once, lost again 1; also came: wild_low_wolf, men sent for it
-POST warrior o1036 open seed 5: OURS; empty after 1.4, banner 3.2, end 4.2 min; 1 falls, 3 sat there, at most 3 at once; also came: men sent for it, wild_scapegoat
-POST warrior o711 road seed 6: OURS; empty after 0.9, banner 1.3, end 2.3 min; 0 falls, 3 sat there, at most 2 at once
-POST warrior o195 pass seed 7: OURS; empty after 2.2, banner 2.6, end 3.7 min; 1 falls, 3 sat there, at most 3 at once; also came: men sent for it
-POST warrior o941 rim seed 8: OURS; empty after 5.1, banner 5.5, end 8.4 min; 3 falls, 3 sat there, at most 4 at once; also came: wild_low_wolf, wild_thatchback, men sent for it
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/sameEverywhere.test.ts (1 test) 301097ms
+   ✓ what both sides work out (1)
+     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 301096ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  09:03:53
+   Duration  301.22s (tests 100%)
+
