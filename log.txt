@@ -1,151 +1,47 @@
+camp:3 by ranger, power 118, seed 1: NOT TAKEN, road, 13 men; empty after -, banner -, joined -; 0 against it; 5.2 min (fight 0.6, breath 0.0, walk 4.2, wait 0.3 of 5.2), 4 falls, 4 times nobody left, 3 fell, at most 13 on them, 8 stood by (15 s)
    0.1 o872 (road), stage 3, 13 men, 145 m from o13 of ours
-     7 s : w100 112,96 m100 115,89 r100 107,92 m100 117,95 r100 111,86; 13 men: sli100idl22 axe100idl21 axe100idl3 sli100idl3 spe100idl22 spe100idl14 sli100idl18 hou100idl28 hou100idl19 hou100idl3 hou100idl17 sli100idl19 elf100idl22
-     9 s on the way to o872: w100 109,107 m100 119,90 r100 112,99 m100 124,100 r100 111,99; 13 men: sli100idl22 axe100idl21 axe100idl3 sli100idl3 spe100idl22 spe100idl14 sli100idl18 hou100idl28 hou100idl19 hou100idl3 hou100idl17 sli100idl19 elf100idl22
-     11 s on the way to o872: w100 98,103 m100 114,89 r100 106,107 m100 116,108 r100 108,108; 13 men: sli100idl22 axe100idl21 axe100idl3 sli100idl3 spe100idl22 spe100idl14 sli100idl18 hou100idl28 hou100idl19 hou100idl3 hou100idl17 sli100idl19 elf100idl22
-     13 s on the way to o872: w100 89,95 m100 113,96 r100 94,101 m100 103,106 r100 99,105; 13 men: sli100idl22 axe100idl21 axe100idl3 sli100idl3 spe100idl22 spe100idl14 sli100idl18 hou100idl28 hou100idl19 hou100idl3 hou100idl17 sli100idl19 elf100idl22
-     15 s on the way to o872: w100 87,94 m100 110,107 r100 88,96 m100 93,99 r100 91,95; 13 men: sli100idl22 axe100idl21 axe100idl3 sli100idl3 spe100idl22 spe100idl14 sli100idl18 hou100idl28 hou100idl19 hou100idl3 hou100idl17 sli100idl19 elf100idl22
-     17 s on the way to o872: w100 84,91 m100 101,108 r100 85,94 m100 89,95 r100 86,90; 13 men: sli100idl22 axe100idl21 axe100idl3 sli100idl3 spe100idl22 spe100idl14 sli100idl18 hou100idl28 hou100idl19 hou100idl3 hou100idl17 sli100idl19 elf100idl22
-     19 s on the way to o872: w100 75,82 m100 92,98 r100 76,85 m100 80,86 r100 78,82; 13 men: sli100idl22 axe100idl21 axe100idl3 sli100idl3 spe100idl22 spe100idl14 sli100idl18 hou100idl28 hou100idl19 hou100idl3 hou100idl17 sli100idl19 elf100idl22
-     21 s on the way to o872: w100 65,73 m100 83,88 r100 66,76 m100 71,77 r100 68,73; 13 men: sli100idl22 axe100idl21 axe100idl3 sli100idl3 spe100idl22 spe100idl14 sli100idl18 hou100idl28 hou100idl19 hou100idl3 hou100idl17 sli100idl19 elf100idl22
-     23 s on the way to o872: w100 56,64 m100 74,79 r100 56,67 m100 61,68 r100 58,64; 13 men: sli100idl22 axe100idl21 axe100idl3 sli100idl3 spe100idl22 spe100idl14 sli100idl18 hou100idl28 hou100idl19 hou100idl3 hou100idl17 sli100idl19 elf100idl22
-     25 s looking for the men of o872: w100 46,55 m100 65,70 r100 46,58 m100 51,60 r100 48,55; 13 men: sli100idl22 axe100idl21 axe100idl3 sli100idl3 spe100idl22 spe100idl14 sli100idl18 hou100idl28 hou100idl19 hou100idl3 hou100idl17 sli100idl19 elf100idl22
-     27 s looking for the men of o872: w100 35,48 m100 55,61 r100 36,51 m100 40,52 r100 38,47; 13 men: sli100idl23 axe100idl21 axe100idl3 sli100idl3 spe100idl22 spe100roa14 sli100idl18 hou100roa28 hou100idl19 hou100idl3 hou100idl17 sli100idl19 elf100idl22
-     29 s looking for the men of o872: w100 24,40 m100 44,53 r100 25,43 m100 30,44 r100 27,40; 13 men: sli100idl23 axe100idl21 axe100idl3 sli100roa3 spe100idl22 spe100idl15 sli100idl18 hou100idl29 hou100idl19 hou100roa3 hou100roa16 sli100idl19 elf100idl22
-     31 s looking for the men of o872: w100 9,32 m100 34,45 r100 15,36 m100 19,37 r100 17,33; 13 men, 0 out: sli100ale23 axe100idl22 axe100idl3 sli100idl3 spe100idl22 spe100idl15 sli100roa19 hou100ale29 hou100idl19 hou100idl3 hou100idl16 sli100idl18 elf100idl20
-     33 s looking for the men of o872: w100 -1,29 m100 22,38 r100 15,36 m100 18,37 r100 17,33; 13 men, 4 out: sli100^cas19 axe92cas24 axe100idl3 sli100idl3 spe100idl21 spe100idl15 sli100idl19 hou22cha30 hou91cha25 hou100idl3 hou100ale16 sli100idl18 elf100idl20
-     35 s looking for the men of o872: w85 -1,29 m100 19,37 r100 15,36 m100 18,36 r100 17,33; 12 men, 6 out: sli100^att19 axe79cha27 axe100cha8 sli100sta9 spe100sta21 spe100cha18 sli100sta19 hou43cha30 hou100sta6 hou100cha20 sli100sta12 elf100cha21
-     37 s looking for the men of o872: w79 7,31 m100 19,37 r100 15,36 m100 18,36 r100 17,33; 11 men, 5 out: sli100^att19 axe65cha29 axe100cha23 sli100sta18 spe100sta16 spe100cha28 sli100sta20 hou100sta16 hou100cha29 sli100sta5 elf100cha26
-     39 s looking for the men of o872: w41 11,29 m100 19,37 r100 15,36 m100 18,36 r77 17,33; 11 men, 5 out: sli100^cas19 axe13cha30 axe73cas24 sli100cas19 spe100sta12 spe81cha33 sli100sta21 hou100sta20 hou82cha33 sli100sta3 elf85cha31
-     41 s looking for the men of o872: w81 9,30 m100 19,37 r100 15,36 m100 18,36 r47 17,33; 10 men, 4 out: sli100^cas19 axe24cha34 sli100cas19 spe100sta14 spe81att35 sli100sta22 hou100sta20 hou82att37 sli100sta11 elf48att35
-     43 s looking for the men of o872: w66 14,32 m100 19,37 r100 15,36 m100 18,36 r49 17,33; 9 men, 0 out: sli100^cha19 sli100cas24 spe100sta19 spe63sta35 sli100sta22 hou100sta20 hou73sta36 sli100^sta18 elf30sta34
-     45 s looking for the men of o872: w58 13,27 m100 19,37 r100 15,36 m100 18,36 r99 17,33; 8 men, 0 out: sli100^att19 sli100cas25 spe100sta20 spe25sta27 sli100sta22 hou100sta20 hou25sta28 sli100^sta18
-     47 s looking for the men of o872: w83 14,21 m100 19,37 r100 15,35 m100 18,36 r99 17,33; 6 men, 3 out: sli100^cas19 sli100cha25 spe100cha20 sli100sta22 hou100cha20 sli100^sta18
-     49 s looking for the men of o872: w94 15,17 m100 19,36 r100 15,34 m100 17,34 r99 17,33; 6 men, 2 out: sli100^cas19 sli100cha25 spe39cha22 sli100cha22 hou98cha27 sli100^sta18
-     51 s looking for the men of o872: w85 16,20 m100 19,36 r100 15,34 m100 17,34 r99 17,33; 5 men, 0 out: sli100^cas19 sli100cas24 sli100cas22 hou59sta26 sli100^sta18
-     53 s looking for the men of o872: w70 13,17 m100 19,35 r100 14,34 m100 16,33 r99 16,32; 4 men, 0 out: sli100^att19 sli100cas24 sli100cas21 sli100^sta18
-     55 s looking for the men of o872: w74 2,18 m100 16,32 r100 14,34 m100 15,33 r99 16,32; 4 men, 0 out: sli59^cha19 sli100cas24 sli100sta22 sli100^sta18
-     57 s looking for the men of o872: w67 0,21 m100 16,32 r100 14,34 m85 15,33 r99 16,32; 3 men, 0 out: sli98cas25 sli100sta22 sli100^sta18
-     59 s looking for the men of o872: w67 -1,23 m100 16,32 r100 14,34 m85 15,33 r99 16,32; 3 men, 0 out: sli39cha25 sli100sta22 sli100^sta18
-     61 s looking for the men of o872: w67 4,18 m84 17,30 r100 14,26 m85 12,26 r99 18,26; 2 men, 0 out: sli100sta22 sli100^sta18
-     63 s looking for the men of o872: w86 21,-1 m84 20,21 r100 14,19 m85 11,18 r99 20,20; 2 men, 0 out: sli75cas22 sli100^cas18
-     65 s looking for the men of o872: w79 22,-1 m84 20,20 r100 14,17 m85 11,18 r99 20,19; 2 men, 0 out: sli19cas23 sli100^att18
-     67 s looking for the men of o872: w71 16,-3 m84 20,20 r100 14,12 m85 12,12 r86 14,17; 1 men, 1 out: sli98cha17
-     69 s looking for the men of o872: w90 16,-4 m84 20,20 r100 14,12 m85 12,12 r86 14,16; 1 men, 1 out: sli41cas16
-   1.1 nobody of theirs is left
-     71 s looking for the men of o872: w100 14,-4 m68 20,20 r100 13,9 m85 11,9 r86 11,11; 0 men, 1 out: 
-     73 s looking for the men of o872: w92 6,-10 m68 20,20 r100 13,9 m85 11,9 r86 11,10; 0 men, 1 out: 
-     75 s looking for the men of o872: w92 6,-10 m68 13,14 r100 13,9 m85 11,9 r86 11,10; 0 men: 
-     77 s looking for the men of o872: w92 6,-10 m84 13,14 r100 13,9 m85 11,9 r86 11,10; 0 men: 
-     79 s looking for the men of o872: w92 6,-10 m100 13,14 r100 13,9 m90 11,9 r96 11,10; 0 men: 
-     81 s looking for the men of o872: w100 6,-10 m100 13,14 r100 13,9 m100 11,9 r100 11,10; 0 men: 
-     83 s raising the banner at o872: w100 6,-10 m100 13,13 r100 12,7 m100 11,7 r100 10,8; 0 men: 
-     85 s raising the banner at o872: w100 3,-5 m100 12,7 r100 9,2 m100 10,2 r100 8,3; 0 men: 
-     87 s raising the banner at o872: w100 3,-5 m100 12,7 r100 9,2 m100 10,2 r100 5,2; 0 men: 
-   1.4 our banner is up
-   1.4 o872: theirs -> held by ours
-     89 s waiting for our men at o872: w100 3,-5 m100 12,7 r100 9,2 m100 9,2 r100 5,2; 0 men: 
-     91 s waiting for our men at o872: w100 3,-5 m100 12,7 r100 9,2 m100 7,1 r100 5,2; 0 men: 
-     93 s waiting for our men at o872: w100 3,-5 m100 12,7 r100 7,1 m100 7,1 r100 5,2; 0 men: 
-     95 s waiting for our men at o872: w100 3,-5 m100 12,7 r100 6,1 m100 7,1 r100 5,2; 0 men: 
-     97 s waiting for our men at o872: w100 3,-5 m100 9,5 r100 6,1 m100 7,1 r100 5,2; 0 men: 
-     99 s waiting for our men at o872: w100 3,-5 m100 9,5 r100 6,1 m100 7,1 r100 5,2; 0 men: 
-     101 s waiting for our men at o872: w100 2,-2 m100 9,5 r100 6,1 m100 7,1 r100 5,2; 0 men: 
-     103 s waiting for our men at o872: w100 2,-2 m100 9,5 r100 6,1 m100 7,1 r100 5,2; 0 men: 
-     105 s waiting for our men at o872: w100 2,-2 m100 9,5 r100 6,1 m100 7,1 r100 5,2; 0 men: 
-     107 s waiting for our men at o872: w100 2,-2 m100 9,5 r100 6,1 m100 7,1 r100 3,0; 0 men: 
-     109 s waiting for our men at o872: w100 2,-2 m100 9,5 r100 6,1 m100 6,1 r100 3,0; 0 men: 
-     111 s waiting for our men at o872: w100 2,-2 m100 9,5 r100 6,1 m100 4,0 r100 3,0; 0 men: 
-     113 s waiting for our men at o872: w100 2,-2 m100 9,5 r100 4,0 m100 4,0 r100 3,0; 0 men: 
-     115 s waiting for our men at o872: w100 2,-2 m100 9,5 r100 4,0 m100 4,0 r100 3,0; 0 men: 
-     117 s waiting for our men at o872: w100 2,-2 m100 7,3 r100 4,0 m100 4,0 r100 3,0; 0 men: 
-     119 s waiting for our men at o872: w100 2,-2 m100 7,3 r100 4,0 m100 4,0 r100 3,0; 0 men: 
-     121 s waiting for our men at o872: w100 2,-2 m100 7,3 r100 4,0 m100 4,0 r100 3,0; 0 men: 
-     123 s waiting for our men at o872: w100 2,-2 m100 7,3 r100 4,0 m100 4,0 r100 3,0; 0 men: 
-     125 s waiting for our men at o872: w100 2,-2 m100 7,3 r100 4,0 m100 4,0 r100 3,0; 0 men: 
-     127 s waiting for our men at o872: w100 2,-2 m100 7,3 r100 4,0 m100 4,0 r100 2,-1; 0 men: 
-     129 s waiting for our men at o872: w100 2,-2 m100 7,3 r100 4,0 m100 3,0 r100 2,-1; 0 men: 
-     131 s waiting for our men at o872: w100 2,-2 m100 7,3 r100 4,0 m100 3,0 r100 2,-1; 0 men: 
-   2.2 9 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
-     133 s waiting for our men at o872: w100 2,-2 m100 7,3 r100 2,-1 m100 3,0 r100 2,-1; 0 men: 
-     135 s waiting for our men at o872: w100 2,-2 m100 7,3 r100 2,-1 m100 3,0 r100 2,-1; 0 men: 
-     137 s waiting for our men at o872: w100 2,-2 m100 4,1 r100 2,-1 m100 3,0 r100 2,-1; 0 men: 
-     139 s waiting for our men at o872: w100 2,-2 m100 4,1 r100 2,-1 m100 3,0 r100 2,-1; 0 men: 
-     141 s waiting for our men at o872: w100 1,-2 m100 4,1 r100 2,-1 m100 3,0 r100 2,-1; 0 men: 
-     143 s waiting for our men at o872: w100 1,-2 m100 4,1 r100 2,-1 m100 3,0 r100 2,-1; 0 men: 
-     145 s waiting for our men at o872: w100 1,-2 m100 4,1 r100 2,-1 m100 3,0 r100 2,-1; 0 men: 
-     147 s waiting for our men at o872: w100 1,-2 m100 4,1 r100 2,-1 m100 3,0 r100 0,-2; 0 men: 
-     149 s waiting for our men at o872: w100 1,-2 m100 4,1 r100 2,-1 m100 2,0 r100 0,-2; 0 men: 
-     151 s waiting for our men at o872: w100 1,-2 m100 4,1 r100 2,-1 m100 1,-2 r100 0,-2; 0 men: 
-     153 s waiting for our men at o872: w100 1,-2 m100 4,1 r100 0,-2 m100 1,-2 r100 0,-2; 0 men: 
-   2.5 o872: held by ours -> ours, 2 of ours there
-     155 s waiting for our men at o872: w100 1,-2 m100 4,1 r100 1,-2 m100 1,-2 r100 0,-2; 2 men: 
-     157 s standing at o872, which is ours: w100 1,-2 m100 2,-1 r100 1,-2 m100 1,-2 r100 0,-2; 2 men: 
-     159 s standing at o872, which is ours: w100 1,-2 m100 2,-1 r100 1,-2 m100 1,-2 r100 0,-2; 2 men: 
-     161 s standing at o872, which is ours: w100 0,-3 m100 2,-1 r100 1,-2 m100 1,-2 r100 0,-2; 2 men: 
-     163 s standing at o872, which is ours: w100 0,-3 m100 2,-1 r100 1,-2 m100 1,-2 r100 0,-2; 2 men: 
-     165 s standing at o872, which is ours: w100 0,-3 m100 2,-1 r100 1,-2 m100 1,-2 r100 0,-2; 2 men: 
-     167 s standing at o872, which is ours: w100 0,-3 m100 2,-1 r100 1,-2 m100 1,-2 r100 -1,-2; 2 men: 
-     169 s standing at o872, which is ours: w100 0,-3 m100 2,-1 r100 1,-2 m100 1,-1 r100 -1,-2; 2 men: 
-     171 s standing at o872, which is ours: w100 0,-3 m100 2,-1 r100 1,-2 m100 -1,-2 r100 -1,-2; 2 men: 
-     173 s standing at o872, which is ours: w100 -7,-1 m100 -6,-1 r100 -2,2 m100 -9,-2 r100 -9,-2; 2 men: 
-     175 s standing at o872, which is ours: w100 -19,0 m100 -17,0 r100 -15,2 m100 -18,0 r100 -18,0; 2 men: 
-     177 s standing at o872, which is ours: w100 -37,5 m100 -17,0 r100 -17,2 m100 -18,0 r100 -18,0; 2 men: 
-     179 s standing at o872, which is ours: w100 -32,4 m100 -17,0 r100 -17,2 m100 -18,0 r100 -18,0; 2 men: 
-     181 s standing at o872, which is ours: w100 -37,5 m100 -18,0 r100 -17,6 m100 -18,0 r87 -18,0; 2 men: 
-     183 s standing at o872, which is ours: w73 -37,5 m59 -18,0 r100 -20,8 m60 -18,0 r100 -18,0; 2 men: 
-     185 s standing at o872, which is ours: w73 -36,5 m100 -18,0 r100 -20,8 m60 -18,0 r90 -18,0; 2 men: 
-     187 s standing at o872, which is ours: w73 -30,3 m100 -18,0 r90 -21,8 m60 -18,0 r80 -18,0; 2 men: 
-     189 s standing at o872, which is ours: w100 -22,0 m100 -18,0 r80 -19,6 m60 -18,0 r39 -18,0; 2 men: 
-     191 s standing at o872, which is ours: w94 -21,3 m100 -18,0 r59 -17,5 m60 -18,0 r90 -18,1; 2 men: 
-     193 s standing at o872, which is ours: w94 -20,3 m85 -18,0 r75 -19,3 m60 -18,0 r90 -18,1; 2 men: 
-     195 s standing at o872, which is ours: w94 -31,1 m70 -18,0 r75 -19,3 m60 -18,0 r90 -18,1; 2 men: 
-     197 s standing at o872, which is ours: w75 -37,1 m55 -18,0 r75 -17,3 m60 -18,0 r90 -18,1; 2 men: 
-     199 s standing at o872, which is ours: w69 -32,2 m94 -18,0 r75 -17,3 m60 -18,0 r90 -18,1; 2 men: 
-     201 s standing at o872, which is ours: w63 -22,1 m100 -18,0 r75 -18,3 m60 -18,0 r79 -18,1; 2 men: 
-     203 s standing at o872, which is ours: w46 -22,2 m100 -18,0 r75 -18,3 m60 -18,0 r79 -18,1; 2 men: 
-     205 s standing at o872, which is ours: w65 -28,4 m100 -19,0 r75 -20,2 m60 -20,0 r79 -20,1; 2 men: 
-     207 s standing at o872, which is ours: w47 -35,5 m100 -19,0 r75 -20,2 m60 -20,0 r79 -20,1; 2 men: 
-     209 s standing at o872, which is ours: w47 -29,2 m100 -19,0 r75 -20,2 m60 -20,0 r79 -20,1; 2 men: 
-     211 s standing at o872, which is ours: w47 -29,2 m100 -19,0 r75 -20,2 m60 -20,0 r79 -20,1; 2 men: 
-     213 s standing at o872, which is ours: w47 -29,2 m100 -19,0 r77 -20,2 m60 -20,0 r79 -20,1; 2 men: 
-     215 s standing at o872, which is ours: w59 -29,2 m100 -19,0 r93 -20,2 m70 -20,0 r89 -20,1; 2 men: 
-     217 s standing at o872, which is ours: w75 -29,2 m100 -19,0 r100 -20,2 m86 -20,0 r100 -20,1; 2 men: 
-     219 s standing at o872, which is ours: w91 -29,2 m100 -19,0 r100 -20,2 m100 -20,0 r100 -20,1; 2 men: 
-     221 s standing at o872, which is ours: w100 -16,2 m100 -19,1 r100 -23,2 m100 -18,4 r100 -21,0; 2 men: 
-     223 s standing at o872, which is ours: w100 -5,2 m100 -11,2 r100 -12,3 m100 -7,4 r100 -10,-1; 2 men: 
-     225 s standing at o872, which is ours: w100 -5,2 m100 -11,2 r100 -12,3 m100 -7,4 r100 -10,-1; 2 men: 
-     227 s standing at o872, which is ours: w100 -5,2 m100 -11,2 r100 -12,3 m100 -7,4 r100 -7,0; 2 men: 
-     229 s standing at o872, which is ours: w100 -5,2 m100 -11,2 r100 -12,3 m100 -6,4 r100 -7,0; 2 men: 
-     231 s standing at o872, which is ours: w100 -5,2 m100 -11,2 r100 -12,3 m100 -4,3 r100 -7,0; 2 men: 
-     233 s standing at o872, which is ours: w100 -5,2 m100 -11,2 r100 -9,3 m100 -4,3 r100 -7,0; 2 men: 
-     235 s standing at o872, which is ours: w100 -5,2 m100 -11,2 r100 -9,2 m100 -4,3 r100 -7,0; 2 men: 
-     237 s standing at o872, which is ours: w100 -5,2 m100 -8,2 r100 -9,2 m100 -4,3 r100 -7,0; 2 men: 
-     239 s standing at o872, which is ours: w100 -5,2 m100 -8,2 r100 -9,2 m100 -4,3 r100 -7,0; 2 men: 
-     241 s standing at o872, which is ours: w100 -2,2 m100 -8,2 r100 -9,2 m100 -4,3 r100 -7,0; 2 men: 
-     243 s standing at o872, which is ours: w100 -2,2 m100 -8,2 r100 -9,2 m100 -4,3 r100 -7,0; 2 men: 
-     245 s standing at o872, which is ours: w100 -2,2 m100 -8,2 r100 -9,2 m100 -4,3 r100 -7,0; 2 men: 
-     247 s standing at o872, which is ours: w100 -2,2 m100 -8,2 r100 -9,2 m100 -4,3 r100 -4,1; 2 men: 
-     249 s standing at o872, which is ours: w100 -2,2 m100 -8,2 r100 -9,2 m100 -3,3 r100 -4,1; 2 men: 
-     251 s standing at o872, which is ours: w100 -2,2 m100 -8,2 r100 -9,2 m100 -1,3 r100 -4,1; 2 men: 
-     253 s standing at o872, which is ours: w100 -2,2 m100 -8,2 r100 -6,2 m100 -1,3 r100 -4,1; 2 men: 
-     255 s standing at o872, which is ours: w100 -2,2 m100 -8,2 r100 -5,2 m100 -1,3 r100 -4,1; 2 men: 
-     257 s standing at o872, which is ours: w100 -2,2 m100 -4,2 r100 -5,2 m100 -1,3 r100 -4,1; 2 men: 
-     259 s standing at o872, which is ours: w100 -2,2 m100 -4,2 r100 -5,2 m100 -1,3 r100 -4,1; 2 men: 
-     261 s standing at o872, which is ours: w100 -1,3 m100 -4,2 r100 -5,2 m100 -1,3 r100 -4,1; 2 men: 
-     263 s standing at o872, which is ours: w100 -8,3 m100 -12,2 r100 -13,3 m100 -9,3 r100 -12,2; 2 men: 
-     265 s standing at o872, which is ours: w100 -20,4 m100 -18,3 r100 -19,4 m100 -18,3 r100 -18,2; 2 men: 
-     267 s standing at o872, which is ours: w100 -38,6 m100 -18,3 r100 -19,4 m100 -18,3 r100 -18,2; 2 men: 
-     269 s standing at o872, which is ours: w100 -33,4 m100 -18,3 r47 -17,5 m100 -18,3 r100 -18,2; 2 men: 
-     271 s standing at o872, which is ours: w98 -38,5 m86 -18,3 r46 -18,1 m61 -19,4 r52 -18,2; 2 men: 
-     273 s standing at o872, which is ours: w84 -38,5 m86 -18,3 r48 -19,2 m61 -19,4 r48 -19,2; 2 men: 
-   4.5 ranger falls (5 on them) at -537,-1163, a blow of front:axe
-     275 s standing at o872, which is ours: w74 -33,2 m86 -18,3 r78 -19,2 m61 -19,4 r0 -19,2; 2 men: 
-     277 s standing at o872, which is ours: w93 -22,2 m41 -18,3 r69 -19,2 m61 -19,4 r0 -19,2; 2 men: 
-     279 s standing at o872, which is ours: w86 -21,3 m88 -18,3 r38 -19,2 m61 -19,4 r0 -19,2; 2 men: 
-     281 s standing at o872, which is ours: w63 -22,3 m50 -18,3 r65 -19,5 m61 -19,5 r0 -19,2; 2 men: 
-     283 s standing at o872, which is ours: w51 -22,3 m39 -18,3 r91 -19,5 m61 -19,5 r0 -19,2; 2 men: 
-     285 s standing at o872, which is ours: w76 -22,3 m39 -18,3 r77 -19,5 m61 -19,5 r0 -19,2; 2 men: 
-     287 s standing at o872, which is ours: w70 -31,0 m39 -18,3 r65 -19,5 m61 -19,5 r0 -19,2; 2 men: 
-     289 s standing at o872, which is ours: w70 -34,-1 m39 -18,3 r52 -19,5 m61 -19,5 r0 -19,2; 2 men: 
-   4.8 those 9: killed on the road 42 m short of it, on foot
-camp:3 by 5, power 118, seed 1: OURS, road, 13 men; empty after 1.1, banner 1.4, joined 2.5; 1 against it: 9 retake (killed on the road 42 m short of it); 4.8 min (fight 1.8, breath 0.3, walk 0.5, wait 2.1 of 4.7), 1 falls, 0 times nobody left, 37 fell, at most 12 on them, 5 stood by (4 s)
+   0.6 ranger falls (0 on them) at -499,-1138, a blow of front:elf_spear
+   0.6 nobody is left standing
+   2.1 ranger falls (0 on them) at -500,-1135, a blow of front:dwarf_spear
+   2.1 nobody is left standing
+   3.7 ranger falls (0 on them) at -498,-1127, a blow of front:imp
+   3.7 nobody is left standing
+   5.2 ranger falls (0 on them) at -495,-1124, a blow of front:spear
+   5.2 nobody is left standing
+camp:3 by ranger, power 118, seed 2: NOT TAKEN, crossing, 13 men; empty after -, banner -, joined -; 0 against it; 6.0 min (fight 1.1, breath 0.0, walk 4.5, wait 0.3 of 6.0), 4 falls, 4 times nobody left, 7 fell, at most 10 on them, 6 stood by (13 s)
+   0.1 o6 (crossing), stage 3, 13 men, 120 m from o9 of ours
+   0.6 ranger falls (0 on them) at 114,-445, a blow of front:hound
+   0.6 nobody is left standing
+   2.3 ranger falls (0 on them) at 113,-445, a blow of front:imp
+   2.3 nobody is left standing
+   4.1 ODD front:slinger stands still, 39 m from whom he is after, combat, at 129,-416, o6
+   4.1 ranger falls (0 on them) at 113,-452, a blow of front:spear
+   4.1 nobody is left standing
+   5.9 ODD front:slinger stands still, 31 m from whom he is after, combat, at 129,-416, o6
+   6.0 ranger falls (0 on them) at 117,-435, h_quarrel of front:slinger
+   6.0 nobody is left standing
+camp:3 by ranger, power 118, seed 3: NOT TAKEN, road, 13 men; empty after -, banner -, joined -; 0 against it; 5.2 min (fight 0.7, breath 0.0, walk 4.1, wait 0.3 of 5.2), 4 falls, 4 times nobody left, 4 fell, at most 13 on them, 8 stood by (15 s)
+   0.1 o872 (road), stage 3, 13 men, 145 m from o13 of ours
+   0.6 ranger falls (0 on them) at -497,-1121, a blow of front:axe
+   0.6 nobody is left standing
+   2.1 ranger falls (0 on them) at -497,-1129, a blow of front:imp
+   2.1 nobody is left standing
+   3.7 ranger falls (0 on them) at -494,-1124, a blow of front:hound
+   3.7 nobody is left standing
+   5.2 ranger falls (0 on them) at -495,-1125, a blow of front:axe
+   5.2 nobody is left standing
+camp:3 by ranger, power 118, seed 4: OURS, crossing, 13 men; empty after 6.0, banner 6.7, joined 7.6; 1 against it: 2 retake (killed on the road 36 m short of it); 12.4 min (fight 2.2, breath 0.6, walk 4.6, wait 5.0 of 12.3), 3 falls, 3 times nobody left, 18 fell, at most 10 on them, 7 stood by (12 s)
+   quiet: 3.9 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 3, 13 men, 120 m from o9 of ours
+   0.6 ranger falls (0 on them) at 107,-434, a blow of front:hound
+   0.6 nobody is left standing
+   2.3 ranger falls (0 on them) at 108,-440, a blow of front:spear
+   2.3 nobody is left standing
+   4.1 ranger falls (0 on them) at 121,-431, h_quarrel of front:slinger
+   4.1 nobody is left standing
+   6.0 nobody of theirs is left
+   6.7 our banner is up
+   6.7 o6: theirs -> held by ours
+   7.5 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   7.6 o6: held by ours -> ours, 2 of ours there
+   12.4 those 2: killed on the road 36 m short of it, on foot
