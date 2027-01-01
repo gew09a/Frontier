@@ -1,0 +1,23 @@
+  0.1 failed at Northwatch, chance 0.30
+  0.2 failed at Northwatch, chance 0.41
+  0.2 took Northwatch (post, chance 0.53)
+  0.5 LOST Northwatch at 5 o'clock, 5 on, ours for 5.2 h, contested keeping, 19 of theirs, wave 3 of 3, 8 soldiers, ring 0.01
+day 1.0: 233/1248 outposts (+793 -1378), 0/13 places (+1 -1), men 73 (wanted 3302, waiting 1) : 335, in their places 1098, answer 1.3 1.2 5.9 tier 2, hungry 2, 115 s
+  1.0 took Northwatch (post, chance 0.34)
+  1.1 failed at Greenfield, chance 0.33
+  1.4 failed at Greenfield, chance 0.08
+  1.5 LOST Northwatch at 6 o'clock, 4 on, ours for 11.9 h, contested keeping, 27 of theirs, wave 3 of 3, 8 soldiers, ring 0.01
+  2.0 took Northwatch (post, chance 0.40)
+day 2.0: 289/1248 outposts (+659 -1232), 1/13 places (+2 -1), men 84 (wanted 3352, waiting 0) : 330, in their places 796, answer 1.3 1.2 3.5 tier 1, hungry 0, 226 s
+  2.1 took Greenfield (village, chance 0.65)
+  2.4 LOST Greenfield at 2 o'clock, 8 on, ours for 5.2 h, contested keeping, 17 of theirs, wave 2 of 3, 9 soldiers, ring 0.54
+  2.6 LOST Northwatch at 9 o'clock, 6 on, ours for 16.5 h, contested keeping, 11 of theirs, wave 2 of 3, 10 soldiers, ring 0.01
+day 3.0: 81/1248 outposts (+457 -1124), 0/13 places (+1 -2), men 44 (wanted 1047, waiting 1) : 541, in their places 824, answer 1.1 1.0 1.5 tier 0, hungry 0, 328 s
+joined 3792, lost 3734: within a day 3729 (0.98 of those joined), older than six hours 642, of these not in the ring of a place 403; won again within six hours 2561
+  by age: <15min 1497, <1h 914, <6h 680, <1day 638, >1day 5
+  by whom: starved 1482, back 1034, push 625, retake 460, passing 97, last 22, sally 9, relief 5
+  older ones by whom: starved 389, back 97, push 80, retake 74, last 2
+  dug in 0: ; ours there 0.0, theirs 0.0
+  not dug in: ours there 0.4, line 0.3, built 0.6, theirs 3.5
+  hanging on one of ours at most 2087; with us beside it 0; with under five on 77
+N 60 seed 1: not ours after 3 days. 2652 hours played. 0.2 took Northwatch (post, chance 0.53); 0.5 LOST Northwatch at 5 o'clock, 5 on, ours for 5.2 h, contested keeping, 19 of theirs, wave 3 of 3, 8 soldiers, ring 0.01; 1.0 took Northwatch (post, chance 0.34); 1.5 LOST Northwatch at 6 o'clock, 4 on, ours for 11.9 h, contested keeping, 27 of theirs, wave 3 of 3, 8 soldiers, ring 0.01; 2.0 took Northwatch (post, chance 0.40); 2.1 took Greenfield (village, chance 0.65); 2.4 LOST Greenfield at 2 o'clock, 8 on, ours for 5.2 h, contested keeping, 17 of theirs, wave 2 of 3, 9 soldiers, ring 0.54; 2.6 LOST Northwatch at 9 o'clock, 6 on, ours for 16.5 h, contested keeping, 11 of theirs, wave 2 of 3, 10 soldiers, ring 0.01
