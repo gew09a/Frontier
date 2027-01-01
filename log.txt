@@ -1,4 +1,37 @@
-storm:shore.5 at once by 5, power 118, seed 1: NOT TAKEN after 42.5 min, 109 falls, 7 times nobody left, 133 fell; at first 155 men counted, 155 standing, at the end 49 and 39
-   0.1 enemy | 11.8 nobody left | 12.6 nobody left | 13.2 nobody left | 35.6 nobody left | 35.6 nobody left | 41.5 nobody left | 42.5 nobody left
-storm:shore.5 at once by 5, power 118, seed 2: NOT TAKEN after 30.8 min, 123 falls, 7 times nobody left, 105 fell; at first 155 men counted, 155 standing, at the end 67 and 62
-   0.1 enemy | 6.4 nobody left | 7.5 nobody left | 9.8 nobody left | 17.1 nobody left | 23.2 nobody left | 26.5 nobody left | 30.8 nobody left
+camp:4 by ranger, power 128, seed 1: NOT TAKEN, road, 19 men; empty after -, banner -, joined -; 0 against it; 12.6 min (fight 2.6, breath 1.5, walk 8.2, wait 0.3 of 12.5), 4 falls, 4 times nobody left, 20 fell, at most 5 on them, 12 stood by (153 s)
+   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
+   2.6 ranger falls (0 on them) at -514,-1157, h_quarrel of front:slinger
+   2.6 nobody is left standing
+   4.3 ODD o872: 18 counted, 19 in flesh, seated 18, 38 m off
+   4.4 ranger falls (0 on them) at -487,-1137, h_quarrel of front:slinger
+   4.4 nobody is left standing
+   8.5 ranger falls (0 on them) at -515,-1129, a blow of front:spear
+   8.5 nobody is left standing
+   12.6 ranger falls (0 on them) at -496,-1153, e_lunge of front:spear
+   12.6 nobody is left standing
+camp:4 by ranger, power 128, seed 2: OURS, crossing, 19 men; empty after 7.3, banner 8.0, joined 8.9; 1 against it: 2 retake (on the road); 13.7 min (fight 3.1, breath 1.3, walk 6.0, wait 3.2 of 13.6), 4 falls, 4 times nobody left, 25 fell, at most 6 on them, 10 stood by (79 s)
+   quiet: 2.5 min waiting for our men at o6
+   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
+   1.5 ranger falls (0 on them) at 116,-438, e_sweeping_blade of front:axe
+   1.5 nobody is left standing
+   5.1 ranger falls (0 on them) at 118,-434, h_quarrel of front:slinger
+   5.1 nobody is left standing
+   7.3 nobody of theirs is left
+   8.0 our banner is up
+   8.0 o6: theirs -> held by ours
+   8.8 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   8.9 o6: held by ours -> ours, 2 of ours there
+   10.4 ranger falls (1 on them) at 111,-385, e_lunge of front:spear
+   10.4 nobody is left standing
+   13.7 ranger falls (5 on them) at 120,-404, h_quarrel of front:slinger
+   13.7 nobody is left standing
+camp:4 by ranger, power 128, seed 3: NOT TAKEN, road, 19 men; empty after -, banner -, joined -; 0 against it; 11.3 min (fight 3.4, breath 1.3, walk 6.1, wait 0.3 of 11.2), 4 falls, 4 times nobody left, 26 fell, at most 9 on them, 10 stood by (191 s)
+   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
+   2.8 ranger falls (0 on them) at -499,-1161, e_sweeping_blade of front:axe
+   2.8 nobody is left standing
+   5.1 ranger falls (0 on them) at -502,-1124, h_quarrel of front:slinger
+   5.1 nobody is left standing
+   8.9 ranger falls (0 on them) at -516,-1146, a blow of front:spear
+   8.9 nobody is left standing
+   11.3 ranger falls (0 on them) at -497,-1122, a blow of front:spear
+   11.3 nobody is left standing
