@@ -62,6 +62,8 @@ LINKS = [('threshold', 'gullstair'), ('threshold', 'redmeadow'), ('threshold', '
 EXITS = [('eastgate', 'highseat', 2943, 615), ('moor_pass', 'bellows', 2687, -2585), ('coast_road', 'gullstair', -3329, -1625), ('cape_road', 'stepfield', 255, 3687)]
 # On the way there it goes by these.
 EXIT_VIA = {'coast_road': [(-1022, -1560), (-1142, -1560), (-1500, -1600), (-1680, -1690), (-1850, -1830), (-2230, -1960)]}
+# Where these turn back on themselves so sharply that one leg cut the other off: there they turn on a wide round (frontroads.spread).
+BENDS = {'coast_road': [(-2910, -1606, 13), (-2989, -1548, 14.5), (-2996, -1722, 14), (-3050, -1660, 16)], 'moor_pass': [(2602, -2322, 13), (2613, -2418, 13)], 'eastgate': [(2829, 459, 13)]}
 # Bridges from rim to rim over a gorge: where they begin and end. Such a one is as high as the lower rim.
 BRIDGES = [(2366, -1436, 2474, -1444), (-1142, -1560, -1022, -1560), (1462, -902, 1374, -800)]
 # Rise over run that is still comfortable, for roads that have to take what has been cut for them; elsewhere 0.13. Without it they climb in small loops.

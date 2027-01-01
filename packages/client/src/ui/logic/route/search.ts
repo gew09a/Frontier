@@ -1,3 +1,5 @@
+import type { Legs } from './legs.ts';
+
 export interface Point { x: number; z: number }
 /** The country in squares, as somebody sees it who wants to get somewhere: what is trodden, what is steep, wet or walled, and where he would not live long. */
 export interface Ground {
@@ -8,6 +10,7 @@ export interface Ground {
   /** The least level of the place it lies in; 0: nobody's. */ readonly level: Uint8Array;
   /** Ground that one had better walk round: `at`: whose a square is, by a number of its own, 0: nobody's; `more`: by that number, what a metre costs more there, in eighths of a metre of road. It can change at any time (Guide.forget). */ danger?: { readonly at: Uint16Array; readonly more: Uint8Array };
   /** Roads climb along scarps here: beside one of those the arrow keeps to the middle of the road, as in a gate. Or it cuts the bend, and points up a wall. And whether feet get straight from one point to another there. */ brinks?(ax: number, az: number, bx: number, bz: number): boolean;
+  /** A way as the roads on it really run, beside a scarp and round its bends (legs.ts). */ legs?: Legs; /** How high the land is there, metres. */ height?(x: number, z: number): number;
   /** What a metre costs here, in eighths of a metre of road; SHUT: nobody gets through; 0: nobody has looked yet. */ readonly price: Uint8Array;
   /** 1: a gate, an arch, a bridge. Here one keeps to the middle of the way. */ readonly narrow: Uint8Array;
   /** 1: part of a house stands in it. Two streets with a row of houses between them can touch in squares of this size. */ readonly built: Uint8Array;
