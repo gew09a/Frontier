@@ -1,0 +1,37 @@
+  0.0 took Greenfield (village), 24 of us against 140 and 224 who lie ready, 432 to fell, stores 1.00, ring 0.05, chance 0.92
+  0.0 failed at Northwatch (post), 8 of us against 80 and 62 who lie ready, 153 to fell, stores 0.98, ring 0.14, chance 0.92
+  0.2 took Northwood Mill (works), 25 of us against 110 and 1019 who lie ready, 793 to fell, stores 1.00, ring 0.68, chance 0.82
+  0.2 took Saltmouth (village), 25 of us against 140 and 252 who lie ready, 434 to fell, stores 1.00, ring 0.42, chance 0.92
+  0.2 took Northwatch (post), 14 of us against 54 and 0 who lie ready, 65 to fell, stores 0.21, ring 0.93, chance 0.92
+  0.4 failed at Riverwatch (post), 7 of us against 78 and 665 who lie ready, 273 to fell, stores 1.00, ring 0.77, chance 0.44
+  0.8 failed at Southwood Camp (works), 15 of us against 125 and 1014 who lie ready, 1157 to fell, stores 0.98, ring 0.68, chance 0.02
+  0.9 took Southwood Camp (works), 24 of us against 134 and 783 who lie ready, 921 to fell, stores 0.76, ring 0.85, chance 0.47
+  1.0 took Longbridge (village), 24 of us against 162 and 665 who lie ready, 833 to fell, stores 0.50, ring 0.99, chance 0.66
+day 1.0: 852/1248 outposts (+735 -565), 6/13 places (+6 -0), men 1406 (wanted 1833, waiting 157, fallen 2049) : 605, in their places 903, they came retake 647 push 458 back 345 last 22 sally 53 relief 18, answer 1.9 1.6 14.1 tier 3, shut in Riverwatch 0.53 44/70, 189 s
+  1.1 took Stonehill Quarry (works), 27 of us against 110 and 981 who lie ready, 845 to fell, stores 1.00, ring 0.91, chance 0.84
+  1.1 took Riverwatch (post), 14 of us against 87 and 215 who lie ready, 297 to fell, stores 0.34, ring 1.00, chance 0.92
+  1.1 took Southford (village), 25 of us against 140 and 1820 who lie ready, 832 to fell, stores 1.00, ring 0.00, chance 0.74
+day 2.0: 1232/1248 outposts (+257 -228), 9/13 places (+3 -0), men 1418 (wanted 1444, waiting 0, fallen 1025) : 50, in their places 563, they came push 460 retake 267 back 159 last 17 sally 96 relief 39, answer 2.2 1.8 15.5 tier 3, shut in Highridge Mine 0.71 46/70 Eastbrook 0.70 92/140 Vhar War Camp 0.78 125/180, 330 s
+day 3.0: 1232/1248 outposts (+0 -0), 9/13 places (+0 -0), men 1398 (wanted 1424, waiting 1, fallen 255) : 56, in their places 520, they came push 376 retake 81 sally 94 relief 42, answer 2.2 1.8 2.9 tier 3, shut in Highridge Mine 0.49 38/70 Eastbrook 0.48 76/140 Vhar War Camp 0.58 106/180, 438 s
+  3.1 took Eastbrook (village), 26 of us against 163 and 805 who lie ready, 973 to fell, stores 0.45, ring 1.00, chance 0.52
+  3.1 failed at Highridge Mine (post), 13 of us against 85 and 397 who lie ready, 481 to fell, stores 0.45, ring 1.00, chance 0.54
+  3.4 took Highridge Mine (post), 11 of us against 82 and 213 who lie ready, 295 to fell, stores 0.36, ring 1.00, chance 0.92
+day 4.0: 1248/1248 outposts (+17 -7), 11/13 places (+2 -0), men 953 (wanted 936, waiting 165, fallen 0) : 0, in their places 326, they came push 42 sally 77 relief 3 retake 31 back 7, answer 2.2 1.8 2.9 tier 3, shut in Eastgate 0.89 232/300 Vhar War Camp 0.41 94/180, 513 s
+  4.1 failed at Vhar War Camp (warcamp), 38 of us against 127 and 894 who lie ready, 1054 to fell, stores 0.38, ring 1.00, chance 0.59
+day 5.0: 1248/1248 outposts (+0 -0), 11/13 places (+0 -0), men 951 (wanted 936, waiting 165, fallen 0) : 0, in their places 411, they came retake 21 sally 59, answer 2.2 1.8 2.9 tier 3, shut in Eastgate 0.77 212/300 Vhar War Camp 0.23 199/180, 582 s
+  5.0 failed at Vhar War Camp (warcamp), 25 of us against 199 and 481 who lie ready, 688 to fell, stores 0.22, ring 1.00, chance 0.61
+  5.2 took Vhar War Camp (warcamp), 36 of us against 208 and 79 who lie ready, 283 to fell, stores 0.14, ring 1.00, chance 0.92
+day 6.0: 1248/1248 outposts (+0 -0), 12/13 places (+1 -0), men 625 (wanted 609, waiting 174, fallen 0) : 0, in their places 191, they came sally 35 retake 25, answer 2.2 1.8 2.9 tier 3, shut in Eastgate 0.64 191/300, 648 s
+day 7.0: 1248/1248 outposts (+0 -0), 12/13 places (+0 -0), men 625 (wanted 609, waiting 174, fallen 0) : 0, in their places 170, they came retake 23 sally 33, answer 2.2 1.8 2.9 tier 3, shut in Eastgate 0.52 170/300, 713 s
+day 8.0: 1248/1248 outposts (+0 -0), 12/13 places (+0 -0), men 625 (wanted 609, waiting 175, fallen 0) : 0, in their places 367, they came retake 42 sally 36, answer 2.2 1.8 4.1 tier 3, shut in Eastgate 0.30 367/300, 778 s
+  8.0 failed at Eastgate (town), 48 of us against 367 and 853 who lie ready, 1202 to fell, stores 0.30, ring 1.00, chance 0.38
+  8.2 took Eastgate (town), 49 of us against 366 and 128 who lie ready, 474 to fell, stores 0.24, ring 1.00, chance 0.92
+day 9.0: 1248/1248 outposts (+0 -0), 13/13 places (+1 -0), men 228 (wanted 210, waiting 193, fallen 0) : 0, in their places 0, they came sally 2, answer 2.2 1.8 3.9 tier 3, shut in none, 837 s
+worst day: 0 of 100 of our ground less than the day before. joined 2025, lost 800: within a day 794 (0.39 of those joined), older than six hours 74, of these not in the ring of a place 28; won again within six hours 794
+  by age: <15min 328, <6h 207, <1h 191, <1day 68, >1day 6
+  by whom: starved 335, back 329, retake 74, passing 30, push 21, sally 7, relief 2, last 2
+  older ones by whom: back 40, starved 19, retake 11, sally 3, relief 1
+  dug in 36: retake 16, back 12, sally 5, push 2, relief 1; ours there 5.6, theirs 18.9
+  not dug in: ours there 2.2, line 0.3, built 1.1, theirs 9.3
+  hanging on one of ours at most 440; with us beside it 0; with under five on 2
+N 60 seed 1: the coast is ours after 9 days. 6680 hours played. 0.0 took Greenfield (village), 24 of us against 140 and 224 who lie ready, 432 to fell, stores 1.00, ring 0.05, chance 0.92; 0.2 took Northwood Mill (works), 25 of us against 110 and 1019 who lie ready, 793 to fell, stores 1.00, ring 0.68, chance 0.82; 0.2 took Saltmouth (village), 25 of us against 140 and 252 who lie ready, 434 to fell, stores 1.00, ring 0.42, chance 0.92; 0.2 took Northwatch (post), 14 of us against 54 and 0 who lie ready, 65 to fell, stores 0.21, ring 0.93, chance 0.92; 0.9 took Southwood Camp (works), 24 of us against 134 and 783 who lie ready, 921 to fell, stores 0.76, ring 0.85, chance 0.47; 1.0 took Longbridge (village), 24 of us against 162 and 665 who lie ready, 833 to fell, stores 0.50, ring 0.99, chance 0.66; 1.1 took Stonehill Quarry (works), 27 of us against 110 and 981 who lie ready, 845 to fell, stores 1.00, ring 0.91, chance 0.84; 1.1 took Riverwatch (post), 14 of us against 87 and 215 who lie ready, 297 to fell, stores 0.34, ring 1.00, chance 0.92; 1.1 took Southford (village), 25 of us against 140 and 1820 who lie ready, 832 to fell, stores 1.00, ring 0.00, chance 0.74; 3.1 took Eastbrook (village), 26 of us against 163 and 805 who lie ready, 973 to fell, stores 0.45, ring 1.00, chance 0.52; 3.4 took Highridge Mine (post), 11 of us against 82 and 213 who lie ready, 295 to fell, stores 0.36, ring 1.00, chance 0.92; 5.2 took Vhar War Camp (warcamp), 36 of us against 208 and 79 who lie ready, 283 to fell, stores 0.14, ring 1.00, chance 0.92; 8.2 took Eastgate (town), 49 of us against 366 and 128 who lie ready, 474 to fell, stores 0.24, ring 1.00, chance 0.92
