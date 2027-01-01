@@ -67,6 +67,9 @@ const loadsOf = (p: WallPlan): number => (wallLength(p) / 100) * OURS.loads;
 /** What is still lacking there for the stretches on both sides of it, half of each. */
 export function lineNeeds(net: Net, o: OutpostsWar, id: string): number { let m = 0; for (const k in o.line) { const w = o.line[k]!; if (w.built >= 1 || w.ruin !== undefined || !k.includes(id)) continue; const p = planOfWall(net, k); if (p?.on.some((q) => q.id === id)) m += (loadsOf(p) * (1 - Math.max(OURS.bare, w.built))) / p.on.length; } return m; }
 
+/** How much of our line stands at an outpost: the worst of the stretches that hang on it; 1 if none does. */
+export function lineAt(net: Net, o: OutpostsWar, id: string): number { let m = 1; for (const k in o.line) { if (!k.includes(id)) continue; const w = o.line[k]!, p = planOfWall(net, k); if (p?.on.some((q) => q.id === id)) m = Math.min(m, w.ruin !== undefined ? 0 : w.built); } return m; }
+
 /** The first morning: they have been digging since the night the portal opened. */
 export function beginLine(net: Net, o: OutpostsWar, side: readonly (Side | null)[], now: number): void { o.reserve ??= OURS.reserve; o.line = Object.fromEntries(lineWanted(net, o, side).map((id) => [id, { built: 1 }])); backed(net, o, side, trace(net, side).runs, now); }
 /** Once a step. */
