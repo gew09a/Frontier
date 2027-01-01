@@ -1,5 +1,5 @@
 import { placeOf } from '../../places/types.ts';
-import { landOf, type FrontPlan, type NodeId } from '../../types.ts';
+import { landOf, type FrontPlan, type NodeDef, type NodeId } from '../../types.ts';
 import { setOut, type Round } from '../men.ts';
 import { netOf, siteNo } from '../net.ts';
 import type { Lay } from '../front.ts';
@@ -49,9 +49,11 @@ export function tendShut(s: Round, ms: number, say: (id: NodeId, shut: boolean) 
   for (const d of plan.nodes) {
     if (d.ring === 0) continue; if (p.side(d.id) !== 'theirs') { delete food[d.id]; delete all[d.id]; delete o.field?.[d.id]; continue; } const t = all[d.id];
     if (shut.has(d.id)) { if (t?.cut === undefined) { (all[d.id] ??= { sallyAt: now + MESH.sally.every[1] }).cut = now; say(d.id, true); } } else if (t?.cut !== undefined) { delete t.cut; delete t.reliefAt; say(d.id, false); }
-    const had = food[d.id] ?? 1, now_ = shut.has(d.id) ? had - (ms / (q.hours[placeOf(d)] * sizeOfZone(landOf(d.id)) * HOUR)) * goes : had + ms / (q.fills * HOUR); if (now_ >= 1) delete food[d.id]; else food[d.id] = Math.max(0, now_);
+    const had = food[d.id] ?? 1, now_ = shut.has(d.id) ? had - (ms / (storesOf(d) * HOUR)) * goes : had + ms / (q.fills * HOUR); if (now_ >= 1) delete food[d.id]; else food[d.id] = Math.max(0, now_);
   }
 }
+/** So many hours does what a place has in store last with a dozen of us about. */
+export const storesOf = (d: NodeDef): number => MESH.siege.hours[placeOf(d)] * MESH.siege.deep[Math.min(d.ring, MESH.siege.deep.length - 1)]! * sizeOfZone(landOf(d.id));
 /** So many times as fast as with a dozen of us about do the stores of a town that is shut in go down just now. */
 export const emptiesAt = (o: Pick<OutpostsWar, 'crowd'>): number => curve(o.crowd ?? 0, MESH.siege.about, MESH.siege.goes);
 /** How far it has come with a place that is shut in: 0 it is not; 1 no more columns; 2 whoever is missing there comes back more and more slowly; 3 nobody does. */
