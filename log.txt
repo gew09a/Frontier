@@ -1,28 +1,25 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontStreets.test.ts (12 tests) 19417ms
-   ✓ what stands in the streets (4)
-     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 662ms
-     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 446ms
-     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 3336ms
-   ✓ the way through while somebody is there (1)
-     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 6568ms
- ✓ packages/server/test/frontLearning.test.ts (12 tests) 991ms
-   ✓ what there is to learn (4)
-     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 940ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 69857ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 8252ms
-     ✓ never disagrees with the server about a town that grows around a running player 21499ms
-     ✓ slides out from under a house that goes up right where I stand 6487ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2187ms
-     ✓ never disagrees with the server about a town that grows around a running player 23280ms
-     ✓ slides out from under a house that goes up right where I stand 8150ms
+ ✓ packages/server/test/frontTales.test.ts (25 tests) 106989ms
+   ✓ every quest there is (11)
+     ✓ leads to nothing that lies under a wall 15914ms
+     ✓ can be had, done and handed in, as written and as made for every node 32849ms
+     ✓ hangs on no board that cannot be done, and what hangs there can 25660ms
+     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 8121ms
+     ✓ puts the thief where the arrow goes, for as long as somebody is after him 5340ms
+     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 7364ms
+   ✓ the first evening (4)
+     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 550ms
+   ✓ what one really does (5)
+     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 527ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 1355ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 891ms
+ ✓ packages/client/test/fronts.test.ts (7 tests) 169ms
 
  Test Files  3 passed (3)
-      Tests  30 passed (30)
-   Start at  00:27:02
-   Duration  93.55s (tests 97%, import 2%, transform 1%)
+      Tests  41 passed (41)
+   Start at  00:27:12
+   Duration  111.68s (tests 97%, import 2%, transform 1%)
 
