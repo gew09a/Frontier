@@ -18,7 +18,7 @@ export interface Wreck { readonly id: number; readonly kind: Hulk; readonly size
 /** Where she stands upright on the reef before the island: larger than any other, and hardly touched. */
 export const KING = { x: -2085, z: 1085, yaw: 0.62, size: 1.42 } as const;
 /** And one the great flood has left on a hill, seen from the whole of the shore: nobody knows how high the water stood. */
-export const HIGH_AND_DRY = { x: -985, z: 372, yaw: 2.5, size: 1.3 } as const;
+export const HIGH_AND_DRY = { x: -985, z: 372, yaw: 0.2, size: 1.55 } as const;
 export const PORT = { x: -1775, z: 815 } as const;
 /** The sand: circles in which ships lie, and how many tries each gets. */
 const SAND: readonly (readonly [x: number, z: number, r: number])[] = [[-2450, 650, 560], [-2250, 1500, 620], [-2950, 1150, 520], [-1850, 1250, 340], [-2450, -150, 430], [-1900, 1950, 420]];
@@ -40,7 +40,7 @@ function wrecks(): Wreck[] {
   };
   const [ox, oz] = WEST_AT; put('great', KING.x + ox, KING.z + oz, KING.yaw, KING.size, 0.99); put('great', HIGH_AND_DRY.x + ox, HIGH_AND_DRY.z + oz, HIGH_AND_DRY.yaw, HIGH_AND_DRY.size, 0.8);
   for (const [kind, many] of MANY) for (let n = 0, tries = 0; n < many && tries < 4000; tries++) {
-    const c = SAND[Math.floor(r() * SAND.length)]!, a = r() * 6.2832, d = Math.sqrt(r()) * c[2], x = ox + c[0] + sin(a) * d, z = oz + c[1] + cos(a) * d, yaw = r() * 6.2832, size = (kind === 'great' ? 1 : 0.9) + r() * 0.34, how = r(), L = HULKS[kind][0] * size; if (hypot(x - ox - PORT.x, z - oz - PORT.z) < 190 + L / 2) continue;
+    const c = SAND[Math.floor(r() * SAND.length)]!, a = r() * 6.2832, d = Math.sqrt(r()) * c[2], x = ox + c[0] + sin(a) * d, z = oz + c[1] + cos(a) * d, yaw = r() * 6.2832, size = (kind === 'great' ? 1 : 0.9) + r() * 0.34, how = r(), L = HULKS[kind][0] * size; if (hypot(x - ox - PORT.x, z - oz - PORT.z) < 190 + L / 2 || hypot(x - ox - PIER.x - sin(PIER.yaw) * 50, z - oz - PIER.z - cos(PIER.yaw) * 50) < 62 + L / 2) continue;
     if (out.some((w) => hypot(w.x - x, w.z - z) < (HULKS[w.kind][0] * w.size + L) * 0.47 + 4)) continue; const y = contHeight(x, z); if (y < -0.55 || y > 1.9) continue;
     // All of her on the sand, no half in a runnel.
     const e = [0.45, -0.45].map((k) => contHeight(x + sin(yaw) * L * k, z + cos(yaw) * L * k)); if (e.some((v) => v < -1.3 || v > 3)) continue; put(kind, x, z, yaw, size, how); n++;
@@ -78,3 +78,5 @@ export const HORN = { x: -1640, z: 905, yaw: 3.9 } as const;
 export const OFF_SHORE: readonly (readonly [x: number, z: number, yaw: number])[] = [[-3720, 900, 2.1], [-3820, 1500, 0.5], [-3600, 250, 4.4]];
 /** Old masts along the roads, so many metres from one to the next. */
 export const WAY_MASTS = { apart: 105, off: 6.5, high: 15 } as const;
+/** The pier the port once had its ships at: out over the sand from its last house, as long as half of it still stands. Its boards are floor for feet (boards.ts). */
+export const PIER = { x: -1936, z: 1002, yaw: -0.92, long: 96, half: 1.9, up: 2.3 } as const;

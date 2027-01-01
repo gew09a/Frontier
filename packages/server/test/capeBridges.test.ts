@@ -34,5 +34,6 @@ describe('the sand of the Western Cape', () => {
     // Out from the port over the sand to the island and back along the shore, round whatever lies there: he slides along a hull, and comes on.
     const way: (readonly [number, number])[] = [[-1900, 960], [-2000, 1010], [-2150, 950], [-2420, 1080], [-2560, 1400], [-2300, 1600], [-1980, 1480], [-1800, 1100], [-1900, 960]].map(([x, z]) => [x! + WEST_AT[0], z! + WEST_AT[1]]); const end = walk(way[0]!, way.slice(1).flatMap((p, i) => { const q = way[i]!; return [0.5, 1].map((t) => [q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t] as const); })); expect(Number.isFinite(end.y)).toBe(true);
   }, 120_000);
+  it('has a pier one walks out on', () => { const [ox, oz] = f.capes.WEST_AT, q = f.capes.PIER, at = (v: number) => [q.x + ox + Math.sin(q.yaw) * v, q.z + oz + Math.cos(q.yaw) * v] as const, end = walk(at(-12), [at(q.long - 3)]); expect(end.left).toBeLessThan(1.5); expect(end.y).toBeCloseTo(q.up, 1); });
   it('has lanes between its houses: from the hills through the port to the sand', () => { const [ox, oz] = f.capes.WEST_AT, end = walk([-1480 + ox, 700 + oz], [[-1640 + ox, 790 + oz], [-1790 + ox, 870 + oz], [-1900 + ox, 960 + oz]]); expect(end.left).toBeLessThan(2); });
 });
