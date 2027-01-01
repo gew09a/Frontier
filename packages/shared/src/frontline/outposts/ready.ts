@@ -7,8 +7,8 @@ import { MEN } from './tuning.ts';
 export const fieldAt = (plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId): number => (w.front && w.nodes[id].phase === 'enemy' ? Math.min(w.front.field?.[id] ?? Infinity, roomAt(plan, id) * (w.front.towns?.[id]?.cut === undefined ? 1 : w.front.food?.[id] ?? 1)) : 0);
 /** So many of them there are at most: the deeper in the land, the more. */
 export const roomAt = (plan: FrontPlan, id: NodeId): number => { const d = nodeOf(plan, id); return placeSize(d).stands * MEN.field[Math.min(d.ring, MEN.field.length - 1)]!; };
-/** So many of them stay for the town itself; fewer when it goes hungry. */
-const ownAt = (plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId): number => Math.max(0, roomAt(plan, id) - placeSize(nodeOf(plan, id)).stands * MEN.front) * (w.front?.towns?.[id]?.cut === undefined ? 1 : w.front.food?.[id] ?? 1);
+/** So many of them stay for the town itself; fewer as long as its stores are not full, whether its ring is still closed or not: whom hunger has taken does not come back before there is something to eat. */
+const ownAt = (plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId): number => Math.max(0, roomAt(plan, id) - placeSize(nodeOf(plan, id)).stands * MEN.front) * (w.front?.food?.[id] ?? 1);
 /** The others may be sent away from it. */
 export const freeAt = (plan: FrontPlan, w: Pick<War, 'front' | 'nodes'>, id: NodeId): number => Math.max(0, fieldAt(plan, w, id) - ownAt(plan, w, id));
 /** Whoever has been hurt in a storm that failed is back among them after a while. Writes to `w`. */

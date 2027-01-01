@@ -24,7 +24,7 @@ export function ringOfTown(s: Pick<Round, 'net' | 'o' | 'l'>, id: NodeId): Outpo
 
 /** How many of us are about the ring: at its posts, or between them and the walls; the most there have been in the last minutes (`evens`), for somebody is always on his way from one to the next. */
 function usAt(s: Round, a: OutpostsAround, d: NodeDef, t: TownWar): number {
-  const now = Math.max((t.ring ?? []).reduce((m, id) => m + (a.near?.[id] ?? 0), 0), s.p.about?.(d.id) ?? 0); if (now >= (t.us ?? 0) || s.now - (t.sawAt ?? 0) > MESH.ring.evens) { t.us = now; t.sawAt = s.now; } return t.us!;
+  const heads = a.heads ?? a.near, now = Math.max((t.ring ?? []).reduce((m, id) => m + (heads?.[id] ?? 0), 0), s.p.about?.(d.id) ?? 0); if (now >= (t.us ?? 0) || s.now - (t.sawAt ?? 0) > MESH.ring.evens) { t.us = now; t.sawAt = s.now; } return t.us!;
 }
 /** Once a round, for a place that is shut in, or was until a moment ago. */
 export function strikes(s: Round, a: OutpostsAround, d: NodeDef, t: TownWar): void {

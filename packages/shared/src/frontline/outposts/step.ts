@@ -40,7 +40,7 @@ export type OutpostNews =
   | { t: 'outpostAsked'; id: OutpostId; men: number } | { t: 'outpostHeld'; id: OutpostId; by: Side } /** It has grown into its next stage; or so much of it has been taken down again. */ | { t: 'outpostGrown' | 'outpostStripped'; id: OutpostId; by: Side; stage: number } | { t: 'bandOut'; band: number; side: Side; job: Band['job']; why?: Band['why']; men: number; load: number; from: string; to: string; /** How long they will need, if nobody stops them. */ ms: number };
 export interface OutpostsAround {
   /** World time; how many are playing; how seriously the land takes us, 0 to 3. */ now: number; online: number; alarm: number; dice: { dice: number };
-  /** How many of us are within reach of an outpost, if anybody is. */ near?: Readonly<Partial<Record<OutpostId, number>>>;
+  /** How many of us are within reach of an outpost, if anybody is. */ near?: Readonly<Partial<Record<OutpostId, number>>>; /** The same, but each of us only once, at the nearest of them: whoever adds them up takes these. */ heads?: Readonly<Partial<Record<OutpostId, number>>>;
   /** Outposts, and bands as `band:<id>`, where men of flesh fight just now: numbers keep out of it. */ seen?: ReadonlySet<string>;
   news: OutpostNews[];
 }
@@ -64,7 +64,7 @@ export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: num
   // They look round in four rounds, one after the other, each in a step of its own: ours; theirs, who sends whom; their wagons and patrols; and what they do against us.
   for (let k = 0; k < 4 && now >= o.lookAt; k++) {
     o.lookAt = Math.max(o.lookAt, now - MEN.look) + MEN.look / 4; const what = (o.phase = ((o.phase ?? 3) + 1) % 4), was = o.ids, fresh: Round = { ...s, l: layOf(net, o, p, home), urgent: brokenIn(net, o) }; o.turn = what === 0 ? 'ours' : 'theirs';
-    if (what === 0) { haul(fresh, 'ours'); look(fresh, 'ours'); } else if (what === 1) { seePushes(fresh, a.near, now - (o.sawAt ?? now)); o.sawAt = now; sendTheirs({ ...fresh, l: layOf(net, o, p, home) }, a.online); } else if (what === 2) { haul(fresh, 'theirs'); patrolTheirs(fresh); }
+    if (what === 0) { haul(fresh, 'ours'); look(fresh, 'ours'); } else if (what === 1) { seePushes(fresh, a.heads ?? a.near, now - (o.sawAt ?? now)); o.sawAt = now; sendTheirs({ ...fresh, l: layOf(net, o, p, home) }, a.online); } else if (what === 2) { haul(fresh, 'theirs'); patrolTheirs(fresh); }
     else { const ms = Math.min(5 * 60_000, now - (o.shutAt ?? now)); o.shutAt = now; tendShut(fresh, ms, (node, shut) => a.news.push({ t: 'shutIn', node, shut })); tendEmpire(fresh, ms, a.online); pushTheirs(fresh, a); helpTowns(fresh, a); }
     for (const b of o.bands) if (b.id >= was) a.news.push(outOf(s.plan, b));
   }

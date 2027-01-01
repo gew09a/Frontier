@@ -41,7 +41,7 @@ export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, 
 });
 /** How seriously the land takes us: that of the land in which the war is, the loudest of them. */
 const alarmOf = (w: War): number => Object.values(w.lands).reduce((m, l) => (l.mode === 'war' ? Math.max(m, tierOf(l.alert)) : m), 0);
-const around = (s: Step, news: OutpostNews[]): OutpostsAround => ({ now: s.now, online: s.w.online > 0 && s.now - s.w.onlineSince >= WELCOME_MS ? s.w.online : 0, alarm: alarmOf(s.w), dice: s.w, near: s.a.posts?.near ?? {}, seen: s.a.posts?.seen ?? new Set(), news });
+const around = (s: Step, news: OutpostNews[]): OutpostsAround => ({ now: s.now, online: s.w.online > 0 && s.now - s.w.onlineSince >= WELCOME_MS ? s.w.online : 0, alarm: alarmOf(s.w), dice: s.w, near: s.a.posts?.near ?? {}, ...(s.a.posts?.heads ? { heads: s.a.posts.heads } : {}), seen: s.a.posts?.seen ?? new Set(), news });
 /** Whoever comes back to an empty server finds everything where it was for a moment. */
 const WELCOME_MS = 5000;
 
