@@ -1,55 +1,44 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTales.test.ts (25 tests) 130126ms
-   ✓ every quest there is (11)
-     ✓ leads to nothing that lies under a wall 15638ms
-     ✓ can be had, done and handed in, as written and as made for every node 37676ms
-     ✓ hangs on no board that cannot be done, and what hangs there can 30220ms
-     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 8680ms
-     ✓ puts the thief where the arrow goes, for as long as somebody is after him 5683ms
-     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 22183ms
-   ✓ the first evening (4)
-     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 831ms
-     ✓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again 420ms
-   ✓ what one really does (5)
-     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 562ms
-     ✓ leads to the old beast wherever it is this hour, and into its den when it has gone home 311ms
- ✓ packages/server/test/frontPush.test.ts (12 tests) 60937ms
-   ✓ a push is seen (4)
-     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 4379ms
-     ✓ not where one or two take one now and then, and not where five take a few in an evening 7191ms
-     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 9245ms
-   ✓ more of them show up there (3)
-     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 1146ms
-     ✓ so a second group elsewhere finds fewer of them than without the first 2222ms
-   ✓ they dig in ahead (1)
-     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 14845ms
-   ✓ they push back (3)
-     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 2127ms
-     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 1547ms
-     ✓ nothing of it while nobody is on 12238ms
-   ✓ goes on with a front that was written down before any of this, and with its own 5943ms
- ✓ packages/server/test/frontLine.test.ts (9 tests) 1173ms
-   ✓ the line (5)
-     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 787ms
- ✓ packages/client/test/front-wear.test.ts (8 tests) 6673ms
-   ✓ the Vhar (4)
-     ✓ are told apart by their outline alone, rank by rank 720ms
-     ✓ have more on the graver it is, and other colours in another land 420ms
-   ✓ our soldiers (2)
-     ✓ are known from every Vhar by his outline, and cold against warm 1099ms
-   ✓ everybody in his clothes (2)
-     ✓ stays within what a body may cost, and says how tall he is 618ms
-     ✓ fights, falls and lies on the ground without a broken bone 365ms
- ✓ packages/server/test/frontCache.test.ts (2 tests) 8160ms
-   ✓ an ancient cache (2)
-     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 5201ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1920ms
- ✓ packages/client/test/front-gain.test.ts (3 tests) 4ms
+ ✓ packages/server/test/frontDeeds.test.ts (11 tests) 25654ms
+   ✓ the war horn (4)
+     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 9016ms
+     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 578ms
+   ✓ a wagon that is lost (2)
+     ✓ lies there with something in it, and those who have the rest run for home 1576ms
+     ✓ does not stand there for ever because one of them has been drawn away and lain down 1102ms
+   ✓ the ward in the gate of a main place (1)
+     ✓ keeps their lord inside until several voices have spoken it down 1326ms
+   ✓ a column on its way to a captain who has fallen (1)
+     ✓ turns round, is home again by the rules, and does not come on top of the waves 1076ms
+   ✓ our siege camp before a place of theirs (1)
+     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 596ms
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 19049ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 7937ms
+     ✓ shows sums and places, and nobody's name 583ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 1138ms
+   ✓ a night attack (3)
+     ✓ can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 1799ms
+     ✓ without an order nobody loses anything while he sleeps 4270ms
+ ✓ packages/server/test/frontTrouble.test.ts (11 tests) 900ms
+   ✓ a war gate (4)
+     ✓ makes a place at peace a place at the front, and gives it its peace back 748ms
+ ✓ packages/server/test/frontRefuge.test.ts (9 tests) 614ms
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 360086ms
+   ✓ leads home through a gate from every side, and out again 432ms
+   ✓ does not lead in circles round the camp, whatever the road says 4120ms
+   ✓ nor from one trunk to the next with the camp between them 355502ms
+ ✓ packages/client/test/front-wild.test.ts (2 tests) 4211ms
+   ✓ what lives in the country (1)
+     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 3640ms
+   ✓ the caves (1)
+     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 568ms
 
  Test Files  6 passed (6)
-      Tests  59 passed (59)
-   Start at  08:55:02
-   Duration  210.75s (tests 99%, import 1%)
+      Tests  52 passed (52)
+   Start at  08:53:04
+   Duration  414.49s (tests 99%, import 1%)
 
