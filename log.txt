@@ -1,29 +1,12 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ tests/integration/reach.test.ts (18 tests) 368851ms
-   ✓ where nobody climbs any more (18)
-     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 18978ms
-     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 10480ms
-     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 14787ms
-     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 17690ms
-     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 21600ms
-     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 14619ms
-     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 20399ms
-     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 16202ms
-     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 15787ms
-     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 27950ms
-     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 28513ms
-     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 26439ms
-     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 20235ms
-     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 18773ms
-     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 11272ms
-     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 16429ms
-     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 23987ms
-     ✓ the arrow on the map knows a good way to every place from the settlements round it 44707ms
-
- Test Files  1 passed (1)
-      Tests  18 passed (18)
-   Start at  10:20:40
-   Duration  372.79s (tests 99%, transform 1%)
-
+first {"x":-189,"z":-876,"n":56,"near":["Wren","Old Harbin","Edda Kettle","Liss Thorne","Hollis Wray","Agnes Lidd","Dorcas Penn","Kit Farrow","Silas Sorrel","Petra Bell","Sander Tuck","Field Bench","Dorrit Ashcombe","Ysa Yarrow"]}
+gather 30 shore.5 1520 -870 for o1019 576 -656
+road 0 1 [[1489.2,-817]]
+road 1 5 [[1470.6,-856.6],[1499.6,-881.4],[1455.4,-892.9],[1497.1,-887.8],[1485.7,-818.2]]
+road 2 3 [[1487.9,-891.7],[1486.4,-823.1],[1498.3,-889.8]]
+road 3 7 [[1471.1,-859.1],[1453.4,-892.1],[1486.5,-820.5],[1497.6,-888.7],[1497.3,-891.3],[1487,-815.1],[1466.7,-905.8]]
+road 4 2 [[1473.6,-858.4],[1447.7,-922.4]]
+road 5 8 [[1504.3,-877.7],[1486.5,-822.4],[1455,-892.5],[1503.8,-881.1],[1496.6,-888.6],[1498.6,-890.6],[1507.2,-881.9],[1519.1,-870.6]]
+road 6 7 [[1472.3,-859.3],[1488.2,-891.1],[1500.6,-882.3],[1495.7,-887.3],[1493.9,-889.6],[1497.3,-888],[1499.6,-891.6]]
+road 7 6 [[1483.9,-894.2],[1479,-896.3],[1487,-819.6],[1485.7,-816.7],[1472.8,-904.4],[1466.7,-905.6]]
+road 8 6 [[1455.9,-891.9],[1460.6,-907.2],[1462.4,-909],[1418.2,-851.3],[1455.7,-917.4],[1450,-919.2]]
+errors 0 []
