@@ -1,1 +1,19 @@
-32.65 ms a step, 31 s
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 8092ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1997ms
+     ✓ an even fight is the same fight 466ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 5525ms
+ ✓ packages/server/test/frontPower.test.ts (8 tests) 4185ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1902ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 2252ms
+
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Start at  12:31:08
+   Duration  22.44s (tests 55%, transform 33%, import 12%)
+
