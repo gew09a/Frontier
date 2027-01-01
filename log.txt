@@ -1,6 +1,40 @@
-storm:shore.1 at once by 12, power 108, seed 1: TAKEN after 9.3 min, 5 falls, 0 times nobody left, 101 fell; at first 70 men counted, 70 standing, at the end 0 and 0
-   0.1 enemy | 5.4 captain out, camps down | 7.3 contested | 9.3 staging
-storm:shore.1 at once by 12, power 108, seed 2: TAKEN after 8.1 min, 6 falls, 0 times nobody left, 100 fell; at first 70 men counted, 70 standing, at the end 0 and 0
-   0.1 enemy | 4.9 captain out, camps down | 6.0 contested | 8.1 staging
-storm:shore.1 at once by 12, power 108, seed 3: TAKEN after 8.2 min, 3 falls, 0 times nobody left, 101 fell; at first 70 men counted, 70 standing, at the end 0 and 0
-   0.1 enemy | 5.1 captain out, camps down | 6.3 contested | 8.2 staging
+push:20 by 5, power 108, seed 1: HELD; at the barricade after 5.3 min, over after 6.7 min, 1.3 of it fighting; soldiers 5 -> 5; 7.2 min (fight 1.3, breath 0.0, walk 1.6, wait 4.2 of 7.1), 5 falls, 0 times nobody left, 12 fell, at most 20 on them, 0 stood by (0 s)
+   quiet: 4.1 min standing at o58
+   0.1 o58 (crossing), 5 of ours there; 20 from o28, over 4 links
+   0.1 20 set out (retake) from the camp at the crossroads east of Portal Camp for the outpost at the crossroads southeast of Portal Camp (o58), 597 m
+   4.3 ranger falls (18 on them) at 225,-431, a blow of front:spear
+   4.3 mage falls (17 on them) at 224,-430, h_quarrel of front:slinger
+   4.3 warrior falls (16 on them) at 243,-435, a blow of front:dwarf_spear
+   4.5 ranger falls (10 on them) at 222,-432, h_quarrel of front:slinger
+   4.6 mage falls (9 on them) at 222,-432, h_quarrel of front:slinger
+   5.3 those 20: there, 3 at o58, on foot
+push:20 by 5, power 108, seed 2: HELD; at the barricade after 3.8 min, over after 5.4 min, 1.6 of it fighting; soldiers 5 -> 5; 5.9 min (fight 1.6, breath 0.1, walk 1.6, wait 2.5 of 5.8), 5 falls, 1 times nobody left, 8 fell, at most 20 on them, 0 stood by (0 s)
+   quiet: 2.7 min standing at o273
+   0.1 o273 (rise), 5 of ours there; 20 from o449, over 3 links
+   0.1 20 set out (retake) from the camp on the ridge north of Portal Camp for the outpost on the hill southeast of Northwatch (o273), 417 m
+   3.0 mage falls (17 on them) at -437,-1219, a blow of front:axe
+   3.0 ranger falls (16 on them) at -433,-1218, a blow of front:dwarf_spear
+   3.1 ranger falls (16 on them) at -435,-1220, a blow of front:spear
+   3.1 warrior falls (16 on them) at -430,-1220, a blow of front:hound
+   3.1 mage falls (15 on them) at -431,-1218, a blow of front:dwarf_spear
+   3.1 nobody is left standing
+   3.8 those 20: there, 3 at o273, on foot
+push:20 by 5, power 108, seed 3: HELD; at the barricade after 4.9 min, over after 5.7 min, 1.6 of it fighting; soldiers 13 -> 11; 6.2 min (fight 1.6, breath 0.0, walk 0.4, wait 4.1 of 6.1), 2 falls, 0 times nobody left, 5 fell, at most 20 on them, 0 stood by (0 s)
+   quiet: 4.2 min standing at o545
+   0.1 o545 (rise), 5 of ours there; 20 from o6, over 4 links
+   0.1 20 set out (retake) from the camp at the crossroads southeast of Portal Camp for the outpost on the hill east of Portal Camp (o545), 610 m
+   4.5 warrior falls (20 on them) at 375,-879, a blow of front:hound
+   4.6 mage falls (20 on them) at 384,-895, a blow of front:imp
+   4.9 those 20: there, 3 at o545, on foot
+   5.2 ODD o545: 3 counted against it, 16 in flesh
+   5.4 ranger cannot get on at 284,-844 towards 284,-844: put there
+push:20 by 5, power 108, seed 4: HELD; at the barricade after 3.4 min, over after 4.9 min, 1.3 of it fighting; soldiers 5 -> 13; 5.4 min (fight 1.3, breath 0.0, walk 1.5, wait 2.5 of 5.3), 5 falls, 0 times nobody left, 9 fell, at most 19 on them, 0 stood by (0 s)
+   quiet: 2.5 min standing at o711
+   0.1 o711 (road), 5 of ours there; 20 from o28, over 4 links
+   0.1 20 set out (retake) from the camp at the crossroads east of Portal Camp for the outpost on the road east of Portal Camp (o711), 377 m
+   2.7 mage falls (18 on them) at 337,-716, e_sweeping_blade of front:axe
+   2.7 ranger falls (18 on them) at 332,-718, e_sweeping_blade of front:axe
+   2.8 warrior falls (16 on them) at 333,-713, a blow of front:spear
+   2.8 ranger falls (17 on them) at 323,-706, a blow of front:dwarf_spear
+   3.1 mage falls (17 on them) at 329,-713, h_quarrel of front:slinger
+   3.4 those 20: there, 3 at o711, on foot
