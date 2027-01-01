@@ -21,7 +21,7 @@ export function helpTowns(s: Round, a: OutpostsAround): void {
     const way = spread(net, [to], (j) => l.side[j] === 'theirs' && (l.fed[j] === true || !net.sites[j]!.post), q.far), near: number[] = [], off: number[] = []; way.far.forEach((m, i) => { if (!(m < Infinity) || i === to) return; const post = net.sites[i]!.post; if (post && m > NEAR_M[0] && m < NEAR_M[1]) near.push(i); if (!post || l.camp[i]) off.push(i); }); off.sort((x, y) => way.far[x]! - way.far[y]! || x - y);
     const go = (from: number, home: NodeId | null, n: number): void => {
       const chain = chainTo(way, from).reverse().map((i) => net.sites[i]!.id), b: Band = { id: o.ids++, side: 'theirs', job: 'home', why: 'help', men: n, came: n, load: 0, home: home ?? chain[0]!, from: chain[0]!, via: chain.slice(1), at: 0 };
-      const camp = home === null ? o.posts[chain[0]! as `o${number}`] : undefined; if (camp) camp.men -= n; else p.move((home ?? chain[0]!) as NodeId, -n); o.bands.push(b); lack -= n;
+      const camp = home === null ? o.posts[chain[0]! as `o${number}`] : undefined; if (camp) camp.men -= n; else if (home === d.id) p.call?.(d.id, n); else p.move(chain[0]! as NodeId, -n); o.bands.push(b); lack -= n;
     };
     // First those who lie ready round it, from every side; then the camps and the next towns, the nearest first.
     const ready = Math.floor(p.ready?.(d.id) ?? 0); if (ready >= q.party[0] && near.length) go(near[(o.ids * 7) % near.length]!, d.id, Math.min(men, ready, Math.max(lack, q.party[0])));
