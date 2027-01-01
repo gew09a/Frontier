@@ -55,6 +55,6 @@ export function lodge(lie: (x: number, z: number) => number): Prop {
 /** The leaves of the oak that is a bridge: round the ends of her boughs, gold in the middle and red outside. `v`: one of three heaps, so that what is behind one is not drawn. */
 export function oakLeaves(v: number): Prop {
   const r = mulberry32(90 + v), out: Prop = [], tips = [...OAK_TIPS].sort((a, b) => a[0] - b[0]), n = Math.ceil(tips.length / 3);
-  for (const [x, y, z, s] of tips.slice(v * n, v * n + n)) { const c = COPPER[Math.floor(r() * 5)]!; for (let k = 0; k < 3; k++) { const q: V3 = [x + (r() - 0.5) * s * 1.1, y + (r() - 0.3) * s * 0.7, z + (r() - 0.5) * s * 1.1], m = s * (0.50 + r() * 0.22); out.push(part(clump(r, k === 2 ? 'canopy' : 'broadleaf', q, [m, m * 0.62, m], 24, s * 0.56), { c: k === 1 ? COPPER[Math.floor(r() * 5)]! : c, v: 0.16, top: 0.22, round: [q[0], q[1] - m * 0.5, q[2]], sway: () => 0.16 })); } }
+  for (const [x, y, z, s] of tips.slice(v * n, v * n + n)) { const c = COPPER[Math.floor(r() * 5)]!; for (let k = 0; k < 4; k++) { const q: V3 = [x + (r() - 0.5) * s * 1.1, y + (r() - 0.3) * s * 0.7, z + (r() - 0.5) * s * 1.1], m = s * (0.46 + r() * 0.22); out.push(part(clump(r, k === 2 ? 'canopy' : 'broadleaf', q, [m, m * 0.62, m], 46, s * 0.33), { c: k === 1 ? COPPER[Math.floor(r() * 5)]! : c, v: 0.16, top: 0.22, round: [q[0], q[1] - m * 0.5, q[2]], sway: () => 0.16 })); } }
   return out;
 }

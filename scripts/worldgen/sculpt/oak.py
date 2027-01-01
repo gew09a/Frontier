@@ -30,7 +30,7 @@ def oak(long, seed=4):
         way(q, [thick, thick * .74, thick * .5, thick * .2], 2); tips.append([*q[3], 9.5]); tips.append([*(q[2] + V(0, 5, 0)), 9.0])
         for w in (-1, 1):
             b = [q[1], q[1] + d * reach * .28 + side * w * reach * .24 + V(0, up * .45, 0), q[1] + d * reach * .48 + side * w * reach * .46 + V(0, up * 1.0, 0)]; way(b, [thick * .55, thick * .38, thick * .14], 1.2); tips.append([*b[2], 8.6])
-    tips += [[foot + 13, 58, -3, 10.5], [foot + 9, 62, 5, 9], [long / 2 + 10, 31, 17, 8], [long / 2 + 15, 27, 11, 6.5], [foot - 2, 52, 4, 9]]
+    tips += [[foot + 13, 58, -3, 10.5], [foot + 9, 62, 5, 9], [long / 2 + 10, 31, 17, 8], [long / 2 + 15, 27, 11, 7], [long / 2 + 7, 27, 15, 7.5], [long / 2 + 11, 23, 20, 7], [long / 2 + 12, 36, 14, 7.5], [foot - 2, 52, 4, 9]]
 
     def sdf(p):
         q = p + 1.3 * np.stack([n.at(p, 13, j) for j in range(3)], -1); d = np.full(p.shape[:-1], 60, np.float32)
