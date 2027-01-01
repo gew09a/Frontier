@@ -38,8 +38,8 @@ function retake(s: Round, a: OutpostsAround): void {
   const { net, o, l, now, ans } = s, loud = Object.values(ans).reduce((m, q) => (q.rate > m.rate ? q : m), Object.values(ans)[0]!), alarm = Math.max(0, Math.min(3, Math.max(Math.floor(s.alarm), loud.tier))) as 0 | 1 | 2 | 3, mine = l.side.filter((v, i) => v === 'ours' && l.front[i]).length, about = o.bands.filter((b) => b.job === 'take' && b.why !== 'push').length + Object.values(o.posts).filter((w) => w.fight).length;
   if (about >= PRESS.atOnce + Math.floor(mine / PRESS.more) + loud.more) return; o.pressAt = now + (PRESS.rest[alarm] * between(a.dice, 0.8, 1.2) * (a.online > 0 ? 1 : PACE.night.asleep)) / loud.rate;
   const gates = new Set<number>(); for (const id of backingOf(net, o, l).shut) for (const i of wayOut(s, siteNo(net, id))?.ours ?? []) gates.add(i);
-  const aims: { i: number; men: number; v: number }[] = []; net.sites.forEach((q, i) => {
-    const here = open(s, a, i), k = l.push?.of[i] ?? -1; /* Where we push they gather for it (push/back.ts). */ if (k >= 0 && o.pushes?.[k] && o.pushes[k].force >= PUSH.back.from) return; if (!here || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j])) return; const w = warAt(net, o, i)!, { near } = here, of = q.post!.of, walls = of !== null && s.p.side(of) === 'theirs', ans_ = answerAt(net, ans, i), come = ans_.come * surgeAt(ans_, l.push?.at[i] ?? 0, 'come') * (walls ? PACE.walls.come : 1);
+  const aims: { i: number; men: number; v: number }[] = [], ringed = ringedBy(s); net.sites.forEach((q, i) => {
+    const here = open(s, a, i), k = l.push?.of[i] ?? -1; /* Where we push they gather for it (push/back.ts). */ if (k >= 0 && o.pushes?.[k] && o.pushes[k].force >= PUSH.back.from) return; if (!here || !net.near[i]!.some((j) => l.side[j] === 'theirs' && l.fed[j]) || ringed.has(q.post!.of)) return; const w = warAt(net, o, i)!, { near } = here, of = q.post!.of, walls = of !== null && s.p.side(of) === 'theirs', ans_ = answerAt(net, ans, i), come = ans_.come * surgeAt(ans_, l.push?.at[i] ?? 0, 'come') * (walls ? PACE.walls.come : 1);
     const men = Math.min(PRESS.mostMen, Math.round(near ? ((PRESS.men[near] ?? near * PRESS.each) + (alarm > 1 ? 2 : 0)) * Math.sqrt(come) : PRESS.alone[alarm] * come));
     // Round the portal a handful may try our barricade; it never falls.
     aims.push({ i, men: here.homely ? Math.min(OURS.tries, men) : men, v: (here.homely ? 0 : 4) + q.post!.worth * 0.6 + w.heat * 2 - w.men * 1.2 - w.built * 1.5 + near * 1.5 + (walls ? PACE.walls.pull : 0) + (gates.has(i) ? MESH.retake.gate : 0) + (now - w.at < MESH.retake.within ? MESH.retake.fresh : 0) });
@@ -58,6 +58,10 @@ function outTo(s: Round, from: number, aim: number): readonly number[] | null { 
 /** Cut off and near the end: half of them go for the spot that would open the way. True: they have gone. */
 export function breakOut(s: Round, i: number, men: number): boolean { const out = wayOut(s, i), chain = out?.ours.length ? outTo(s, i, out.ours[0]!) : null; if (!chain || warAt(s.net, s.o, chain.at(-1)!)?.fight) return false; go(s, 'retake', chain, men); return true; }
 
+/** Places that are being surrounded, and already have a camp of theirs on its way against our ring: the town itself strikes at it (`towns`), and the camps round it one after the other, not all at once. */
+export function ringedBy(s: Pick<Round, 'net' | 'l' | 'o'>): ReadonlySet<NodeId | null> {
+  const out = new Set<NodeId | null>(), { net, o } = s, busy = new Set<NodeId>(); for (const b of o.bands) if (b.why === 'retake') { const of = net.sites[siteNo(net, b.via.at(-1)!)]?.post?.of; if (of) busy.add(of); } if (busy.size) for (const [id, v] of sharesOf(s)) if (v >= MESH.sally.from && busy.has(id)) out.add(id); return out;
+}
 /** So much of the ground round each place is ours, and joined to our lines. */
 export function sharesOf(s: Pick<Round, 'net' | 'l'>): ReadonlyMap<NodeId, number> { const all = new Map<NodeId, number>(), own = new Map<NodeId, number>(); s.net.sites.forEach((q, i) => { const of = q.post?.of; if (!of) return; all.set(of, (all.get(of) ?? 0) + 1); if (s.l.side[i] === 'ours' && s.l.fed[i]) own.set(of, (own.get(of) ?? 0) + 1); }); return new Map([...all].map(([id, n]) => [id, (own.get(id) ?? 0) / n])); }
 function towns(s: Round, a: OutpostsAround): void {

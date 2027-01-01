@@ -20,7 +20,7 @@ export interface Giver { readonly from: number; /** From him to where they are w
 /** So many can leave a camp or a place: for a watch at a fire, or to fight. */
 export function canGive(s: Round, k: number, fight: boolean): number {
   const w = warAt(s.net, s.o, k), q = MESH.camp; if (!w) { const id = s.net.sites[k]!.id as NodeId; return Math.floor(s.p.spare(id, fight || s.urgent?.has(id))); }
-  /* Whoever has come together there to push back goes nowhere else. */ return w.fight || s.l.push?.gathers.has(k) ? 0 : Math.floor(w.men - (fight ? q.keeps : Math.max(q.keeps, wants(s, k).men * q.share)));
+  /* Whoever has come together there to push back goes nowhere else, and nobody leaves a camp that is being attacked. */ return w.fight || s.now - (w.hitAt ?? -Infinity) < q.hit || s.l.push?.gathers.has(k) ? 0 : Math.floor(w.men - (fight ? q.keeps : Math.max(q.keeps, wants(s, k).men * q.share)));
 }
 /** Who backs a spot, theirs or beside theirs, and can send at least so many: of two who do, the nearer one. */
 export function giverFor(s: Round, i: number, least: number, fight: boolean): Giver | null {

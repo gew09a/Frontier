@@ -2,6 +2,8 @@ import { homeOf } from '../theatre.ts';
 import type { FrontPlan, LandId, NodeId } from '../types.ts';
 import { wantOf, waysTo, weightOf, type Lay } from './front.ts';
 import { linkNo, metresAll, metresOf, netOf, siteNo } from './net.ts';
+import { backingOf } from './mesh/mesh.ts';
+import { sharesOf } from './mesh/push.ts';
 import { grownBy } from './mesh/want.ts';
 import { roundFrom } from './ring.ts';
 import { warAt, type Band, type OutpostsWar, type OutpostWar, type Places } from './state.ts';
@@ -9,7 +11,7 @@ import { answerAt, surgeAt, type Answer } from './pace.ts';
 import { backerOf, lineNeeds } from './ours/rules.ts';
 import { OURS } from './ours/tuning.ts';
 import { PUSH } from './push/tuning.ts';
-import { CLASH, HEAT, MEN, PACE, POST, STRIP, STUFF, TAKE } from './tuning.ts';
+import { CLASH, HEAT, MEN, MESH, PACE, POST, STRIP, STUFF, TAKE } from './tuning.ts';
 import type { Net, Side, SiteId } from './types.ts';
 
 /** Who is sent where, and who is on the road. Nobody comes out of nothing: whoever stands at an outpost has come on foot from a place, or from an outpost that could spare him; and what he builds with has come on a wagon. */
@@ -65,6 +67,11 @@ export function openTo(s: Round, i: number, w: OutpostWar, side: Side): boolean 
   if ((side === 'ours' && !following(o)) || l.side[i] !== null || (side === 'ours' && !l.reach[i]) || w.held || s.now - w.at < TAKE.empty || o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id)) return false;
   const own = net.near[i]!.filter((j) => l.side[j] === side && l.fed[j]).length; return own >= (side === 'ours' ? 1 : 2);
 }
+/** Of ours at the front: what closes the ring round a place of theirs, and whatever hangs on one other of ours at most. One of these with two men in it has opened many a ring. */
+export function weakPoints(s: Pick<Round, 'net' | 'o' | 'l'>): ReadonlySet<number> {
+  const { net, o, l } = s, { part, shut } = backingOf(net, o, l), round = new Set<number>(), shares = sharesOf(s), out = new Set<number>(); net.sites.forEach((q, i) => { if (!q.post && shut.has(q.id as NodeId)) round.add(part[i]!); });
+  net.sites.forEach((q, i) => { if (!q.post || l.side[i] !== 'ours' || !l.front[i]) return; const near = net.near[i]!; if (near.filter((j) => l.side[j] === 'ours' && l.fed[j]).length <= 1 || near.some((j) => round.has(part[j]!)) || (q.post.of !== null && (shares.get(q.post.of) ?? 0) >= MESH.sally.from && s.l.side[siteNo(net, q.post.of)] === 'theirs')) out.add(i); }); return out;
+}
 /** So many for whom there is nobody, and it is looked at again the next time. */
 const FAILS = 6;
 /** Once in a while, for both sides: whoever is wanted somewhere is sent there, the most important first; whoever nobody wants goes home. */
@@ -75,6 +82,7 @@ export function look(s: Round, side: Side): void {
     if (w.men > want + 0.5) w.idle ??= s.now; else delete w.idle;
     const lack = Math.round(want - w.men - (w.lent ?? 0) - coming(o, q.id, side)); if (lack > 0 && l.fed[i] && (side === 'theirs' || l.reach[i])) list.push({ i, men: lack, v: weightOf(net, o, l, i, want) });
   });
+  if (side === 'ours') { const first = weakPoints(s); for (const q of list) { const have = (warAt(net, o, q.i)?.men ?? 0) + coming(o, net.sites[q.i]!.id, side); if (have < OURS.join && first.has(q.i)) { q.v += 200; q.men = Math.max(1, Math.min(q.men, OURS.join - Math.floor(have))); } else if (have < 3) q.v += 100; } }
   list.sort((a, b) => b.v - a.v || a.i - b.i);
   let sent = 0, failed = 0; const about = (): number => o.bands.filter((b) => b.side === side && b.job === 'man').length, most = MEN.about[side] + (side === 'theirs' ? s.alarm * 3 + 2 * Math.max(0, ...Object.values(s.ans).map((a) => a.more)) : Math.floor((o.crowd ?? 0) / PACE.crowd.ours) + Math.min(OURS.parties[1], Math.max(0, Math.floor(l.ours.lacks / OURS.parties[0]))));
   for (const { i, men, v } of list) {
