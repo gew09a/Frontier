@@ -1,2 +1,1 @@
-packages/client/src/render/env/kit/biomes/small.ts(115,139): error TS2322: Type '"leather" | "none"' is not assignable to type 'Surface | undefined'.
-  Type '"leather"' is not assignable to type 'Surface | undefined'.
+types clean
