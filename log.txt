@@ -1,57 +1,60 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontJobs.test.ts (17 tests) 34389ms
-   ✓ where they are (1)
-     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 6381ms
-   ✓ people let out of cages (2)
-     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 7040ms
-     ✓ once for both of a party, and not for somebody who is nobody's friend 607ms
-   ✓ things set on fire (2)
-     ✓ burn, count once, stay black for a while, and are there again 1702ms
-     ✓ and who owns the place is what it was 582ms
-   ✓ a spot that is held (5)
-     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 1131ms
-     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1571ms
-     ✓ is over even if one of them hangs behind a rock where nobody gets to him 1200ms
-     ✓ is lost when nobody stands by it any more, and nothing is lost by that 808ms
-   ✓ somebody walked along a road (4)
-     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 2597ms
-     ✓ fights a little himself, and when he falls one asks him again 1289ms
-     ✓ gets back onto the road even if something stands all round him 646ms
-     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 814ms
-   ✓ tracks (2)
-     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 660ms
-     ✓ end at a chest where nobody lives 538ms
- ✓ packages/client/test/front-ears.test.ts (13 tests) 15037ms
-   ✓ the war by ear (13)
-     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 12818ms
-     ✓ lets one hear a wagon before one sees it, going by, and gone 597ms
- ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3192ms
-   ✓ a place of theirs (4)
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1554ms
-     ✓ lets a wagon through on every way in every state 521ms
-   ✓ how it wakes (3)
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 780ms
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1553ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 523ms
-     ✓ lets nobody out over the mountains, on whichever side 869ms
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 6876ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 323ms
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 466ms
- ✓ packages/client/test/front-way-ring.test.ts (3 tests) 10916ms
-   ✓ the arrow and the ring round the portal (3)
-     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 2758ms
-     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 3975ms
-     ✓ where there is no gap it leads through the weakest one, and says so 712ms
- ✓ packages/server/test/frontBench.test.ts (1 test) 10882ms
-   ✓ the workshop of every place (1)
-     ✓ has a bench one gets near enough to, on foot, from the road side of the house 9809ms
+ ✓ packages/server/test/frontRules.test.ts (15 tests) 4959ms
+   ✓ a place of theirs (5)
+     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 715ms
+     ✓ is manned again after a group has given up: by the road, column by column, and not by a road we hold 374ms
+     ✓ wants a siege camp and rams if ten are meant for it, and a town wants its feeders ours or besieged 382ms
+   ✓ a picket (2)
+     ✓ has the road: theirs keep our pioneers from it, ours their columns, and burnt it is manned again 385ms
+     ✓ of ours is lost when nobody comes, and held when somebody does; never while nobody is on 357ms
+   ✓ what we hold (5)
+     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 781ms
+     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 982ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
 
- Test Files  7 passed (7)
-      Tests  53 passed (53)
-   Start at  11:02:25
-   Duration  91.61s (tests 91%, import 9%)
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.60
+moved 31 hammers 13
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
+
+ ✓ packages/server/test/frontOurLine.test.ts (10 tests) 36822ms
+   ✓ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 4156ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 2268ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1537ms
+     ✓ gets one man after the other through the portal, and no more 4919ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 7169ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 10125ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1657ms
+ ✓ packages/server/test/frontWar.test.ts (5 tests) 19144ms
+   ✓ node 1, with flesh on it (5)
+     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 15178ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 1043ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 527ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 1031ms
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 194 ms
+
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 14928ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 2282ms
+     ✓ moves the war on a server for building the game 4035ms
+ ✓ packages/client/test/front-next.test.ts (9 tests) 1014ms
+stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
+67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
+
+ ✓ packages/server/test/frontAssault.test.ts (1 test) 11984ms
+   ✓ a post (1)
+     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 10655ms
+
+ Test Files  6 passed (6)
+      Tests  44 passed (44)
+   Start at  11:02:24
+   Duration  94.00s (tests 95%, transform 4%, import 1%)
 
