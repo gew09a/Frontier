@@ -19,6 +19,11 @@ export interface Wreck { readonly id: number; readonly kind: Hulk; readonly size
 export const KING = { x: -2085, z: 1085, yaw: 0.62, size: 1.42 } as const;
 /** And one the great flood has left on a hill, seen from the whole of the shore: nobody knows how high the water stood. */
 export const HIGH_AND_DRY = { x: -985, z: 372, yaw: 0.2, size: 1.55 } as const;
+/** And those one walks between: a lane of them on the way to the island, and round the pool behind the king's. What, x, z, yaw, size, and how she lies (see `put`). */
+const LANE: readonly (readonly [Hulk, x: number, z: number, yaw: number, size: number, how: number])[] = [
+  ['brig', -2241, 1116, 1.3, 1.1, 0.7], ['great', -2290, 1098, 1.14, 1.05, 0.3], ['cog', -2222, 1082, 1.1, 1.15, 0.9], ['great', -2268, 1064, 1.34, 1.0, 0.1], ['brig', -2330, 1052, 4.3, 1.2, 0.6], ['dinghy', -2212, 1104, 0.5, 1, 0.7],
+  ['brig', -2016, 1212, 0.2, 1.15, 0.12], ['dinghy', -1966, 1186, 0.9, 1.1, 0.7], ['smack', -1998, 1152, 2.4, 1.2, 0.3], ['cog', -2004, 1262, 1.0, 1.1, 0.6],
+];
 export const PORT = { x: -1775, z: 815 } as const;
 /** The sand: circles in which ships lie, and how many tries each gets. */
 const SAND: readonly (readonly [x: number, z: number, r: number])[] = [[-2450, 650, 560], [-2250, 1500, 620], [-2950, 1150, 520], [-1850, 1250, 340], [-2450, -150, 430], [-1900, 1950, 420]];
@@ -38,7 +43,7 @@ function wrecks(): Wreck[] {
     else if (how < 0.64 && L > 12) out.push({ ...base, strip: 0.15, holes: 0.35, rig: 0.5, parts: whole(0.2 + r() * 0.3, -(0.3 + r() * 0.28), L * 0.13 + D * 0.1), bones: false, over: false });
     else { const heel = how < 0.86 ? 0.35 + r() * 0.5 : 0.06 + r() * 0.14; out.push({ ...base, strip: r() * 0.3, holes: 0.1 + r() * 0.35, rig: 0.35 + r() * 0.75, parts: whole(heel, (r() - 0.5) * 0.06, lie(heel)), bones: false, over: false }); }
   };
-  const [ox, oz] = WEST_AT; put('great', KING.x + ox, KING.z + oz, KING.yaw, KING.size, 0.99); put('great', HIGH_AND_DRY.x + ox, HIGH_AND_DRY.z + oz, HIGH_AND_DRY.yaw, HIGH_AND_DRY.size, 0.8);
+  const [ox, oz] = WEST_AT; put('great', KING.x + ox, KING.z + oz, KING.yaw, KING.size, 0.99); put('great', HIGH_AND_DRY.x + ox, HIGH_AND_DRY.z + oz, HIGH_AND_DRY.yaw, HIGH_AND_DRY.size, 0.8); for (const [kind, x, z, yaw, size, how] of LANE) put(kind, x + ox, z + oz, yaw, size, how);
   for (const [kind, many] of MANY) for (let n = 0, tries = 0; n < many && tries < 4000; tries++) {
     const c = SAND[Math.floor(r() * SAND.length)]!, a = r() * 6.2832, d = Math.sqrt(r()) * c[2], x = ox + c[0] + sin(a) * d, z = oz + c[1] + cos(a) * d, yaw = r() * 6.2832, size = (kind === 'great' ? 1 : 0.9) + r() * 0.34, how = r(), L = HULKS[kind][0] * size; if (hypot(x - ox - PORT.x, z - oz - PORT.z) < 190 + L / 2 || hypot(x - ox - PIER.x - sin(PIER.yaw) * 50, z - oz - PIER.z - cos(PIER.yaw) * 50) < 62 + L / 2) continue;
     if (out.some((w) => hypot(w.x - x, w.z - z) < (HULKS[w.kind][0] * w.size + L) * 0.47 + 4)) continue; const y = contHeight(x, z); if (y < -0.55 || y > 1.9) continue;

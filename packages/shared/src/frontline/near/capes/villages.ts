@@ -3,7 +3,7 @@ import { cos, hypot, sin } from '../../../exact.ts';
 import { FOOTPRINTS, type Structure, type StructureKind } from '../../../frontier/layout.ts';
 import { mulberry32, type Rng } from '../../../rng.ts';
 import { capeBridges } from './boards.ts';
-import { HAMLETS, HEADS, LIGHTS, MILLS, ROCKS, SOUTH_AT } from './south.ts';
+import { HAMLETS, HEADS, LIGHTS, MILLS, ROCKS, SOUTH_AT, STANDARDS } from './south.ts';
 
 /** The houses of the Southwest Cape: in rows over each other as the rock allows, with a way free from every bridge to the middle. The page draws each village as one thing (client render/frontline/capes/south); what stands in its lanes is drawn like anything else that is built. */
 export interface House { readonly kind: StructureKind; readonly x: number; readonly z: number; readonly yaw: number; readonly seed: number; /** Its floor, and how far its walls of stone go down under it. */ readonly y: number; readonly foot: number; /** Half of it stands out over the edge, on struts. */ readonly perch?: true }
@@ -46,9 +46,9 @@ export function capeVillages(): readonly Village[] {
   const ways = (x: number, z: number): (readonly [number, number, number, number, number])[] => bridges.flatMap((b) => ([[b.a, -1], [b.b, 1]] as const).filter(([e]) => hypot(e[0] - x, e[2] - z) < 90).map(([e, s]) => { const ux = sin(b.yaw) * s, uz = cos(b.yaw) * s; return [e[0] - ux * 14, e[2] - uz * 14, x, z, 2.5] as const; }));
   return made = [
     ...ROCKS.filter((q) => q.has === 'village').map((q, k) => { const x = q.x + SOUTH_AT[0], z = q.z + SOUTH_AT[1]; return build(q.id, 400 + k * 17, { x, z, long: q.long, wide: q.wide, turn: q.turn, least: q.rim - 5, high: true, free: [...ways(x, z), [x, z, x, z, 6.5]] }); }),
-    ...HAMLETS.map((h, k) => { const x = h.x + SOUTH_AT[0], z = h.z + SOUTH_AT[1], f = HEADS.cliff!, road = h.id === 'bridgefoot' ? [[f[0] + SOUTH_AT[0] - 20, f[1] + SOUTH_AT[1] - 200, f[0] + SOUTH_AT[0], f[1] + SOUTH_AT[1], 7] as const] : []; return build(h.id, 900 + k * 31, { x, z, long: h.long, wide: h.wide, turn: h.turn, least: h.id === 'sandhaven' ? 0.8 : 20, high: false, free: [[x, z, x, z, 6], ...road, ...MILLS.map(([mx, mz]) => [mx + SOUTH_AT[0], mz + SOUTH_AT[1], mx + SOUTH_AT[0], mz + SOUTH_AT[1], 11] as const)] }); }),
+    ...HAMLETS.map((h, k) => { const x = h.x + SOUTH_AT[0], z = h.z + SOUTH_AT[1], f = HEADS.cliff!, road = h.id === 'bridgefoot' ? [[f[0] + SOUTH_AT[0] - 20, f[1] + SOUTH_AT[1] - 200, f[0] + SOUTH_AT[0], f[1] + SOUTH_AT[1], 7] as const] : []; return build(h.id, 900 + k * 31, { x, z, long: h.long, wide: h.wide, turn: h.turn, least: h.id === 'sandhaven' ? 0.8 : 20, high: false, free: [[x, z, x, z, 6], ...STANDARDS.map(([a, b]) => [a + SOUTH_AT[0], b + SOUTH_AT[1], a + SOUTH_AT[0], b + SOUTH_AT[1], 2.4] as const), ...road, ...MILLS.map(([mx, mz]) => [mx + SOUTH_AT[0], mz + SOUTH_AT[1], mx + SOUTH_AT[0], mz + SOUTH_AT[1], 11] as const)] }); }),
   ];
 }
 /** The towers: where one is not to be walked through. Half their width at the foot. */
 export const LIGHT_R = 5.6, MILL_R = 4.4;
-export const capeTowers = (): readonly { readonly x: number; readonly z: number; readonly r: number; readonly h: number; readonly tag: string }[] => [...LIGHTS.map((l) => ({ x: l.x + SOUTH_AT[0], z: l.z + SOUTH_AT[1], r: LIGHT_R, h: l.high, tag: 'cape_light_tower' })), ...MILLS.map(([x, z, s]) => ({ x: x + SOUTH_AT[0], z: z + SOUTH_AT[1], r: MILL_R * s, h: 16, tag: 'cape_mill' }))];
+export const capeTowers = (): readonly { readonly x: number; readonly z: number; readonly r: number; readonly h: number; readonly tag: string }[] => [...LIGHTS.map((l) => ({ x: l.x + SOUTH_AT[0], z: l.z + SOUTH_AT[1], r: LIGHT_R, h: l.high, tag: 'cape_light_tower' })), ...STANDARDS.map(([x, z]) => ({ x: x + SOUTH_AT[0], z: z + SOUTH_AT[1], r: 0.34, h: 1.5, tag: 'vhar_mast' })), ...MILLS.map(([x, z, s]) => ({ x: x + SOUTH_AT[0], z: z + SOUTH_AT[1], r: MILL_R * s, h: 16, tag: 'cape_mill' }))];

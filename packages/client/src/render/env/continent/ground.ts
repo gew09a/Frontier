@@ -390,7 +390,7 @@ const FRAG = /* glsl */`
     // Between two ledges it has come apart into blocks, each a little lighter or darker than the next, with a joint between them.
     float held3 = wall_ * ( 0.45 + 0.55 * dice3 ) * smoothstep( 0.36, 0.58, n * 0.45 + texture( uSurfTint, vec3( wp.yx / 19.0 + 0.7, float( SURF_STONE ) ) ).a * 0.55 ), seen3 = 1.0 - smoothstep( 260.0, 700.0, dist );
     if ( wall_ * seen3 > 0.01 ) {
-      float u = ( look_ > 0.5 ? vWorld.z + vWorld.x * 0.3 : vWorld.x + vWorld.z * 0.3 ) + ( drift.g - 0.5 ) * 2.6 + ( n - 0.5 ) * 2.0, one = ( u + dice3 * 23.0 ) / ( 3.2 + 5.5 * fract( dice3 * 7.7 ) ), side_ = fract( one ), lot = fract( sin( floor( one ) * 37.1 + floor( lay3 ) * 11.9 ) * 437.5 ), sure = wall_ * seen3 * smoothstep( 0.0, 0.5, abs( look_ * 2.0 - 1.0 ) );
+      float u = ( look_ > 0.5 ? vWorld.z + vWorld.x * 0.3 : vWorld.x + vWorld.z * 0.3 ) + ( drift.g - 0.5 ) * 2.6 + ( n - 0.5 ) * 2.0, one = ( u + dice3 * 23.0 ) / ( 3.2 + 5.5 * fract( dice3 * 7.7 ) ), side_ = fract( one ), lot = fract( sin( floor( one ) * 37.1 + floor( lay3 ) * 11.9 ) * 437.5 ), sure = wall_ * seen3 * smoothstep( 0.0, 0.5, abs( look_ * 2.0 - 1.0 ) );${NEAR_ON ? '\n      // Chalk has no joints: what is as white as that stands in one piece, with its beds and its clefts only.\n      sure *= 1.0 - smoothstep( 0.60, 0.72, dot( vRock, vec3( 0.30, 0.56, 0.14 ) ) );' : ''}
       rock *= 1.0 + ( lot - 0.5 ) * 0.46 * sure;
       rock *= 1.0 - 0.40 * sure * ( 1.0 - smoothstep( 0.0, 0.045 + 0.05 * lot, min( side_, 1.0 - side_ ) ) ) * smoothstep( 0.30, 0.55, lot * 0.6 + n * 0.5 );
     }

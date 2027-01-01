@@ -3,13 +3,14 @@ import { contHeight, FOOTPRINTS, theLand } from '@frontier/shared';
 import { capes, nearAt } from '@frontier/shared/frontline';
 import type { KitId } from '../../env/kit/structures.ts';
 import { createMoving, type Mover } from './moving.ts';
-import { arch, bridgeGate, bridgeLength, gull, hoist, kite, lighthouse, mill, mast, MILL_H, poleLamp, redCloth, sails, struts } from './southModels.ts';
+import { arch, bridgeGate, bridgeLength, gull, hoist, kite, lighthouse, mill, mast, MILL_H, poleLamp, redCloth, sails, standard, struts } from './southModels.ts';
 import { hull, rig, TRADE, WAR, WHOLE, type ShipKind } from './ships.ts';
+import { burntOf } from './oldHouses.ts';
 import { bit, createStage, type Bit, type Level, type Piece } from './stage.ts';
-import { along, block, detailOf, distant, house, join, part, pennants, pole, rnd, slung, WHITE, xf, type Prop, type V3 } from './tools.ts';
+import { along, block, detailOf, distant, house, join, part, pennants, pole, rnd, slung, xf, type Prop, type V3 } from './tools.ts';
 
 /** The Southwest Cape as one sees it: villages on the rocks in the sea, the bridges between them, seven lights, mills, kites and arches. Where all of it stands is the shared side's affair (shared/frontline/near/capes). */
-const [OX, OZ] = capes.SOUTH_AT, WALLS = ['#e9e2d2', '#dfd5c1', '#eee8da', '#d6cab2'], ROOFS = ['#98412f', '#a54e38', '#873828', '#9e4835'];
+const [OX, OZ] = capes.SOUTH_AT, WALLS = ['#d2c9b6', '#c6bba4', '#d6cebd', '#bbb09a'], ROOFS = ['#87432f', '#7c4a38', '#8d4a36', '#6a5546'];
 const rim = (x: number, z: number, a: number, most = 90): { x: number; y: number; z: number } => { const top = contHeight(x, z); let d = 0; while (d < most && contHeight(x + Math.sin(a) * (d + 1), z + Math.cos(a) * (d + 1)) > top - 14) d++; d = Math.max(0, d - 3); return { x: x + Math.sin(a) * d, y: contHeight(x + Math.sin(a) * d, z + Math.cos(a) * d), z: z + Math.cos(a) * d }; };
 
 /** A village in lots of a few houses each: only those one stands between are there with every beam. */
@@ -26,7 +27,7 @@ function village(v: capes.Village): readonly Piece[] {
         const out: Bit[] = houses.flatMap((h): Bit[] => {
           const f = FOOTPRINTS[h.kind], [hx, hz, tall] = f.k === 'box' ? [f.hx, f.hz, f.h] : [3, 3, 6], at = [h.x - x, h.y - y, h.z - z] as const;
           const foot: Prop = [part(xf(block(hx * 2 + 0.7, h.foot + 0.2, hz * 2 + 0.7, l ? {} : { bev: 0.08 }), { p: [0, -h.foot / 2 + 0.02, 0] }), { c: (q) => (q.g % 2 ? '#c4b99f' : '#b3a78d'), surf: 'brick' })];
-          return [bit(() => (l === 2 ? distant(hx * 2, tall * 1.06, hz * 2, WALLS[h.seed % 4]!, ROOFS[h.seed % 4]!) : house(h.kind as KitId, h.seed, detailOf(l), WHITE)), ...at, h.yaw), ...(h.perch ? [bit(() => struts(hx, hz, 11 + (h.seed % 5), l), ...at, h.yaw)] : l < 2 || h.foot > 2.4 ? [bit(() => foot, ...at, h.yaw)] : []), ...(h.seed % 9 === 4 && v.high && !h.perch && l < 2 ? [bit(() => house('dovecote' as KitId, h.seed, detailOf(l), WHITE), at[0] + Math.sin(h.yaw) * (hz + 4), at[1], at[2] + Math.cos(h.yaw) * (hz + 4), h.yaw)] : [])];
+          return [bit(() => (l === 2 ? (burntOf(h.seed, v.high) ? distant(hx * 2, tall * 0.8, hz * 2, '#7d7264', '#2b2422') : distant(hx * 2, tall * 1.06, hz * 2, WALLS[h.seed % 4]!, ROOFS[(h.seed >> 4) % 4]!)) : house(h.kind as KitId, h.seed, detailOf(l), h.perch ? 0 : burntOf(h.seed, v.high))), ...at, h.yaw), ...(h.perch ? [bit(() => struts(hx, hz, 11 + (h.seed % 5), l), ...at, h.yaw)] : l < 2 || h.foot > 2.4 ? [bit(() => foot, ...at, h.yaw)] : []), ...(h.seed % 9 === 4 && v.high && !h.perch && l < 2 ? [bit(() => house('dovecote' as KitId, h.seed, detailOf(l)), at[0] + Math.sin(h.yaw) * (hz + 4), at[1], at[2] + Math.cos(h.yaw) * (hz + 4), h.yaw)] : [])];
         });
         if (l === 2) return out;
         for (const q of lamps) out.push(bit(() => poleLamp(l), q[0] - x, q[1] - y, q[2] - z, (q[0] * 7 + q[2]) % 6));
@@ -71,6 +72,7 @@ function pieces(): readonly Piece[] {
     if (q.red !== undefined) { const a = (q.red * Math.PI) / 180, e = rim(x, z, a); one(`cloth ${q.id}`, e.x, e.z, e.y, 6, 200, 1000, (l) => redCloth(9, 34, l), a); }
     if (q.has === 'village') { let best = 0, far = -1; for (let i = 0; i < 16; i++) { const a = (i / 16) * 6.2832, d = Math.min(...[...ways, ...(q.red === undefined ? [] : [(q.red * Math.PI) / 180])].map((w) => Math.abs(Math.atan2(Math.sin(a - w), Math.cos(a - w))))); if (d > far) { far = d; best = a; } } const e = rim(x, z, best); one(`hoist ${q.id}`, e.x, e.z, e.y, 5, 110, 420, (l) => hoist(e.y, l), best); }
   }
+  for (const [i, [x, z, yaw]] of capes.STANDARDS.entries()) one(`standard ${i}`, x + OX, z + OZ, contHeight(x + OX, z + OZ), 4, 90, 500, (l) => standard(i, l), yaw);
   for (const [i, [x, z, kind, yaw]] of capes.AT_ANCHOR.entries()) { const war = kind === 'war', deep = war ? 3.2 : kind === 'smack' ? 0.7 : 1.9; out.push({ id: `ship ${i}`, x: x + OX, y: -deep, z: z + OZ, reach: war ? 26 : 10, near: war ? 130 : 70, mid: war ? 900 : 420, bits: (l) => [bit(() => hull(kind as ShipKind, WHOLE, war ? WAR : TRADE, i, l), 0, 0, 0, yaw), bit(() => rig(kind as ShipKind, WHOLE, war ? WAR : i % 2 ? TRADE : { ...TRADE, sail: TRADE.sail2, sail2: TRADE.sail }, i, l), 0, 0, 0, yaw)] }); }
   return out;
 }
