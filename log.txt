@@ -1,49 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutposts.test.ts (35 tests) 106576ms
-   ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 3399ms
-     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 307ms
-     ✓ is the same every time, and another one on another land 3529ms
-   ✓ what an outpost blocks (1)
-     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1792ms
-   ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1108ms
-   ✓ taking an outpost (5)
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 590ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1151ms
-   ✓ the front (15)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 5430ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 3347ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1417ms
-     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1821ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 582ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 904ms
-     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 879ms
-     ✓ never comes back to the portal 7211ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 20208ms
-     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 4757ms
-   ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 6046ms
-   ✓ how long it takes (4)
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 40955ms
- ✓ packages/client/test/front-ears.test.ts (13 tests) 15024ms
-   ✓ the war by ear (13)
-     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 12742ms
-     ✓ lets one hear a wagon before one sees it, going by, and gone 652ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 9959ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 5807ms
-     ✓ whoever lets go of a post has his breath back before it mends 639ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 456ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 473ms
- ✓ packages/server/test/frontBell.test.ts (2 tests) 7013ms
-   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 5305ms
-   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 650ms
+ ✓ packages/server/test/frontDoor.test.ts (6 tests) 656ms
+   ✓ the door to the second world (6)
+     ✓ does not wait for ever for one that is there and says nothing 320ms
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 2250ms
+   ✓ whose land it is (2)
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1776ms
+ ✓ tests/integration/front-halls.test.ts (1 test) 25076ms
+   ✓ the halls (1)
+     ✓ are as they were when the server comes back 24748ms
+ ✓ packages/client/test/front-theatre.test.ts (4 tests) 439ms
 
  Test Files  4 passed (4)
-      Tests  55 passed (55)
-   Start at  18:50:00
-   Duration  143.96s (tests 97%, transform 3%, import 1%)
+      Tests  16 passed (16)
+   Start at  18:51:54
+   Duration  39.94s (tests 72%, transform 19%, import 9%)
 
