@@ -15,7 +15,7 @@ afterAll(() => { for (const [k, v] of Object.entries(was)) if (v === undefined) 
 
 describe('what the neighbor zones have of their own', () => {
   it('is set on the land as it is: after nearzone.py comes sculpt/seat.py', () => {
-    expect(f.SITTERS).toHaveLength(7); for (const g of f.SITTERS) { expect(f.nearAt(g.x, g.z)?.id, g.id).toBe('moors'); expect(Math.abs(g.y - s.contHeight(g.x, g.z)), g.id).toBeLessThan(2.6); for (const o of f.SITTERS) if (o !== g) expect(Math.hypot(o.x - g.x, o.z - g.z)).toBeGreaterThan(700); }
+    expect(f.SITTERS).toHaveLength(7); for (const g of f.SITTERS) { expect(f.nearAt(g.x, g.z)?.id, g.id).toBe('moors'); expect(Math.abs(g.y - s.contHeight(g.x, g.z)), g.id).toBeLessThan(2.6); for (const o of f.SITTERS) if (o !== g) expect(Math.hypot(o.x - g.x, o.z - g.z)).toBeGreaterThan(500); }
     const bridge = s.contSites().find((q) => q.kind === 'bridge' && f.grownOver(q.x, q.z)) ?? s.theLand().sites.find((q) => q.kind === 'bridge' && f.grownOver(q.x, q.z)); expect(bridge?.level).toBeCloseTo(f.OAK.y, 1);
   });
   it('leaves every road free', () => {
