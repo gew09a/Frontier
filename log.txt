@@ -1,2 +1,50 @@
-storm:shore.1 at once by 8, power 108, seed 1: TAKEN after 13.1 min, 15 falls, 0 times nobody left, 129 fell; at first 70 men counted, 70 standing, at the end 0 and 0
-   0.1 enemy | 7.8 captain out, camps down | 9.8 contested | 13.1 staging
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/frontMesh.test.ts (16 tests | 1 failed) 44384ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 3420ms
+     ✓ backs every small node of the first morning from a camp or a place, and every camp from a town; more nodes than one hang on most camps 49ms
+     ✓ sends the men of a small node out of its camp, and those of a camp out of a town 160ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 21247ms
+   ❯ what is cut off (5)
+     ✓ leaves the small nodes of a fallen camp to dry up, unless another one takes them over 166ms
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 834ms
+     ✓ shuts a town in when the ring round it is closed, and not a moment before 277ms
+     × lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on 974ms
+     ✓ wears a town down that is shut in: it strikes out, the next one sends a column, and what it has in store goes down step by step 7948ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 459ms
+     ✓ leaves us alone with nobody on but for a few 7853ms
+   ✓ the empire (2)
+     ✓ sends columns on the roads out of the zone to whoever is short of men, and nobody once these are ours 108ms
+     ✓ gets slowly harder with the days on which somebody plays, up to a ceiling, and stands still while nobody does 252ms
+   ✓ a place of ours behind our line (3)
+     ✓ is out of their reach as long as the ring round it is ours, and open to them where it is not 13ms
+     ✓ is never attacked by more than those who are on could hope to stop 0ms
+     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 616ms
+ ✓ packages/client/test/front-outposts.test.ts (8 tests) 4713ms
+ ✓ packages/server/test/frontHolds.test.ts (6 tests) 24492ms
+   ✓ what has been dug in (2)
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 5074ms
+     ✓ falls to a few where nobody has dug in yet 713ms
+   ✓ the towns (3)
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 18688ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/frontMesh.test.ts > what is cut off > lives on what it has in store for days, the longer the fewer of us are about, and hardly loses any of it with nobody on
+AssertionError: expected 7.9999999999987494 to be greater than 12
+ ❯ packages/server/test/frontMesh.test.ts:61:135
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 29 passed (30)
+   Start at  14:47:42
+   Duration  81.16s (tests 91%, transform 6%, import 3%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontMesh.test.ts,title=packages/server/test/frontMesh.test.ts > what is cut off > lives on what it has in store for days%2C the longer the fewer of us are about%2C and hardly loses any of it with nobody on,line=61,column=135::AssertionError: expected 7.9999999999987494 to be greater than 12%0A ❯ packages/server/test/frontMesh.test.ts:61:135%0A%0A
