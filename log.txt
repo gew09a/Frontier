@@ -1,14 +1,4 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ tests/integration/talents.test.ts (4 tests) 6503ms
-   ✓ talents and the action bar, saved (4)
-     ✓ come back as they were: the build, what it teaches, and every place of the bar 725ms
-     ✓ a full character of 50: every place worn, every point spent, and both count after the next login 3565ms
-     ✓ whatever does not add up is forgotten, its points are free again, and nobody is kept out 1809ms
-
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  08:40:40
-   Duration  12.05s (tests 54%, transform 38%, import 8%)
-
+storm:shore.5 after a ring by 5, power 118, seed 1: NOT TAKEN after 65.1 min, 146 falls, 7 times nobody left, 199 fell; at first 50 men counted, 53 standing, at the end 52 and 8
+   0.1 enemy | 22.9 captain out, camps down | 26.9 contested | 31.1 nobody left | 34.9 enemy | 36.6 nobody left | 37.3 nobody left | 40.4 nobody left | 59.5 nobody left | 63.8 nobody left | 65.1 nobody left
+storm:shore.5 after a ring by 5, power 118, seed 2: NOT TAKEN after 57.1 min, 130 falls, 7 times nobody left, 145 fell; at first 50 men counted, 53 standing, at the end 56 and 24
+   0.1 enemy | 26.7 captain out, camps down | 30.4 contested | 31.8 nobody left | 35.0 enemy | 39.3 nobody left | 41.1 nobody left | 53.4 nobody left | 55.1 nobody left | 56.1 nobody left | 57.1 nobody left
