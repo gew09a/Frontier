@@ -7,7 +7,7 @@ import { lastFell } from '../places/storm.ts';
 import { WAR } from '../tuning.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
 import type { Step } from '../war/step.ts';
-import { wholeAt } from '../war/theirs.ts';
+import { roomIn, wholeAt } from '../war/theirs.ts';
 import { cutOffAt, groundAt, layNow, type Front } from './ask.ts';
 import { grownBy } from './mesh/want.ts';
 import { netOf } from './net.ts';
@@ -30,7 +30,8 @@ export const placesOf = (plan: FrontPlan, w: War, near?: Partial<Record<NodeId, 
     w.budget[id] = Math.max(0, have + home); if (w.front && n !== home) (w.front.field ??= {})[id] = Math.max(0, ready + n - home);
   },
   call(id, n) { sendFrom(plan, w, id, n); }, mend(id, ms) { mendReady(plan, w, id, ms); },
-  ready: (id) => fieldAt(plan, w, id),
+  contested: (id) => w.nodes[id].phase === 'contested' && !isOurs(w.nodes[id]),
+  ready: (id) => fieldAt(plan, w, id), room: (id) => roomIn(plan, w, id),
   whole: (id) => roomAt(plan, id) * (w.front?.towns?.[id]?.cut === undefined ? 1 : w.front.food?.[id] ?? 1),
   /** Somebody of theirs has just fallen in there, and we are still about. */
   stormed(id) { const n = w.nodes[id], last = lastFell(n); return n.phase === 'enemy' && (inside?.[id] ?? 0) > 0 && last > 0 && w.now - last < MESH.help.hits ? inside![id]! : 0; },

@@ -115,7 +115,7 @@ export const MESH = {
   ring: { every: [8 * MIN, 10 * MIN], first: 6 * MIN, gathers: 4 * MIN, outside: 3, keeps: 0.5, few: [6, 9], alone: 2, camp: 1200, town: 3200, share: 0.6, least: 5, again: 2 * MIN, evens: 10 * MIN, /** Whatever of ours at the front lies no further than that from the middle of the place belongs to the ring. */ belt: 750 },
   /**
    * A town that is being stormed gets help as long as a way into it over their ground is open: on foot, out of those who lie ready round it, out of the camps near it and the next towns; each of them is missing where he comes from.
-   * So many are on their way at any time for each of us who is there, in parties of so many (one for so many of us), and they fill the streets again, a squad in `fills`. Nobody is kept from storming such a town; but whoever does not hold
+   * So many are on their way at any time for each of us who is there, in parties of so many (one for so many of us), and they fill the streets again, a squad in `fills`. No more set out than find room in the camps and quarters that are still theirs. Nobody is kept from storming such a town; but whoever does not hold
    * the ring, or at least the ways in, fights all of them. So long after the last of them has fallen in there nobody is sent any more.
    */
   help: { /** Whoever has been stopped on the road is not replaced for so long: who holds the ways in keeps a town from getting any help. */ stops: 6 * MIN, each: 3, party: [4, 14], per: 2, hits: 4 * MIN, fills: 40 * S, far: 2600, /** Of the first post, which five can take from the road, so much. */ first: 0.35 },
@@ -130,7 +130,7 @@ export const MESH = {
      * they have been lately) it goes down so many times as fast, twice as many twice as fast, and with nobody at all hardly any more, deep in the land; near the portal
      * there are enough of ours to see to it by themselves, and there it goes at least so fast (`least`, by the ring): an evening for the ring, then a night and a day, then the storm. The way open again, it is full after `fills` hours.
      */
-    hours: { post: 1, works: 1.1, village: 1, warcamp: 1.1, town: 1 }, /** Times so many, by how deep in the land it lies (its ring): the nearer to the empire, the fuller the stores. */ deep: [1, 10, 12, 220, 340], about: [0, 2, 12, 60], goes: [0.05, 0.17, 1, 5], least: [0.5, 0.5, 0.5, 0, 0], fills: 24, /** And nothing of it changes before the ring has been open for so long. */ opens: 10 * MIN,
+    hours: { post: 1, works: 1.1, village: 1, warcamp: 1.1, town: 1 }, /** Times so many, by how deep in the land it lies (its ring): the nearer to the empire, the fuller the stores. */ deep: [1, 10, 12, 300, 450], about: [0, 2, 12, 60], goes: [0.05, 0.17, 1, 5], least: [0.5, 0.5, 0.5, 0, 0], fills: 24, /** And nothing of it changes before the ring has been open for so long. */ opens: 10 * MIN,
     /** What one sees of it in three steps: with more than the first of its stores left, with more than the second, with less. So many times as slowly do men come back into its streets; at the last nobody does any more. */ steps: [0.66, 0.33], slow: [2, 4, Infinity],
   },
   /** Patrols go out from the camps, along their small nodes and back: one for so many nodes at the front, so many men, never more than so many; the next one no sooner than after so long. */

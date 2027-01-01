@@ -41,7 +41,7 @@ describe('the towns', () => {
     const storm = (us: number, shut: boolean): { came: number; help: number; news: number } => {
       const f = field(), d = plan.nodes.find((n) => n.id === NEXT)!; if (shut) for (const [i, s] of net().sites.entries()) { const m = Math.hypot(s.x - d.x, s.z - d.z); if (s.post && m > 300 && m < 620) f.give(i, 14, 3); } f.pass(1); let help = 0, news = 0, fell = 0;
       for (let t = 0; t < 24; t++) {
-        const n = f.w.nodes[NEXT], [what, k] = [...n.quarters.map((q, i) => ['quarter', i, q.men] as const), ...n.camps.map((q, i) => ['camp', i, q.men] as const)].sort((a, b) => b[2] - a[2])[0]!; fell += 2; f.w = deed(plan, f.w, what === 'camp' ? { t: 'camp', node: NEXT, camp: k, worth: 2 } : { t: 'quarter', node: NEXT, quarter: k, worth: 2 }).war;
+        const n = f.w.nodes[NEXT], [what, k] = [...n.quarters.map((q, i) => ['quarter', i, q.men] as const), ...n.camps.map((q, i) => ['camp', i, q.men] as const)].sort((a, b) => b[2] - a[2])[0]!; /* As many as so many of us get down in half a minute. */ const worth = us * 0.25; fell += worth; f.w = deed(plan, f.w, what === 'camp' ? { t: 'camp', node: NEXT, camp: k, worth } : { t: 'quarter', node: NEXT, quarter: k, worth }).war;
         const was = new Set(f.w.front!.bands.map((b) => b.id)), r = advance(plan, f.w, { now: f.w.now + MIN / 2, online: us, near: { [NEXT]: us }, posts: { near: {}, seen: new Set() } }); f.w = r.war; news += r.news.filter((q) => q.t === 'helpComes').length; for (const b of f.w.front!.bands) if (!was.has(b.id) && b.why === 'help') { help += b.men; expect(b.via.at(-1)).toBe(NEXT); }
       }
       return { came: f.w.budget[NEXT]! - (wholeAt(plan, NEXT) - fell), help, news };

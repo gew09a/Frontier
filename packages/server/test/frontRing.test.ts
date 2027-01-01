@@ -12,7 +12,7 @@ function play(shut = true): Play {
   const p: Play = { w, news: [], bands: new Map(), ring: () => [...(p.w.front!.towns?.[TOWN.id]?.ring ?? [])], give(id, by, men, built) { p.w = deed(plan, p.w, { t: 'front', d: { t: 'give', id, by, men, built } }).war; },
     pass(min, o = {}) {
       for (let t = 0; t < min; t += 0.25) {
-        if (o.storm && t % 1 === 0) { const q = p.w.nodes[TOWN.id].quarters.findIndex((c) => c.men > 1); if (q >= 0) p.w = deed(plan, p.w, { t: 'quarter', node: TOWN.id, quarter: q }).war; }
+        if (o.storm && t % 1 === 0) { /* As many as so many of us get down in a minute. */ const all = p.w.nodes[TOWN.id].quarters, q = all.reduce((m, c, i) => (c.men > all[m]!.men ? i : m), 0); if (all[q]!.men > 1) p.w = deed(plan, p.w, { t: 'quarter', node: TOWN.id, quarter: q, worth: Math.max(1, (o.inside ?? o.near ?? 0) * 0.4) }).war; }
         const first = p.ring()[0], r = advance(plan, p.w, { now: p.w.now + MIN / 4, online: o.online ?? 12, near: { [TOWN.id]: o.near ?? 0 }, ...(o.inside !== undefined ? { inside: { [TOWN.id]: o.inside } } : {}), posts: { near: first && o.posts ? { [first]: o.posts } : {}, seen: new Set() } }); p.w = r.war; p.news.push(...r.news); for (const b of p.w.front!.bands) if (!p.bands.has(b.id)) p.bands.set(b.id, { ...b, at0: p.w.now }); o.each?.();
       }
     } };

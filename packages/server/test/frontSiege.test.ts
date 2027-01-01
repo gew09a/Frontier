@@ -37,6 +37,20 @@ describe('a place that is shut in', () => {
     for (let t = 0; t < 50; t++) w = m.f.advance(plan, w, { now: w.now + MIN, online: 6, near: { [r.id]: 6 }, posts: { near: {}, seen: new Set() } }).war; expect(m.f.isAssault(w.nodes[r.id], w.now)).toBe(false);
   }, 120_000);
 });
+describe('a town that is open', () => {
+  it('gets no more help than finds room in what is still theirs: nobody waits in it whom one never sees', () => {
+    const plan = m.f.FRONT_PLAN, d = plan.nodes.find((n) => n.name === 'Longbridge')!; let w = m.f.newWar(plan, 0, 1); w = { ...w, now: 3 * 60 * MIN, front: m.f.openFront(plan, w, null) };
+    // Twenty-four of us have taken all of it but one camp and the quarter of the officer.
+    const n = w.nodes[d.id]; n.camps.forEach((c, i) => { if (i > 0) c.men = 0; }); n.quarters.forEach((c, i) => { if (i < n.quarters.length - 1) c.men = 0; }); w.budget[d.id] = m.f.onFeet(n); let most = 0, sent = 0; const seen = new Set<number>();
+    for (let t = 0; t < 60; t++) { const q = w.nodes[d.id].quarters.length - 1; if (w.nodes[d.id].quarters[q]!.men > 6) w = m.f.deed(plan, w, { t: 'quarter', node: d.id, quarter: q }).war; w = m.f.advance(plan, w, { now: w.now + MIN / 2, online: 24, near: { [d.id]: 24 }, inside: { [d.id]: 24 }, posts: { near: {}, seen: new Set() } }).war; for (const b of w.front!.bands) if (b.why === 'help' && !seen.has(b.id)) { seen.add(b.id); sent += b.men; } most = Math.max(most, m.f.menAt(w, d.id) - m.f.onFeet(w.nodes[d.id])); }
+    expect(sent).toBeGreaterThan(5); expect(most).toBeLessThan(30);
+  }, 120_000);
+  it('is what it was when our banner in it falls: nobody is there again who had gone hungry, or had gone out of it', () => {
+    const r = ringed('Longbridge', 0.3); r.pass(20); const plan = m.f.FRONT_PLAN, ready = m.f.fieldAt(plan, r.w(), r.id), whole = m.f.wholeAt(plan, r.id); let w = r.w(); const on = (min: number): void => { for (let t = 0; t < min; t++) w = m.f.advance(plan, w, { now: w.now + MIN, online: 12, near: {}, posts: { near: {}, seen: new Set() } }).war; };
+    w = m.f.deed(plan, w, { t: 'captain', node: r.id }).war; expect(w.nodes[r.id].phase).toBe('contested'); on(3); expect(w.front!.food?.[r.id]).toBeCloseTo(0.3, 1); for (let i = 0; i < 60 && w.nodes[r.id].phase === 'contested'; i++) on(1);
+    expect(w.nodes[r.id].phase).toBe('enemy'); expect(m.f.fieldAt(plan, w, r.id)).toBeLessThanOrEqual(ready + 1); expect(m.f.fieldAt(plan, w, r.id)).toBeGreaterThan(ready * 0.5); expect(m.f.menAt(w, r.id)).toBeLessThanOrEqual(whole * m.f.fedShare(w.front!, r.id) + 1);
+  }, 120_000);
+});
 describe('a street that has been taken', () => {
   it('is come for by men who are counted, and each of them is missing afterwards', () => {
     const plan = m.f.FRONT_PLAN, d = plan.nodes.find((n) => m.f.streetsOf(n))!; let w = m.f.newWar(plan, 0, 1); w = { ...w, now: 60 * MIN, front: m.f.openFront(plan, w, null) }; const n = w.nodes[d.id], siege = m.f.newSiege(d, w.now);
