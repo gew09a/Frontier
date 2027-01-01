@@ -1,40 +1,46 @@
-camp:2 by warrior, power 108, seed 1: NOT TAKEN, road, 9 men; empty after -, banner -, joined -; 0 against it; 5.0 min (fight 0.5, breath 0.0, walk 4.1, wait 0.3 of 5.0), 4 falls, 4 times nobody left, 0 fell, at most 9 on them, 6 stood by (11 s)
+camp:2 by mage, power 108, seed 1: NOT TAKEN, road, 9 men; empty after -, banner -, joined -; 0 against it; 5.3 min (fight 0.6, breath 0.1, walk 4.2, wait 0.3 of 5.3), 4 falls, 4 times nobody left, 4 fell, at most 9 on them, 4 stood by (11 s)
    0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
-   0.6 warrior falls (0 on them) at -518,-1127, a blow of front:hound
+   0.6 mage falls (0 on them) at -510,-1135, a blow of front:axe
    0.6 nobody is left standing
-   2.1 warrior falls (0 on them) at -518,-1131, h_quarrel of front:slinger
-   2.1 nobody is left standing
-   3.5 warrior falls (0 on them) at -517,-1133, e_lunge of front:spear
-   3.5 nobody is left standing
-   5.0 warrior falls (0 on them) at -519,-1131, a blow of front:hound
-   5.0 nobody is left standing
-camp:2 by warrior, power 108, seed 2: NOT TAKEN, crossing, 9 men; empty after -, banner -, joined -; 0 against it; 5.4 min (fight 0.5, breath 0.0, walk 4.5, wait 0.3 of 5.3), 4 falls, 4 times nobody left, 0 fell, at most 7 on them, 5 stood by (8 s)
-   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
-   0.5 warrior falls (0 on them) at 122,-415, e_hamstring of front:hound
-   0.5 nobody is left standing
-   2.1 warrior falls (0 on them) at 123,-412, h_quarrel of front:slinger
-   2.1 nobody is left standing
-   3.8 warrior falls (0 on them) at 119,-414, a blow of front:hound
-   3.8 nobody is left standing
-   5.4 warrior falls (0 on them) at 124,-412, a blow of front:spear
-   5.4 nobody is left standing
-camp:2 by warrior, power 108, seed 3: NOT TAKEN, road, 9 men; empty after -, banner -, joined -; 0 against it; 5.1 min (fight 0.6, breath 0.0, walk 4.1, wait 0.3 of 5.0), 4 falls, 4 times nobody left, 3 fell, at most 9 on them, 5 stood by (11 s)
-   0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
-   0.6 warrior falls (0 on them) at -519,-1131, h_quarrel of front:slinger
-   0.6 nobody is left standing
-   2.1 warrior falls (0 on them) at -519,-1129, h_quarrel of front:slinger
-   2.1 nobody is left standing
-   3.6 warrior falls (0 on them) at -520,-1143, a blow of front:spear
-   3.6 nobody is left standing
-   5.1 warrior falls (0 on them) at -520,-1127, h_quarrel of front:slinger
-   5.1 nobody is left standing
-camp:2 by warrior, power 108, seed 4: NOT TAKEN, crossing, 9 men; empty after -, banner -, joined -; 0 against it; 5.5 min (fight 0.6, breath 0.0, walk 4.5, wait 0.3 of 5.4), 4 falls, 4 times nobody left, 2 fell, at most 7 on them, 4 stood by (8 s)
-   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
-   0.5 warrior falls (0 on them) at 123,-412, a blow of front:spear
-   0.5 nobody is left standing
-   2.2 warrior falls (0 on them) at 126,-413, a blow of front:spear
+   2.2 mage falls (0 on them) at -513,-1134, a blow of front:hound
    2.2 nobody is left standing
-   3.8 warrior falls (0 on them) at 126,-412, a blow of front:hound
-   3.8 nobody is left standing
-   5.5 warrior falls (0 on them) at 122,-411, a blow of front:hound
+   3.7 mage falls (0 on them) at -512,-1133, a blow of front:spear
+   3.7 nobody is left standing
+   5.3 mage falls (0 on them) at -500,-1113, a blow of front:axe
+   5.3 nobody is left standing
+camp:2 by mage, power 108, seed 2: NOT TAKEN, crossing, 9 men; empty after -, banner -, joined -; 0 against it; 5.5 min (fight 0.6, breath 0.0, walk 4.5, wait 0.3 of 5.4), 4 falls, 4 times nobody left, 2 fell, at most 6 on them, 3 stood by (10 s)
+   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
+   0.5 mage falls (0 on them) at 115,-436, e_hamstring of front:hound
+   0.5 nobody is left standing
+   2.2 mage falls (0 on them) at 115,-434, a blow of front:hound
+   2.2 nobody is left standing
+   3.9 mage falls (0 on them) at 115,-435, a blow of front:spear
+   3.9 nobody is left standing
+   5.5 mage falls (0 on them) at 115,-436, a blow of front:hound
    5.5 nobody is left standing
+camp:2 by mage, power 108, seed 3: NOT TAKEN, road, 9 men; empty after -, banner -, joined -; 0 against it; 5.3 min (fight 0.5, breath 0.2, walk 4.2, wait 0.3 of 5.2), 4 falls, 4 times nobody left, 4 fell, at most 9 on them, 4 stood by (9 s)
+   0.1 o872 (road), stage 2, 9 men, 145 m from o13 of ours
+   0.6 mage falls (0 on them) at -513,-1137, a blow of front:axe
+   0.6 nobody is left standing
+   2.1 mage falls (0 on them) at -513,-1130, a blow of front:hound
+   2.1 nobody is left standing
+   3.7 mage falls (0 on them) at -512,-1134, a blow of front:imp
+   3.7 nobody is left standing
+   5.3 mage falls (0 on them) at -514,-1134, e_hamstring of front:imp
+   5.3 nobody is left standing
+camp:2 by mage, power 108, seed 4: OURS, crossing, 9 men; empty after 5.9, banner 6.3, joined 7.2; 1 against it: 2 retake (on the road); 10.3 min (fight 1.0, breath 0.3, walk 4.7, wait 4.1 of 10.2), 4 falls, 4 times nobody left, 7 fell, at most 6 on them, 3 stood by (10 s)
+   quiet: 4.1 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 2, 9 men, 120 m from o9 of ours
+   0.5 mage falls (0 on them) at 110,-423, a blow of front:hound
+   0.5 nobody is left standing
+   2.3 mage falls (0 on them) at 114,-422, a blow of front:hound
+   2.3 nobody is left standing
+   4.0 mage falls (0 on them) at 110,-425, a blow of front:spear
+   4.0 nobody is left standing
+   5.9 nobody of theirs is left
+   6.3 our banner is up
+   6.3 o6: theirs -> held by ours
+   7.0 2 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   7.2 o6: held by ours -> ours, 2 of ours there
+   10.3 mage falls (2 on them) at 95,-379, h_quarrel of front:slinger
+   10.3 nobody is left standing
