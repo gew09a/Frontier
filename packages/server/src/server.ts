@@ -104,7 +104,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const production = opts.production ?? process.env.NODE_ENV === 'production';
   const config: ServerConfig = {
     port: opts.port ?? 0, host: opts.host ?? '127.0.0.1', production,
-    startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production, waitForWorld: opts.waitForWorld ?? production, builtAt: opts.builtAt ?? 0,
+    startZone: opts.startZone ?? null, ephemeral: opts.ephemeral ?? false, arenaUrl: opts.arenaUrl ?? null, databaseUrl: opts.databaseUrl ?? null, autoMigrate: opts.autoMigrate ?? !production, waitForWorld: opts.waitForWorld ?? production, builtAt: opts.builtAt ?? 0,
     dbDownLimitMs: opts.dbDownLimitMs ?? 60_000, trustProxy: opts.trustProxy ?? false, rateLimitScale: opts.rateLimitScale ?? 1, maxSocketsPerAddress: opts.maxSocketsPerAddress ?? MAX_SOCKETS_PER_ADDRESS, devCommands: opts.devCommands ?? !production, devCharacters: opts.devCharacters ?? [],
     simLatencyMs: opts.simLatencyMs ?? 0, simJitterMs: opts.simJitterMs ?? 0, dayMs: opts.dayMs ?? 3_600_000, townRaids: opts.townRaids ?? false, secondWorld: opts.secondWorld ?? false, newLand: opts.newLand ?? false, oldBodies: opts.oldBodies ?? false, frameLog: opts.frameLog ?? null, staticDir: opts.staticDir ?? null, adminToken: opts.adminToken ?? null, dm: { ...DM_DEFAULTS, ...opts.dm },
   };
@@ -198,7 +198,7 @@ export async function startServer(opts: StartOptions = {}): Promise<RunningServe
   const dm = persistence && world.living ? createDungeonMaster({ world: world.living, persistence, providers: [createOpenAiProvider({ key, model, baseUrl }), createMockProvider()], everyDays, log }) : null;
   addApiRoutes(router, {
     persistence, devCommands: config.devCommands, devCharacters: config.devCharacters, frames: config.frameLog !== null, trustProxy: config.trustProxy, rateLimitScale: config.rateLimitScale,
-    worlds: opts.neighbour ? [WORLD.id, opts.neighbour.world] : [WORLD.id],
+    worlds: opts.neighbour ? [WORLD.id, opts.neighbour.world] : [WORLD.id], arenaUrl: config.arenaUrl,
     newLand: config.newLand, oldBodies: config.oldBodies,
     startZone: world.startZone.def.id, accepting: () => closing === undefined,
     whereabouts: (id) => whereabouts(world, id),

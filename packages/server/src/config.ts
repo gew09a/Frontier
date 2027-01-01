@@ -15,6 +15,8 @@ export interface ServerConfig {
   production: boolean;
   /** Sandbox without persistence. Must be asked for explicitly. */
   ephemeral: boolean;
+  /** Where the Proving Ground is, a server of its own, for the start screen of this one. Null: nobody is told of it. */
+  arenaUrl: string | null;
   /** Zone new characters begin in. Null: decided by the server (see server.ts). */
   startZone: ZoneId | null;
   /** PostgreSQL connection string. Null only in the sandbox. */
@@ -149,7 +151,7 @@ export function loadConfig(env: NodeJS.ProcessEnv, argv: readonly string[]): Ser
     // Dev listens on this machine only: dev commands and a password-less sandbox are not for the LAN.
     host: env.HOST || (production ? '0.0.0.0' : '127.0.0.1'),
     production,
-    ephemeral,
+    ephemeral, arenaUrl: apiAddress(env, 'ARENA_URL', '') || null,
     startZone: zone(env, 'START_ZONE', 'briarvale'),
     databaseUrl: ephemeral ? null : worldUrl(env.DATABASE_URL),
     autoMigrate: flag(env, 'AUTO_MIGRATE', !production),
