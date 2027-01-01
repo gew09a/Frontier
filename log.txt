@@ -1,30 +1,4 @@
-push:20 by 12, power 108, seed 1: HELD; met on the road, over after 4.5 min, 0.5 of it fighting; soldiers 0 -> 5; 5.0 min (fight 0.5, breath 0.1, walk 0.1, wait 4.2 of 4.9), 0 falls, 0 times nobody left, 23 fell, at most 20 on them, 0 stood by (0 s)
-   quiet: 3.8 min standing at o58
-   0.1 o58 (crossing), 5 of ours there; 20 from o28, over 4 links
-   0.1 20 set out (retake) from the camp at the crossroads east of Portal Camp for the outpost at the crossroads southeast of Portal Camp (o58), 597 m
-   4.5 those 20: killed on the road 38 m short of it, on foot
-   4.6 2 set out (push) from the outpost in the open country southeast of Portal Camp for the outpost at the crossroads southeast of Portal Camp (o58), 114 m
-push:20 by 12, power 108, seed 2: HELD; met on the road, over after 3.2 min, 0.5 of it fighting; soldiers 0 -> 5; 3.7 min (fight 0.5, breath 0.3, walk 0.2, wait 2.7 of 3.6), 0 falls, 0 times nobody left, 26 fell, at most 20 on them, 0 stood by (0 s)
-   quiet: 2.7 min standing at o273
-   0.1 o273 (rise), 5 of ours there; 20 from o449, over 3 links
-   0.1 20 set out (retake) from the camp on the ridge north of Portal Camp for the outpost on the hill southeast of Northwatch (o273), 417 m
-   3.1 those 20: killed on the road 40 m short of it, on foot
-push:20 by 12, power 108, seed 3: HELD; at the barricade after 5.0 min, over after 5.7 min, 1.1 of it fighting; soldiers 13 -> 13; 6.4 min (fight 1.1, breath 0.0, walk 1.1, wait 4.1 of 6.3), 7 falls, 0 times nobody left, 6 fell, at most 18 on them, 0 stood by (0 s)
-   quiet: 4.2 min standing at o545
-   0.1 o545 (rise), 5 of ours there; 20 from o6, over 4 links
-   0.1 20 set out (retake) from the camp at the crossroads southeast of Portal Camp for the outpost on the hill east of Portal Camp (o545), 610 m
-   4.4 ranger falls (18 on them) at 387,-877, h_quarrel of front:slinger
-   4.6 ranger falls (18 on them) at 383,-885, h_quarrel of front:slinger
-   4.6 2 set out (push) from the outpost on the road east of Portal Camp for the outpost on the hill east of Portal Camp (o545), 188 m
-   4.7 warrior falls (17 on them) at 371,-871, h_quarrel of front:slinger
-   4.7 mage falls (17 on them) at 385,-888, h_quarrel of front:slinger
-   4.7 mage falls (17 on them) at 382,-885, h_quarrel of front:slinger
-   4.8 warrior falls (14 on them) at 371,-873, a blow of front:axe
-   4.8 mage falls (12 on them) at 376,-881, e_hamstring of front:hound
-   5.0 those 20: there, 3 at o545, on foot
-   6.0 those 2: there, 2 at o545, on foot
-push:20 by 12, power 108, seed 4: HELD; met on the road, over after 3.0 min, 0.5 of it fighting; soldiers 0 -> 5; 3.5 min (fight 0.5, breath 0.2, walk 0.1, wait 2.7 of 3.4), 0 falls, 0 times nobody left, 23 fell, at most 20 on them, 0 stood by (0 s)
-   quiet: 2.5 min standing at o711
-   0.1 o711 (road), 5 of ours there; 20 from o28, over 4 links
-   0.1 20 set out (retake) from the camp at the crossroads east of Portal Camp for the outpost on the road east of Portal Camp (o711), 377 m
-   2.9 those 20: killed on the road 39 m short of it, on foot
+storm:shore.5 at once by 5, power 118, seed 1: NOT TAKEN after 42.5 min, 109 falls, 7 times nobody left, 133 fell; at first 155 men counted, 155 standing, at the end 49 and 39
+   0.1 enemy | 11.8 nobody left | 12.6 nobody left | 13.2 nobody left | 35.6 nobody left | 35.6 nobody left | 41.5 nobody left | 42.5 nobody left
+storm:shore.5 at once by 5, power 118, seed 2: NOT TAKEN after 30.8 min, 123 falls, 7 times nobody left, 105 fell; at first 155 men counted, 155 standing, at the end 67 and 62
+   0.1 enemy | 6.4 nobody left | 7.5 nobody left | 9.8 nobody left | 17.1 nobody left | 23.2 nobody left | 26.5 nobody left | 30.8 nobody left
