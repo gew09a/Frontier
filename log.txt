@@ -1,12 +1,36 @@
-packages/server/test/frontCrowd.ts(11,208): error TS2345: Argument of type '{ t: "campFell"; node: `${string}.${number}`; camp: number; at: number; } | { t: "captainOut"; node: `${string}.${number}`; at: number; } | { t: "captainDead"; node: `${string}.${number}`; at: number; } | { t: "rallied"; node: `${string}.${number}`; at: number; } | ... 60 more ... | ...' is not assignable to parameter of type 'News & { at: number; }'.
-  Type '{ t: 'gathers'; aim: OutpostId; men: number; ms: number; at: number; }' is not assignable to type 'News & { at: number; }'.
-    Type '{ t: 'gathers'; aim: OutpostId; men: number; ms: number; at: number; }' is not assignable to type '{ t: "gathers"; at: SiteId; aim: `o${number}`; men: number; ms: number; } & { at: number; }'.
-      Type '{ t: 'gathers'; aim: OutpostId; men: number; ms: number; at: number; }' is not assignable to type '{ t: "gathers"; at: SiteId; aim: `o${number}`; men: number; ms: number; }'.
-        Types of property 'at' are incompatible.
-          Type 'number' is not assignable to type 'SiteId'.
-packages/server/test/frontCrowd.ts(12,72): error TS2345: Argument of type '{ t: "campFell"; node: `${string}.${number}`; camp: number; at: number; } | { t: "captainOut"; node: `${string}.${number}`; at: number; } | { t: "captainDead"; node: `${string}.${number}`; at: number; } | { t: "rallied"; node: `${string}.${number}`; at: number; } | ... 60 more ... | ...' is not assignable to parameter of type 'News & { at: number; }'.
-  Type '{ t: 'gathers'; aim: OutpostId; men: number; ms: number; at: number; }' is not assignable to type 'News & { at: number; }'.
-    Type '{ t: 'gathers'; aim: OutpostId; men: number; ms: number; at: number; }' is not assignable to type '{ t: "gathers"; at: SiteId; aim: `o${number}`; men: number; ms: number; } & { at: number; }'.
-      Type '{ t: 'gathers'; aim: OutpostId; men: number; ms: number; at: number; }' is not assignable to type '{ t: "gathers"; at: SiteId; aim: `o${number}`; men: number; ms: number; }'.
-        Types of property 'at' are incompatible.
-          Type 'number' is not assignable to type 'SiteId'.
+camp:4 by 12, power 128, seed 1: OURS, road, 19 men; empty after 1.2, banner 1.4, joined 2.5; 1 against it: 7 retake (killed on the road 44 m short of it); 4.5 min (fight 1.2, breath 0.5, walk 0.7, wait 2.0 of 4.4), 0 falls, 0 times nobody left, 50 fell, at most 8 on them, 10 stood by (31 s)
+   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
+   1.2 nobody of theirs is left
+   1.4 our banner is up
+   1.4 o872: theirs -> held by ours
+   2.1 7 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
+   2.5 o872: held by ours -> ours, 2 of ours there
+   4.5 those 7: killed on the road 44 m short of it, on foot
+camp:4 by 12, power 128, seed 2: OURS, crossing, 19 men; empty after 1.2, banner 1.4, joined 2.3; 1 against it: 11 retake (killed on the road 41 m short of it); 7.0 min (fight 0.8, breath 0.3, walk 0.4, wait 5.5 of 7.0), 0 falls, 0 times nobody left, 31 fell, at most 11 on them, 10 stood by (19 s)
+   quiet: 4.7 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
+   1.2 nobody of theirs is left
+   1.4 our banner is up
+   1.4 o6: theirs -> held by ours
+   2.1 11 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   2.3 o6: held by ours -> ours, 2 of ours there
+   7.0 those 11: killed on the road 41 m short of it, on foot
+camp:4 by 12, power 128, seed 3: OURS, road, 19 men; empty after 1.7, banner 1.9, joined 3.0; 1 against it: 7 retake (killed on the road 44 m short of it); 5.0 min (fight 1.7, breath 0.6, walk 1.0, wait 1.6 of 4.9), 2 falls, 0 times nobody left, 48 fell, at most 6 on them, 10 stood by (47 s)
+   0.1 o872 (road), stage 4, 19 men, 145 m from o13 of ours
+   0.8 warrior falls (4 on them)
+   1.0 warrior falls (2 on them)
+   1.7 nobody of theirs is left
+   1.9 our banner is up
+   1.9 o872: theirs -> held by ours
+   2.6 7 set out (retake) from Northwatch for the camp on the road northwest of Portal Camp (o872), 343 m
+   3.0 o872: held by ours -> ours, 2 of ours there
+   5.0 those 7: killed on the road 44 m short of it, on foot
+camp:4 by 12, power 128, seed 4: OURS, crossing, 19 men; empty after 1.2, banner 1.4, joined 2.3; 1 against it: 11 retake (killed on the road 41 m short of it); 7.0 min (fight 0.8, breath 0.3, walk 0.4, wait 5.5 of 7.0), 0 falls, 0 times nobody left, 31 fell, at most 10 on them, 10 stood by (18 s)
+   quiet: 4.7 min standing at o6, which is ours
+   0.1 o6 (crossing), stage 4, 19 men, 120 m from o9 of ours
+   1.2 nobody of theirs is left
+   1.4 our banner is up
+   1.4 o6: theirs -> held by ours
+   2.1 11 set out (retake) from the camp at the crossroads east of Portal Camp for the camp at the crossroads southeast of Portal Camp (o6), 696 m
+   2.3 o6: held by ours -> ours, 2 of ours there
+   7.0 those 11: killed on the road 41 m short of it, on foot
