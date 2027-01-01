@@ -112,6 +112,7 @@ function sayFront(plan: FrontPlan, n: OutpostNews): { text: string; loud: Loud; 
   if (n.t === 'shutIn') return n.shut ? { text: `${Cap(siteName(plan, n.node))} is cut off. No more Vhar soldiers or supplies can get in while the ring around it holds.`, loud: 'all', place: n.node } : { text: `The Vhar have a way into ${siteName(plan, n.node)} again.`, loud: 'all', bad: true, place: n.node };
   if (n.t === 'gathers') return { text: `About ${n.men} Vhar soldiers are gathering at ${siteName(plan, n.from)}. They will attack ${siteName(plan, n.aim)} in ${minutes(n.ms)}.`, loud: 'land', bad: true, post: n.aim };
   if (n.t === 'gathersOff') return { text: `The Vhar at ${siteName(plan, n.from)} have called off their attack.`, loud: 'near', post: n.aim };
+  if (n.t === 'helpComes') return { text: `More Vhar are on their way to ${siteName(plan, n.node)}. They come until the roads are ours or the ring around it is closed.`, loud: 'near', bad: true, place: n.node };
   if (n.t === 'outpostGoes') return null;
   const at = siteName(plan, n.id), post = n.id;
   switch (n.t) {
