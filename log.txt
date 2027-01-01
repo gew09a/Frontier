@@ -1,2 +1,1 @@
-storm:shore.5 at once by 24, power 118, seed 1: NOT TAKEN after 60.1 min, 476 falls, 0 times nobody left, 907 fell; at first 155 men counted, 155 standing, at the end 107 and 89
-   0.1 enemy
+types clean
