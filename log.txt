@@ -1,17 +1,47 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/settlementLayouts.test.ts (6 tests) 67356ms
-   ✓ settlements on the real land (6)
-     ✓ there are some forty places the land suggests, and every one has room for a town 6985ms
-     ✓ nobody builds in water, on a road, in a street or in somebody else's house, and every door can be reached, at every stage 37484ms
-     ✓ is one town that grows: green, board, well and stone stay, a lane becomes a street, a farm becomes plots 5246ms
-     ✓ shows whoever stands on its green what it has become: a belfry, a minster over the roofs, and then a great tower too 14999ms
-     ✓ is worked out in pieces that no tick feels 998ms
-     ✓ is the same every time, on both sides 1196ms
+ ✓ tests/integration/landSense.test.ts (20 tests) 80210ms
+   ✓ hollowdown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 8863ms
+   ✓ sallowfen (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3069ms
+   ✓ elderwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5230ms
+   ✓ skerrow (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3616ms
+   ✓ dawnreach (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 6100ms
+   ✓ highmarch (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3640ms
+   ✓ amberveldt (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5063ms
+   ✓ jadewater (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5168ms
+   ✓ sunscar (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3588ms
+   ✓ frostmere (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4283ms
+   ✓ gloamwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2421ms
+   ✓ palewaste (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2949ms
+   ✓ cinderlands (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4804ms
+   ✓ stormcrown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2343ms
+   ✓ wyrmspine (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1661ms
+   ✓ riven (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2247ms
+   ✓ hollowdown, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 3974ms
+   ✓ sallowfen, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2990ms
+   ✓ knows how much ground every kind of thing covers 7204ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  23:19:07
-   Duration  72.68s (tests 93%, transform 6%, import 1%)
+      Tests  20 passed (20)
+   Start at  23:19:04
+   Duration  90.31s (tests 89%, transform 9%, import 2%)
 
