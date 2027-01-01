@@ -1,64 +1,38 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontJobs.test.ts (17 tests) 33067ms
-   ✓ where they are (1)
-     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 7701ms
-   ✓ people let out of cages (2)
-     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 5375ms
-     ✓ once for both of a party, and not for somebody who is nobody's friend 563ms
-   ✓ things set on fire (2)
-     ✓ burn, count once, stay black for a while, and are there again 1745ms
-     ✓ and who owns the place is what it was 616ms
-   ✓ a spot that is held (5)
-     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 803ms
-     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 953ms
-     ✓ is over even if one of them hangs behind a rock where nobody gets to him 722ms
-     ✓ is lost when nobody stands by it any more, and nothing is lost by that 824ms
-   ✓ somebody walked along a road (4)
-     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 1482ms
-     ✓ fights a little himself, and when he falls one asks him again 887ms
-     ✓ gets back onto the road even if something stands all round him 603ms
-     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 857ms
-   ✓ tracks (2)
-     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 634ms
-     ✓ end at a chest where nobody lives 570ms
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 5724 m round
-nine_oaks: 4206 m round
-longest: 3414 m round
-offering: 4535 m round
+ ✓ packages/server/test/frontStreets.test.ts (12 tests) 21175ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 786ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 483ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 3848ms
+   ✓ the way through while somebody is there (1)
+     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 7083ms
+ ✓ packages/server/test/frontWar.test.ts (5 tests) 13120ms
+   ✓ node 1, with flesh on it (5)
+     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 9604ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 918ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 489ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 746ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (9 tests) 18916ms
+   ✓ the front, where somebody stands before it (9)
+     ✓ has taken the place of the line and of the checkpoints 6654ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3242ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 804ms
+     ✓ comes back to them if nobody stays 1620ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 1007ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 382ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2833ms
+     ✓ is told in small pieces while nothing happens 853ms
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 13240ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 3522ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 4713ms
+     ✓ where there is no gap it leads through the weakest one, and says so 824ms
+ ✓ packages/client/test/art-beasts.test.ts (6 tests) 16ms
 
- ✓ packages/server/test/frontWild.test.ts (16 tests) 28242ms
-   ✓ the country (7)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 9057ms
-     ✓ has others about by night, and nobody close by is seen to change 2094ms
-     ✓ sits at the edge of the firelight after dark, and looks in 1101ms
-     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 591ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 516ms
-     ✓ tells whoever wants hides where the next herd is, and that herd is there 329ms
-   ✓ the great ones (3)
-     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 531ms
-     ✓ none of them stands anywhere for good 5203ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 880ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 848ms
-     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 589ms
-     ✓ by night draws something large, and says so 816ms
-   ✓ the caves (1)
-     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4348ms
- ✓ packages/server/test/frontTrouble.test.ts (11 tests) 827ms
-   ✓ a war gate (4)
-     ✓ makes a place at peace a place at the front, and gives it its peace back 669ms
- ✓ packages/client/test/icons-weathered.test.ts (3 tests) 2492ms
-   ✓ the drawings of The Crossing (3)
-     ✓ leaves the first world its own, and shows the old ones to whoever asks 1697ms
-     ✓ weathers every kind of drawing: whole, without the thick ink, and with every filter and colour it speaks of 408ms
-     ✓ draws anew only what there is 385ms
-
- Test Files  4 passed (4)
-      Tests  47 passed (47)
+ Test Files  5 passed (5)
+      Tests  35 passed (35)
    Start at  04:01:49
-   Duration  65.94s (tests 99%, import 1%)
+   Duration  71.12s (tests 94%, transform 4%, import 2%)
 
