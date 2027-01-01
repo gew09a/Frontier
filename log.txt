@@ -1,40 +1,14 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/front-ears.test.ts (13 tests) 24874ms
-   ✓ the war by ear (13)
-     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 16883ms
-     ✓ lets one hear a wagon before one sees it, going by, and gone 910ms
- ✓ packages/server/test/frontMaster.test.ts (14 tests) 12231ms
-   ✓ the desk (4)
-     ✓ a proposal changes nothing, whatever it is; neither does a no 5358ms
-     ✓ shows sums and places, and nobody's name 469ms
-   ✓ what an order may do (4)
-     ✓ men come from where they are and are missing there; nobody sends more than he has 1017ms
-stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
-moved 3 fresh 4 stood after 11 min, gone 1
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
-men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.64
-moved 28 hammers 9
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
-attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
-
- ✓ packages/server/test/frontOurLine.test.ts (10 tests) 32573ms
-   ✓ our own line, by the rules (7)
-     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 4112ms
-     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 2019ms
-     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1419ms
-     ✓ gets one man after the other through the portal, and no more 4516ms
-   ✓ our own line, where somebody stands behind it (3)
-     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 7364ms
-     ✓ holds a small attack without us, from behind it, and helps up who has gone down 10038ms
-     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1677ms
- ✓ packages/server/test/nearLands.test.ts (7 tests) 383ms
-
- Test Files  4 passed (4)
-      Tests  44 passed (44)
-   Start at  06:59:52
-   Duration  71.85s (tests 98%, import 1%)
-
+camp:3:o449 by 5, power 118, seed 1: NOT TAKEN, rim, 13 men; empty after 7.5, banner 7.9, joined -; 2 against it: 9 retake (killed on the road 41 m short of it), 7 retake (killed on the road 38 m short of it); 40.1 min (fight 4.5, breath 2.3, walk 7.2, wait 26.1 of 40.0), 3 falls, 0 times nobody left, 83 fell, at most 10 on them, 4 stood by (33 s)
+   quiet: 3.3 min waiting for our men at o449; 2.1 min waiting for our men at o449; 4.1 min waiting for our men at o449; 15.2 min waiting for our men at o449
+   0.1 o449 (rim), stage 3, 13 men, 437 m from o13 of ours
+   3.5 ranger falls (1 on them)
+   4.0 warrior falls (1 on them)
+   7.5 nobody of theirs is left
+   7.9 our banner is up
+   7.9 o449: theirs -> held by ours
+   8.6 9 set out (retake) from Northwatch for the camp on the ridge north of Portal Camp (o449), 721 m
+   13.7 ranger falls (7 on them)
+   14.0 those 9: killed on the road 41 m short of it, on foot
+   16.6 7 set out (retake) from the camp in the pass northeast of Northwatch for the camp on the ridge north of Portal Camp (o449), 562 m
+   17.2 warrior cannot get on at -130,-1379 towards -172,-1380: put there
+   20.8 those 7: killed on the road 38 m short of it, on foot
