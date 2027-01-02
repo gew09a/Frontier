@@ -17,6 +17,7 @@ import { felled } from './felled.ts';
 import { warYards } from './warYards.ts';
 import { lineGround } from './lineGround.ts';
 import { oursLine } from './oursLine.ts';
+import { hauntGround } from './hauntGround.ts';
 import { outposts } from './outpostGround.ts';
 import { troubleGround } from './troubleGround.ts';
 import type { FrontFeed, showFront } from '../render/frontline/feed.ts';
@@ -124,7 +125,7 @@ const SCENERY: Readonly<Partial<Record<ZoneId, () => Promise<(zone: ZoneDef) => 
       showNodes(nodes.showFront);
       wargates.showWargates(troubleGround);
       halls.showHalls(hallGround); halls.showHalls(warYards, 'front yards'); halls.showHalls(felled, 'felled trees');
-      line.showLine(lineGround); line.showLine(outposts, 'outposts'); line.showLine(oursLine, 'our own line');
+      line.showLine(lineGround); line.showLine(outposts, 'outposts'); line.showLine(oursLine, 'our own line'); hauntGround.begin(); line.showLine(hauntGround, 'places of theirs');
     }
     return steps;
   },

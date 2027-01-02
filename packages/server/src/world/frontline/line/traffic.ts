@@ -4,6 +4,7 @@ import { requestState } from '../../../sim/ai/types.ts';
 import { createEnemy, createNpc, type EnemyEntity } from '../../../sim/entities.ts';
 import type { CellSpawn } from '../../../sim/regions.ts';
 import { addEntity, createSlot, removeEntity, type SpawnSlot, type Zone } from '../../../sim/zone.ts';
+import { goesHome } from '../war/retreat.ts';
 import { leaveHim } from '../war/road.ts';
 import { ON_NEWS, lendHand, luckOf, nearestTo, type FrontWar } from '../war/state.ts';
 import { COMING } from './coming.ts';
@@ -72,6 +73,8 @@ function tend(f: FrontWar, p: Party): void {
     if (e.march?.arrived || (!e.march && p.r.kind !== 'gang' && p.r.kind !== 'watch')) walkOn(e, ahead(p.r, nearestAt(p.r, e.move.x, e.move.z, p.at)), e.march?.aside ?? 0, BUSY[p.r.kind].mps, `busy:${p.r.id}`);
     if (e.march) lead ??= e;
   }
+  // Our line has come over their way: they turn round, and nobody goes that way again for a while.
+  if (lead && !fights && f.war.front && whose(f.plan, f.war, lead.move.x, lead.move.z) === 'ours') { for (const id of p.men!.keys()) { const e = zone.enemies.get(id); if (e && e.state !== 'dead') goesHome(f, e); } if (p.cart !== null) { trafficOf(zone).left.add(p.cart); p.cart = null; } p.men = null; p.backAt = zone.now + BUSY.again; return; }
   if (lead && p.cart === null) p.at = nearestAt(p.r, lead.move.x, lead.move.z, p.at);
   if (up === 0) { p.men = null; p.backAt = zone.now + BUSY.again; p.down.clear(); return; }
   if (d > VANISH_M && !fights) { for (const id of p.men!.keys()) if (zone.enemies.get(id)?.state !== 'dead') removeEntity(zone, id); p.men = null; if (p.cart !== null) { removeEntity(zone, p.cart); p.cart = null; } }

@@ -1,5 +1,7 @@
 import { between, roll } from '../dice.ts';
 import type { Deed } from '../rules.ts';
+import { givenUp } from '../haunts/theirs.ts';
+import { frontOf } from '../outposts/war.ts';
 import { isOurs, type War } from '../state.ts';
 import { landAt, nodeOf } from '../theatre.ts';
 import { FRESH_DICE } from '../dice.ts';
@@ -21,10 +23,12 @@ const paceFor = (online: number): (typeof TROUBLE_PACE.by)[number] => TROUBLE_PA
 
 /** Whom it would trouble: the place beside it, as long as we have it and nobody is fighting over it. */
 const suits = (w: War, node: NodeId, kind: TroubleKind): boolean => { const n = w.nodes[node]; return n !== undefined && TROUBLES[kind].when.includes(n.phase); };
+/** A gate of the Vhar stands on no ground of ours (haunts/theirs.ts). Beasts and the dead ask nobody. */
+const mayStand = (plan: FrontPlan, w: War, kind: TroubleKind, p: WildDef): boolean => { const f = kind === 'rift' ? frontOf(plan, w) : null; return !f || !givenUp(f, p); };
 export interface Opening { kind: TroubleKind; place: WildDef }
 /** Where something could begin now. */
 export function openings(plan: FrontPlan, w: War, q: Troubles): Opening[] {
-  return (Object.keys(TROUBLES) as TroubleKind[]).flatMap((kind) => plan.wilds.filter((p) => p.kind === TROUBLES[kind].where && suits(w, p.near, kind) && !q.list.some((t) => t.place === p.id) && (q.rest[p.id] ?? 0) <= q.played).map((place) => ({ kind, place })));
+  return (Object.keys(TROUBLES) as TroubleKind[]).flatMap((kind) => plan.wilds.filter((p) => p.kind === TROUBLES[kind].where && suits(w, p.near, kind) && mayStand(plan, w, kind, p) && !q.list.some((t) => t.place === p.id) && (q.rest[p.id] ?? 0) <= q.played).map((place) => ({ kind, place })));
 }
 /** Writes to `q`. */
 export function openTrouble(q: Troubles, o: Opening, by: Trouble['by'], news: TroubleNews[], stage = 0): Trouble {
@@ -76,6 +80,7 @@ function tend(plan: FrontPlan, w: War, q: Troubles, t: Trouble, dt: number, a: T
   const people = a.there?.[t.id] ?? 0, stages = TROUBLES[t.kind].stages, s = stageNow(t);
   if (people > 0) return;
   // What it wanted has happened, or the place is not ours any more: whoever has it now may see how he gets on with it.
+  const ground = wildOf(plan, t.place); if (ground && !mayStand(plan, w, t.kind, ground)) { end(q, t, 'gone', news, a.online); return; }
   if (!isOurs(w.nodes[t.node])) { end(q, t, 'over', news, a.online); return; }
   if (t.touchedAt !== null && q.played - t.touchedAt > TROUBLE_PACE.mends && (t.parts.includes(0) || t.keeper !== 'none')) { whole(t); news.push({ t: 'mended', id: t.id }); }
   t.alone += dt;

@@ -1,6 +1,7 @@
 import { hypot } from '../../exact.ts';
 import { homeOf } from '../theatre.ts';
 import type { FrontPlan, NodeId } from '../types.ts';
+import { EARLY } from './first.ts';
 import { layOf, type Lay } from './front.ts';
 import { netOf, siteAt, siteNo } from './net.ts';
 import type { OutpostsWar, Places } from './state.ts';
@@ -14,7 +15,7 @@ export function layNow(f: Front): Lay { let l = known.get(f.o); if (!l) { const 
 /** `held`: taken, and not joined to anybody's ground yet. */
 export function groundAt(f: Front, x: number, z: number): Side | 'held' | 'nobody' { const i = siteAt(f.plan, x, z); if (i < 0) return 'nobody'; const net = netOf(f.plan), post = net.sites[i]!.post; return layNow(f).side[i] ?? (post && f.o.posts[post.id]?.held ? 'held' : 'nobody'); }
 /** Behind their line: further in than the first row of theirs, or on ground of ours, or held by us, to which no way leads from the portal but through theirs. */
-export function cutOffAt(f: Front, x: number, z: number): boolean { const i = siteAt(f.plan, x, z); return i >= 0 && layNow(f).deep[i]! > 1; }
+export function cutOffAt(f: Front, x: number, z: number): boolean { if (EARLY.some((q) => hypot(q.x - x, q.z - z) < q.r)) return false; const i = siteAt(f.plan, x, z); return i >= 0 && layNow(f).deep[i]! > 1; }
 /** Held by us, and no soldier of ours can join it: our men do not go so far before a place nearer to it is ours (`reachOf`), or theirs still sit between it and our ground. Null: nothing is in the way. */
 export function whyAlone(f: Front, id: OutpostId): 'far' | 'between' | null {
   const net = netOf(f.plan), i = siteNo(net, id); return i < 0 ? null : aloneAt(net, layNow(f), i);

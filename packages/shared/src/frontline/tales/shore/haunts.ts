@@ -4,7 +4,7 @@ import { frontHides } from '../../gear/materials.ts';
 import { allWho } from '../../haunts/foes.ts';
 import { FRONT_ON } from '../../outposts/switch.ts';
 import { ALWAYS, place, type Pen } from '../write.ts';
-import { COUNTRY, FIELDS, THRESHOLD } from './nodes.ts';
+import { COUNTRY, THRESHOLD } from './nodes.ts';
 
 /**
  * What people of ours want done on the grounds nobody fights a war over (../../haunts), and about the beasts between here and there: so many of these, those things
@@ -17,8 +17,8 @@ const YARD = foe('feller', 'hauler', 'barker'), HIDE = frontHides(COUNTRY[THRESH
 export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'felling', {
     page: 3, name: 'Clear the Sawmill', giver: 'shore:sorrel', after: ['pot'], open: ALWAYS, deeds: 60, goods: { potion: 2, [WOOD]: 4 },
-    text: 'I built a sawmill in the woods east of here. The Vhar took it over and are cutting timber for their siege works.\n\nWe need that timber ourselves. Kill twelve of the Vhar working there.',
-    wait: 'The sawmill is east of the camp, across the brook. Take them on one at a time.',
+    text: 'I built a sawmill by the road east of here, outside our line. The Vhar took it over and are cutting timber for their siege works.\n\nWe need that timber ourselves. Kill twelve of the Vhar working there.',
+    wait: 'Go out through the east gate and follow the road. Take them on one at a time.',
     done: 'That gives us a chance to haul some timber back. Take a share of it.',
     goals: [{ t: 'kill', enemies: YARD, count: 12, label: 'Vhar at the sawmill', area: FELLING }],
   }),
@@ -53,8 +53,8 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   // ── The Scratchings ──
   quest(THRESHOLD, 'scratchings', {
     aside: true, name: 'The Iron Diggings', giver: 'front:smith', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 2, [IRON]: 5 },
-    text: 'The Vhar are digging for iron north of the camp. Every load becomes weapons they\'ll use against us.\n\nKill ten of the workers there.',
-    wait: 'The diggings are north of the camp, between the two roads.',
+    text: 'The Vhar are digging for iron on the hill north of our line. Every load becomes weapons they\'ll use against us.\n\nKill ten of the workers there.',
+    wait: 'Go out through the north gate and take the path up the hill.',
     done: 'That will slow them down. Here, take some of the ore.',
     goals: [{ t: 'kill', enemies: foe('digger', 'hauler', 'sifter'), count: 10, label: 'Vhar at the diggings', area: DIG }],
   }),
@@ -67,16 +67,16 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(THRESHOLD, 'old_seam', {
     aside: true, name: 'Overseer Grund', giver: 'front:smith', after: ['scratchings'], open: ALWAYS, deeds: 90, goods: { potion: 2, [IRON]: 6 }, gear: { slot: 'wrists', ilvl: 12, rarity: 'uncommon' }, hard: true,
-    text: 'The diggings are run by an overseer named Grund. He knows how to find iron, and he has started looking right below our camp.\n\nKill him before they dig their way in.',
+    text: 'The diggings are run by an overseer named Grund. He knows how to find iron, and the Vhar forge axes from every cart he sends them.\n\nKill him, and the digging stops for a while.',
     wait: 'Grund is by the tents at the back of the diggings. Step aside when he raises his hammer.',
-    done: 'Then we\'re safe from below for now. I made these for you.',
+    done: 'That leaves them short of iron. I made these for you.',
     goals: [{ t: 'kill', enemies: foe('old_seam'), count: 1, label: 'Overseer Grund', area: DIG }],
   }),
   // ── The Low Graves ──
   quest(THRESHOLD, 'graves', {
     aside: true, name: 'The Restless Dead', giver: 'front:healer', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 3 },
-    text: 'There is an old burial ground on the shore to the west. The dead there have been rising since the portal opened.\n\nPut ten of them to rest before they reach the camp.',
-    wait: 'The burial ground is west of here, near the mouth of the river.',
+    text: 'There is an old burial ground to the west, just outside our line. The dead there have been rising since the portal opened.\n\nPut ten of them to rest before they reach the camp.',
+    wait: 'The burial ground is west of here. Go out through our line and keep north of the shore.',
     done: 'Thank you. May they stay at rest this time.',
     goals: [{ t: 'kill', enemies: foe('well_dressed', 'hired_mourner'), count: 10, label: 'Restless dead', area: GRAVES }],
   }),
@@ -97,8 +97,8 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   // ── The Kennels ──
   quest(THRESHOLD, 'kennels', {
     aside: true, name: 'The Vhar Kennels', giver: 'front:scout', after: beyond('first'), open: ALWAYS, deeds: 70, goods: { potion: 3, [HIDE]: 5 },
-    text: `The Vhar breed war hounds past the sawmill, and they use them to hunt our scouts. Two of mine didn't come back.\n\nKill eight hounds and four of their keepers.${past(' Their posts stand all around us, so pass between two of them where nobody sees you.')}`,
-    wait: `The kennels are southeast of the sawmill.${past(' Stay well away from the Vhar campfires on the way.')}`,
+    text: `The Vhar breed war hounds southeast of our line, and they use them to hunt our scouts. Two of mine didn't come back.\n\nKill eight hounds and four of their keepers.${past(' Their posts stand all around us, so pass between two of them where nobody sees you.')}`,
+    wait: `The kennels are southeast of our line, south of the sawmill.${past(' Stay well away from the Vhar campfires on the way.')}`,
     done: 'That gives my scouts some room. Well done.',
     goals: [{ t: 'kill', enemies: foe('kennel_hound'), count: 8, label: 'Kennel Hounds', area: KENNELS }, { t: 'kill', enemies: foe('houndkeeper'), count: 4, label: 'Houndkeepers', area: KENNELS }],
   }),
@@ -111,21 +111,21 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── The Red Rows ──
   quest(THRESHOLD, 'rows', {
-    aside: true, name: 'The Flax Fields', giver: 'shore:lettice', after: beyond('three'), open: ALWAYS, ...FIELDS, deeds: 70, goods: { potion: 3, [FLAX]: 8 },
+    aside: true, name: 'The Flax Fields', giver: 'shore:lettice', after: beyond('three'), open: ALWAYS, deeds: 70, goods: { potion: 3, [FLAX]: 8 },
     text: 'The Vhar are clearing the flax fields to the northeast, and it\'s the only cloth we can make here.\n\nKill twelve of them before it\'s all gone.',
-    wait: `The flax fields are on the farmland south of Greenfield. Watch out for the flamecallers.`,
+    wait: `The flax fields are on the farmland south of Greenfield. Watch out for the flamecallers.${past(' Pass between the Vhar posts to get there.')}`,
     done: 'That saved a good part of the harvest. This is your share.',
     goals: [{ t: 'kill', enemies: foe('gleaner', 'row_caller'), count: 12, label: 'Vhar in the flax fields', area: ROWS }],
   }),
   quest(THRESHOLD, 'combs', {
-    aside: true, name: 'Flax Combs', giver: 'shore:lettice', after: beyond('three'), open: ALWAYS, ...FIELDS, deeds: 60, goods: { potion: 2, [FLAX]: 6 },
+    aside: true, name: 'Flax Combs', giver: 'shore:lettice', after: beyond('three'), open: ALWAYS, deeds: 60, goods: { potion: 2, [FLAX]: 6 },
     text: 'I need combs to turn flax into thread, and mine was lost in the crossing. The Vhar harvesters use the same kind.\n\nBring me six.',
     wait: 'The harvesters in the flax fields carry them.',
     done: 'These will do. I can start on proper cloth.',
     goals: [{ t: 'collect', from: foe('gleaner'), chance: 0.55, count: 6, label: 'Flax combs', area: ROWS }],
   }),
   quest(THRESHOLD, 'mother_tow', {
-    aside: true, name: 'Matron Urla', giver: 'front:scout', after: ['rows'], open: ALWAYS, ...FIELDS, deeds: 100, goods: { potion: 3, [FLAX]: 8 }, gear: { slot: 'back', ilvl: 14, rarity: 'uncommon' }, hard: true,
+    aside: true, name: 'Matron Urla', giver: 'front:scout', after: ['rows'], open: ALWAYS, deeds: 100, goods: { potion: 3, [FLAX]: 8 }, gear: { slot: 'back', ilvl: 14, rarity: 'uncommon' }, hard: true,
     text: 'A Vhar witch named Urla drives the workers in the flax fields. Her songs keep them on their feet until they die.\n\nKill her. Interrupt her songs if you can.',
     wait: 'She is by the fire behind the last row, with two guards.',
     done: 'Without her the fields will be empty for a while. This cloak was hers.',

@@ -1,5 +1,5 @@
 import { CONTINENT_CLIMB, contHeight, contRoadDistance, contRoads, wallIn } from '@frontier/shared';
-import { FRONT_PLAN, HAUNTS, frontNow, hasNet, homeOf, outpostNet, outpostOf, paceWall, planOfWall, roomOf, type NodeId, type OutpostId, type PostNow, type PostSize, type WireNode, type WirePicket } from '@frontier/shared/frontline';
+import { FRONT_PLAN, HAUNTS, frontNow, hasNet, homeOf, isGone, outpostNet, outpostOf, paceWall, planOfWall, roomOf, type NodeId, type OutpostId, type PostNow, type PostSize, type WireNode, type WirePicket } from '@frontier/shared/frontline';
 import { createLegs } from '../logic/route/legs.ts';
 import { BARRED, type Ground, type Point } from '../logic/route/search.ts';
 
@@ -41,7 +41,7 @@ export function createAvoid(g: Ground): Avoid {
     // The place itself, and the camps that stand before it on their own, full of soldiers: rather by a long way round than along their fences.
     ...FRONT_PLAN.nodes.flatMap((n) => [{ x: n.x, z: n.z, r: roomOf(n) + FENCE_M }, ...n.camps.map((c) => ({ x: c.x, z: c.z, r: YARD_M }))].map((c) => ({ ...c, more: YARD, theirs: (f: Front) => f.nodes.get(n.id)?.phase === 'enemy' }))),
     ...(FRONT_PLAN.pickets ?? []).map((q) => ({ x: q.x, z: q.z, r: q.r + PICKET_M, more: GARRISON, theirs: (f: Front) => { const by = f.pickets?.get(q.id)?.by; return by === 'them' || by === 'line'; } })),
-    ...HAUNTS.map((h) => ({ x: h.x, z: h.z, r: h.r + HAUNT_M, more: CAMP, theirs: () => true })),
+    ...HAUNTS.map((h) => ({ x: h.x, z: h.z, r: h.r + HAUNT_M, more: CAMP, theirs: () => h.dead === true || !isGone(frontNow(), h.id) })),
   ];
   const home = homeOf(FRONT_PLAN), out = (p: Point): number => Math.hypot(p.x - home.x, p.z - home.z);
   const squareAt = (x: number, z: number): number => { const i = Math.floor((x - g.x) / g.cell), k = Math.floor((z - g.z) / g.cell); return i < 0 || k < 0 || i >= g.w || k >= g.h ? -1 : k * g.w + i; };

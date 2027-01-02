@@ -48,7 +48,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
   const fetched = Math.round(performance.now() - tf);
   await Promise.all([loadGrounds(), loadGiants()]);
   if (NEAR_SHOWN === 'westcape') (await import('./near-look.ts')).showWalls();
-  if (!AT_HOME && !NEAR_SHOWN) (await import('../render/frontline/standing.ts')).showStanding();
+  if (!AT_HOME && !NEAR_SHOWN) { (await import('../render/frontline/standing.ts')).showStanding(); const { hauntGround } = await import('../game/hauntGround.ts'); hauntGround.begin(); (await import('../render/frontline/line.ts')).showLine(hauntGround, 'places of theirs'); }
   // &stage=<n>[,most]: Wethercross as it would be at another stage (with &alone=1, or the worker shows the other one).
   if (q.has('stage')) { const [a, b = 7] = q.get('stage')!.split(',').map(Number) as [number, number?]; showStage(q.get('hub') ?? 'hollowdown:wethercross', a as 5, b as 7); }
   let city = placeCity(q), shown = q.get('city'), hold = placeJob(q) ?? placeLine(q) ?? placeGate(q) ?? placeYard(q) ?? placeFront(q) ?? placeHold(q);

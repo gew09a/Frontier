@@ -1,12 +1,12 @@
 import { ENEMIES, TALES, WORLD_ABILITIES, addThreat, contSlope, resolveCollisions, waterAt, type EnemyId } from '@frontier/shared';
-import { HANDLES, JOBS, lotFor, strengthFor, walkAt, walkLength, type HoldJob, type WalkJob } from '@frontier/shared/frontline';
+import { HANDLES, JOBS, frontNow, frontOf, isGone, jobId, lotFor, metresOutside, strengthFor, walkAt, walkLength, type HoldJob, type WalkJob } from '@frontier/shared/frontline';
 import { requestState } from '../../../sim/ai/types.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
 import { createEnemy, createNpc, type EnemyEntity, type NpcEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { addEntity, emitAt, removeEntity, type Zone } from '../../../sim/zone.ts';
 import { leaveHim } from '../war/road.ts';
 import { freshSoldier } from '../war/soldiers.ts';
-import { warIn } from '../war/state.ts';
+import { warIn, type FrontWar } from '../war/state.ts';
 import { thingEntity } from './hands.ts';
 import { askAgain, credit, entityOf, givePart, metresTo, refuse, tell, wants, type Jobs, type Part, type Row, type Run } from './state.ts';
 
@@ -38,7 +38,7 @@ export function runRows(busy: (zone: Zone, job: string) => boolean): Row[] {
   const out: Row[] = [];
   for (const job of JOBS) {
     if (job.kind === 'hold') { const { spot } = job; out.push({ key: `${job.id}.0`, x: spot.x, z: spot.z, there: () => true, make: (z) => thingEntity(z, job, 0, job.look, spot, busy(z, job.id)) }); }
-    if (job.kind === 'walk') { const at = { ...walkAt(job, 0) }, there = (z: Zone): boolean => !busy(z, job.id); out.push({ key: `${job.id}.0`, x: at.x, z: at.z, there, make: (z) => person(z, job, 0) }, ...(job.with ?? []).map((_, i): Row => ({ key: `${job.id}.with${i}`, x: at.x, z: at.z, there, make: (z) => company(z, job, i, 0) }))); }
+    if (job.kind === 'walk') { const at = { ...walkAt(job, 0) }, there = (z: Zone): boolean => !busy(z, job.id) && !isGone(frontNow(), jobId(job.id)); out.push({ key: `${job.id}.0`, x: at.x, z: at.z, there, make: (z) => person(z, job, 0) }, ...(job.with ?? []).map((_, i): Row => ({ key: `${job.id}.with${i}`, x: at.x, z: at.z, there, make: (z) => company(z, job, i, 0) }))); }
   }
   return out;
 }
@@ -68,6 +68,8 @@ export function beginHold(zone: Zone, j: Jobs, p: PlayerEntity, e: NpcEntity, jo
   for (const id of r.crew.keys()) zone.players.get(id)!.outbox.push({ t: 'notice', kind: 'siege', text: job.begins });
   return true;
 }
+/** As far as they come at him: where the front moves no further than our gate (shared haunts/theirs.ts). Hardly any of his way lies outside: nobody comes. */
+const LEAST_OUT_M = 12, outsideOf = (f: FrontWar, job: WalkJob): number => { const q = frontOf(f.plan, f.war), m = q ? metresOutside(q, job) : walkLength(job); return m < LEAST_OUT_M ? 0 : m; };
 /** F at somebody who waits by the road, or at whoever walks already. */
 export function askWalker(zone: Zone, j: Jobs, p: PlayerEntity, e: NpcEntity, part: Part): void {
   const { job } = part; if (job.kind !== 'walk' || part.what !== 'walker') return;
@@ -81,7 +83,7 @@ export function askWalker(zone: Zone, j: Jobs, p: PlayerEntity, e: NpcEntity, pa
   // A corner of the land is put away when the last one has left it, and whoever belongs to it with it: whoever walks belongs to nothing.
   const who = person(zone, job, 0), others = (job.with ?? []).map((_, i) => company(zone, job, i, 0)); for (const o of [who, ...others]) { o.awakeUntil = Infinity; addEntity(zone, o); }
   const soldier = freshSoldier({ post: { ...walkAt(job, 0, asideOf(job)) }, node: null, convoy: null, job: job.id, strong: job.strong }); f.soldiers.set(who.id, soldier);
-  r.walker = { id: who.id, soldier, company: others.map((o) => o.id), gone: 0, moves: false, offAt: null };
+  r.walker = { id: who.id, soldier, company: others.map((o) => o.id), gone: 0, outside: outsideOf(f, job), moves: false, offAt: null };
   join(zone, r); say(zone, r, `Stay with ${job.who.name}`); emitAt(zone, { e: 'say', id: who.id, text: job.who.sets }, who.move.x, who.move.z);
 }
 
@@ -95,7 +97,8 @@ function straight(zone: Zone, x: number, z: number, to: { x: number; z: number }
 }
 function sendLot(zone: Zone, r: Run, crew: readonly PlayerEntity[]): void {
   const lot = lotFor(r.job.waves[r.lots]!, r.job.made, crew.length); r.lots++; r.sentAt = zone.now; r.nextAt = zone.now + RUN.breathMs;
-  let turn = zone.rng() * Math.PI * 2; for (let tries = 0; tries < 30; tries++, turn += 0.61) if (straight(zone, r.at.x + Math.sin(turn) * RUN.outM, r.at.z + Math.cos(turn) * RUN.outM, r.at)) break;
+  // At whoever walks they come from outside, and not from where our gate is.
+  const home = r.job.kind === 'walk' ? walkAt(r.job, walkLength(r.job), 0, { x: 0, z: 0, yaw: 0 }) : null; let turn = zone.rng() * Math.PI * 2; for (let tries = 0; tries < 30; tries++, turn += 0.61) if (straight(zone, r.at.x + Math.sin(turn) * RUN.outM, r.at.z + Math.cos(turn) * RUN.outM, r.at) && (!home || tries > 20 || Math.sin(turn) * (r.at.x - home.x) + Math.cos(turn) * (r.at.z - home.z) > 0)) break;
   lot.forEach((enemy, k) => {
     // Two groups when there are many, from both sides of the road.
     const a = turn + ((k % 5) - 2) * 0.13, d = RUN.outM + Math.floor(k / 5) * 3 + (k % 2) * 1.6, at = resolveCollisions(zone.collision, r.at.x + Math.sin(a) * d, r.at.z + Math.cos(a) * d, 0.6);
@@ -140,8 +143,8 @@ function step(zone: Zone, j: Jobs, r: Run): boolean {
   }
   if (r.foes.size > 0 || !w || !who) return false;
   if (w.gone >= walkLength(job) - 0.5) return succeed(zone, r);
-  // Set upon after equal parts of the way.
-  if (left > 0 && crew.length && w.gone > (walkLength(job) * r.lots + walkLength(job)) / (job.waves.length + 1)) { sendLot(zone, r, crew); say(zone, r, `${job.who.name} is under attack`); w.moves = false; return false; }
+  // Set upon after equal parts of the way outside our line, and never behind it.
+  if (left > 0 && crew.length && w.outside > 0 && w.gone > (w.outside * (r.lots + 1)) / (job.waves.length + 1)) { sendLot(zone, r, crew); say(zone, r, `${job.who.name} is under attack`); w.moves = false; return false; }
   if (zone.now < r.nextAt) { if (r.lots > 0) quiet(zone, r); w.moves = false; return false; }
   w.moves = crew.some((p) => metresTo(p, r.at) < RUN.heelM); sayNew(zone, r, w.moves ? `Stay with ${job.who.name}` : `${job.who.name} is waiting for you`);
   return false;

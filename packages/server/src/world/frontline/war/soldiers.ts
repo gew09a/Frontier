@@ -1,9 +1,10 @@
 import { TICK_MS, resolveCollisions } from '@frontier/shared';
+import { isVhar } from '@frontier/shared/frontline';
 import { holdUp, isHeld } from '../../../sim/ai/scuffle.ts';
 import { steerToward } from '../../../sim/ai/steering.ts';
 import { emitFire, launch } from '../../../sim/combat/effects.ts';
 import type { Payload } from '../../../sim/combat/model.ts';
-import { snapshotAttacker } from '../../../sim/combat/rules.ts';
+import { canSee, snapshotAttacker } from '../../../sim/combat/rules.ts';
 import type { EnemyEntity, Entity, NpcEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { emitAt, removeEntity, type Zone } from '../../../sim/zone.ts';
 import { COVER, fightBehind, foeBehind, isOutside } from '../outposts/ours/behind.ts';
@@ -31,14 +32,20 @@ export const freshSoldier = (o: Pick<Soldier, 'post' | 'node' | 'convoy'> & Part
 
 /** Whoever is fighting, or has come to: nobody runs out to wake a camp. */
 const isFoe = (f: FrontWar, e: Entity): e is EnemyEntity => e.kind === 'enemy' && e.state !== 'dead' && e.state !== 'evade' && !e.friend && (f.foes.has(e.id) || e.threat.entries.size > 0);
+/**
+ * And behind our own line, or right before it, any of the Vhar, whatever he is at (the owner, 2 January: soldiers of both sides stood at the same fire). Nobody of theirs should be there at all
+ * (shared haunts/theirs.ts); this is only so that the two never stand side by side. Who stands behind the works does not leave them for it (outposts/ours/behind.ts).
+ */
+const isAtUs = (f: FrontWar, e: NpcEntity, s: Soldier, o: Entity): o is EnemyEntity => s.outpost !== undefined && o.kind === 'enemy' && o.state !== 'dead' && o.state !== 'evade' && !(o as EnemyEntity).friend && isVhar((o as EnemyEntity).def.id) && Math.hypot(o.move.x - e.move.x, o.move.z - e.move.z) < SIDE_M && canSee(f.zone, e, o);
+const SIDE_M = 20, minds = (f: FrontWar, e: NpcEntity, s: Soldier, o: Entity): o is EnemyEntity => isFoe(f, o) || isAtUs(f, e, s, o);
 /** Where he belongs at the moment: his post, or the one he marches with. */
 const placeOf = (f: FrontWar, s: Soldier): { x: number; z: number; r: number } => { const p = s.squad === null ? undefined : f.zone.players.get(s.squad); return p ? { x: p.move.x, z: p.move.z, r: HELPS_M } : { x: s.post.x, z: s.post.z, r: SEES_M + 6 }; };
 function foeFor(f: FrontWar, e: NpcEntity, s: Soldier): EnemyEntity | null {
-  if (s.help !== undefined) return null; if (s.cover) return foeBehind(f, e, s, (o): o is EnemyEntity => isFoe(f, o));
+  if (s.help !== undefined) return null; if (s.cover) return foeBehind(f, e, s, (o): o is EnemyEntity => minds(f, e, s, o));
   let best: EnemyEntity | null = null, d = Infinity;
   if (s.speaks) { for (const o of f.zone.grid.query(e.move.x, e.move.z, 4, near)) if (isFoe(f, o) && isHeld(o) && o.duel!.by === e.id) return o; return null; }
   const at = placeOf(f, s);
-  for (const o of f.zone.grid.query(e.move.x, e.move.z, s.squad === null ? SEES_M : HELPS_M, near)) if (isFoe(f, o)) {
+  for (const o of f.zone.grid.query(e.move.x, e.move.z, s.squad === null ? SEES_M : HELPS_M, near)) if (minds(f, e, s, o)) {
     // Rather one whom nobody has yet.
     const q = Math.hypot(o.move.x - e.move.x, o.move.z - e.move.z) + (o.id % 5) * 0.4 + (isHeld(o) && o.duel!.by !== e.id ? 7 : 0), from = Math.hypot(o.move.x - at.x, o.move.z - at.z);
     if (q < d && from < at.r) { d = q; best = o; }
@@ -92,7 +99,7 @@ export function runSoldiers(f: FrontWar, fallen: (s: Soldier) => void, lost: (s:
       const at = placeOf(f, s);
       // Sent home, he leaves the fight: whoever he marched with may stay in one for as long as he likes.
       if (s.squad !== null && f.squads.get(s.squad)?.home) s.foe = null;
-      else if (!was || !isFoe(f, was) || Math.hypot(was.move.x - at.x, was.move.z - at.z) > at.r + 2 || (isHeld(was) && was.duel!.by !== id)) s.foe = foeFor(f, e, s)?.id ?? null;
+      else if (!was || !minds(f, e, s, was) || Math.hypot(was.move.x - at.x, was.move.z - at.z) > at.r + 2 || (isHeld(was) && was.duel!.by !== id)) s.foe = foeFor(f, e, s)?.id ?? null;
       beaten(f, e, s, fallen);
       if (s.foe === null && s.squad === null && s.convoy === null && s.job === undefined && s.band === undefined && e.state === 'idle') remark(zone, e);
     }

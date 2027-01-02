@@ -16,6 +16,9 @@ function theMouths(): readonly { x: number; z: number }[] { if (mouths?.of !== c
 const DOOR_M = 26, MOUTH_M = 12, GATE_M = 24;
 /** Where no outpost may lie although nothing stands there on the first morning: our scouts, and where our siege camps come (tales/people.ts, war/yards.ts put them in here). */
 export const KEPT_FREE: ((plan: FrontPlan) => readonly { readonly x: number; readonly z: number; readonly r: number }[])[] = [];
+/** The sawmill, the iron diggings and the burial ground lay here until 2 January and have moved out of our line. The outposts have been laid round them: so that a front that is under way finds its net again, none comes to lie there. */
+const ONCE = [{ x: 186, z: -760, r: 62 }, { x: -262, z: -1108, r: 56 }, { x: -462, z: -988, r: 56 }] as const;
+export const wasTaken = (x: number, z: number, room = 0): boolean => ONCE.some((o) => hypot(o.x - x, o.z - z) < o.r + room);
 export function isTaken(plan: FrontPlan, x: number, z: number, room = 0): boolean {
   const near = (o: { readonly x: number; readonly z: number }, r: number): boolean => { const d = r + room; return Math.abs(o.x - x) < d && Math.abs(o.z - z) < d && hypot(o.x - x, o.z - z) < d; };
   return plan.wilds.some((w) => near(w, w.r)) || HAUNTS.some((h) => near(h, h.r)) || HALLS.some((h) => near(h.at, DOOR_M)) || LAID_EXITS.some((e) => near(e, GATE_M)) || theMouths().some((m) => near(m, MOUTH_M));

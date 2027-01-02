@@ -1,7 +1,6 @@
-import { FRONT_ON } from '../../outposts/switch.ts';
 import { nodeId, type NodeId } from '../../types.ts';
 import type { SpotRow } from '../book.ts';
-import { HUSHED } from '../../outposts/first.ts';
+import { EARLY, HUSHED } from '../../outposts/first.ts';
 
 /** The Far Shore for those who write its quests: its nodes by name, so that their ids stand here and nowhere else. */
 const at = (n: number): NodeId => nodeId('shore', n);
@@ -20,9 +19,9 @@ export const SPOTS: readonly SpotRow[] = [
   { node: THRESHOLD, part: '_lamp', name: 'The Shore Lamp', blurb: 'The last lamp of the camp, down by the water.', ...LAMP, r: 10 },
   { node: THRESHOLD, part: '_round', name: 'Around Portal Camp', blurb: 'The land around Portal Camp.', x: -90, z: -930, r: 430 },
 ];
-/** Where three of theirs sit and look down at us: west, north and east. Everybody gets there on foot (client/test/front-way.test.ts), and nobody else sits beside them. */
-export const COUNTERS: readonly { readonly x: number; readonly z: number }[] = [{ x: -457, z: -893 }, { x: -64, z: -1119 }, { x: 118, z: -1015 }];
-// None of the front's fires sits beside these as long as nobody fights there (outposts/first.ts).
-HUSHED.push(LAMP, ...SPOTS.filter((s) => s.part === HILL), ...COUNTERS);
-/** With their ring round us the flax fields lie between the camps before Greenfield and its fence: nobody gets there before that village is ours. */
-export const FIELDS: { readonly ours?: readonly NodeId[] } = FRONT_ON ? { ours: [MEADOW] } : {};
+/** Where three of theirs sit and look down at us, west, north and east, on high ground outside our line (../../haunts/theirs.ts says how far). Everybody gets there on foot (client/test/front-way.test.ts), and nobody else sits beside them. */
+export const COUNTERS: readonly { readonly x: number; readonly z: number }[] = [{ x: -598, z: -988 }, { x: 150, z: -1250 }, { x: 402, z: -980 }];
+// None of the front's fires sits beside these as long as nobody fights there (outposts/first.ts): nor at the sawmill and along the road to it, nor on the way to the iron diggings.
+HUSHED.push(LAMP, ...SPOTS.filter((s) => s.part === HILL), ...COUNTERS, { x: 428, z: -790, r: 115 }, { x: 310, z: -712 }, { x: -396, z: -1262, r: 85 });
+// Whoever is there on his first evening is not behind anybody's line, whatever the net says of that ground.
+EARLY.push({ x: 428, z: -790, r: 110 }, { x: -396, z: -1262, r: 100 }, ...COUNTERS.map((c) => ({ ...c, r: 60 })));
