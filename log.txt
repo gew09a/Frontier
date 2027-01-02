@@ -1,49 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMarks.test.ts (21 tests) 27437ms
-   ✓ strength (3)
-     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 5999ms
-     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 6463ms
-   ✓ a share (2)
-     ✓ is put by only for whoever has done something for the place, within the week 7746ms
-     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 6831ms
- ✓ packages/server/test/nearBorder.test.ts (11 tests) 38599ms
-   ✓ without the switch (1)
-     ✓ there is the coast alone, in the frame it always had 805ms
-   ✓ Eastwood Vale behind Eastgate (10)
-     ✓ leaves the coast as it is to the bit, before its ground is there and after 3343ms
-     ✓ has no step along its whole border, nor have the others 15387ms
-     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 1061ms
-     ✓ has trees where they are drawn, none on the road, and beasts of its own 5543ms
-     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1269ms
-     ✓ leaves the net of the outposts as it is, so that a saved front goes on; and no outpost of the coast lies on its ground 4296ms
-     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 4087ms
- ✓ packages/server/test/frontTrouble.test.ts (11 tests) 658ms
-   ✓ a war gate (4)
-     ✓ makes a place at peace a place at the front, and gives it its peace back 523ms
-stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
-slowest way: 91 ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 220599ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3374ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1401ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 910ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 568ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1604ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1431ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1943ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 623ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2653ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1552ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2670ms
+     ✓ give at least nine tenths of the country a reason within 100 m 359ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1446ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3213ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1140ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 4998ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4405ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1833ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 966ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2022ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 846ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1053ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 851ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 5016ms
+     ✓ give at least nine tenths of the country a reason within 100 m 461ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 554ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2144ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 879ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2202ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 682ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1614ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 422ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3729ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 923ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 1258ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 5778ms
+     ✓ finds and settles everything there is in hollowdown 12775ms
+     ✓ finds and settles everything there is in sallowfen 4741ms
+     ✓ finds and settles everything there is in elderwood 7941ms
+     ✓ finds and settles everything there is in skerrow 5454ms
+     ✓ finds and settles everything there is in dawnreach 14576ms
+     ✓ finds and settles everything there is in highmarch 11498ms
+     ✓ finds and settles everything there is in amberveldt 13194ms
+     ✓ finds and settles everything there is in jadewater 24289ms
+     ✓ finds and settles everything there is in sunscar 9887ms
+     ✓ finds and settles everything there is in frostmere 8285ms
+     ✓ finds and settles everything there is in gloamwood 5473ms
+     ✓ finds and settles everything there is in palewaste 5715ms
+     ✓ finds and settles everything there is in cinderlands 8633ms
+     ✓ finds and settles everything there is in stormcrown 5416ms
+     ✓ finds and settles everything there is in wyrmspine 4056ms
+     ✓ finds and settles everything there is in riven 7380ms
+     ✓ is told by whoever knew the name on a stone, once 961ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1150ms
 
- ✓ packages/server/test/frontDev.test.ts (4 tests) 14728ms
-   ✓ the dev panel in The Crossing (4)
-     ✓ lets the owner go anywhere online, and never move the war the others play in 1800ms
-     ✓ moves the war on a server for building the game 3824ms
- ✓ packages/server/test/frontPower.test.ts (8 tests) 3162ms
-   ✓ what gear can do and what it cannot (2)
-     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1351ms
-     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1788ms
- ✓ packages/server/test/frontAway.test.ts (6 tests) 8ms
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 977ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 3120ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2676ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 443ms
-
- Test Files  9 passed (9)
-      Tests  68 passed (68)
-   Start at  12:28:08
-   Duration  98.92s (tests 90%, transform 6%, import 3%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  12:26:06
+   Duration  227.17s (tests 97%, transform 2%)
 
