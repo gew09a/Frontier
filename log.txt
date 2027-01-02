@@ -1,12 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/arrow.test.ts (9 tests) 11566ms
-   ✓ a move to another zone (1)
-     ✓ is over when it is told: whoever asks then where I am hears of the new place 1641ms
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 111 ms
+
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 23668ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 2133ms
+     ✓ moves the war on a server for building the game 5000ms
 
  Test Files  1 passed (1)
-      Tests  9 passed (9)
-   Start at  14:02:16
-   Duration  20.11s (tests 58%, transform 34%, import 8%)
+      Tests  4 passed (4)
+   Start at  14:02:17
+   Duration  23.91s (tests 100%)
 
