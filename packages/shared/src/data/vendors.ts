@@ -20,7 +20,7 @@ export interface VendorDef {
   /** The same for merchants of the regions: only the part of the body, and what that means for a class is not their business. */
   racks?: readonly GearPay[];
   /** What hangs over it, where that does not follow from its goods, and what is said at the counter: the second world. */
-  sign?: string; note?: string;
+  sign?: string; note?: string; /** Mends what people wear, for coins. */ repairs?: true;
 }
 export type VendorId = RealmId | `front:${string}` | 'weapons' | 'armor' | 'general' | 'herbs' | 'inn' | 'fish' | 'peddler' | 'stables';
 
@@ -52,7 +52,7 @@ export const VENDORS: Readonly<Record<VendorId, VendorDef>> = {
   stables: { id: 'stables', title: 'Strang\'s Stables', goods: HORSES ? STEEDS.map((h) => h.good) : [], gear: [] },
   ...Object.assign({}, ...BOOKS.map((b) => b.vendors)) as Record<RealmId, VendorDef>,
   // The second world: everything is as good as what the camp hands out, and a little (frontline/gear/plain.ts).
-  ...Object.fromEntries((AT_HOME ? [] : FRONT_COUNTERS).map((c): [VendorId, VendorDef] => [c.id, { id: c.id, title: c.title, goods: c.goods, sign: c.sign, ...(c.note ? { note: c.note } : {}), gear: rack([...c.gear, ...(c.suits ?? []).flatMap((a) => ARMOR_SLOTS.map((s) => armorBase(a, s)))], [13, 'common']) }])),
+  ...Object.fromEntries((AT_HOME ? [] : FRONT_COUNTERS).map((c): [VendorId, VendorDef] => [c.id, { id: c.id, title: c.title, goods: c.goods, sign: c.sign, ...(c.note ? { note: c.note } : {}), ...(c.repairs ? { repairs: true as const } : {}), gear: rack([...c.gear, ...(c.suits ?? []).flatMap((a) => ARMOR_SLOTS.map((s) => armorBase(a, s)))], [13, 'common']) }])),
 };
 
 const stock = new Map<string, readonly ItemInstance[]>();

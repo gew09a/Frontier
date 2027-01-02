@@ -6,7 +6,7 @@ afterAll(() => { if (before === undefined) delete process.env.WORLD; else proces
 
 import { ENEMIES, GOODS, ITEM_BASES, PEOPLE, VENDORS, basesFor, coinText, itemPrice, itemWorth, mulberry32, rollItem, statPoints, vendorGear, type ClassId, type EnemyDef, type PersonId, type VendorId } from '@frontier/shared';
 import { MATERIAL_LIST, PATTERN_LIST, billOf, cutsFor, hideOf, madeItem, scrapsOf, stuffOf } from '@frontier/shared/crafts';
-import { FRONT_COUNTERS, FRONT_ENEMIES, FRONT_PEOPLE, FRONT_PLAN, FRONT_TALES, crudeKit, homeOfPerson, purseOf, questCoins, rarityAt } from '@frontier/shared/frontline';
+import { FRONT_COUNTERS, FRONT_ENEMIES, FRONT_PEOPLE, FRONT_PLAN, FRONT_TALES, crudeKit, homeOfPerson, lastsMs, leftOf, purseOf, repairCost, questCoins, rarityAt } from '@frontier/shared/frontline';
 import { createArena, emptyField } from '../../../tests/bots/arena.ts';
 import { itemProblem } from '../src/db/rows.ts';
 import { createNpc, type NpcEntity } from '../src/sim/entities.ts';
@@ -120,6 +120,14 @@ describe('at the counter', () => {
     const axe = p.inv.bag.find((i) => i.base === 'greataxe')!; trade(a.zone, p, 'sell', axe.uid, 1); expect(p.inv.coins).toBe(54);
     const ring = vendorGear('front:store', 'warrior').find((i) => i.base === 'ring')!; p.inv = { ...p.inv, coins: 1000 }; trade(a.zone, p, 'buy', ring.uid, 1); expect(p.inv.coins).toBe(1000 - itemPrice(ring)); expect(p.inv.bag.at(-1)).toMatchObject({ base: 'ring', name: 'Plain Ring' });
     p.move.x = 40; closeCounters(a.zone); expect(p.shop).toBeNull();
+  });
+  it('the smith mends what one wears, for the part of it that is gone, and nobody else does', () => {
+    const { a, s: { p }, e, stand } = shop('front:smith'), m = MATERIAL_LIST.find((x) => x.family === 'metal')!, sword = { ...madeItem(PATTERN_LIST.find((x) => x.base === 'sword')!, m, cutsFor(PATTERN_LIST.find((x) => x.base === 'sword')!)[0]!.id, m.needs, 'x', 'mine'), worn: Math.round(lastsMs({ ilvl: 13 }) / 2) };
+    p.inv = { ...p.inv, coins: 50, gear: { ...p.inv.gear, mainhand: sword } }; const cost = repairCost(p.inv.gear); expect(cost).toBeGreaterThan(50); expect(cost).toBeLessThan(150);
+    serve(a.zone, p, e.id, 'trade'); trade(a.zone, p, 'repair', 'gear', 1); expect([p.inv.coins, p.inv.gear.mainhand]).toEqual([50, sword]);
+    p.inv = { ...p.inv, coins: 300 }; trade(a.zone, p, 'repair', 'gear', 1); expect(p.inv.coins).toBe(300 - cost); expect(leftOf(p.inv.gear.mainhand!)).toBe(1); expect(p.inv.gear.mainhand).toMatchObject({ uid: 'mine', stats: sword.stats, made: sword.made });
+    trade(a.zone, p, 'repair', 'gear', 1); expect(p.inv.coins).toBe(300 - cost);
+    const pike = stand('front:quartermaster', -1); p.inv = { ...p.inv, gear: { ...p.inv.gear, mainhand: sword } }; serve(a.zone, p, pike.id, 'trade'); trade(a.zone, p, 'repair', 'gear', 1); expect(p.inv.coins).toBe(300 - cost);
   });
   it('the carter keeps what one leaves with him, and whoever walks away has closed it', () => {
     const { a, s: { p }, e } = shop('front:carter'); expect(servicesOf(a.zone, p, e.person!)).toEqual(['bank']); serve(a.zone, p, e.id, 'bank'); expect(p.bankOpen).toBe(e.id);

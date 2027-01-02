@@ -1,4 +1,5 @@
-import { AT_HOME, BUYBACK_SIZE, itemWorth, PEOPLE, VENDORS, type ClassId, type ItemInstance, type PersonId, type VendorId } from '@frontier/shared';
+import { repairCost } from '@frontier/shared/frontline';
+import { AT_HOME, BUYBACK_SIZE, emptyGear, itemWorth, PEOPLE, VENDORS, type ClassId, type ItemInstance, type PersonId, type VendorId } from '@frontier/shared';
 import type { ShopView } from '../../contracts.ts';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodLine } from '../logic/goods.ts';
@@ -36,6 +37,11 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
   keepFocusOut(junk);
   const junkText = textOf(h('span', '', junk)), junkCoins = coinRow(junk);
   junk.addEventListener('click', () => { asked = performance.now(); intents.sellJunk(); });
+  // A smith mends what I wear. There when something is worn, so that nobody asks himself what it is for.
+  const mend = h('button', 'btn btn--plain wares__junk', foot, { type: 'button', tabindex: '-1' });
+  keepFocusOut(mend);
+  const mendText = textOf(h('span', '', mend)), mendCoins = coinRow(mend);
+  mend.addEventListener('click', () => { asked = performance.now(); intents.repair(); });
   div('wares__hint', foot, 'Click something in your bag to sell it.');
 
   // Dropped on the counter: the same question as a click in the bag.
@@ -129,6 +135,10 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
     junk.hidden = j.n === 0;
     junkText(AT_HOME ? `Sell ${j.n} odds and ends for ` : `Sell all junk (${j.n}) for `);
     junkCoins.set(j.coins);
+    const cost = VENDORS[seen.vendor].repairs ? repairCost(state.inv?.gear ?? emptyGear()) : 0;
+    mend.hidden = cost === 0;
+    mendText('Repair all your gear for ');
+    mendCoins.set(cost);
   };
   ui.on('local:inventory', () => { dirty = true; });
 

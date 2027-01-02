@@ -10,12 +10,12 @@ type Rank = 'normal' | 'elite' | 'champion' | 'boss';
 // ── Who trades ──────────────────────────────────────────────────────────────────
 
 /** `sign`: the picture over the head and on the maps (client/src/ui/icons/vale.ts). `note`: said at the counter. */
-interface Counter { id: `front:${string}`; title: string; sign: string; goods: readonly string[]; gear: readonly string[]; /** And a whole suit of each of these. */ suits?: readonly ('cloth' | 'leather' | 'mail')[]; note?: string }
+interface Counter { id: `front:${string}`; title: string; sign: string; goods: readonly string[]; gear: readonly string[]; /** And a whole suit of each of these. */ suits?: readonly ('cloth' | 'leather' | 'mail')[]; note?: string; repairs?: true }
 export const FRONT_COUNTERS: readonly Counter[] = [
   { id: 'front:store', title: 'General Goods', sign: 'general', goods: ['bread', 'stew', 'potion', 'swift'], gear: ['amulet', 'ring', 'charm', 'ember'] },
   { id: 'front:kitchen', title: 'Food', sign: 'inn', goods: ['bread', 'trout', 'stew'], gear: [] },
   { id: 'front:still', title: 'Potions', sign: 'herbs', goods: ['potion', 'swift', 'bark', 'might'], gear: [] },
-  { id: 'front:forge', title: 'Blacksmith', sign: 'weapons', goods: [], gear: ['sword', 'shield', 'greataxe', 'staff', 'wand', 'orb', 'bow', 'quiver', 'crossbow'], suits: ['mail'], note: 'What you craft yourself is better than what I sell.' },
+  { id: 'front:forge', title: 'Blacksmith', sign: 'weapons', goods: [], gear: ['sword', 'shield', 'greataxe', 'staff', 'wand', 'orb', 'bow', 'quiver', 'crossbow'], suits: ['mail'], repairs: true, note: 'What you craft yourself is better than what I sell.' },
   { id: 'front:tailor', title: 'Clothing', sign: 'clothes', goods: [], gear: ['cloak'], suits: ['cloth', 'leather'], note: 'What you craft yourself is better than what I sell.' },
   { id: 'front:stables', title: 'Horses', sign: 'stables', goods: ['horse_brown', 'horse_grey', 'horse_black'], gear: [] },
   { id: 'front:depot', title: 'General Goods', sign: 'general', goods: ['bread', 'stew', 'potion', 'swift'], gear: [] },
