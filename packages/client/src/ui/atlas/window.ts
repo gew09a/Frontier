@@ -59,7 +59,7 @@ export function createAtlas(ui: Ui, mount: HTMLElement, tracking: Tracking): Par
     const steps = [button(headline, 'atlas__crumb', 'Continent map', 'Continent', () => { go('continent'); }), button(headline, 'atlas__crumb', 'Zone map', HOME_ZONE, () => { go('zone'); })] as const;
     button(tools, 'atlas__tool', 'Zoom in', '+', () => { zoom(1.6); }); button(tools, 'atlas__tool', 'Zoom out', '−', () => { zoom(1 / 1.6); });
     button(tools, 'atlas__tool is-me', 'My position', '', () => { const me = state.me; if (me) look(me.x, me.z); }).append(div(iconClass('mk', 'arrow')));
-    key.innerHTML = '<div><span class="is-ours"></span>Ours<span class="is-theirs"></span>Vhar<i></i>Vhar defense line</div><div><b></b>Main city<b class="is-last"></b>Capital<i class="is-road"></i>Main road<em>All other zones are held by the Vhar</em></div>';
+    key.innerHTML = '<div><span class="is-ours"></span>Ours<span class="is-theirs"></span>Vhar<i></i>Vhar defense line<div class="atlas__shop ic ic-sv-trade"></div>Vendors</div><div><b></b>Main city<b class="is-last"></b>Capital<i class="is-road"></i>Main road<em>All other zones are held by the Vhar</em></div>';
     // Names of kinds of country, of the sea and, one step back, of the zones.
     const says = [
       ...made.names.map((n) => ({ el: div('atlas__area', names, FRONT_COUNTRIES.find((c) => (c.id as string) === n.id)?.name.replace(/^The /, '') ?? ''), x: n.x, z: n.z, on: 'zone' as Level, room: n.room, w: (FRONT_COUNTRIES.find((c) => (c.id as string) === n.id)?.name.length ?? 8) * 10, px: n.x, pz: n.z, there: true })),

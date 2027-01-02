@@ -1,4 +1,4 @@
-import { BANK_SIZE, type ItemInstance } from '@frontier/shared';
+import { AT_HOME, BANK_SIZE, type ItemInstance } from '@frontier/shared';
 import type { BankView } from '../../contracts.ts';
 import { div, textOf } from '../dom.ts';
 import { refusal, type Move } from '../logic/bank.ts';
@@ -26,7 +26,7 @@ export function createBankWindow(ui: Ui, drag: Drag): Bank {
   const { state, intents } = ui.g;
   let mine = false, quiet = 0, moved = -Infinity, dirty = false, seen: BankView | null = null;
   const win = ui.windows.create({
-    id: 'bank', title: 'Storehouse', group: 'left',
+    id: 'bank', title: AT_HOME ? 'Storehouse' : 'Storage', group: 'left',
     // The bag came with it and goes with it, unless it was open before.
     // What has come since the last picture has been answered, too: it was closed after it.
     onClose: () => { const now = performance.now(); if (away.size > 0) quiet = now + ECHO_MS; else if (now - moved < PAIR_MS) quiet = moved + PAIR_MS; if (seen && state.bank) { if (seen !== state.bank) dirty = true; seen = state.bank; } settle(); drag.cancel(); if (mine) ui.windows.toggle('bag', false); mine = false; },
@@ -39,7 +39,7 @@ export function createBankWindow(ui: Ui, drag: Drag): Bank {
     return c;
   });
   const foot = div('bag__foot', win.body), count = textOf(div('', foot));
-  div('', foot, 'Safe here in every settlement, whatever happens to the town.');
+  div('', foot, AT_HOME ? 'Safe here in every settlement, whatever happens to the town.' : 'Safe here. You can get your things back in every place we hold.');
 
   /** Items on their way across, by uid. Dimmed until the server has answered. */
   const away = new Map<string, { el: HTMLElement; until: number }>();

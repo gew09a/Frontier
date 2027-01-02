@@ -246,6 +246,8 @@ export interface Intents {
   sell(id: string, n?: number): void;
   buyBack(uid: string): void;
   sellJunk(): void;
+  /** A smith mends everything I wear. */
+  repair(): void;
   train(abil: string): void;
   /** Eat or drink, or get on a horse. */
   useGood(id: string): void;

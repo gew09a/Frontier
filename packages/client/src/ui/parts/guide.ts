@@ -1,10 +1,10 @@
 import type { ActionId } from '../../input/bindings.ts';
 import { nodesNear } from '@frontier/shared/crafts';
 import { craftStore } from '../../game/craftStore.ts';
-import { ABILITIES, AREAS, AT_HOME, HORSES, HORSE_DEALERS, PEOPLE, STEEDS, TALES, isSteed, trainerOf, type ClassId } from '@frontier/shared';
+import { ABILITIES, AREAS, AT_HOME, HORSES, HORSE_DEALERS, INVENTORY_SIZE, PEOPLE, STEEDS, TALES, isSteed, trainerOf, type ClassId } from '@frontier/shared';
 import { animate, div, h, keepFocusOut, shownOf } from '../dom.ts';
 import { GUIDE, HINTS, nextStep, type GuideView, type StepId } from '../logic/guide.ts';
-import { FRONT_PLAN, FRONT_TALES, helpFor } from '@frontier/shared/frontline';
+import { FRONT_PLAN, FRONT_TALES, helpFor, isCrude } from '@frontier/shared/frontline';
 import { horseHint, nextHorseStep, nextValeStep, VALE_GUIDE, valeHint, type HorseStepId, type ValeStepId, type ValeView } from '../logic/guideVale.ts';
 import { lessonRows } from '../logic/lessons.ts';
 import { junkOf } from '../logic/money.ts';
@@ -127,7 +127,7 @@ export function createGuide(ui: Ui): Part {
   };
 
   /** The same for the second world. */
-  const f: FrontGuideView = { walked: 0, tales: 0, told: 0, talked: false, kills: 0, looted: false, took: false, rode: false, blown: false, foeNear: false, lootNear: false, vein: null, hornHeard: false, room: null, madeRoom: false, helped: null, hallDone: false, behind: false, low: false, tired: new Set() };
+  const f: FrontGuideView = { walked: 0, tales: 0, told: 0, talked: false, kills: 0, looted: false, took: false, rode: false, blown: false, foeNear: false, lootNear: false, vein: null, hornHeard: false, room: null, madeRoom: false, helped: null, hallDone: false, behind: false, low: false, toSell: false, traded: false, tired: new Set() };
   const stood = new Map<FrontStepId, number>(), tired = f.tired as Set<FrontStepId>;
   const first = AT_HOME ? '' : PEOPLE[FRONT_TALES.find((t) => t.page === 1)!.giver].name;
   const seeFront = (): void => {
@@ -144,6 +144,9 @@ export function createGuide(ui: Ui): Part {
     f.hallDone ||= state.halls.list.some((h) => h.done > 0 || h.cold !== undefined || h.broken);
     f.helped = place && !state.self?.combat ? helpFor(state.halls.list, place.id) : null;
     f.low ||= state.low; f.behind = !f.low && state.deep.on && !me.mount && !state.self?.combat && groundHere(me.x, me.z)?.cut === true;
+    f.traded = w.traded; const inv = state.inv;
+    // The first spoils, something found that he does not wear, or hardly any room left.
+    f.toSell = !f.traded && !!inv && (junkOf(inv.goods).n >= 2 || inv.bag.some((i) => !isCrude(i) && !i.made) || inv.bag.length >= INVENTORY_SIZE - 4);
     f.hornHeard = !f.blown && document.querySelector('.horn:not([hidden])') !== null && state.squad.squad === null;
   };
 

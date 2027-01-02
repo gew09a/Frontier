@@ -1,3 +1,4 @@
+import { itemWorth } from '../../items/budget.ts';
 import { emptyGear, GEAR_SLOTS, type GearSlot, type ItemInstance, type WornGear } from '../../items/types.ts';
 import { isCrude } from './crude.ts';
 import { PACE, stepOfStrength } from './pace.ts';
@@ -29,6 +30,14 @@ export function wearDown(gear: WornGear, ms: number, whole: boolean): Worn {
     if (at !== undefined) warn.push({ item, at });
   }
   return { gear: next, warn, gone };
+}
+/**
+ * What a smith asks to make all of it as good as new: what a vendor would pay for such a thing, for the part that is gone. Reckoned over hours of
+ * fighting that is about a quarter of what those hours bring in, at every step: the same share as making it anew takes of what one gathers.
+ */
+export const repairCost = (gear: WornGear): number => GEAR_SLOTS.reduce((sum, s) => { const i = gear[s], gone = i ? 1 - leftOf(i) : 0; return i && gone > 0 ? sum + Math.max(1, Math.round(itemWorth({ ilvl: i.ilvl, rarity: i.rarity, slot: i.slot }) * gone)) : sum; }, 0);
+export function repaired(gear: WornGear): Record<GearSlot, ItemInstance | null> {
+  return { ...emptyGear(), ...Object.fromEntries(GEAR_SLOTS.map((s) => { const i = gear[s]; if (!i?.worn) return [s, i]; const { worn: _, ...whole } = i; return [s, whole]; })) };
 }
 /** "Holds for another 7 hours of fighting". */
 export function holdsFor(i: ItemInstance): string {

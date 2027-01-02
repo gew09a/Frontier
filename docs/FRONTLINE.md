@@ -200,6 +200,21 @@ In the second world whoever shoots has a sling: the old Host's quarrel is called
 
 To look at them: `/preview.html?mode=continent&world=frontline&node=shore.1,enemy,0&men=0&right=-60&ahead=40&d=6&hero=0&row=front:spear(larder/2),ours.sword(ours/1)&far=8&gap=1.75&t=0.84`.
 
+## Money and vendors
+
+The counters, the bank, the signs and the saving are the first world's (`data/vendors.ts`, `server/src/world/vale/trade.ts`, `bank.ts`); everything that is different stands in one table, `shared/src/frontline/trade.ts`.
+
+| | where |
+|---|---|
+| Who trades what at the portal, his sign and what stands under his name; in every place that has been taken whoever has the say there (`leads`) sells general goods, buys everything and keeps people's things | `FRONT_COUNTERS`, `AT_CAMP`, `tradeOf` |
+| Coins: in the purse of whoever is a person (`purseOf`, by rank and strength; `frontPurse` says who is one), in the last of a hall, and for every quest by its `deeds` (`questCoins`) | the same page; `server/.../gear/spoils.ts`, `halls/loot.ts`, `tales/write.ts` |
+| What things are worth: stuff by its step (`stuffWorth`), gear at four tenths of what it brings in the first world (`gearWorth`), what the camp hands out one copper | the same page |
+| What is for sale to wear: half a step better than the camp's own, and no more power; the first thing one makes is better | `gear/plain.ts` |
+| Mending for coins, at the smith at the portal: about a quarter of what the hours bring in that wore it out | `repairCost` in `gear/wear.ts` |
+| On the page: the coin bag on every sign where one can sell, name and trade from 30 m, the sign from 55; the same signs on the small and the large map; stuff can be sold out of the bag while a counter is open | `ui/parts/nameplates.ts`, `minimap.ts`, `atlas/signs.ts`, `windows/bag.ts` |
+
+Rules, held by `server/test/frontTrade.test.ts` over all goods, patterns and stock: nobody earns anything by buying and selling again, by making things of what he has bought (no stuff is for sale) or by taking them apart; a made thing brings between a third and four times what it took; whatever is for sale is weaker than the first made one of its kind; a first evening brings what three to five useful things cost. `tests/integration/front-trade.test.ts` shoots the server and looks whether purse and storage are as they were.
+
 ## Halls
 
 The dungeons of the second world, and what they are to the war. Inside they run by the code of the Aldermark's (docs/party.md, docs/dungeon-ground.md): private copies, parties, waking places, strength by the number of people.

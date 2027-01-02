@@ -1,4 +1,4 @@
-import { LAMPLIGHTER, AFFIXES, AURAS, CLASSES, ENEMIES, nodeAt, PEOPLE, VENDORS, type ClassId, type EnemyId, type MobAffix, type NodeId, type PersonId, type VendorId } from '@frontier/shared';
+import { AT_HOME, LAMPLIGHTER, AFFIXES, AURAS, CLASSES, ENEMIES, nodeAt, PEOPLE, VENDORS, type ClassId, type EnemyId, type MobAffix, type NodeId, type PersonId, type VendorId } from '@frontier/shared';
 import type { ClientEntity } from '../../contracts.ts';
 import { div, flagOf, numberOf, oneOf, placeOf, shownOf, styleOf, textOf } from '../dom.ts';
 import { iconClass, shopIcon } from '../icons/index.ts';
@@ -21,6 +21,9 @@ const HEADROOM = 0.32;
 const FOE_NEAR_M = 36, FOE_FAR_M = 54;
 /** Whoever only stands there is no news. */
 const STILL_NEAR_M = 13, STILL_FAR_M = 17;
+/** Whoever trades in the second world is to be found from across the camp: his sign, and a little closer his name and what he sells. */
+const TRADE_NEAR_M = 55, TRADE_FAR_M = 75, TRADE_NAME_M = 30;
+const trades = (e: ClientEntity): boolean => { const p = AT_HOME || e.kind !== 'npc' ? undefined : PEOPLE[e.meta.who as PersonId]; return p?.vendor !== undefined || p?.bank === true; };
 const SPEECH_MS = 4200;
 /** So many names of people, and of enemies nobody is fighting, can be told apart on a screen: with more of them only the nearest have one. */
 const MOST_FRIENDS = 14, MOST_FOES = 18;
@@ -117,8 +120,8 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     div('np__loot ic ic-gl-loot', el);
     const sign = div('np__sign ic', el);
     let signed = '';
-    const board = div('np__trade', el), wares = div('ic', board), boardShown = shownOf(board);
-    boardShown(false);
+    const board = div(`np__trade ${AT_HOME ? '' : 'is-large'}`, el), wares = div('ic', board), coins = div(`np__buys ${iconClass('sv', 'trade')}`, board), buys = shownOf(coins), boardShown = shownOf(board);
+    boardShown(false); buys(false);
     let traded = '';
     const cast = createEnemyCast(el, 'ec--plate');
     const p: Plate = {
@@ -128,7 +131,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
       kind: oneOf(el, 'np--'), rank: oneOf(el, 'rank-'), aggro: oneOf(el, 'aggro-'),
       target: flagOf(el, 'is-target'), hover: flagOf(el, 'is-hover'), speaks: flagOf(el, 'is-speaking'), slim: flagOf(el, 'is-slim'), over: flagOf(el, 'is-over'), bare: flagOf(el, 'is-bare'), mute: flagOf(el, 'is-mute'), loot: flagOf(el, 'is-loot'),
       sign(v) { if (v === signed) return; signed = v; sign.className = v ? `np__sign is-${v} ${iconClass('mk', v)}` : 'np__sign ic'; },
-      trade(v) { if (v === traded) return; traded = v; boardShown(v !== ''); if (v) wares.className = v in VENDORS ? shopIcon(v as VendorId) : iconClass('sv', v); },
+      trade(v) { if (v === traded) return; traded = v; boardShown(v !== ''); if (v) wares.className = v in VENDORS ? shopIcon(v as VendorId) : iconClass('sv', v); /* A bag of coins on every sign: here one can sell. */ buys(!AT_HOME && v in VENDORS); },
       title(v) { titleText(v); titleShown(v !== ''); },
       want: shownOf(wantEl),
       affix(v) { if (v === affixed) return; affixed = v; affixEl.hidden = v === null; if (v) affixEl.className = `np__affix ${iconClass('au', AFFIXES[v].aura)}`; },
@@ -216,7 +219,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     p.want(!dead && e.hostile && tracking.wants(e));
     // Names of bystanders would bury a town; the ones worth talking to are marked.
     // And whoever is nobody's enemy need not say who he is.
-    const mute = meek && !dead && !isTarget && !isHover || e.kind === 'npc' && !isTarget && !isHover && (e.def === 'elder' ? dist > 26 : who ? dist > 15 : e.meta.use === 'talk' || ANYBODY.has(e.name) ? e.id !== state.interactId : dist > 24) || e.kind === 'object' && dist > 14;
+    const mute = meek && !dead && !isTarget && !isHover || e.kind === 'npc' && !isTarget && !isHover && (e.def === 'elder' ? dist > 26 : who ? dist > (trades(e) ? TRADE_NAME_M : 15) : e.meta.use === 'talk' || ANYBODY.has(e.name) ? e.id !== state.interactId : dist > 24) || e.kind === 'object' && dist > 14;
     p.mute(mute);
     if (!who && typeof e.meta.find === 'string') p.title(!mute && typeof e.meta.title === 'string' ? e.meta.title : ''); else p.title(who && !mute && !dead ? (typeof e.meta.title === 'string' ? e.meta.title : who.title) : '');
     // Whoever is saying something stays right above his own head; the others make way for him.
@@ -294,7 +297,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
           const many = kept && !isTarget && state.hoverId !== e.id && e.hostile && e.state !== 'dead' && !(e.cast !== null && e.cast.target === me.id);
           if (many) after.count(dist);
           // What I came for shows from across the town.
-          const sign = signOf(e), fade = isTarget ? 1 : sign === 'runner' ? plateFade(dist, 95, 120) : kept && (e.hostile || e.kind === 'player') ? plateFade(dist, FOE_NEAR_M * (many ? after.share : 1), FOE_FAR_M * (many ? after.share : 1)) : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : e.hostile && e.state !== 'dead' ? (ENEMIES[e.def as EnemyId]?.still ? plateFade(dist, STILL_NEAR_M, STILL_FAR_M) : plateFade(dist, FOE_NEAR_M * foes.share, FOE_FAR_M * foes.share)) : e.kind === 'player' ? plateFade(dist, FRIEND_NEAR_M * friends.share, FRIEND_FAR_M * friends.share) : plateFade(dist);
+          const sign = signOf(e), fade = isTarget ? 1 : sign === 'runner' ? plateFade(dist, 95, 120) : kept && (e.hostile || e.kind === 'player') ? plateFade(dist, FOE_NEAR_M * (many ? after.share : 1), FOE_FAR_M * (many ? after.share : 1)) : trades(e) ? plateFade(dist, TRADE_NEAR_M, TRADE_FAR_M) : sign && sign !== 'bank' && sign !== 'hand' ? plateFade(dist, 45, 65) : e.hostile && e.state !== 'dead' ? (ENEMIES[e.def as EnemyId]?.still ? plateFade(dist, STILL_NEAR_M, STILL_FAR_M) : plateFade(dist, FOE_NEAR_M * foes.share, FOE_FAR_M * foes.share)) : e.kind === 'player' ? plateFade(dist, FRIEND_NEAR_M * friends.share, FRIEND_FAR_M * friends.share) : plateFade(dist);
           if (fade <= 0 || !sight(e)) continue;
           const dead = e.state === 'dead';
           if (!ui.g.project(e.x, e.y + (dead ? 0.9 : (e.view?.height ?? 1.9) + HEADROOM), e.z, at)) continue;

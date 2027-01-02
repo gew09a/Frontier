@@ -1,4 +1,5 @@
-import { BUYBACK_SIZE, GOODS, GOOD_STACK, INVENTORY_SIZE, askedAt, coinText, freeOf, keptWords, itemPrice, itemWorth, vendorGear, vendorGood, type ItemInstance, type VendorId } from '@frontier/shared';
+import { repairCost, repaired } from '@frontier/shared/frontline';
+import { BUYBACK_SIZE, GOODS, VENDORS, GOOD_STACK, INVENTORY_SIZE, askedAt, coinText, freeOf, keptWords, itemPrice, itemWorth, vendorGear, vendorGood, type ItemInstance, type VendorId } from '@frontier/shared';
 import { randomUUID } from 'node:crypto';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import type { PlayerEntity } from '../../sim/entities.ts';
@@ -25,11 +26,12 @@ export function closeShop(p: PlayerEntity): void {
   p.shop = null;
 }
 
-export function trade(zone: Zone, p: PlayerEntity, action: 'buy' | 'sell' | 'buyback', id: string, n: number): void {
+export function trade(zone: Zone, p: PlayerEntity, action: 'buy' | 'sell' | 'buyback' | 'repair', id: string, n: number): void {
   const { shop } = p;
   if (!shop || p.state === 'dead' || !personInReach(zone, p, shop.npc)) return refuse(p, 'Speak with a merchant first.');
   if (action === 'buy') return Object.hasOwn(GOODS, id) ? buyGoods(zone, p, shop, id, n) : buyGear(zone, p, shop, id);
   if (action === 'buyback') return buyBack(p, shop, id);
+  if (action === 'repair') return repair(p, shop);
   if (Object.hasOwn(GOODS, id)) return sellGoods(p, id, n);
   const item = p.inv.bag.find((i) => i.uid === id);
   // Clicked twice: it is gone already.
@@ -67,6 +69,16 @@ function buyGear(zone: Zone, p: PlayerEntity, shop: OpenShop, uid: string): void
   p.inv = changePurse({ ...p.inv, bag: [...p.inv.bag, item] }, -cost);
   taxSale(zone, shop.npc, p, cost);
   emitAt(zone, { e: 'loot', items: [item], from: 'shop' }, p.move.x, p.move.z, p.id);
+  sendInventory(p);
+}
+
+/** Everything he wears, at once. What he has fought since it was last written down (frontline/gear/wear.ts) comes off the new again: a few minutes at most. */
+function repair(p: PlayerEntity, shop: OpenShop): void {
+  const cost = repairCost(p.inv.gear);
+  if (!VENDORS[shop.vendor].repairs || cost === 0) return;
+  if (short(p, cost)) return;
+  p.inv = changePurse({ ...p.inv, gear: repaired(p.inv.gear) }, -cost);
+  p.outbox.push({ t: 'notice', text: `Your gear has been repaired for ${coinText(cost)}.`, kind: 'info' });
   sendInventory(p);
 }
 

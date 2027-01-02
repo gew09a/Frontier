@@ -26,6 +26,7 @@ export interface PersonRow {
   /** He was there before it was ours. */ scout?: true;
   /** He has the say there. */ leads?: true;
   board?: true;
+  /** What he has to do with money: trade.ts. */ vendor?: PersonDef['vendor']; bank?: true;
   /** Only for some (PersonDef.seen). */ seen?: PersonDef['seen'];
   lines: readonly string[]; after?: PersonDef['after'];
   /** What he says instead, `after` included, as the war goes (mood.ts). */ says?: Moods;

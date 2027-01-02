@@ -60,7 +60,7 @@ export type ClientMsg =
   /** Something a quest gives one to say to them: `goal` is its place in the list. */
   | { t: 'answer'; npc: number; tale: string; goal: number }
   /** Only while a merchant's shop is open (see ServerMsg 'shop'). `id`: a good, or the uid of a piece of gear on sale, in the bag, or sold a moment ago. */
-  | { t: 'trade'; action: 'buy' | 'sell' | 'buyback'; id: string; n?: number }
+  | { t: 'trade'; action: 'buy' | 'sell' | 'buyback' | /** Everything he wears, whatever `id` says (the second world). */ 'repair'; id: string; n?: number }
   /** Sell everything that is good for nothing else. */
   | { t: 'sellJunk' }
   /** The next rank of an ability. Only while a trainer is open (see ServerMsg 'trainer'). */

@@ -97,7 +97,7 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
     const m = markOf(e, state.quests.carrying !== null, false);
     if (m) return m === 'hand' && e.kind === 'object' ? 'mini__pin is-thing ic ic-mk-goal' : `mini__pin ${iconClass('mk', m)}`;
     const who = PEOPLE[e.meta.who as PersonId], cls = state.classId;
-    return who?.vendor ? `mini__pin is-trade ${shopIcon(who.vendor)}` : who?.trainer && cls && teaches(who, cls) ? `mini__pin is-trade ${iconClass('sv', 'train')}` : '';
+    return who?.vendor ? `mini__pin is-trade ${shopIcon(who.vendor)}` : who?.bank ? `mini__pin is-trade ${iconClass('sv', 'bank')}` : who?.trainer && cls && teaches(who, cls) ? `mini__pin is-trade ${iconClass('sv', 'train')}` : '';
   };
 
   const populate = (s: Sheet) => {

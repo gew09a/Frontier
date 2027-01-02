@@ -163,7 +163,7 @@ describe('one of them in the land', () => {
     g.slay('weigher'); const body = g.slay('hoistman'); expect(g.zone().dungeon!.endedAt).not.toBeNull(); g.step(1500);
     expect(h.q[d.id]).toMatchObject({ done: 1, ever: 1 }); expect(f.war.gifts?.[d.gift] ?? []).not.toContain(d.serves[0]); expect(g.said().some((s) => /has been cleared/.test(s))).toBe(true); expect(g.said(team[2]!).some((s) => /has been cleared/.test(s))).toBe(true);
     expect(p.front!.did).toMatchObject({ hall: 1, [`hall:${d.id}`]: 1 }); const w = g.halls()!.list.find((o) => o.id === d.id)!; expect(w).toMatchObject({ done: 1 }); expect(w.cold).toBeGreaterThan(2 * HOUR);
-    const mine = body.loot?.get(p.id); expect(mine).toBeDefined(); expect(mine!.coins).toBe(0); expect(Object.keys(mine!.goods).length).toBeGreaterThan(0); for (const id of Object.keys(mine!.goods)) expect(m.s.GOODS[id], id).toBeDefined();
+    const mine = body.loot?.get(p.id); expect(mine).toBeDefined(); expect(mine!.coins).toBeGreaterThan(0); expect(Object.keys(mine!.goods).length).toBeGreaterThan(0); for (const id of Object.keys(mine!.goods)) expect(m.s.GOODS[id], id).toBeDefined();
     // Twice is twice only for others.
     g.step(500); expect(h.q[d.id]!.done).toBe(1);
     // Fewer men stand there, as soon as nobody is looking.

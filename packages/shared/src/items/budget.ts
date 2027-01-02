@@ -1,4 +1,5 @@
 import { onePercentAt, outfitBulk, outfitPoints } from '../frontline/gear/scale.ts';
+import { gearWorth } from '../frontline/trade.ts';
 import { AT_HOME } from '../which.ts';
 import type { ArmorClass, ArmorSlot, GearSlot, ItemSlot, ItemStats, Rarity, StatId } from './types.ts';
 
@@ -88,6 +89,9 @@ interface Priced { ilvl: number; rarity: Rarity; slot: ItemSlot; made?: unknown 
 /** Merchants know what the stuff costs: for what somebody has made they give this much of what a found thing brings. */
 const MADE_WORTH = 0.2;
 /** What a merchant pays for a piece of gear, in copper. */
-export const itemWorth = (i: Priced): number => Math.max(1, Math.round((6 + 5 * i.ilvl + 0.9 * i.ilvl ** 2) * RARITY_WORTH[i.rarity] * sizeWorth(i.slot) * (i.made ? MADE_WORTH : 1)));
+export const itemWorth = (i: Priced): number => {
+  const usual = (6 + 5 * i.ilvl + 0.9 * i.ilvl ** 2) * sizeWorth(i.slot) * (i.made ? MADE_WORTH : 1);
+  return AT_HOME ? Math.max(1, Math.round((6 + 5 * i.ilvl + 0.9 * i.ilvl ** 2) * RARITY_WORTH[i.rarity] * sizeWorth(i.slot) * (i.made ? MADE_WORTH : 1))) : gearWorth(i, usual, RARITY_WORTH[i.rarity]);
+};
 /** What they ask for the same piece. */
 export const itemPrice = (i: Priced): number => itemWorth(i) * 5;
