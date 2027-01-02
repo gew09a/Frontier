@@ -1,17 +1,86 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-s00 {"calls":58,"triangles":316180,"programs":18,"geometries":67,"x":-3174,"y":-25,"z":-1209,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":134,"built":4,"updateMs":0.07,"slots":129,"kinds":19,"items":154,"vertices":19318,"near":48,"far":32,"cards":8584,"portraits":54,"home":null}
-s02 {"calls":52,"triangles":266436,"spent":{"land":1177,"rivers":11,"bridges":7,"woods":5,"air":1},"drawn":{"land":35,"woods":2,"air":1,"puffs":1,"drift":1},"x":-2618,"y":-13,"z":-1586,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":1364,"built":44,"updateMs":0.037,"slots":173,"kinds":27,"it
-s04 {"calls":83,"triangles":435858,"spent":{"land":1184,"rivers":11,"bridges":28,"woods":11,"air":1},"drawn":{"land":58,"woods":2,"things":1,"air":1,"rivers":7,"puffs":1,"drift":1},"x":-2503,"y":-7,"z":-1491,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":407,"built":4,"updateMs":0.037,"slot
-s06 {"calls":79,"triangles":352152,"spent":{"land":1130,"rivers":6,"bridges":28,"things":3,"woods":15,"air":1},"drawn":{"land":45,"woods":2,"things":7,"air":1,"rivers":3,"puffs":1,"drift":1},"x":-1930,"y":-2,"z":-877,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":871,"built":40,"updateMs":0
-s08 {"calls":71,"triangles":335564,"spent":{"land":1149,"rivers":6,"bridges":36,"things":2,"woods":14,"air":1},"drawn":{"land":48,"woods":2,"things":1,"air":1,"rivers":3,"puffs":1,"drift":1},"x":-1237,"y":-10,"z":-813,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":1233,"built":48,"updateMs"
-s10 {"calls":66,"triangles":359908,"spent":{"land":1220,"rivers":14,"bridges":36,"things":3,"woods":14,"air":1},"drawn":{"land":44,"woods":2,"things":1,"air":1,"rivers":4,"puffs":1,"drift":1},"x":-680,"y":-12,"z":-765,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":693,"built":40,"updateMs":
-s12 {"calls":81,"triangles":398122,"spent":{"land":1185,"rivers":21,"bridges":36,"things":3,"woods":17,"air":1},"drawn":{"land":56,"woods":2,"bridges":1,"things":1,"air":1,"rivers":5,"puffs":1,"drift":1},"x":-284,"y":-13,"z":-446,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":621,"built":36
-s14 {"calls":87,"triangles":439819,"spent":{"land":1082,"rivers":21,"bridges":22,"things":5,"woods":15,"air":1},"drawn":{"land":58,"woods":2,"things":4,"air":1,"rivers":6,"puffs":1,"drift":1},"x":-174,"y":-13,"z":106,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":556,"built":28,"updateMs":0
-s16 {"calls":72,"triangles":398674,"spent":{"land":1123,"rivers":21,"bridges":22,"things":5,"woods":14,"air":1},"drawn":{"land":50,"woods":2,"air":1,"rivers":5,"puffs":1,"drift":1},"x":-211,"y":-13,"z":712,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":567,"built":48,"updateMs":0.025,"slots
-s18 {"calls":70,"triangles":351132,"spent":{"land":1157,"rivers":14,"bridges":18,"things":6,"woods":18,"air":1},"drawn":{"land":44,"woods":2,"things":4,"air":1,"rivers":5,"puffs":1,"drift":1},"x":36,"y":-12,"z":1243,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":578,"built":28,"updateMs":0.
-s20 {"calls":75,"triangles":399130,"spent":{"land":1213,"rivers":14,"bridges":25,"things":6,"woods":20,"air":1},"drawn":{"land":52,"woods":2,"air":1,"rivers":6,"puffs":1,"drift":1},"x":142,"y":-13,"z":1800,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":508,"built":48,"updateMs":0.012,"slots
-s22 {"calls":64,"triangles":336138,"spent":{"land":1163,"rivers":14,"bridges":25,"things":6,"woods":13,"air":1},"drawn":{"land":44,"woods":2,"air":1,"rivers":3,"puffs":1,"drift":1},"x":93,"y":-13,"z":2213,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":308,"built":24,"updateMs":0.013,"slots"
-s24 {"calls":73,"triangles":369112,"spent":{"land":1180,"rivers":8,"bridges":13,"things":6,"woods":18,"air":1},"drawn":{"land":50,"woods":2,"air":1,"rivers":6,"puffs":1,"drift":1},"x":85,"y":-14,"z":2862,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":659,"built":48,"updateMs":0.013,"slots":
-s26 {"calls":51,"triangles":254304,"spent":{"land":1192,"rivers":8,"bridges":6,"things":6,"woods":8,"air":1},"drawn":{"land":31,"woods":2,"things":1,"air":1,"rivers":2,"puffs":1,"drift":1},"x":163,"y":-25,"z":3273,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":459,"built":32,"updateMs":0.02
-s28 {"calls":64,"triangles":336010,"spent":{"land":1122,"rivers":8,"things":7,"woods":6,"air":1},"drawn":{"land":42,"woods":2,"things":4,"air":1,"rivers":1,"puffs":1,"drift":1},"x":-315,"y":-12,"z":3601,"fetchMs":1239,"createMs":6637,"helped":true,"settleMs":489,"built":28,"updateMs":0.017,"slots":1
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/realm.test.ts (52 tests) 178178ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 4631ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1856ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1810ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12809ms
+     ✓ has something for the other two classes as well 1073ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9365ms
+     ✓ has something for the other two classes as well 1484ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8136ms
+     ✓ has something for the other two classes as well 830ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6469ms
+     ✓ has something for the other two classes as well 1096ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10800ms
+     ✓ has something for the other two classes as well 1465ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8350ms
+     ✓ has something for the other two classes as well 1157ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9822ms
+     ✓ has something for the other two classes as well 1644ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15503ms
+     ✓ has something for the other two classes as well 1062ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7373ms
+     ✓ has something for the other two classes as well 1130ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9772ms
+     ✓ has something for the other two classes as well 1047ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6501ms
+     ✓ has something for the other two classes as well 1078ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6823ms
+     ✓ has something for the other two classes as well 927ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9702ms
+     ✓ has something for the other two classes as well 1203ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6577ms
+     ✓ has something for the other two classes as well 918ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 4767ms
+     ✓ has something for the other two classes as well 735ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6536ms
+     ✓ has something for the other two classes as well 1098ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 1852ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 480ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 515ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 505ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 827ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1617ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 979ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 1413ms
+     ✓ a wave has somebody for each of those who are there 560ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 972ms
+   ✓ the log (4)
+     ✓ has room for so many and no more 499ms
+     ✓ always has room for the next page of the thread, and for nothing beside it 398ms
+     ✓ gives nobody the quest of another class 437ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 393ms
+     ✓ a stable takes one to every stone one has touched, its own included 527ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 504ms
+
+ Test Files  1 passed (1)
+      Tests  52 passed (52)
+   Start at  14:50:50
+   Duration  183.33s (tests 97%, transform 2%)
+
