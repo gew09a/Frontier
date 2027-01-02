@@ -1,12 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ranges.test.ts (5 tests) 466ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 462ms
+ ✓ packages/client/test/wear.test.ts (8 tests) 11229ms
+   ✓ the edge of a wood (1)
+     ✓ has something tall in it, knows how tall that is, and keeps it four metres off every way 907ms
+   ✓ the skirts of walls and houses (1)
+     ✓ are the same for everybody, keep off the roads, and never stand before a door 9916ms
 
  Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  07:27:51
-   Duration  5.43s (transform 75%, import 17%, tests 9%)
+      Tests  8 passed (8)
+   Start at  07:27:32
+   Duration  18.90s (tests 60%, transform 33%, import 7%)
 
