@@ -5,7 +5,9 @@ import { FOOTPRINTS } from '../frontier/layout.ts';
 import { hashString } from '../rng.ts';
 import { HALLS } from './halls/list.ts';
 import { standing } from './install.ts';
-import { FRONT_NODES, FRONT_PLAN, FRONT_WAYS, FRONT_WILDS } from './plan.ts';
+import { BEGIN } from './outposts/tuning.ts';
+import { FRONT_ON } from './outposts/switch.ts';
+import { FRONT_HOME, FRONT_NODES, FRONT_PLAN, FRONT_WAYS, FRONT_WILDS } from './plan.ts';
 import { nodeOf } from './theatre.ts';
 import type { WaysideDef } from './types.ts';
 
@@ -66,8 +68,11 @@ standing('waymarks', () => {
       k += laid ? 1 + (h % 3) : 0; next = run + (laid ? 95 + (h >> (k % 11)) % 40 : 14);
     }
   }
-  return { structures, clears: structures.map((q) => ({ x: q.x, z: q.z, r: 1.8 })) };
+  return { structures: structures.map(takenDown), clears: structures.map((q) => ({ x: q.x, z: q.z, r: 1.8 })) };
 });
+/** Round the portal nobody of ours leaves their posts standing: sawn off, and our banner where their mast was. In the same spots, for the outposts have been laid round them (outposts/sites.ts). */
+const OVER: Readonly<Partial<Record<StructureKind, StructureKind>>> = { vhar_post: 'field_stumps', vhar_mast: 'ours_banner', vhar_fence: 'cord_wood', vhar_hide: 'tool_rack' };
+const takenDown = (q: Structure): Structure => (FRONT_ON && OVER[q.kind] && hypot(q.x - FRONT_HOME.x, q.z - FRONT_HOME.z) < BEGIN.quiet ? { ...q, kind: OVER[q.kind]! } : q);
 
 /** [kind, right, before, yaw, scale], metres from the middle of the place. */
 type Piece = readonly [kind: StructureKind, x: number, z: number, yaw?: number, s?: number];
