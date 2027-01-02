@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { contHeight, contRoads } from '@frontier/shared';
-import { FOREST_TREES, nearAt } from '@frontier/shared/frontline';
+import { contHeight } from '@frontier/shared';
+import { FOREST_SPOTS } from '@frontier/shared/frontline';
 import { lightUniforms } from '../../../env/continent/light.ts';
 import { dice } from '../../../env/giants/skin.ts';
 import { GAPS_MOST, giantShade, HAZE_GLSL, worldUniforms } from '../../../materials/index.ts';
@@ -9,24 +9,11 @@ import { GAPS_MOST, giantShade, HAZE_GLSL, worldUniforms } from '../../../materi
  * The light under the crowns. Leaves keep the sun off the ground, and where they part it comes down: in the clearings, over the river, and through single holes as shafts as wide as a house, each with its bright spot on the ground. What is in the shade and
  * what is not says the same uniform that darkens the ground under a giant of the first world (materials/toon.ts, `uGiant`), only that here its middle goes with the player; the spots themselves stay where they are all day.
  */
-interface Spot { x: number; z: number; y: number; r: number; shaft: boolean }
 /** So high over the ground the leaves are that keep the light off, and so far round the player it is reckoned. */
-const ROOF_M = 170, ROUND_M = 950, SHAFTS = 110;
-/** How far she keeps the sun off: a little less than her crown reaches. */
-const lid = (high: number): number => high * 0.36;
-
-function spots(): Spot[] {
-  const trees = FOREST_TREES.filter((t) => t.shape !== 'stump'), out: Spot[] = [], open = (x: number, z: number): number => trees.reduce((m, t) => Math.min(m, Math.hypot(x - t.x, z - t.z) - lid(t.high)), 1e9), put = (x: number, z: number, r: number, shaft: boolean): void => { out.push({ x, z, r, shaft, y: contHeight(x, z) }); };
-  // Clearings: wherever no crown reaches, the widest first.
-  const holes: { x: number; z: number; r: number }[] = []; for (let x = 4500; x <= 7900; x += 40) for (let z = 1300; z <= 5600; z += 40) { const r = open(x, z); if (r > 8 && nearAt(x, z)?.id === 'forest') holes.push({ x, z, r: Math.min(190, r + 30) }); }
-  holes.sort((a, b) => b.r - a.r); for (const h of holes) if (!out.some((o) => Math.hypot(o.x - h.x, o.z - h.z) < 0.62 * (o.r + h.r))) put(h.x, h.z, h.r, false);
-  // Shafts: beside the roads first, then anywhere between the trunks.
-  const free = (x: number, z: number): boolean => nearAt(x, z)?.id === 'forest' && trees.every((t) => Math.hypot(x - t.x, z - t.z) > 0.95 * t.thick) && !out.some((o) => Math.hypot(o.x - x, o.z - z) < (o.shaft ? 74 : o.r + 14)); let n = 0;
-  for (const road of contRoads()) for (let i = 8; i < road.points.length - 8; i += 15) { const p = road.points[i]!; if (nearAt(p.x, p.z)?.id !== 'forest') continue; n++; const a = dice(n * 3.1) * 6.283, d = 6 + 26 * dice(n * 5.3), x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; if (free(x, z)) put(x, z, 7.5 + 7.5 * dice(n * 7.7), true); }
-  for (let i = 0; i < 900 && out.filter((o) => o.shaft).length < SHAFTS; i++) { const t = trees[i % trees.length]!, a = dice(i * 1.7 + 3) * 6.283, d = 68 + 62 * dice(i * 2.9), x = t.x + Math.sin(a) * d, z = t.z + Math.cos(a) * d; if (free(x, z) && contHeight(x, z) > 1) put(x, z, 8 + 9 * dice(i * 4.1), true); }
-  return out;
-}
-
+const ROOF_M = 170, ROUND_M = 950;
+/** Where the sun comes down: worked out once, with the land (scripts/worldgen/forest-light.ts). */
+interface Spot { readonly x: number; readonly z: number; readonly y: number; readonly r: number; readonly shaft: boolean }
+const SPOTS: readonly Spot[] = FOREST_SPOTS.map(([x, z, y, r, shaft]) => ({ x, z, y, r, shaft: shaft === 1 }));
 const SQUEEZE = /* glsl */`
 // Beyond 300 m depth is squeezed as everywhere in the world (toon.ts).
 void squeeze( float d ) { if ( d > 300.0 ) { float z0 = ( - projectionMatrix[2][2] * 300.0 + projectionMatrix[3][2] ) / 300.0; gl_Position.z = gl_Position.w * ( z0 + ( 0.99999 - z0 ) * min( 1.0, log( d / 300.0 ) / 4.1 ) ); } }
@@ -70,7 +57,7 @@ void main() { vec2 q = vP.xy * vec2( 2.4, 1.2 ) + vec2( vP.w + uTime * 0.008, vP
 
 export interface ForestLight { readonly object: THREE.Group; update(x: number, z: number, here: boolean, dt: number): void; dispose(): void }
 export function createForestLight(): ForestLight {
-  const object = new THREE.Group(), all = spots(), beams = all.filter((s) => s.shaft), clear = all.filter((s) => !s.shaft), rays = shafts(beams); object.name = 'light of the forest';
+  const object = new THREE.Group(), beams = SPOTS.filter((s) => s.shaft), clear = SPOTS.filter((s) => !s.shaft), rays = shafts(beams); object.name = 'light of the forest';
   const low = clear.filter((s) => s.y < 90).slice(0, 26), banks = mist(low.map((s, i) => ({ x: s.x + 30 * (dice(i) - 0.5), y: s.y + 7, z: s.z + 30 * (dice(i * 3) - 0.5), wide: 46 + 0.35 * s.r, high: 24 + 14 * dice(i * 5) }))); object.add(rays.mesh, banks.mesh);
   let much = 0, eyeX = Infinity, eyeZ = Infinity, ground = 0, chosen: Spot[] = []; const { uGiant, uGiantSun, uGaps } = giantShade, near = (l: readonly Spot[], x: number, z: number, n: number): Spot[] => l.map((s) => ({ s, d: Math.hypot(s.x - x, s.z - z) - s.r })).sort((a, b) => a.d - b.d).slice(0, n).map((q) => q.s);
   return {

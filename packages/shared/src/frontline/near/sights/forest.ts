@@ -10,6 +10,7 @@ import type { Sights } from './types.ts';
  * land (scripts/worldgen/nearby/forest.py), how each is built follows from her name and shape (near/forest/form.ts).
  */
 export { FOREST_TREES } from './forestLaid.ts';
+export { FOREST_SPOTS } from './forestSpots.ts';
 /** Nothing of the wood grows where her own roots are. */
 const HALL = 0.86, /** Further than this from her middle nothing of a tree is in anybody's way. */ REACH_M = 168, ROOM = 32;
 interface Standing { readonly form: TreeForm; walls: Collider[] | null }

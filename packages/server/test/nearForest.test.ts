@@ -11,6 +11,8 @@ beforeAll(async () => {
 describe('the Giant Forest', () => {
   it('has its trees where its land has lifted the ground for them (scripts/worldgen/sculpt/grove.py, after nearzone.py)', () => {
     expect(f.FOREST_TREES.length).toBeGreaterThan(60); for (const t of f.FOREST_TREES) { expect(Math.abs(s.contHeight(t.x, t.z) - t.y), t.id).toBeLessThan(3); expect(f.nearAt(t.x, t.z)?.id, t.id).toBe('forest'); expect(t.thick).toBeGreaterThanOrEqual(48); }
+    // And the light where the land is now: forest-light.ts comes after grove.py.
+    for (const [x, z, y] of f.FOREST_SPOTS) expect(Math.abs(s.contHeight(x, z) - y), `${x}, ${z}`).toBeLessThan(1);
     expect(JSON.stringify(f.onCoast(() => [s.contHeight(3900, 2500), s.contHeight(0, 0)]))).toBe(before);
   });
   it('has trunks fifty metres through, and no two of one shape', () => {
