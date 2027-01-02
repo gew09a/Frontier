@@ -1,3 +1,4 @@
+import { mayGo } from './nearLand.ts';
 import { DIVING, FLYING, GO_UNDER, INPUT_DT, type MoveMode } from '@frontier/shared';
 import type { EventBus } from '../contracts.ts';
 import type { Input } from '../input/Input.ts';
@@ -148,6 +149,7 @@ export function createLocalPlayer(d: LocalPlayerDeps): LocalPlayer {
     const grounded = s.grounded, fall = s.vy, flying = s.mode === FLYING;
     const jump = pressed && !flying && s.mode !== DIVING;
     pressed = false;
+    if (!mayGo(s.x, s.z, dir.x, dir.z)) dir.x = dir.z = 0;
     prediction.step(dir.x, dir.z, facing, jump, up, fast);
     const moves = dir.x !== 0 || dir.z !== 0 || up !== 0 || !s.grounded || prediction.dashing;
     if (!moves) movingSeq = -1; else if (movingSeq < 0) movingSeq = prediction.seq;

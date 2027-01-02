@@ -15,7 +15,9 @@ import { createHomes } from './homes.ts';
 import { createCells } from './cells.ts';
 import { createCrags } from './crags.ts';
 import { AT_HOME } from '@frontier/shared';
-import { crags as allCrags } from '@frontier/shared/frontline';
+import { NEAR_ON } from '@frontier/shared';
+import { crags as allCrags, onNear } from '@frontier/shared/frontline';
+import { zoneFollows } from '../../materials/used.ts';
 import { createCloudSea } from './cloudsea.ts';
 import { expected, FINESSE, type Finesse, type FinesseLevel } from './detail.ts';
 import { structureFeed } from './feed.ts';
@@ -150,6 +152,8 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
   built.onDust = (x, y, z, size) => puffs.dust(x, y, z, size, 0.2);
   built.onClear = (cx, cz) => { feet?.stale(); wear?.stale(); cells.stir(cx, cz); woods.stir((cx + 0.5) * 64, (cz + 0.5) * 64); };
 
+  // A neighbor's ground has come, or gone (game/nearLand.ts): whatever has been made of the land there is made again, and until then what was there stays.
+  const deaf = onNear((there) => { terrain.renew(there); cells.renew((cx, cz) => there(cx * 64, cz * 64, cx * 64 + 64, cz * 64 + 64)); woods.renew(there); falls.renew(there); structureFeed.invalidate(); patch.stale(); feet?.stale(); wear?.stale(); last.set(1e9, 0, 0); });
   const eye = new THREE.Vector3(), stood = new THREE.Vector3();
   const slices = createSlices(); let busy = false;
   let smoke = -1, burning = 0, rested = 0, pool: WaterAt | null = null, coming: Steps<void> | null = null, arrived = 1;
@@ -184,6 +188,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       viewFocus.on = true; viewFocus.x = focus.x; viewFocus.z = focus.z;
       if (camera) eye.copy(camera.position); else eye.set(focus.x, focus.y + 3, focus.z);
       if (camera) lookAlong(camera.matrixWorld.elements);
+      if (NEAR_ON) zoneFollows(land.region(focus.x, focus.z), dt);
       finely(dt); from(dt); calm += dt; probe.after?.('things');
       terrain.look(eye); ways.update(focus.x, focus.z); probe.after?.('land');
       rested += dt;
@@ -193,6 +198,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       // Grass is only worth it for somebody who is close to it.
       const up = eye.y - land.height(eye.x, eye.z), low = PLAIN ? 0 : 1 - Math.min(1, Math.max(0, (up - 26) / 22)); air.mood.viewHigh = up;
       if (low > 0) { patch.update(eye.x, eye.z); feet?.update(eye.x, eye.z); wear?.update(eye.x, eye.z); }
+      marvels.update(dt, focus.x, focus.z);
       // From a griffon nobody sees a rabbit.
       smalls.object.visible = low > 0;
       if (low > 0) smalls.update(dt, timeSec, focus.x, focus.z);
@@ -241,7 +247,7 @@ export function* continentSteps(zone: ZoneDef, source: ContinentSource = install
       if (!PLAIN) cover.ripen();
     },
     dispose() {
-      viewFocus.on = false; sunk.dispose(); caves.dispose();
+      deaf(); viewFocus.on = false; sunk.dispose(); caves.dispose();
       worldUniforms.uHaze.value.set(0, 0, 0, 0); worldUniforms.uHazeSun.value.set(0, 0, 0, 0); worldUniforms.uShade.value.x = 0; worldUniforms.uPall.value.set(0.86, 0.88, 0.92, 0.66);
       object.removeFromParent();
       if (!source.labour) labour.dispose();

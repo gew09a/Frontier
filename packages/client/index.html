@@ -12,6 +12,8 @@
       // What the servers of both have said of themselves the last time (game/said.ts), and with it which front that world has.
       try { frontierSaid = JSON.parse(localStorage.getItem('frontier.said') || '{}') || {}; } catch (e) { frontierSaid = {}; }
       try { frontierFront = new URLSearchParams(location.search).get('front') || (frontierSaid[frontierWorld] || {}).front || undefined; } catch (e) { /* then the old one */ }
+      // And whether one can walk out of its first zone into the next ones (shared frontline/near).
+      try { frontierNear = new URLSearchParams(location.search).get('near') || (frontierSaid[frontierWorld] || {}).near || undefined; } catch (e) { /* then not */ }
     </script>
     <script>
       // A part of the page that does not arrive, because the server is just being replaced: without it there is no game, and nobody else is there yet to try again.

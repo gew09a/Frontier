@@ -1,3 +1,4 @@
+import { alike } from '@frontier/shared';
 import type { BiomeId } from '@frontier/shared';
 import type { Surface } from '../render/materials/index.ts';
 
@@ -14,7 +15,7 @@ export interface WildLook {
 }
 const l = (haze: string, high: string, sun: string, sky: string, soil: string, sunI: number, hemiI: number, far: number, keep: number, tint: string, base: WildLook['base'], over: WildLook['over'], share: number, relief: number, more: Partial<WildLook> = {}): WildLook => ({ haze, high, sun, sky, soil, sunI, hemiI, near: far * 0.06, far, keep, tint, base, over, share, relief, ...more });
 
-export const WILD_LOOKS: Readonly<Record<BiomeId, WildLook>> = {
+export const WILD_LOOKS: Readonly<Record<BiomeId, WildLook>> = alike({
   meadow: l('#c2cabb', '#5e90bc', '#ffe8bc', '#b6cade', '#847f52', 3.2, 2.6, 900, 0.86, '#e8e4d8', ['turf', '#4f6332', '#7d8644'], ['earth', '#5c4a30', '#7d6a44'], 0.12, 4),
   downs: l('#c3c8b6', '#5b8db8', '#ffe6b8', '#b6cade', '#878050', 3.2, 2.5, 1000, 0.86, '#e8e4d8', ['turf', '#64733a', '#93924f'], ['scree', '#a49c84', '#cfc8b2'], 0.1, 9),
   broadleaf: l('#a9b98f', '#6d99a8', '#fff0b8', '#b2cda6', '#7d8a4c', 3.4, 3.4, 330, 0.88, '#e4e8d8', ['leaf', '#46402a', '#6e5c34'], ['turf', '#4c5c2c', '#6c7a3a'], 0.4, 4),
@@ -46,4 +47,4 @@ export const WILD_LOOKS: Readonly<Record<BiomeId, WildLook>> = {
   stormrock: l('#74839a', '#2f3c54', '#ccd8ee', '#94a9ca', '#5f6674', 2.2, 2.6, 420, 0.82, '#dbe2ec', ['scree', '#4a525e', '#70798a'], ['turf', '#55624f', '#7a866c'], 0.3, 12),
   badlands: l('#c9a88c', '#5a6a8c', '#ffd0a0', '#b8b2ba', '#a0714e', 3.3, 2.4, 800, 0.92, '#efe4d8', ['mud', '#8c6a52', '#b8937a'], ['scree', '#7e5844', '#a87c5e'], 0.35, 8),
   rift: l('#8b7aa2', '#372f68', '#f4d2f4', '#a99ccc', '#6f5c76', 2.7, 2.5, 520, 0.96, '#e6deee', ['mud', '#453c54', '#6c6080'], ['scree', '#3c3550', '#625878'], 0.4, 9),
-};
+});

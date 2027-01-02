@@ -25,7 +25,7 @@ Measured on 28 December (sources through tsx, no players): the Aldermark's serve
 | `npm run dev`, `npm run dev:embedded`, `npm run sandbox` | on; `-- --one-world` or `SECOND_WORLD=0` leaves it out |
 | `npm start` (online), the Windows package | off, until `SECOND_WORLD=1` is set. Off: nobody sees it, nothing of it runs, no table of it is made |
 
-**What is being tried** (`scripts/tried.mjs`) is on in development and off in `npm start`. There the environment of the server switches it, each by itself and without a new build: `DEEP=1`, `FRONT=1`, `LAND=new`. The page hears of it from `/api/config` of its world, remembers it and is laid out anew once if it was laid out for something else (`client/src/game/said.ts`, `asTold` in `worlds.ts`). In `npm start` the first world keeps its own bodies, trees and houses also where the art team's are in the build, until `FIRST_WORLD_ART=1`.
+**What is being tried** (`scripts/tried.mjs`) is on in development and off in `npm start`. There the environment of the server switches it, each by itself and without a new build: `DEEP=1`, `FRONT=1`, `LAND=new`. `NEAR=1` (one can walk out of Eastgate into a first rough Eastwood Vale, [worldgen.md](worldgen.md), "Land by place") is off in development too. The page hears of it from `/api/config` of its world, remembers it and is laid out anew once if it was laid out for something else (`client/src/game/said.ts`, `asTold` in `worlds.ts`). In `npm start` the first world keeps its own bodies, trees and houses also where the art team's are in the build, until `FIRST_WORLD_ART=1`.
 
 **The owner's tools** (`DEV_CHARACTERS`) go by who has the name in the first world, and hold in both.
 

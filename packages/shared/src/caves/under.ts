@@ -1,4 +1,5 @@
 import { cos, sin } from '../exact.ts';
+import { SHEET_M } from '../frontline/near/switch.ts';
 
 /**
  * The underland: the same map once more, so many metres to the east, where nothing is. A cave lies there exactly beneath its true
@@ -9,7 +10,7 @@ import { cos, sin } from '../exact.ts';
  * twelve kilometres from each other. What is drawn, heard, mapped and pointed at is where it truly is (`trueX`).
  * docs/CAVES.md
  */
-export const UNDER_M = 12288;
+export const UNDER_M = SHEET_M;
 /** Which sheet of the map: 0 the land, 1 the caves, 2 the passages under or over those. */
 export const sheetOf = (x: number): number => Math.round(x / UNDER_M) + 0;
 export const isUnder = (x: number): boolean => x > UNDER_M / 2;

@@ -38,6 +38,8 @@ export interface Terrain {
   look(eye: THREE.Vector3): void;
   /** Order what is missing. True while something is. */
   order(): boolean;
+  /** The land is another one there: these chunks are built again, and go on being drawn until the new ones are there. */
+  renew(there: (x0: number, z0: number, x1: number, z1: number) => boolean): void;
   /** How much of the wanted view is there, 0..1. */
   readonly ready: number;
   /** Whether ground nearer than this is still coarser than it should be. */
@@ -58,6 +60,8 @@ export function createTerrain(labour: Labour): Terrain {
   const slots: Slot[] = [], ponds: Pond[] = [], slotOf = new Int16Array(NODES).fill(-1), last = new THREE.Vector3(1e9, 0, 0), eye = new THREE.Vector3();
   /** Buffers on their way to a builder and back. What a chunk brings changes places with what its slot had. */
   const spare = Array.from({ length: ROOM }, newArrays), under = new Set<number>(), stats = { slots: 0, ponds: 0, built: 0 };
+  /** Built from a land that is another one by now. */
+  const old = new Set<number>();
   let fresh = false, over = false, reach = 0;
 
   const makeSlot = (): Slot => {
@@ -151,8 +155,17 @@ water: wet,
       // Also when it is to be finer further out than before, though nobody has moved.
       if (fresh || landUniforms.uReach.value !== reach || eye.distanceToSquared(last) > STIR_M * STIR_M) choose();
     },
+    renew(there) {
+      const touched = (id: number): boolean => { const l = levelOf(id), s = sizeOf(l), x = ORIGIN + columnOf(id, l) * s, z = ORIGIN + rowOf(id, l) * s; return there(x, z, x + s, z + s); };
+      for (const s of slots) if (s.id >= 0 && touched(s.id)) old.add(s.id); for (const id of under) if (touched(id)) old.add(id);
+    },
     order() {
       if (fresh) choose();
+      if (old.size) for (const id of old) {
+        if (under.size >= ROOM) break; if (under.has(id)) continue; old.delete(id); if (slotOf[id]! < 0) continue;
+        under.add(id);
+        labour.ask({ k: 'chunk', id, out: spare.pop()! }, (a) => { under.delete(id); if (over) return; const at = slotOf[id]!; if (at >= 0) { const s = slots[at]!; release(s); install(s, id, a); fresh = true; } spare.push(a); });
+      }
       for (let i = 0; i < select.wantedCount && under.size < ROOM; i++) {
         const id = select.wanted[i]!;
         if (slotOf[id]! >= 0 || under.has(id)) continue;
@@ -165,7 +178,7 @@ water: wet,
           spare.push(a);
         });
       }
-      return under.size > 0 || select.wantedCount > 0 || fresh;
+      return under.size > 0 || old.size > 0 || select.wantedCount > 0 || fresh;
     },
     dispose() {
       over = true;

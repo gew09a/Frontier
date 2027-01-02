@@ -1,3 +1,4 @@
+import { onNear } from '../near/here.ts';
 import type { MaterialDef } from '../../crafts/types.ts';
 import { standingNodes, type CraftNode, type NodeCountry } from '../../crafts/nodes.ts';
 import { cellGround, cellIsKnown } from '../../continent/ground.ts';
@@ -36,6 +37,7 @@ let waits = false;
 /** The page never works a square out for this alone: it has them soon enough from whoever draws them. */
 export const treesWait = (on: boolean): void => { waits = on; };
 let known: { of: unknown; cells: Map<string, readonly CraftNode[]> } | null = null;
+onNear(() => { known = null; });
 const NONE: readonly CraftNode[] = [];
 export function treesInCell(cx: number, cz: number): readonly CraftNode[] {
   if (known?.of !== contSites()) known = { of: contSites(), cells: new Map() };

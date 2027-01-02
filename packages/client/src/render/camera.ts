@@ -28,8 +28,8 @@ const GIANT_UP = 0.5;
 const ZOOM_STEP = 1.1;
 const MIN_PITCH = -0.35;
 /** Under something as high as a mountain one may lean one's head right back (env/giants): so much of 45 degrees more. */
-export const overhead = { tall: 0 };
-const LEANS_BACK = 0.8, lowest = (): number => MIN_PITCH - LEANS_BACK * overhead.tall;
+export const overhead = { tall: 0, /** The same for what stands in the zones round the coast (frontline/near). */ great: 0 };
+const LEANS_BACK = 0.8, lowest = (): number => MIN_PITCH - LEANS_BACK * Math.max(overhead.tall, overhead.great);
 const MAX_PITCH = 1.35;
 const RADIANS_PER_PX = 0.0034;
 const KEY_TURN_RATE = 2.6;

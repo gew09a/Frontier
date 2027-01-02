@@ -1,3 +1,4 @@
+import { alike } from '@frontier/shared';
 import { PEOPLE, PERSON_IDS, biomeMix, contHeight, newBiomeMix, regionAt, regionOf, waterAt, type BiomeId, type PersonId } from '@frontier/shared';
 import type { SoundName } from './bank.ts';
 
@@ -14,7 +15,7 @@ export interface LandSound {
 type BedKey = 'cold' | 'wind' | 'trees' | 'insects' | 'sand' | 'fire';
 const KEYS: readonly BedKey[] = ['cold', 'wind', 'trees', 'insects', 'sand', 'fire'];
 
-export const LAND_SOUNDS: Readonly<Record<BiomeId, LandSound>> = {
+export const LAND_SOUNDS: Readonly<Record<BiomeId, LandSound>> = alike({
   meadow: { wind: 0.5, insects: 0.7, calls: [['songbird', 6], ['crow', 1]] },
   downs: { wind: 0.85, insects: 0.35, calls: [['songbird', 3], ['bleat', 3], ['crow', 2], ['hawk', 1]] },
   broadleaf: { wind: 0.25, trees: 0.8, insects: 0.2, calls: [['songbird', 6], ['creak', 1], ['crow', 1]] },
@@ -46,7 +47,7 @@ export const LAND_SOUNDS: Readonly<Record<BiomeId, LandSound>> = {
   stormrock: { wind: 1.2, cold: 0.4, calls: [['thunder_far', 6], ['hawk', 1]] },
   badlands: { sand: 0.6, wind: 0.5, calls: [['crow', 2], ['hawk', 2]], busy: 0.7 },
   rift: { fire: 0.5, cold: 0.6, calls: [['whisper', 3], ['thunder_far', 2]] },
-};
+});
 /** Among houses: doors, signs and a bell somewhere, whatever the land. */
 export const HUB_CALLS: readonly Call[] = [['creak', 4], ['far_bell', 1]];
 

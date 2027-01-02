@@ -31,10 +31,12 @@ export interface Mood {
   gold: number;
   /** Strength of the wind. */
   wind: number;
+  /** 0..1: how much darker than elsewhere the shadows of clouds are, so that the sun lies on the land in patches that travel. */
+  patches: number;
 }
 const PLAIN: Mood = {
   haze: '#b6c3c4', mid: '#9dbacb', high: '#5788b4', cloud: '#ece7da', under: '#8d98a4', sun: '#ffe9c6', sky: '#b6cade', soil: '#7d7752', sunI: 3.0, hemiI: 2.5, cover: 0.42, sight: 4600, mist: 0, mistTop: 30, keep: 0.82, tint: '#e2e4e6',
-  rain: 0, snow: 0, ember: 0, sand: 0, motes: 0.35, beams: 0, aurora: 0, wild: 0, storm: 0, heat: 0, dusk: 0, gold: 1, wind: 0.8,
+  rain: 0, snow: 0, ember: 0, sand: 0, motes: 0.35, beams: 0, aurora: 0, wild: 0, storm: 0, heat: 0, dusk: 0, gold: 1, wind: 0.8, patches: 0,
 };
 const m = (over: Partial<Mood>): Mood => ({ ...PLAIN, ...over });
 
@@ -130,7 +132,7 @@ const LIT_APART: ReadonlySet<string> = new Set(Object.keys(PLACE_MOODS).map((id)
 const placeHere = (region: RegionId, x: number, z: number): string | null => { const plan = LIT_APART.has(region) ? planOf(region) : null, id = plan ? placeIn(plan, x, z)?.row.id : undefined; return id && id in PLACE_MOODS ? id : null; };
 
 const COLOURS = ['haze', 'mid', 'high', 'cloud', 'under', 'sun', 'sky', 'soil', 'tint'] as const satisfies readonly (keyof Mood)[];
-const NUMBERS = ['sunI', 'hemiI', 'cover', 'sight', 'mist', 'mistTop', 'keep', 'rain', 'snow', 'ember', 'sand', 'motes', 'beams', 'aurora', 'wild', 'storm', 'heat', 'dusk', 'gold', 'wind'] as const satisfies readonly (keyof Mood)[];
+const NUMBERS = ['sunI', 'hemiI', 'cover', 'sight', 'mist', 'mistTop', 'keep', 'rain', 'snow', 'ember', 'sand', 'motes', 'beams', 'aurora', 'wild', 'storm', 'heat', 'dusk', 'gold', 'wind', 'patches'] as const satisfies readonly (keyof Mood)[];
 export type MoodNow = { [K in (typeof COLOURS)[number]]: THREE.Color } & { [K in (typeof NUMBERS)[number]]: number };
 
 const IDS: readonly string[] = ['sea', ...REGION_IDS, ...Object.keys(PLACE_MOODS)], COUNT = IDS.length, LANDS = 1 + REGION_IDS.length;
@@ -158,7 +160,7 @@ export function clouded(m: MoodNow, kind: WeatherKind, sky: number, fall: number
 
 /** Points of a small star around the player at which the country is asked. */
 const STAR = 13, NIGH = 7;
-const WOODS: ReadonlySet<BiomeId> = new Set(['broadleaf', 'oldgrowth', 'mangrove', 'conifer', 'taiga', 'jungle']);
+const WOODS: ReadonlySet<BiomeId> = new Set(['broadleaf', 'oldgrowth', 'mangrove', 'conifer', 'taiga', 'jungle', 'copperwood', 'larchwood']);
 export function createMoodMix(region: (x: number, z: number) => RegionId | null = regionAt, biome: (x: number, z: number) => BiomeId = biomeAt, place: (region: RegionId, x: number, z: number) => string | null = placeHere): MoodMix {
   const want = new Float32Array(COUNT), have = new Float32Array(COUNT), now = {} as Record<string, THREE.Color | number>;
   for (const k of COLOURS) now[k] = new THREE.Color();

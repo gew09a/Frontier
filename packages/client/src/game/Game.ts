@@ -5,6 +5,7 @@ import { createFrameMeter } from '../debug/frameLog.ts';
 import { isHud, isMate, storedBindings, type ActionId } from '../input/bindings.ts';
 import { createInput } from '../input/Input.ts';
 import { ensureLand } from '../net/land.ts';
+import { neighborsFor } from './nearLand.ts';
 import { socketPath } from './worlds.ts';
 import { defaultSocketUrl, type ConnectionStatus } from '../net/Connection.ts';
 import { createOrbitCamera } from '../render/camera.ts';
@@ -122,9 +123,10 @@ export function createGame(o: GameOptions) {
     ready(next, at) {
       // A dungeon that is a piece of the country: its ground is worked out from that.
       if (isDungeon(next) && isOfCountry(DUNGEONS[next]) && !landInstalled()) { if (state.me) o.onTravel(ZONES[next], 0); return ensureLand().then(() => {}); }
-      if (next !== 'continent' || (landInstalled() && layTownsAt(at.x, at.z, ARRIVAL_M, () => true))) return null;
+      const near = next === 'continent' ? neighborsFor(at) : null;
+      if (next !== 'continent' || (!near && landInstalled() && layTownsAt(at.x, at.z, ARRIVAL_M, () => true))) return null;
       if (state.me) o.onTravel(ZONES[next], 0);
-      return ensureLand().then(() => laid(at));
+      return ensureLand().then(() => near).then(() => laid(at));
     },
     onRemove: (e, softly) => actors.remove(e, softly),
     onStepBack: (e) => { e.view?.setHighlight(false); if (highlighted === e.id) highlighted = null; },

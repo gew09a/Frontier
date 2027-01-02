@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CELL_M, WONDER_KINDS, type WonderKind, FOOTPRINTS, PIERS, STANDS, gateSeat, leanAt, leanOf, levelSeat, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
+import { CELL_M, LAND_HALF, WONDER_KINDS, type WonderKind, FOOTPRINTS, PIERS, STANDS, gateSeat, leanAt, leanOf, levelSeat, reachOf, regionAt, waterAt, type Stand, type StructureKind } from '@frontier/shared';
 import { STEPPED } from '@frontier/shared/frontline';
 import { TOWN_FOOTPRINTS } from '@frontier/shared/town';
 import { smoothstep } from '../noise.ts';
@@ -40,8 +40,8 @@ const BIG_M = 1650, PLAIN_M = 1000, SMALL_M = 210, TINY_M = 115;
 const CLOSE_M = 520, AGAIN_M = 160;
 /** At night the lamp of a street is seen from so far (lamps.ts). */
 const LIGHTS_M = 1500;
-/** Cells from the middle of the land to beyond its shores. Further out nobody builds, and a cell's number would be that of another. */
-const EDGE = 90;
+/** Cells from the middle of the land to beyond its shores, neighbors and all. Further out nobody builds, and a cell's number would be that of another. */
+const EDGE = Math.min(128, LAND_HALF / CELL_M + 10);
 const onlyNear = (b: Built): boolean => (TINY.has(b.kind) || SMALL.has(b.kind)) && !FLAGS.has(b.kind) && !shines(isWonder(b.kind) ? b.kind : b.look ?? b.kind);
 
 interface Standing { b: Built; t: Thing }

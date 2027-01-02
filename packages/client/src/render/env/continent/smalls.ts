@@ -1,3 +1,4 @@
+import { alike } from '@frontier/shared';
 import * as THREE from 'three';
 import { BOOKS, planOf, townIsLaid, townOf, type BiomeId, type HubPlan, type Land, type ScatterProp } from '@frontier/shared';
 import { withinRim } from '@frontier/shared/town';
@@ -17,12 +18,12 @@ export interface Smalls { /** All of them, at the origin of the scene. */ readon
 
 const FIELD: readonly Species[] = ['rabbit', 'sparrow', 'crow', 'deer'], WOOD: readonly Species[] = ['squirrel', 'jay', 'deer', 'rabbit', 'fox'], WET: readonly Species[] = ['frog', 'crow', 'jay'], SHORE: readonly Species[] = ['gull'], COLD: readonly Species[] = ['rabbit', 'crow', 'deer'], DRY: readonly Species[] = ['sparrow', 'rabbit', 'crow', 'deer'], BARE: readonly Species[] = ['crow'], GREEN: readonly Species[] = ['cow', 'sheep', 'goose', 'goat', 'hen'], FARM: readonly Species[] = ['hen', 'pig', 'goose', 'goat', 'sparrow'], TOWN: readonly Species[] = ['pigeon', 'hen', 'sparrow'], NONE: readonly Species[] = [], GRIM: readonly Species[] = ['crow', 'rat', 'vulture'];
 /** The likeliest first. On lava, ice and stormy rock nothing small dares to be. */
-const LIVES: Readonly<Record<BiomeId, readonly Species[]>> = {
+const LIVES: Readonly<Record<BiomeId, readonly Species[]>> = alike({
   meadow: FIELD, downs: FIELD, broadleaf: WOOD, oldgrowth: WOOD, marsh: WET, mangrove: WET, beach: SHORE, seacliff: SHORE, heath: FIELD,
   alpine: COLD, conifer: WOOD, taiga: COLD, tundra: COLD, glacier: NONE, scree: BARE, snowpeak: NONE,
   steppe: DRY, scrub: DRY, savanna: DRY, dunes: BARE, mesa: BARE, saltflat: SHORE, oasis: ['frog', 'sparrow', 'jay'], jungle: ['jay', 'frog', 'squirrel'],
   gloam: BARE, blight: BARE, ashland: NONE, lavafield: NONE, stormrock: NONE, badlands: BARE, rift: NONE,
-};
+});
 /** Wings and legs, as in vale/life.ts: how far out a corner is, and which leg it belongs to, stands in aFx. */
 const LIMBS = /* glsl */`
 if ( aFx.z > 1.5 ) {

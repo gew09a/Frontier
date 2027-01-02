@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Land, ScatterProp } from '@frontier/shared';
+import { LAND_HALF, type Land, type ScatterProp } from '@frontier/shared';
 import { PLAIN } from '../../graphics.ts';
 import { createWorldMaterial } from '../../materials/index.ts';
 import { SHARE_GLSL } from '../../materials/share.ts';
@@ -118,6 +118,8 @@ export interface Woods {
   order(): boolean;
   /** Something has been built or felled: plant the square around a point again. */
   stir(x: number, z: number): void;
+  /** The land is another one there: every square of it is planted again. */
+  renew(there: (x0: number, z0: number, x1: number, z1: number) => boolean): void;
   /** Whether squares nearer than this are still missing. */
   wants(within: number): boolean;
   /** Since when the card of this tree is there to stand in for its model (sight.ts); Infinity as long as it is not. */
@@ -178,7 +180,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
     const again = s.count > 0;
     stats.cards += n - s.count; s.count = n; s.busy = false;
     if (probe.late && n && !again) { const d = reach(size, s.i, s.j), to = s.far ? woodUniforms.uWoodEnd.value.y : woodUniforms.uWoodEnd.value.x; if (d < to) probe.late(s.far ? 'groves' : 'cards', d, to, (s.i + 0.5) * size, (s.j + 0.5) * size); }
-    for (const q of a.subjects) s.owners.push('grove' in q ? portraits.grove(q.grove) : portraits.tree(q.kind, q.variant));
+    for (const q of a.subjects) s.owners.push('grove' in q ? portraits.grove(q.grove, q.of) : portraits.tree(q.kind, q.variant));
     for (let i = 0; i < n; i++) { s.own[i] = s.far || free(a.at[i * 4]!, a.at[i * 4 + 2]!, 1) ? s.what[i * 4]! : 255; s.what[i * 4] = 255; }
     poolOf(s).put(s.patch, n, a.at, s.what, s.far ? a.foot : null); if (!n) return;
     s.patch.ball.center.set((s.i + 0.5) * size, (a.lo + a.hi) / 2, (s.j + 0.5) * size); s.patch.ball.radius = Math.sqrt(2 * size * size + (a.hi - a.lo) ** 2) / 2 + 20;
@@ -211,7 +213,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
       for (const s of [...squares.values()]) if (!s.busy && reach(s.far ? FAR_M : NEAR_M, s.i, s.j) > (s.far ? end : mid) + (s.far ? 300 : 90)) drop(s);
       wanted = [];
       for (const far of PLAIN ? [false] : [false, true]) {
-        const size = far ? FAR_M : NEAR_M, r = far ? end : mid, i0 = Math.floor((eye.x - r) / size), i1 = Math.floor((eye.x + r) / size), j0 = Math.floor((eye.z - r) / size), j1 = Math.floor((eye.z + r) / size), edge = 5120 / size;
+        const size = far ? FAR_M : NEAR_M, r = far ? end : mid, i0 = Math.floor((eye.x - r) / size), i1 = Math.floor((eye.x + r) / size), j0 = Math.floor((eye.z - r) / size), j1 = Math.floor((eye.z + r) / size), edge = LAND_HALF / size;
         for (let j = Math.max(-edge, j0); j <= Math.min(edge - 1, j1); j++) for (let i = Math.max(-edge, i0); i <= Math.min(edge - 1, i1); i++) {
           const d = reach(size, i, j), s = squares.get(keyOf(far, i, j));
           // Nothing of a square is seen that lies wholly inside the ring before.
@@ -246,6 +248,7 @@ export function createWoods(land: Pick<Land, 'height' | 'sampleGrid'>, labour: L
       return wanted.length > 0 || labour.under('near') + labour.under('far') > 0;
     },
     stir(x, z) { const s = squares.get(keyOf(false, Math.floor(x / NEAR_M), Math.floor(z / NEAR_M))); if (s && !s.busy) { s.stale = true; wanted.push({ far: false, i: s.i, j: s.j, d: 0 }); } },
+    renew(there) { for (const s of squares.values()) { const m = s.far ? FAR_M : NEAR_M; if (!s.gone && there(s.i * m, s.j * m, (s.i + 1) * m, (s.j + 1) * m)) { s.stale = true; wanted.push({ far: s.far, i: s.i, j: s.j, d: 0 }); } } },
     dispose() { over = true; object.removeFromParent(); for (const { mat, pool } of pools) { pool.dispose(); mat.dispose(); } quad.dispose(); shade.dispose(); ready.dispose(); woodUniforms.uReady.value = null; landUniforms.uUnder.value = null; squares.clear(); portraits.onReady = null; },
   };
   return self;

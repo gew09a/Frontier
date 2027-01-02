@@ -1,4 +1,4 @@
-import type { CellGround } from '@frontier/shared';
+import type { CellGround, LandData } from '@frontier/shared';
 import type { Town } from '@frontier/shared/town';
 import type { Steps } from '../../../steps.ts';
 import type { DressProp } from '../kit/biomes/index.ts';
@@ -56,7 +56,9 @@ export function goods(a: Answer): ArrayBuffer[] {
 /** Orders, and before the first of them in which colours the land is wanted. */
 export type ToWorker = { n: number; t: Task };
 export type Colours = { bold: boolean };
-export type FromWorker = { ready: true } | { n: number; a: Answer } | { n: number; error: string };
+/** A neighbor of the coast is wanted, or not any more (net/land.ts, game/nearLand.ts). */
+export type NearOrder = { near: string; gone?: true };
+export type FromWorker = { ready: true } | { near: string; data: LandData | null; error?: string } | { n: number; a: Answer } | { n: number; error: string };
 
 export interface Labour {
   /** Order something. At most `room` of a kind should be under way at once, or the answers come too late to be wanted. */
@@ -66,6 +68,8 @@ export interface Labour {
   /** Do some of it here. Without a worker always, with one only when somebody is waiting. True while there is more. */
   work(until: number, waiting: boolean): boolean;
   readonly helped: boolean;
+  /** Have the helper fetch a neighbor's ground, put it in place on its side and hand it over; or give it up (`gone`: the answer is null then). Null: there is no helper, or it could not. */
+  bring(id: string, gone?: boolean): Promise<LandData | null>;
   dispose(): void;
 }
 
@@ -78,6 +82,7 @@ export function createLabour(shop: Workshop, hire: (() => Worker) | null): Labou
   const orders = new Map<number, Order>(), count: Record<Task['k'], number> = { chunk: 0, cell: 0, town: 0, wear: 0, near: 0, far: 0, chart: 0 };
   let next = 1, out = 0, worker: Worker | null = null, up = false, job: { o: Order; steps: Steps<Answer> } | null = null;
 
+  const brought = new Map<string, (d: LandData | null) => void>();
   const finish = (o: Order, a: Answer): void => { orders.delete(o.n); count[o.t.k]--; o.done(a as never); };
   const send = (o: Order): void => { o.sent = true; out++; if ('out' in o.t) for (const [k, v] of Object.entries(o.t.out)) if (ArrayBuffer.isView(v)) o.sizes[k] = (v as unknown as { length: number }).length; worker!.postMessage({ n: o.n, t: o.t } satisfies ToWorker, 'out' in o.t ? goods(o.t.out) : []); };
   /** What matters most of what nobody has begun. */
@@ -87,7 +92,7 @@ export function createLabour(shop: Workshop, hire: (() => Worker) | null): Labou
   const quit = (why: unknown): void => {
     if (!worker) return;
     console.warn('the land is worked out without help from now on:', why);
-    worker.terminate(); worker = null; up = false; out = 0;
+    worker.terminate(); worker = null; up = false; out = 0; for (const f of brought.values()) f(null); brought.clear();
     for (const o of orders.values()) if (o.sent && o !== job?.o) { o.sent = false; if ('out' in o.t) revive(o.t.out, o.sizes); }
   };
   if (hire) {
@@ -96,6 +101,7 @@ export function createLabour(shop: Workshop, hire: (() => Worker) | null): Labou
       worker.onmessage = (e: MessageEvent<FromWorker>) => {
         const m = e.data;
         if ('ready' in m) { up = true; feed(); return; }
+        if ('near' in m) { if (m.error) console.warn(`${m.near}:`, m.error); const f = brought.get(m.near); brought.delete(m.near); f?.(m.data); return; }
         if ('error' in m) { quit(m.error); return; }
         out--;
         const o = orders.get(m.n);
@@ -114,6 +120,7 @@ export function createLabour(shop: Workshop, hire: (() => Worker) | null): Labou
       feed();
     },
     under: (k) => count[k],
+    bring(id, gone) { return new Promise((done) => { if (!worker) { done(null); return; } brought.get(id)?.(null); brought.set(id, done); worker.postMessage({ near: id, ...(gone ? { gone: true } : {}) } satisfies NearOrder); }); },
     work(until, waiting) {
       if (up && !waiting && !job) return false;
       for (;;) {

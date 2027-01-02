@@ -20,6 +20,8 @@ export interface LandCollision extends MutableCollisionWorld {
   water(x: number, z: number): WaterAt | null;
   /** Build, rebuild or (null) tear down what is known under this name. Costs only the cells involved. */
   put(key: string, built: Built | null): void;
+  /** The land itself is another one in these cells (a neighbor's file has come, joined.ts): forget what stood there. */
+  renew(there: (cx: number, cz: number) => boolean): void;
   /** Has a tree at this place had to make way for something that was `put` there? */
   cleared(x: number, z: number, r: number): boolean;
   /**
@@ -207,6 +209,7 @@ export function createLandCollision(o: LandCollisionOptions): LandCollision {
       }
       forget(touched);
     },
+    renew(there) { const touched: number[] = []; for (const i of [...lists.keys()]) if (there(i % wide + x0, Math.floor(i / wide) + z0)) touched.push(i); for (const b of live) if (there(b.cx, b.cz)) touched.push(indexOf(b.cx, b.cz)); forget(touched); },
     cleared: (x, z, r) => clearedBy(builtAt.get(indexOf(cellOf(x), cellOf(z))), x, z, r),
     swap(remove, add) {
       const gone = new Set(remove);

@@ -11,6 +11,7 @@ import { CELL } from './grid.ts';
 import { lightUniforms } from './light.ts';
 import { BASALT_GLSL } from './melt.ts';
 import { NEAR_M, UNDER_N } from './planting.ts';
+import { LAND_HALF, NEAR_ON, NEAR_SHOWN } from '@frontier/shared';
 import { WEAR_GLSL, wearUniforms } from './wearNear.ts';
 
 /**
@@ -121,7 +122,7 @@ Surf gritAt( vec3 p, vec3 n ) {
   return Surf( surfTint( c.rgb, SURF_STONE ), c.a, b.b, ( top ? vec3( d.x, 0.0, d.y ) : side_ ? vec3( 0.0, - d.y, d.x ) : vec3( d.x, - d.y, 0.0 ) ) * 2.0 * SURF_STEEP[ SURF_STONE ] );
 }
 vec4 wayAt( vec2 p ) {
-  vec4 far = vec4( texture2D( uFar, ( p + 5120.0 ) / 10240.0 ).r, 0.0, 0.0, 0.0 );
+  vec4 far = vec4( texture2D( uFar, ( p + ${ LAND_HALF.toFixed( 1 ) } ) / ${ ( 2 * LAND_HALF ).toFixed( 1 ) } ).r, 0.0, 0.0, 0.0 );
   vec2 q = ( p - uNearAt.xy ) * uNearAt.w, e = abs( q - 0.5 );
   float in_ = 1.0 - smoothstep( 0.46, 0.495, max( e.x, e.y ) );
   return in_ > 0.0 ? mix( far, texture2D( uNear, q ), in_ ) : far;
@@ -448,6 +449,8 @@ const FRAG = /* glsl */`
   // The shore: dark and shining where water has just been.
   float damp_ = smoothstep( 0.15, 0.8, vMore.z + ( n - 0.5 ) * 0.25 );
   col *= 1.0 - 0.46 * damp_; gloss = mix( gloss, 1.0, damp_ * 0.8 );
+  ${NEAR_ON || NEAR_SHOWN ? `// Where the tide has left a whole shore of it, it lies as flat as water and shows the sky to whoever looks along it.
+  if ( damp_ > 0.05 ) mirror = 0.55 * damp_ * smoothstep( 0.992, 0.9992, vUp.y ) * smoothstep( 0.42, 0.04, ( cameraPosition.y - vWorld.y ) / max( dist, 1.0 ) + ( n - 0.5 ) * 0.10 );` : ''}
   ${PAINTED ? `// Rain stands in the hollows of ways and yards, and here and there in the grass, and only where it is flat.
   #ifndef THRIFTY
   if ( uRained.x > 0.01 ) sPuddle = puddleAt( wp, max( worn, crusty * 0.5 ), vUp.y, dist ) * ( 1.0 - snowy_ );
@@ -462,7 +465,7 @@ const FRAG = /* glsl */`
   // Over hot plains the air mirrors the sky wherever one looks along the ground: water that is never there when one comes.
   if ( uShimmer > 0.05 && vUp.y > 0.985 ) {
     float fall = ( cameraPosition.y - vWorld.y ) / max( dist, 1.0 ), wave = texture( uSurfTint, vec3( wp / vec2( 260.0, 190.0 ) + vec2( uTime * 0.012, uTime * 0.02 ), float( SURF_EARTH ) ) ).a;
-    mirror = uShimmer * smoothstep( 90.0, 260.0, dist ) * ( 1.0 - smoothstep( 900.0, 1700.0, dist ) ) * smoothstep( 0.030, 0.008, fall + ( wave - 0.5 ) * 0.022 ) * smoothstep( 0.985, 0.997, vUp.y );
+    ${NEAR_ON || NEAR_SHOWN ? 'mirror = max( mirror, ' : 'mirror = '}uShimmer * smoothstep( 90.0, 260.0, dist ) * ( 1.0 - smoothstep( 900.0, 1700.0, dist ) ) * smoothstep( 0.030, 0.008, fall + ( wave - 0.5 ) * 0.022 ) * smoothstep( 0.985, 0.997, vUp.y )${NEAR_ON || NEAR_SHOWN ? ' )' : ''};
   }
   // Pictures blur into their average far away; the bumps would only shimmer.
   diffuseColor.rgb = col * mix( vec3( 1.0 ), s.tint * s.open, 0.30 + 0.70 * near_ );
@@ -489,7 +492,7 @@ vec3 landGlow = vec3( 0.0 );
 const float mirror = 0.0;
 vec4 wayAt( vec2 p ) {
   vec2 q = ( p - uNearAt.xy ) * uNearAt.w, e = abs( q - 0.5 );
-  return max( e.x, e.y ) < 0.495 ? texture2D( uNear, q ) : vec4( texture2D( uFar, ( p + 5120.0 ) / 10240.0 ).r, 0.0, 0.0, 0.0 );
+  return max( e.x, e.y ) < 0.495 ? texture2D( uNear, q ) : vec4( texture2D( uFar, ( p + ${ LAND_HALF.toFixed( 1 ) } ) / ${ ( 2 * LAND_HALF ).toFixed( 1 ) } ).r, 0.0, 0.0, 0.0 );
 }
 `;
 const PLAIN_FRAG = /* glsl */`

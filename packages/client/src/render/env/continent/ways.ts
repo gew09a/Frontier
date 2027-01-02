@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { thrift } from '../../materials/index.ts';
-import type { RoadLine, Site } from '@frontier/shared';
+import { LAND_HALF, NEAR_ON, type RoadLine, type Site } from '@frontier/shared';
 import { noise2, smoothstep } from '../noise.ts';
 import type { Steps } from '../../../steps.ts';
 import { landUniforms } from './ground.ts';
@@ -16,7 +16,7 @@ export interface Lamp { x: number; z: number; r: number }
 
 /** How far from a road's edge the picture still knows about it, and where its shader draws the edge. As in frontier/groundTextures.ts. */
 const REACH = 8, EDGE = 2.45;
-const FAR_N = 2048, FAR_CELL = 10240 / FAR_N;
+const FAR_N = NEAR_ON ? 3072 : 2048, FAR_CELL = (2 * LAND_HALF) / FAR_N;
 const NEAR_N = 512, NEAR_CELL = 1.25, NEAR_M = NEAR_N * NEAR_CELL;
 /** The near picture is made again when the player is this far off its middle. */
 const SHIFT = 110;
@@ -81,7 +81,7 @@ export interface Ways {
 
 export function createWays(roads: readonly RoadLine[], sites: readonly Site[] = [], /** Its roads are as wide as their points say, and not all along as at their beginning. */ uneven = false): Ways {
   const far = new Uint8Array(FAR_N * FAR_N);
-  for (const r of roads) for (let i = 0; i + 1 < r.points.length; i++) stamp(far, FAR_N, FAR_CELL, -5120, -5120, 1, r.points[i]!, r.points[i + 1]!, r.path ? PATH_FAR : Math.max(3.4, r.half), false);
+  for (const r of roads) for (let i = 0; i + 1 < r.points.length; i++) stamp(far, FAR_N, FAR_CELL, -LAND_HALF, -LAND_HALF, 1, r.points[i]!, r.points[i + 1]!, r.path ? PATH_FAR : Math.max(3.4, r.half), false);
   // Where ways meet, people have stood and carts have turned: trodden ground a little wider than the ways themselves.
   const meets: Yard[] = [];
   for (const r of roads) for (const e of [r.points[0], r.points[r.points.length - 1]]) if (e) for (const o of roads) {

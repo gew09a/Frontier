@@ -93,6 +93,56 @@ The continent (`continent/`, docs/CONTINENT.md) gives a zone its coast, its bord
 - **What counts as shut:** on ground steeper than 0.84 nobody gets higher, whichever way he goes (`movement.ts`). A test that only compares neighbouring heights lets people climb a cliff aslant.
 - **Not general yet:** `frontline.py`, `frontroads.py`, `frontout.py` and `frontground.py` import `saltmouth` and `saltshape` by name. A second zone needs that made a choice; `zoneform.py` needs nothing.
 
+## Land by place: from the coast into the next zone
+With `NEAR=1` (second world only, off by default) `theLand()` is several lands in one, and the place says which of them answers (`shared/src/continent/joined.ts`). The coast is the first and is never touched; each neighbor has a file of its own, in metres of its own.
+
+| | |
+|---|---|
+| Which there are | `shared/src/frontline/near/lands.ts`: id, name, the way out of the coast that leads there (its gate then stands open), countries (names in `near/zones.ts`). `near/laid.ts`, written by `python3 nearlaid.py`: `at` (where the middle of its file lies: whole cells of 64 m), `area` (a closed line: along the border, round the pass, straight through the gate), `ends` (its other ways out, each with a gate that is shut), `through` (a pass two neighbors share: open) |
+| Files | `shared/assets/frontline/<id>/`: `land.bin`, `land.json` as for the coast, and `lines.json` (roads, rivers, lakes, places; 20 KB), made by `npx tsx scripts/worldgen/near-lines.ts` after every change. In this order: `nearzone.py` for each zone, `nearlaid.py`, `near-lines.ts` |
+| At the line | up to the line the coast's ground, to the bit; over the next 24 m (`BLEND_M`) from the one into the other. A neighbor's file has the coast's heights in that strip, and its road is the coast's own for the first 30 m behind the gate (`gate` in `nearzone.py`), so there is no step. The coast's own roads end there: what its file has further out is a gorge to nowhere |
+| Lists | roads, rivers, lakes, places of all of them are there from the beginning and never change, so `contSites()` goes on saying "still the same land". Heights, water, growth only while the file is there |
+| When | the page fetches it from 1500 m on (`client/src/game/nearLand.ts`; its helper unpacks it and hands it over), the server from 900 m on (`server/src/world/frontline/near.ts`), at once under whoever is put right into it; both give it up after five minutes with nobody within 1800 m. A page without it lets nobody over the line |
+| Who keeps something | `onNear` tells when ground has come or gone, and where: collision, cells, chunks, woods, the arrow's grid, the round map |
+| Has to be the same with and without | whatever server and page both work out from the coast (grounds of the places, the front's field) asks `theCoast()`, never `theLand()` |
+
+- The map is wider with it: ±8192 m, which is as far as ground is drawn; caves lie 24576 m to the east instead of 12288 (`near/switch.ts`). Nobody may walk further out than about 8000 m from the middle of the coast.
+- Beyond the line everything is theirs and one is cut off (`whose`, `cutOff`); the front, its camps and the hunts behind the lines stay on the coast. Whoever falls wakes up on the coast.
+- Two neighbors of each other: their areas overlap by 24 m or more, the later one in the list is on top.
+- `whole` in `near/here.ts`: the coast with its roads as they are without neighbors. The front reckons with that one; the coast that is drawn has its roads cut off behind the line.
+- Tests: `server/test/nearBorder.test.ts`, `client/test/near-way.test.ts`; `WORLD=frontline NEAR=1 npx tsx tests/bots/frontBorder.ts` walks over and back against a real server, with delay. Pictures: `/preview.html?mode=continent&world=frontline&near=1&x=2952&z=625&yaw=236&h=2.2&hero=0&d=0`.
+
+## The zones round the coast
+Eastwood Vale, Western Moors, Western Cape, Southwest Cape: `python3 nearzone.py eastwood` (`moors`, `westcape`, `southcape`), half a minute each, with `WORLDGEN_CACHE` set.
+
+| | |
+|---|---|
+| Cut out | `continent/near.py` writes `continent/near/<zone>.npz` out of the continent's working files (`CONTINENT_WORK`) |
+| Drawn | `nearby/<zone>.py`: the words of `saltshape.py`, and `PASSES` (ways through the border), `POOLS`, `BAYS`, `FLATS` (sand the tide leaves), `ROADS`, `LANES` (no trees where one is to see something), `grows` (which ground carries what) |
+| Made | `nearzone.py` (shape, water, roads), `nearout.py` (growth, files, a map with views drawn without a browser: `WORLDGEN_PICTURES`/shape-<zone>.jpg) |
+| Written | `packages/shared/assets/frontline/<zone>/land.{bin,json}`: the coast's format on a grid of its own; `at` in land.json is where its nought lies on the coast's map, whole cells of 64 m |
+
+- **The strip:** up to 180 m inside the zone the ground is the coast's to the centimetre, read from its land.bin; until 450 m it goes over into the zone's own. When the coast's land changes near its border, make the zones again. Between two of these zones nothing is shared; the moors and the vale have one pass in common, and there the roads meet at the same height.
+- **Roads:** `nearzone.py` says when a bend of a road lies on itself; there a ledge stands across it that people cannot get up. Move a point of `ROADS`.
+- **Blades of rock** out of open ground (`FINS`, the landmark of the moors) are put up after wind and rain have done their work; what is put up before (`SPINES`) ends as a hill.
+- **Water behind the border** is no sea of the zone (`of_zone` in `zoneform.py`): where it was taken for one, the drawing came up out of every lake of the neighbor's valleys as a needle of rock 300 m high.
+- **Wet sand:** `wet` in `grounds.ts` darkens the ground where it lies low, and with neighbors on (`NEAR_ON`) flat wet ground mirrors the sky.
+- **Look:** new kinds of ground in `shared/src/continent/nearBiomes.ts` (a table without words for one takes those of the ground it is like), light in `client/src/render/frontline/moods.ts`, what the zone does to its colours and to people in `client/src/render/materials/used.ts`.
+- **How far out things are laid:** whatever is put up cell by cell in the page has to reach `LAND_HALF` (8192 m with neighbors, 127 cells), not the coast's old edge. Buildings (`EDGE` in `env/continent/built.ts`) ended at 90 cells: no walls, no far gates beyond 5760 m.
+- **To see one:** preview `?mode=continent&world=frontline&land=eastwood&x=&z=&yaw=`; `&goods=` for the raw goods.
+
+## Large things of the neighbor zones
+Each of them has something one knows it by from two miles off (owner, 31 December: "Retain those extreme variances"). What is too large and too crooked for the kit is sculpted:
+
+| | |
+|---|---|
+| Form | `scripts/worldgen/sculpt/clay.py`: solid is said as a distance, metre by metre, and written down as a block of bytes. `sitters.py` the seven giants (each a row in `SEVEN`: back, head, arms, crown, what is broken off), `oak.py 38` the oak bridge (`ROAD` is the road as it goes past her: read it off the land when that road moves; its second line of output is `near/oakTips.ts`). `--look <file.jpg>` shows a form in half a minute without a browser |
+| Place | `SEATS` in `sculpt/seat.py`; `python3 seat.py moors` (`eastwood`) writes `shared/src/frontline/near/sights/<zone>Laid.ts`: height and the discs one runs into, measured on the land as it is. **Always after `nearzone.py`**; `nearSights.test.ts` says when it was forgotten |
+| In the way | `shared/src/frontline/near/sights/<zone>.ts`: what of kit, walls and clearings belongs to it, for server and page alike; `near/cell.ts` hands it out cell by cell while the zone's ground is there |
+| Drawn | `client/src/render/frontline/near/<zone>.ts`, one marvel per zone, fetched when its ground has come: `skin.ts` lays a skin over a block at three degrees of fineness (`large.ts`), `stone.ts` paints rock or bark, `longFall.ts` the fall, `wildHerd.ts` horses nobody can touch, `drifting.ts` leaves in the air |
+
+A zone without a line in `SIGHTS` and `PAINTERS` has nothing of this. A bridge whose place `grownOver` names is not drawn: something else stands there.
+
 ## Moving something
 - Coast, crests, valleys, lakes, volcanoes, lagoons, delta arms, river names: `sketch.py`, in metres. Needs `grow`.
 - A country's own landforms: its paragraph in `shape.py`. Needs `shape`.

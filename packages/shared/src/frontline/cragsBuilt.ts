@@ -1,3 +1,4 @@
+import { NEAR_SHOWN } from './near/zones.ts';
 import type { Collider } from '../world.ts';
 import { contHeight, contSites } from '../continent/index.ts';
 import { hashString } from '../rng.ts';
@@ -56,7 +57,7 @@ export function cragWall(c: CragStand, height: Height): Collider {
 }
 let known: { of: unknown; all: readonly CragStand[] } | null = null;
 /** All there are, for whoever draws them. */
-export const crags = (): readonly CragStand[] => { if (known?.of !== contSites()) known = { of: contSites(), all: cragStands(CRAG_RUNS, CRAG_PIECES, contHeight) }; return known.all; };
+export const crags = (): readonly CragStand[] => { if (NEAR_SHOWN) return []; if (known?.of !== contSites()) known = { of: contSites(), all: cragStands(CRAG_RUNS, CRAG_PIECES, contHeight) }; return known.all; };
 standing('crags', () => {
   const all = crags();
   return {

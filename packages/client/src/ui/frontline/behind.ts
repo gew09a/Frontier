@@ -1,4 +1,4 @@
-import { FRONT_PLAN, cutOffBy, groundOf, holds, nodeOf, type NodeId, type Phase, type Phases } from '@frontier/shared/frontline';
+import { FRONT_PLAN, nearAt, cutOffBy, groundOf, holds, nodeOf, type NodeId, type Phase, type Phases } from '@frontier/shared/frontline';
 import { animate, div, flagOf, shownOf, textOf } from '../dom.ts';
 import type { Part, Ui } from '../ui.ts';
 import { groundHere } from './post.ts';
@@ -9,13 +9,15 @@ const LOOK_MS = 300, FULL_MS = 9000;
 /** Behind their line one is cut off, and has to know it: large when one crosses it, then small for as long as one is there. */
 export function createBehind(ui: Ui, parent: HTMLElement): Part {
   const { state } = ui.g, el = div('behind', parent), shown = shownOf(el), small = flagOf(el, 'is-small'), back = flagOf(el, 'is-back'), head = textOf(div('behind__head', el)), sub = textOf(div('behind__sub', el));
-  shown(false); let next = 0, until = 0, was: boolean | null = null, on = false, last: NodeId | null = null;
+  shown(false); let next = 0, until = 0, was: boolean | null = null, on = false, last: NodeId | null = null, abroad: string | undefined;
   const show = (v: boolean, now: number): void => { on = v; shown(v); if (v) { until = now + FULL_MS; small(false); if (!ui.calm) animate(el, [{ opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1 }], 260); } };
   return {
     update(_dt, now) {
       if (now < next) return; next = now + LOOK_MS;
       const { me, front: f } = state; if (!me || !f || state.zone !== 'continent') { if (on) show(false, now); was = null; return; }
       const of: Phases = (id) => f.nodes.get(id), id = groundOf(FRONT_PLAN, me.x, me.z), here = groundHere(me.x, me.z), cut = here ? here.cut : cutOffBy(FRONT_PLAN, of, me.x, me.z);
+      // Over the border of the coast: nobody's outposts, no siege camps, no horn. One is told so once, and on the way back where one is again.
+      const land = nearAt(me.x, me.z); if (land?.id !== abroad) { abroad = land?.id; if (land) { head(land.name); sub('Vhar land, far behind their lines. The front doesn\'t reach this far.'); back(false); show(true, now); was = true; } else was = null; }
       // On the sea, or on a mountain nobody owns, it stays as it was.
       if (id !== null && cut !== was) {
         if (cut) { head('Behind enemy lines'); sub(`${nodeOf(FRONT_PLAN, id).name}. The war horn doesn't work here.`); back(false); show(true, now); }

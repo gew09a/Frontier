@@ -6,6 +6,8 @@ import { structureColliders, type Structure } from '../frontier/layout.ts';
 import { clearOfGiants, giantColliders, openGiants } from '../realm/giants/index.ts';
 import { restOf } from '../sense/lean.ts';
 import { FRONT_GIANTS, frontNieces } from './giants.ts';
+import { withNear, type InCell } from './near/cell.ts';
+import { NEAR_ON } from './near/switch.ts';
 
 /**
  * What stands on the Far Shore and never changes while the game runs: the camp's fixed things, ruins, what lies by the
@@ -15,7 +17,6 @@ import { FRONT_GIANTS, frontNieces } from './giants.ts';
  */
 export interface Standing { id: string; structures: readonly Structure[]; /** Circles in which nothing grows. */ clears: readonly { x: number; z: number; r: number }[]; /** What one does not walk through and what is drawn by somebody else: a tent one can set fire to (jobs/). */ solids?: readonly Collider[] }
 const sources = new Map<string, () => Standing>();
-interface InCell { structures: Structure[]; clears: { x: number; z: number; r: number }[]; solids: Collider[] }
 let sorted: Map<number, InCell> | null = null;
 /** `make` is asked once the land is there: it may measure the ground. */
 export function standing(id: string, make: () => Omit<Standing, 'id'>): void { sources.set(id, () => ({ id, ...make() })); sorted = null; }
@@ -33,7 +34,7 @@ function sort(): NonNullable<typeof sorted> {
   return out;
 }
 /** What stands in one cell of 64 m, for whoever draws it. */
-export const frontCell = (cx: number, cz: number): { readonly structures: readonly Structure[]; readonly clears: readonly { x: number; z: number; r: number }[]; readonly solids: readonly Collider[] } => (sorted ??= sort()).get(keyOf(cx, cz)) ?? NOTHING;
+export const frontCell = (cx: number, cz: number): { readonly structures: readonly Structure[]; readonly clears: readonly { x: number; z: number; r: number }[]; readonly solids: readonly Collider[] } => { const c = (sorted ??= sort()).get(keyOf(cx, cz)) ?? NOTHING; return NEAR_ON ? withNear(cx, cz, c) : c; };
 /** The walls of a list of structures and the room they want: one answer for `buildOn` on the server and `landBuilt` on the page. */
 export const builtOf = (structures: readonly Structure[], clears: readonly { x: number; z: number; r: number }[] = []): Built => ({ colliders: structureColliders(structures, restOf(contHeight)), clears: clears.map(({ x, z, r }) => ({ x, z, r })) });
 

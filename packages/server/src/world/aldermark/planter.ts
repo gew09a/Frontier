@@ -1,6 +1,7 @@
 import { performance } from 'node:perf_hooks';
 import { Worker } from 'node:worker_threads';
-import { hirePlanter, offerCell } from '@frontier/shared';
+import { CELL_M, hirePlanter, offerCell } from '@frontier/shared';
+import { NEAR_LANDS, metersTo } from '@frontier/shared/frontline';
 import type { Order, Planted } from './planterWorker.ts';
 
 /**
@@ -81,7 +82,8 @@ export function startPlanter(log: (line: string) => void, people: () => number =
   }, Math.min(stays, 30_000)).unref();
 
   hirePlanter((cx, cz) => {
-    if (broken) return false;
+    // The thread has the coast alone; what grows at a neighbor's border and beyond the simulation plants by itself.
+    if (broken || NEAR_LANDS.some((l) => metersTo(l, (cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) < CELL_M)) return false;
     const now = performance.now(), n = people();
     if (n >= CROWD || (worker && n >= FEW)) crowdedAt = now; else if (!worker) return false;
     const key = keyOf(cx, cz), known = jobs.get(key);

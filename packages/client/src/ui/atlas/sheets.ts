@@ -1,4 +1,5 @@
-import { FRONT_PLAN, groundsFor } from '@frontier/shared/frontline';
+import { FRONT_PLAN, NEAR_LANDS, groundsFor, neighborHere, type NearLand } from '@frontier/shared/frontline';
+import { landLabour } from '../../render/env/continent/shared-labour.ts';
 import { div, h } from '../dom.ts';
 import { CONTINENT_SHEET, ZONE_SHEET, toX, toY, zoneShare, type Eye, type Hole } from './camera.ts';
 
@@ -40,7 +41,17 @@ export function spread(g: { readonly n: number; readonly x0: number; readonly z0
 }
 
 export function createSheets(view: HTMLElement, failed: () => void): Sheets {
-  const land = div('atlas__sheet is-continent', view), zone = div('atlas__sheet is-zone', view), whose = h('canvas', 'atlas__whose', zone);
+  const land = div('atlas__sheet is-continent', view), zone = div('atlas__sheet is-zone', view), beyond = new Map<string, HTMLCanvasElement>();
+  /** Nobody has painted a sheet of a neighbor yet: as soon as its ground is here it is drawn from that, ten metres to a pixel, cut out along its border. */
+  const survey = (n: NearLand): void => {
+    const STEP = 10, xs = n.area.map((p) => p[0]), zs = n.area.map((p) => p[1]), x0 = Math.min(...xs), z0 = Math.min(...zs), N = Math.ceil(Math.max(Math.max(...xs) - x0, Math.max(...zs) - z0) / STEP), c = h('canvas', '', null); beyond.set(n.id, c); c.width = c.height = N;
+    c.style.cssText = `position:absolute;left:${(x0 - ZONE_SHEET.x0) / COARSE}px;top:${(z0 - ZONE_SHEET.z0) / COARSE}px;width:${(N * STEP) / COARSE}px;height:${(N * STEP) / COARSE}px`; zone.insertBefore(c, whose);
+    landLabour().ask({ k: 'chart', o: { x0: x0 + STEP / 2, z0: z0 + STEP / 2, step: STEP, n: N, whole: true } }, (a) => {
+      const g = c.getContext('2d'); if (!g) return; g.putImageData(new ImageData(new Uint8ClampedArray(a.rgba), N, N), 0, 0);
+      g.globalCompositeOperation = 'destination-in'; g.beginPath(); for (const [x, z] of n.area) g.lineTo((x - x0) / STEP, (z - z0) / STEP); g.fill();
+    });
+  };
+  const whose = h('canvas', 'atlas__whose', zone);
   let ready = false, asked = false, moves = false, lines: Continent | null = null, shown = false; const fine: HTMLImageElement[] = []; let grounds: ReturnType<typeof spread> | null = null, groundsBy: Int8Array | Int16Array | null = null;
   const picture = (into: HTMLElement, name: string, box: { x: number; y: number; w: number; h: number }): HTMLImageElement => { const i = h('img', '', null, { alt: '', draggable: 'false' }); i.style.cssText = `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`; i.decoding = 'async'; i.src = at(name); into.insertBefore(i, into === zone ? whose : null); return i; };
   const base = picture(zone, 'zone', { x: 0, y: 0, w: (ZONE_SHEET.x1 - ZONE_SHEET.x0) / COARSE, h: (ZONE_SHEET.z1 - ZONE_SHEET.z0) / COARSE });
@@ -56,6 +67,7 @@ export function createSheets(view: HTMLElement, failed: () => void): Sheets {
       // Held as one picture only while it moves: a browser that is told so never paints it again, and it would stay as coarse as it was when it was small.
       if (moving !== moves) { moves = moving; zone.classList.toggle('is-moving', moving); land.classList.toggle('is-moving', moving); }
       const put = (el: HTMLElement, x: number, z: number, scale: number): void => { el.style.transform = `translate(${toX(e, o, x).toFixed(2)}px,${toY(e, o, z).toFixed(2)}px) scale(${scale.toFixed(6)})`; }, share = zoneShare(e.k, o);
+      for (const n of NEAR_LANDS) if (!beyond.has(n.id) && neighborHere(n.id)) survey(n);
       zone.hidden = share <= 0; land.hidden = share >= 1; zone.style.opacity = share.toFixed(3);
       if (share > 0) put(zone, ZONE_SHEET.x0, ZONE_SHEET.z0, e.k * COARSE); if (share < 1) put(land, CONTINENT_SHEET.x0, CONTINENT_SHEET.z0, (e.k * (CONTINENT_SHEET.x1 - CONTINENT_SHEET.x0)) / 2400);
       if (!fine.length && e.k * COARSE * dense > 1.25) for (const [i, name] of ['f00', 'f01', 'f10', 'f11'].entries()) { const w = (FINE_AT.w * FINE) / COARSE, hh = (FINE_AT.h * FINE) / COARSE, img = picture(zone, name, { x: (FINE_AT.x - ZONE_SHEET.x0) / COARSE + (i % 2) * w, y: (FINE_AT.z - ZONE_SHEET.z0) / COARSE + Math.floor(i / 2) * hh, w, h: hh }); img.classList.add('is-fine'); fine.push(img); void img.decode().then(() => { img.classList.add('is-there'); }, () => { img.remove(); }); }

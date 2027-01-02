@@ -1,4 +1,4 @@
-import { AT_HOME, FRONT_ON, WORLD, WORLDS, isWorldId, type WorldId } from '@frontier/shared';
+import { AT_HOME, FRONT_ON, NEAR_ON, WORLD, WORLDS, isWorldId, type WorldId } from '@frontier/shared';
 import { div, h } from '../ui/dom.ts';
 import { reload } from './looks.ts';
 import { remember, said, wordsOf, type Said } from './said.ts';
@@ -31,11 +31,11 @@ export function goTo(id: WorldId): void {
  * something else is loaded anew, once: false, it is on its way. Where nothing can be kept it stays as it is.
  */
 export function asTold(info: Said): boolean {
-  const words = wordsOf(info), url = new URL(location.href), asked = !AT_HOME && (info.front === true) !== FRONT_ON && url.searchParams.has('front');
+  const words = wordsOf(info), url = new URL(location.href), asked = !AT_HOME && (((info.front === true) !== FRONT_ON && url.searchParams.has('front')) || ((info.near === true) !== NEAR_ON && url.searchParams.has('near')));
   let anew = asked;
   if (remember(WORLD.id, info) && words !== wordsOf(said())) try { const key = 'frontier.told'; anew ||= sessionStorage.getItem(key) !== WORLD.id + words; sessionStorage.setItem(key, WORLD.id + words); } catch { /* then as it is */ }
   if (!anew) return true;
-  url.searchParams.delete('front'); history.replaceState(null, '', url); reload(); return false;
+  url.searchParams.delete('front'); url.searchParams.delete('near'); history.replaceState(null, '', url); reload(); return false;
 }
 /** Asked ahead, while the choice is on the screen: then the page of the other world is laid out the right way at once. */
 async function hear(id: WorldId): Promise<void> {

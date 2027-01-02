@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CELL_M, offerCell, type Land, type ScatterProp } from '@frontier/shared';
+import { CELL_M, LAND_HALF, offerCell, type Land, type ScatterProp } from '@frontier/shared';
 import { levelsOf, type DressProp } from '../kit/biomes/index.ts';
 import { formOf } from '../kit/grown/table.ts';
 import { hotOf } from './banks.ts';
@@ -31,11 +31,15 @@ export interface Cells {
   order(): boolean;
   /** Plant this cell again: something was built there. */
   stir(cx: number, cz: number): void;
+  /** Plant all of them again that lie there: the land has changed. */
+  renew(there: (cx: number, cz: number) => boolean): void;
   readonly count: number;
   /** Whether trees within reach are still missing. */
   readonly waiting: boolean;
   dispose(): void;
 }
+/** Cells from the middle of the map to its edge. */
+const EDGE = LAND_HALF / 64;
 const keyOf = (cx: number, cz: number): number => (cx + 128) * 256 + cz + 128;
 
 /** `trees`: what stands in a cell that is known already. `fine`: how much of it all to draw now. */
@@ -86,7 +90,7 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
       queue.length = 0;
       for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
         const x = cx + i, z = cz + j, d = reach(x, z);
-        if (d > treesTo || x < -80 || z < -80 || x >= 80 || z >= 80) continue;
+        if (d > treesTo || x < -EDGE || z < -EDGE || x >= EDGE || z >= EDGE) continue;
         let c = cells.get(keyOf(x, z));
         if (!c) cells.set(keyOf(x, z), (c = { cx: x, cz: z, trees: null, dress: null, asked: 0, stale: false, gone: false, hot: null }));
         const dress = d < dressTo && (!c.dress || c.stale);
@@ -116,6 +120,7 @@ export function createCells(models: Models, land: Pick<Land, 'height' | 'sampleG
       return queue.length > 0 || under > 0;
     },
     stir(cx, cz) { const c = cells.get(keyOf(cx, cz)); if (!c) return; c.stale = true; queue.push({ c, dress: c.dress !== null, d: 0 }); },
+    renew(there) { for (const k of cells.keys()) { const cx = Math.floor(k / 256) - 128, cz = (k % 256) - 128; if (there(cx, cz)) this.stir(cx, cz); } },
     dispose() { for (const c of cells.values()) { clear(c.trees); clear(c.dress); } cells.clear(); queue.length = 0; },
   };
 }

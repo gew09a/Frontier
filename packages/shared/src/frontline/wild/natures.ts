@@ -1,6 +1,9 @@
+import { alike } from '../../continent/nearBiomes.ts';
 import { hypot } from '../../exact.ts';
 import type { BiomeId } from '../../continent/api.ts';
 import { hashString } from '../../rng.ts';
+import { LAID_EXITS } from '../laid.ts';
+import { NEAR_LANDS } from '../near/lands.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { strengthFor } from '../size.ts';
 import type { LandDef } from '../types.ts';
@@ -9,10 +12,10 @@ import type { Nature } from './types.ts';
 
 /** Countries that are something of their own, whatever grows there. Any other goes by what grows on the spot, so a country drawn tomorrow needs no line. */
 const OF_COUNTRY: Readonly<Record<string, Nature>> = { f_strand: 'strand', f_longgrass: 'grass', f_bellows: 'fire', f_underbough: 'wood', f_shoulder: 'high', f_teeth: 'salt', f_fen: 'fen', f_falls: 'falls', f_steps: 'steps', f_drums: 'drums', f_seat: 'seat', f_larder: 'field' };
-const OF_BIOME: Readonly<Record<BiomeId, Nature>> = {
+const OF_BIOME: Readonly<Record<BiomeId, Nature>> = alike({
   meadow: 'field', downs: 'field', oasis: 'field', marsh: 'fen', broadleaf: 'wood', oldgrowth: 'wood', mangrove: 'fen', jungle: 'wood', conifer: 'wood', taiga: 'wood', beach: 'strand', seacliff: 'strand', heath: 'strand', saltflat: 'salt',
   alpine: 'high', tundra: 'high', glacier: 'high', scree: 'high', snowpeak: 'high', steppe: 'grass', scrub: 'grass', savanna: 'grass', dunes: 'grass', mesa: 'fire', badlands: 'fire', ashland: 'fire', lavafield: 'fire', gloam: 'seat', blight: 'seat', stormrock: 'seat', rift: 'seat',
-};
+});
 /** A patch of these is what it is, in any country. */
 const STRONG: ReadonlySet<BiomeId> = new Set<BiomeId>(['oldgrowth', 'jungle', 'ashland', 'lavafield', 'marsh', 'snowpeak', 'glacier']);
 /** Where everybody begins and on the plains behind it, wood is wood: wolves and hinds under the trees, goats and flax outside of them. */
@@ -47,6 +50,7 @@ function reachOf(country: string): Reach | null {
       const from = i === 0 ? FRONT_PLAN.portal : l.nodes[0]!, seat = l.nodes.find((n) => n.ring === 4) ?? l.nodes.at(-1)!, [near, far] = i === 0 ? WILD_POWER.first : WILD_POWER.later;
       for (const c of l.countries) by.set(c.id, { x: from.x, z: from.z, d: Math.max(1, hypot(seat.x - from.x, seat.z - from.z)), near, far, least: c.power?.[0] ?? 0, most: c.power?.[1] ?? WILD_POWER.most });
     });
+    for (const n of NEAR_LANDS) { const e = LAID_EXITS.find((q) => q.id === n.exit)!; for (const c of n.countries) by.set(c.id, { x: e.x, z: e.z, d: 4000, near: c.power?.[0] ?? WILD_POWER.later[0], far: c.power?.[1] ?? WILD_POWER.later[1], least: c.power?.[0] ?? 0, most: c.power?.[1] ?? WILD_POWER.most }); }
     reaches = { of: FRONT_PLAN, by };
   }
   return reaches.by.get(country) ?? null;

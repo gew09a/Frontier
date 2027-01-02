@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mulberry32, type BiomeId, type ScatterKind } from '@frontier/shared';
+import { mulberry32, type BiomeId, type RegionId, type ScatterKind } from '@frontier/shared';
 import type { Steps } from '../../../steps.ts';
 import { createMeshBuilder } from '../../materials/geo/index.ts';
 import { surfaceUniforms } from '../../materials/index.ts';
@@ -37,7 +37,7 @@ export interface Portrait { /** Which one it is on the sheet, -1 while there is 
 export interface Portraits {
   /** The picture of a tree or rock, or of a grove as it stands in some country. Ordered when there is none yet; read `slot` when you use it. */
   tree(kind: ScatterKind, variant: number): Portrait;
-  grove(biome: BiomeId): Portrait;
+  grove(biome: BiomeId, of?: RegionId): Portrait;
   /** Make models for missing ones. True while there is more to make on this side. */
   work(until: number, waiting?: boolean): boolean;
   /** Paint what is ready. Needs the renderer, so it is called from inside a picture. */
@@ -113,8 +113,8 @@ export function createPortraits(cardsFrom: number, foundry: Foundry = createFoun
     return p;
   };
   /** Eight trees or so, as they would stand there. */
-  function* several(b: BiomeId): Steps<THREE.BufferGeometry> {
-    const r = mulberry32(911), mb = createMeshBuilder(false), kinds = treesOf(b), sum = kinds.reduce((a, k) => a + k[1], 0), n = 9;
+  function* several(b: BiomeId, of?: RegionId): Steps<THREE.BufferGeometry> {
+    const r = mulberry32(911), mb = createMeshBuilder(false), kinds = treesOf(b, of), sum = kinds.reduce((a, k) => a + k[1], 0), n = 9;
     for (let i = 0; i < n; i++) {
       let q = r() * sum, k = kinds[0]!;
       for (const c of kinds) { if (q < c[1]) { k = c; break; } q -= c[1]; }
@@ -141,7 +141,7 @@ export function createPortraits(cardsFrom: number, foundry: Foundry = createFoun
     uniforms: { uSheet: { value: sheet.textures[0]! }, uSheetN: { value: sheet.textures[1]! }, uFrames: { value: framesT } }, onReady: null,
     get made() { return made; }, get waiting() { return ready.length > 0 && !job && !queue.length && !casting; }, get making() { return job !== null || queue.length > 0 || casting > 0; },
     /* Below nought: somebody else's look (kit/grown), painted from the shape between near and far. */ tree: (kind, variant) => { const v = variant < 0 ? variant : variant % Math.min(LOOKS, KIT[kind].variants); return order(`${kind}:${v}`, (p) => { casting++; foundry.cast(kind, v, variant < 0 ? 2 : 1, (g) => { casting--; ready.push({ p, g }); }); }); },
-    grove: (biome) => order(`grove-${biome}`, (p) => { queue.push({ p, make: () => several(biome) }); }),
+    grove: (biome, of) => order(`grove-${biome}${of ? `-${of}` : ''}`, (p) => { queue.push({ p, make: () => several(biome, of) }); }),
     tick() { clock++; },
     touch(p) { p.used = clock; },
     work(until, waiting = false) {
