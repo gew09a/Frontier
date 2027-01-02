@@ -97,6 +97,8 @@ Nobody is meant to get through all ten waves easily; what counts is how far one 
 ## What stands: rooms
 `PROVING=1 npm start`, or `npm run proving`. At the door one chooses a room or opens one; `?room=name` has it chosen already, and the address always names the room one is in. In the window (U) at the top: who decides, a link to copy, the other rooms.
 
+**To show a friend your room:** press U and then "Copy link", and send your friend what was copied. Whoever opens it gives a name, presses Play and is in your room.
+
 - **A room** (`server/src/world/proving/rooms.ts`) is a copy of the pit and one of the field, each with its own match (`openProving(world, zone, room)`). It is there as long as somebody is in it, and then gone as a whole. At most eight, 30 people in each. What is said aloud is heard in one's own room only.
 - **Whoever has been there longest decides** mode, bots, boss, stop and beginning anew. Everybody decides his own class, gear, rank and side, and may begin when nothing is being fought. When the first one leaves, the next has the say.
 - **Somebody loses his line:** he is out of the round and his side goes on; if nobody is left on it, the others have won. He is back in the same room with what he was and stands up in the next round, in an empty place or in that of a bot. The say he has lost, unless he was alone.

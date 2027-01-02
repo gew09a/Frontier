@@ -81,7 +81,7 @@ export function createEntryScreen(o: EntryOptions): EntryScreen {
   if (o.proving) {
     form.classList.add('is-arena'); rooms = createRoomChoice(form, form.querySelector('.entry__go')!, o.room ?? null);
     form.querySelector('.entry__title')!.textContent = 'Proving Ground';
-    form.querySelector('.entry__sandbox')!.textContent = 'Two sides fight each other in a pit. You can change your class, gear and talents at any time. Nothing is saved.';
+    form.querySelector('.entry__sandbox')!.textContent = 'Fight other players, one, three or five to a side, a boss with a group, or enemies on your own. You can change your class, gear and talents at any time. Nothing is saved.';
   } else form.insertBefore(createWorldChoice(form), form.querySelector('.entry__classes'));
 
   const nameInput = form.querySelector<HTMLInputElement>('input[name=name]')!;
