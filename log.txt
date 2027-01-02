@@ -1,37 +1,27 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/crafts.test.ts (25 tests) 6495ms
-   ✓ what comes out (6)
-     ✓ is worth what a rare find of its level is worth, never more 4015ms
-     ✓ is the same thing every time, and looks like something the wardrobe knows 1509ms
-     ✓ does not pay for itself at a merchant's 363ms
-   ✓ a recipe somebody has found (5)
-     ✓ makes a slightly better thing than the usual pattern, always, and one that is worn from the same level 452ms
- ✓ packages/client/test/front-wear.test.ts (8 tests) 6141ms
-   ✓ the Vhar (4)
-     ✓ are told apart by their outline alone, rank by rank 586ms
-     ✓ have more on the graver it is, and other colours in another land 367ms
-   ✓ our soldiers (2)
-     ✓ are known from every Vhar by his outline, and cold against warm 953ms
-   ✓ everybody in his clothes (2)
-     ✓ stays within what a body may cost, and says how tall he is 570ms
- ✓ packages/server/test/frontHolds.test.ts (7 tests) 15982ms
-   ✓ what has been dug in (2)
-     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 3160ms
-     ✓ falls to a few where nobody has dug in yet 475ms
-   ✓ the towns (4)
-     ✓ have men lying ready round them for the front, and keep those who stand in their streets 11107ms
-     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1227ms
- ✓ packages/server/test/frontRunner.test.ts (5 tests) 13945ms
-   ✓ somebody runs for help (2)
-     ✓ whoever goes after him at once has him, and no alarm is raised 4971ms
-     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 3107ms
-   ✓ the answer (2)
-     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 5405ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 26680ms
+   ✓ the front, where somebody stands before it (12)
+     ✓ has taken the place of the line and of the checkpoints 5813ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2575ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 730ms
+     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 1227ms
+     ✓ comes back to them if nobody stays 1281ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 689ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 331ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2283ms
+     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 3409ms
+     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 422ms
+     ✓ is told in small pieces while nothing happens 650ms
+ ✓ packages/server/test/frontBench.test.ts (1 test) 8229ms
+   ✓ the workshop of every place (1)
+     ✓ has a bench one gets near enough to, on foot, from the road side of the house 7134ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 452ms
+ ✓ packages/client/test/front-gain.test.ts (3 tests) 4ms
 
  Test Files  4 passed (4)
-      Tests  45 passed (45)
-   Start at  14:20:19
-   Duration  50.98s (tests 84%, transform 11%, import 5%)
+      Tests  19 passed (19)
+   Start at  14:20:29
+   Duration  37.62s (tests 95%, import 4%, transform 1%)
 
