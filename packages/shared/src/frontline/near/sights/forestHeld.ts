@@ -13,7 +13,7 @@ export const HOUSE_R = [3.1, 3.0, 4.6] as const;
 /** A pile of planks of size 1: half as broad and as long, and how high. */
 export const STACK = { hx: 2.4, hz: 4.2, h: 4.6 } as const;
 /** The tree with the wedge cut into her, the way it looks, from where to where over the ground, how deep; and the scaffold before her. */
-export const NOTCH = { id: 'g28', deg: 36, low: 47, high: 77, deep: 21, /** How far out the scaffold begins, how deep and how broad it is. */ from: 31, thick: 9, wide: 40 } as const;
+export const NOTCH = { id: 'g28', deg: 36, low: 46, high: 92, deep: 24, /** How far out the scaffold begins, how deep and how broad it is. */ from: 31, thick: 9, wide: 40 } as const;
 export function forestSights(): Sights {
   const solids: Collider[] = [...galleryWalls(contHeight), ...felledWalls()];
   for (const [x, , z, yaw, kind, , s] of HOUSES) { solids.push({ k: 'circle', x, z, r: HOUSE_R[kind]! * s + 0.25, h: 6, tag: 'elf_house' }); void yaw; }

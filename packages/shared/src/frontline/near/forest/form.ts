@@ -64,6 +64,7 @@ export function treeForm(tree: Tree, ground: (x: number, z: number) => number, t
     const g = (a: number, out: number): number => at(X + sin(a) * out * k, Z + cos(a) * out * k), D = between(foot, place), low = Math.max(-16 * c, Math.min(17 * c, g(foot, 50))), climb = (out: number, a: number, up: number): number => Math.min(g(a, out) + up * c, low + 17 * c);
     let end = 96 * long; for (let o = 54; o < end; o += 2) { const t = (o - 50) / (end - 50), w = foot + wander * ease(0, 1, t); if (toRoad(X + sin(w) * o * k, Z + cos(w) * o * k) < 6.5 + 4 * (1 - t)) { end = o - 5; break; } }
     const o2 = mix(50.5, end, 0.6), o1 = mix(50.5, end, 0.25);
+    if (stump) { put(foot + wander, end, Math.min(g(foot + wander, end), low + 12 * c) - 2.4 * c, 0.9); put(foot + wander * 0.6, o2, climb(o2, foot + wander * 0.6, -0.2), 2.4); put(foot + wander * 0.25, o1, climb(o1, foot + wander * 0.25, 0.9), 3.9); put(foot, 50.5, low + 2.6 * c, 5.2); put(foot, 42, low + 5 * c, 6.2); put(foot, 33, low + 6.5 * c, 7); put(foot, 24, low + 7.5 * c, 7.4); const shutAt = knots.length; put(place, 18, low + 9 * c, 7.5); put(place, 14, low + 10 * c, 7); put(place, 10, low + 10.5 * c, 6); return { foot, place, knots, closes: shutAt, leaves: shutAt + 1 }; }
     const way = STRAIGHT[tree.id], deg = ((((foot * 180) / Math.PI) % 360) + 540) % 360 - 180; if (way && deg > way[0] && deg < way[1]) { const deep = g(foot, 30); put(foot, 30, deep - 7, 8.2); put(foot, 28.6, deep + 1, 7.9); put(foot + D * 0.15, 27.6, mix(deep + 1, shut, 0.36), 7.7); put(foot + D * 0.5, 26.2, mix(deep + 1, shut, 0.7), 8.3); } else {
     put(foot + wander, end, Math.min(g(foot + wander, end), low + 15 * c) - 2.4 * c, 0.9); put(foot + wander * 0.6, o2, climb(o2, foot + wander * 0.6, -0.1), 2.5); put(foot + wander * 0.25, o1, climb(o1, foot + wander * 0.25, 1.4), 4.2);
     put(foot, 50.5, low + 4.2 * c, 5.8); put(foot + D * 0.06, 42, mix(low + 4 * c, shut, 0.30), 6.9); put(foot + D * 0.3, 33, mix(low + 4 * c, shut, 0.70), 8.1); } put(foot + D * 0.8, 25, shut, 9.3);
@@ -93,7 +94,11 @@ export function treeWalls(f: TreeForm, ground: (x: number, z: number) => number)
     along(s, t, p); const up = p.y - ground(p.x, p.z); step = p.r > 4 ? 0.16 : 0.07; if (up - p.r > HEAD_M || up + p.r < KNEE_M) continue;
     const off = up < 0 ? -up : up > HEAD_M ? up - HEAD_M : 0, r = Math.sqrt(Math.max(0, p.r * p.r - off * off)) * 0.98; if (r >= 0.35) out.push({ x: p.x, z: p.z, r, h: Math.max(2, Math.min(40, up + p.r)) });
   }
+  // What is left of a felled one is solid: nobody goes in between her legs any more.
+  if (f.tree.shape === 'stump') out.push({ x: f.tree.x, z: f.tree.z, r: stumpOut(f.tree, 0) - 1, h: CUT_M });
   return out;
 }
+/** How far out the bark of a stump is, so many metres below the cut: she spreads towards the ground. */
+export const stumpOut = (t: Tree, down: number): number => (t.thick / 57) * (30 + 10 * Math.min(1, down / 20) ** 2);
 /** How far from her middle her bark is at a height, where it is thickest. */
 export const treeReach = (f: TreeForm): number => Math.max(...f.strands.flatMap((s) => s.knots.map((q) => hypot(q.x - f.giant.x, q.z - f.giant.z))));

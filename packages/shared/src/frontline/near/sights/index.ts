@@ -13,4 +13,4 @@ export * from './forest.ts';
 export * from './forestHeld.ts';
 export * from '../forest/gallery.ts';
 export type { Tree, TreeForm, Shape } from '../forest/form.ts';
-export { CUT_M, treeReach } from '../forest/form.ts';
+export { CUT_M, stumpOut, treeReach } from '../forest/form.ts';
