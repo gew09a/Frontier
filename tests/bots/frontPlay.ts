@@ -2,7 +2,7 @@ import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { cpus } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { CONTINENT, CONTINENT_CLIMB, FLYING, ON_FOOT, PEOPLE, TALES, aggroReach, enderOf, goalOpen, isLastWord, isSteed, regionAt, resolveCollisions, type ClassId, type TaleDef } from '@frontier/shared';
+import { CONTINENT, CONTINENT_CLIMB, FLYING, QUEST_PACE, ON_FOOT, PEOPLE, TALES, aggroReach, enderOf, goalOpen, isLastWord, isSteed, regionAt, resolveCollisions, type ClassId, type TaleDef } from '@frontier/shared';
 import { FRONT_PLAN, FRONT_TALES, HAUNTS, TRIO, frontNow, jobOf, landOf, linksOf, nodeOf, spotOf, standOf, trailOf, walkAt, walkLength, wildPower, handsAt, type JobDef, type NodeId } from '@frontier/shared/frontline';
 import { WILDER, createAvoid, type Avoid } from '../../packages/client/src/ui/frontline/avoid.ts';
 import { aldermarkGround } from '../../packages/client/src/ui/logic/route/grounds.ts';
@@ -314,7 +314,7 @@ else {
   const quests = what === 'all' ? QUESTS : what.split(','); for (const q of quests) if (!QUESTS.includes(q)) throw new Error(`no quest "${q}"; there are ${QUESTS.join(', ')}`);
   if (!process.env.ROW && !TRACE && (quests.length > 1 || who === 'as' || who.includes(','))) await everything(quests, who, Number(runs), Number(from));
   else {
-    installRealLand(); const all: Played[] = [];
+    installRealLand(); QUEST_PACE.on = false; const all: Played[] = [];
     for (const q of quests) for (const w of who === 'as' ? sizesOf(q) : who.split(',')) for (let seed = Number(from); seed < Number(from) + Number(runs); seed++) { const t0 = Date.now(), r = play(q, w, seed); all.push(r); console.log(`RUN ${JSON.stringify(r)}`); if (TRACE) console.log(`   ${r.done ? 'DONE' : 'NOT DONE'} in ${r.minutes.toFixed(1)} min, ${r.deaths} deaths, ${((Date.now() - t0) / 1000).toFixed(0)} s of ours`); }
     if (!process.env.ROW) table(all);
   }
