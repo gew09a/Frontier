@@ -1,6 +1,6 @@
 sight crouched 0.62, covered 0.42, night 0.7
-upright, day              8 m off: noticed 20 of 20, at 16.2 m; cover 49.6 %; nearest 16.2 m
-crouched, day, open       8 m off: noticed 7 of 20, at 6.5 m; cover 22.6 %; nearest 6.2 m
-crouched, day, cover      8 m off: noticed 2 of 20, at 5.6 m; cover 64.8 %; nearest 6.0 m
-crouched, night, open     8 m off: noticed 1 of 20, at 5.3 m; cover 22.6 %; nearest 5.9 m
-crouched, night, cover    8 m off: noticed 0 of 20, at - m; cover 64.8 %; nearest 5.8 m
+upright, day             16 m off: noticed 15 of 20, at 15.3 m; cover 48.8 %; nearest 15.1 m
+crouched, day, open      16 m off: noticed 0 of 20, at - m; cover 23.5 %; nearest 13.8 m
+crouched, day, cover     16 m off: noticed 0 of 20, at - m; cover 64.5 %; nearest 14.0 m
+crouched, night, open    16 m off: noticed 0 of 20, at - m; cover 23.5 %; nearest 14.0 m
+crouched, night, cover   16 m off: noticed 0 of 20, at - m; cover 64.5 %; nearest 13.6 m
