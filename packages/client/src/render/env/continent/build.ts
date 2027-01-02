@@ -25,7 +25,7 @@ export interface ChunkArrays {
   readonly crown: Uint8Array;
   /** Snow, heat, how torn it is, and one to spare. */
   readonly more: Uint8Array;
-  /** How near it lies to lava and to running water, 1 at the brink and 0 so many metres further out (BANKS_M); how much of a wall stands over it, close by; and one to spare. */
+  /** How near it lies to lava and to running water, 1 at the brink and 0 so many metres further out (BANKS_M); how much of a wall stands over it, close by; and how flat the river lies on this side, 0 where it undercuts its bank, 1 on the inside of a bend. */
   readonly bank: Uint8Array;
   /** Water: level here and on the coarser grid. */
   readonly level: Float32Array;
@@ -60,7 +60,9 @@ const EDGE = LAND_HALF, outside = (v: number): boolean => v < -EDGE || v > EDGE;
 /** And so far from its foot a wall throws its stones. */
 export const FOOT_M = 8;
 /** So far from the brink the ground still knows of lava, and of a river. */
-export const BANKS_M = { lava: 44, river: 18 } as const;
+export const BANKS_M = { lava: 44, river: 24 } as const;
+/** A river is known this far within its edge as well: on a coarse grid its edge would be a saw otherwise. */
+export const WITHIN_M = 6;
 /** From this level on squares are too wide for a river: it gets a ribbon of its own (rivers.ts), and the ground a trench for it. */
 export const RIBBON_LEVEL = 2;
 
@@ -133,12 +135,12 @@ export function createBuilder(land: BuildLand): Builder {
     for (let j = Math.floor((z0 - most) / PIECE_M); j <= Math.floor((z0 + size + most) / PIECE_M); j++) for (let i = Math.floor((x0 - most) / PIECE_M); i <= Math.floor((x0 + size + most) / PIECE_M); i++) for (const p of pieces.get(i * 4096 + j) ?? []) {
       if (seen.has(p)) continue;
       seen.add(p);
-      const far = p.lava ? BANKS_M.lava : BANKS_M.river, at = p.lava ? 0 : 1, wide = Math.max(p.ha, p.hb) + far, dx = p.bx - p.ax, dz = p.bz - p.az, len = dx * dx + dz * dz || 1;
+      const far = p.lava ? BANKS_M.lava : BANKS_M.river, within = p.lava ? 0 : WITHIN_M, at = p.lava ? 0 : 1, wide = Math.max(p.ha, p.hb) + far, dx = p.bx - p.ax, dz = p.bz - p.az, len = dx * dx + dz * dz || 1;
       const i0 = Math.max(0, Math.ceil((Math.min(p.ax, p.bx) - wide - x0) / cell)), i1 = Math.min(QUADS, Math.floor((Math.max(p.ax, p.bx) + wide - x0) / cell)), j0 = Math.max(0, Math.ceil((Math.min(p.az, p.bz) - wide - z0) / cell)), j1 = Math.min(QUADS, Math.floor((Math.max(p.az, p.bz) + wide - z0) / cell));
       for (let jj = j0; jj <= j1; jj++) for (let ii = i0; ii <= i1; ii++) {
-        const x = x0 + ii * cell - p.ax, z = z0 + jj * cell - p.az, t = Math.max(0, Math.min(1, (x * dx + z * dz) / len)), ex = x - dx * t, ez = z - dz * t, open = p.oa + (p.ob - p.oa) * t, near = 255 * (1 - (Math.sqrt(ex * ex + ez * ez) - p.ha - (p.hb - p.ha) * t) / far) * (1 - open), v = (jj * SIDE + ii) * 4, o = v + at;
+        const x = x0 + ii * cell - p.ax, z = z0 + jj * cell - p.az, t = Math.max(0, Math.min(1, (x * dx + z * dz) / len)), ex = x - dx * t, ez = z - dz * t, open = p.oa + (p.ob - p.oa) * t, near = 255 * (1 - (Math.sqrt(ex * ex + ez * ez) - p.ha - (p.hb - p.ha) * t + within) / (far + within)) * (1 - open), v = (jj * SIDE + ii) * 4, o = v + at;
         if (open > 0 && flow[v + 2]! >= RIVER && flow[v + 2]! <= RIVER + SALT) flow[v + 2] = Math.max(flow[v + 2]!, RIVER + Math.round(SALT * open * open));
-        if (near > bank[o]!) bank[o] = near > 255 ? 255 : near;
+        if (near > bank[o]!) { bank[o] = near > 255 ? 255 : near; if (!p.lava) bank[v + 3] = 255 * (x * dz - z * dx >= 0 ? p.left : p.right); }
       }
     }
   }
@@ -318,15 +320,17 @@ export function createBuilder(land: BuildLand): Builder {
   }
 }
 
-interface Piece { lava: boolean; /** Here the river goes down a face of rock and has a skin of its own (falls.ts). */ fall: boolean; ax: number; az: number; bx: number; bz: number; la: number; lb: number; ha: number; hb: number; /** How far it has opened into the sea at both ends (RiverPoint.open). */ oa: number; ob: number }
+interface Piece { lava: boolean; /** Here the river goes down a face of rock and has a skin of its own (falls.ts). */ fall: boolean; ax: number; az: number; bx: number; bz: number; la: number; lb: number; ha: number; hb: number; /** How far it has opened into the sea at both ends (RiverPoint.open). */ oa: number; ob: number; /** How flat it lies to the left and to the right, looking downstream: `bank`, the last of the four. */ left: number; right: number }
 const PIECE_M = 256;
 /** What `flow` says of a river; with so much more on top it is one that is all sea already, and only its water still runs. */
 export const RIVER = 40, SALT = 9;
+/** From how broad its bed is beside the water (`bed` in scripts/worldgen/drawn.py makes it broad on the inside of a bend and narrow on the outside): 0 to 1, a straight one 0.5. */
+const flatOf = (beside: number, half: number): number => Math.max(0, Math.min(1, (beside - 1.2) / (1.1 * (1.4 + 0.8 * half))));
 /** Stretches of river by the square they run through. */
 function riverPieces(rivers: readonly RiverLine[]): Map<number, Piece[]> {
   const out = new Map<number, Piece[]>();
   for (const r of rivers) for (let i = 0; i + 1 < r.points.length; i++) {
-    const a = r.points[i]!, b = r.points[i + 1]!, p: Piece = { lava: r.kind === 'lava', fall: r.kind === 'river' && falling(a, b), ax: a.x, az: a.z, bx: b.x, bz: b.z, la: a.level, lb: b.level, ha: a.half, hb: b.half, oa: a.open ?? 0, ob: b.open ?? 0 }, w = Math.max(a.half, b.half) + 4;
+    const a = r.points[i]!, b = r.points[i + 1]!, p: Piece = { lava: r.kind === 'lava', fall: r.kind === 'river' && falling(a, b), ax: a.x, az: a.z, bx: b.x, bz: b.z, la: a.level, lb: b.level, ha: a.half, hb: b.half, oa: a.open ?? 0, ob: b.open ?? 0, left: flatOf(a.bedL - a.half, a.half), right: flatOf(a.bedR - a.half, a.half) }, w = Math.max(a.half, b.half) + 4;
     for (let j = Math.floor((Math.min(a.z, b.z) - w) / PIECE_M); j <= Math.floor((Math.max(a.z, b.z) + w) / PIECE_M); j++) for (let k = Math.floor((Math.min(a.x, b.x) - w) / PIECE_M); k <= Math.floor((Math.max(a.x, b.x) + w) / PIECE_M); k++) { const key = k * 4096 + j, l = out.get(key); if (l) l.push(p); else out.set(key, [p]); }
   }
   return out;
