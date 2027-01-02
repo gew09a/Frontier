@@ -1,43 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMarks.test.ts (21 tests) 37370ms
-   ✓ strength (3)
-     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 9196ms
-     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 10053ms
-     ✓ a lining is worth it where that harm is, and nowhere else 343ms
-   ✓ a share (2)
-     ✓ is put by only for whoever has done something for the place, within the week 9269ms
-     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 8297ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 18115ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 12336ms
-     ✓ whoever lets go of a post has his breath back before it mends 1740ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 700ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 656ms
-stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
-slowest way: 329 ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
 
- ✓ packages/server/test/frontDev.test.ts (4 tests) 18796ms
-   ✓ the dev panel in The Crossing (4)
-     ✓ lets the owner go anywhere online, and never move the war the others play in 2638ms
-     ✓ moves the war on a server for building the game 5049ms
- ✓ packages/server/test/frontPower.test.ts (8 tests) 5036ms
-   ✓ what gear can do and what it cannot (2)
-     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 2178ms
-     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 2825ms
- ✓ packages/server/test/frontAway.test.ts (6 tests) 10ms
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 1211ms
- ✓ packages/server/test/nearLands.test.ts (7 tests) 392ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 7ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 3944ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 3396ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 547ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
 
- Test Files  9 passed (9)
-      Tests  58 passed (58)
-   Start at  01:05:22
-   Duration  97.95s (tests 88%, transform 8%, import 5%)
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 213108ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 202727ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 9551ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 795ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  01:03:36
+   Duration  220.69s (tests 97%, transform 2%, import 1%)
 
