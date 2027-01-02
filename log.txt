@@ -1,29 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/reach.test.ts (18 tests) 514807ms
-   ✓ where nobody climbs any more (18)
-     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 26800ms
-     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 15051ms
-     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 20850ms
-     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 24804ms
-     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 30703ms
-     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 20429ms
-     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 28179ms
-     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 22089ms
-     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 22180ms
-     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 38636ms
-     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 39009ms
-     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 35833ms
-     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 27419ms
-     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 25799ms
-     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 15282ms
-     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 22646ms
-     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 34608ms
-     ✓ the arrow on the map knows a good way to every place from the settlements round it 64484ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4043ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 497ms
+     ✓ the first enemy forgives everything, an elite does not 945ms
 
  Test Files  1 passed (1)
-      Tests  18 passed (18)
-   Start at  00:31:29
-   Duration  519.71s (tests 99%, transform 1%)
+      Tests  20 passed (20)
+   Start at  00:40:08
+   Duration  9.89s (transform 49%, tests 41%, import 10%)
 
