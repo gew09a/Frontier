@@ -17,6 +17,7 @@ export * from './wear.ts';
 export * from './goods/index.ts';
 export * from './materials.ts';
 export * from './bench.ts';
+export * from './smithy.ts';
 export * from './mastery.ts';
 export * from './chorus.ts';
 export * from './armoury.ts';

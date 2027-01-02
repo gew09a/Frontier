@@ -30,7 +30,7 @@
 .sig__art svg { width: 62%; height: 62%; } .sig.is-place .sig__art { color: #fff; } .hud .sig:hover .sig__art { scale: 1.14; }
 .sig.is-ours.is-place .sig__art { background: #12464b; } .sig.is-theirs.is-place .sig__art { background: #5a1d11; } .sig.is-young .sig__art { background: rgb(14 18 21 / .88); }
 .sig.is-out .sig__art { background: rgb(14 18 21 / .8); box-shadow: 0 0 0 1.5px rgb(240 236 220 / .75), 0 0 0 3px rgb(9 13 15 / .6); }
-.sig.is-asks .sig__art, .sig.is-trade .sig__art, .sig.is-goal .sig__art { background-color: transparent; border-radius: 0; box-shadow: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .8)); } .sig.is-goal { z-index: 3; pointer-events: none; }
+.sig.is-bench .sig__art, .sig.is-asks .sig__art, .sig.is-trade .sig__art, .sig.is-goal .sig__art { background-color: transparent; border-radius: 0; box-shadow: none; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .8)); } .sig.is-goal { z-index: 3; pointer-events: none; }
 .sig.is-foes .sig__art, .sig.is-cave .sig__art { box-shadow: 0 0 0 1.5px var(--c), 0 0 0 3px rgb(9 13 15 / .6); color: var(--c); }
 .sig.is-picket .sig__art { background: none; box-shadow: none; color: var(--c); filter: drop-shadow(0 0 1px #000) drop-shadow(0 1px 2px rgb(0 0 0 / .9)); } .sig.is-picket .sig__art svg { width: 100%; height: 100%; } .sig.is-none { --c: #a9aaa6; }
 .sig.is-moving .sig__art { border-radius: 6px; } .sig.is-boss .sig__art { border-radius: 50%; background: #4a130b; }

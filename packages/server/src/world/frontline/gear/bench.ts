@@ -5,7 +5,7 @@ import { addEntity, removeEntity, type Zone } from '../../../sim/zone.ts';
 import { warIn } from '../war/state.ts';
 
 /**
- * Where things are made: a bench under a tent cloth at the camp from the first hour, good for the plainer half; and in the
+ * Where things are made: the smithy of the camp from the first minute, good for the plainer half; and in the
  * workshop of every place of ours that has built one, good for everything. One place does for all trades.
  */
 interface Benches { at: number; /** Entity ids: the camp keeps its field bench when it has a workshop as well, for whoever is sent to it on his first evening. */ there: Map<string, number> }
@@ -22,7 +22,7 @@ export function runBenches(zone: Zone): void {
     const s = war?.nodes[n.id], shop = n.plots.find((q) => q.kind === 'workshop'), key = `${n.id}:${full ? 'workshop' : 'bench'}`, at = !full ? benchSpot(n) : s && shop && isOurs(s) && (s.plots.workshop ?? 0) >= 1 ? forgeSpot(shop) : null, had = all.get(key);
     if (had !== undefined && !at) { removeEntity(zone, had); all.delete(key); }
     if (!at || all.has(key)) continue;
-    const station: Station = { id: `front:${key}`, zone: 'continent', trade: 'smith', name: full ? 'Workshop' : 'Field Bench', verb: full ? 'Use the workshop' : 'Use the field bench', x: at.x, z: at.z, yaw: at.yaw, ...(full ? {} : { plain: true }) };
+    const station: Station = { id: `front:${key}`, zone: 'continent', trade: 'smith', name: full ? 'Workshop' : 'Crafting Bench', verb: 'Craft weapons and armor', x: at.x, z: at.z, yaw: at.yaw, ...(full ? {} : { plain: true }) };
     const e = createNpc(zone.nextId(), 'station', station.name, null, at.x, at.z, at.yaw, zone.collision, { craft: { station } });
     addEntity(zone, e); all.set(key, e.id);
   }
