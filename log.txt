@@ -1,23 +1,84 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 213108ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 202727ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 9551ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 795ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 227037ms
+   ✓ what is written on finds (7)
+     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 308ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3346ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1449ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 954ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 583ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1717ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1377ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2030ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 617ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2769ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1649ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2800ms
+     ✓ give at least nine tenths of the country a reason within 100 m 379ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1467ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3420ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1139ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 5162ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4349ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1895ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 993ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2148ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 963ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1096ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 878ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 5251ms
+     ✓ give at least nine tenths of the country a reason within 100 m 484ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 570ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2305ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 916ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2273ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 691ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1638ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 423ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3876ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 917ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 1225ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 5792ms
+     ✓ finds and settles everything there is in hollowdown 13148ms
+     ✓ finds and settles everything there is in sallowfen 4846ms
+     ✓ finds and settles everything there is in elderwood 8236ms
+     ✓ finds and settles everything there is in skerrow 5618ms
+     ✓ finds and settles everything there is in dawnreach 14562ms
+     ✓ finds and settles everything there is in highmarch 11512ms
+     ✓ finds and settles everything there is in amberveldt 13413ms
+     ✓ finds and settles everything there is in jadewater 23825ms
+     ✓ finds and settles everything there is in sunscar 10518ms
+     ✓ finds and settles everything there is in frostmere 8801ms
+     ✓ finds and settles everything there is in gloamwood 5761ms
+     ✓ finds and settles everything there is in palewaste 6045ms
+     ✓ finds and settles everything there is in cinderlands 9204ms
+     ✓ finds and settles everything there is in stormcrown 5705ms
+     ✓ finds and settles everything there is in wyrmspine 4329ms
+     ✓ finds and settles everything there is in riven 7981ms
+     ✓ is told by whoever knew the name on a stone, once 991ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1210ms
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
+      Tests  93 passed (93)
    Start at  01:03:36
-   Duration  220.69s (tests 97%, transform 2%, import 1%)
+   Duration  234.47s (tests 97%, transform 3%, import 1%)
 
