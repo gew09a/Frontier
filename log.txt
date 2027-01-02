@@ -1,33 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontRefuge.test.ts (9 tests | 1 failed) 649ms
-   ✓ who comes through the portal (3)
-     ✓ comes every two to four minutes, four to twelve at a time, and never the same kind twice running 81ms
-     ✓ is out of the light at one moment for everybody, and over before the next ones come 1ms
-     ✓ keeps those together who carry something between them 7ms
-   ❯ the camp of those who have fled (6)
-     ✓ has houses that get further over the hours, and two that never do 198ms
-     ✓ has everything a people needs, and nothing of it stands in another thing, in the road, or before anybody one talks to 36ms
-     ✓ leaves the way from the portal to the banner open, and everybody one talks to within reach 170ms
-     ✓ puts nobody into a wall, and nobody who is only there to be seen before somebody who is there for something 34ms
-     × is about sixty figures from wherever one looks; what is over that from the edge the browser holds back 62ms
-     ✓ gives those who come somewhere to go: behind the tents, and out of the gate for soldiers 59ms
+ ✓ packages/server/test/frontLearning.test.ts (12 tests) 931ms
+   ✓ what there is to learn (4)
+     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 882ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  12 passed (12)
+   Start at  13:42:43
+   Duration  7.72s (transform 73%, import 15%, tests 12%)
 
- FAIL  packages/server/test/frontRefuge.test.ts > the camp of those who have fled > is about sixty figures from wherever one looks; what is over that from the edge the browser holds back
-AssertionError: expected 70 to be less than or equal to 68
- ❯ packages/server/test/frontRefuge.test.ts:65:19
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 8 passed (9)
-   Start at  13:42:39
-   Duration  7.68s (transform 74%, import 17%, tests 9%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontRefuge.test.ts,title=packages/server/test/frontRefuge.test.ts > the camp of those who have fled > is about sixty figures from wherever one looks; what is over that from the edge the browser holds back,line=65,column=19::AssertionError: expected 70 to be less than or equal to 68%0A ❯ packages/server/test/frontRefuge.test.ts:65:19%0A%0A
