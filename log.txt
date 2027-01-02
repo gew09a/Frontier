@@ -1,51 +1,33 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutposts.test.ts (35 tests) 140435ms
-   ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 4302ms
-     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 401ms
-     ✓ is the same every time, and another one on another land 4531ms
-   ✓ what an outpost blocks (1)
-     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 2359ms
-   ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1480ms
-   ✓ taking an outpost (5)
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 747ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1499ms
-   ✓ the front (15)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 7281ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 4475ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1836ms
-     ✓ goes back where theirs would only wait to be cut off: they take the camp down and are gone 342ms
-     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 2261ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 766ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 1173ms
-     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 1210ms
-     ✓ never comes back to the portal 9400ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 26289ms
-     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 6331ms
-   ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 8105ms
-     ✓ closes where we have broken in: within minutes there are men behind the gap, or a camp is next to it 317ms
-   ✓ how long it takes (4)
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 54455ms
- ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 29900ms
-   ✓ the front, where somebody stands before it (12)
-     ✓ has taken the place of the line and of the checkpoints 7441ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3779ms
-     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 875ms
-     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 1639ms
-     ✓ comes back to them if nobody stays 1803ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 972ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 408ms
-     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 3114ms
-     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 4602ms
-     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 488ms
-     ✓ is told in small pieces while nothing happens 912ms
+ ✓ packages/server/test/frontRing.test.ts (13 tests) 114053ms
+   ✓ a ring that is closed (7)
+     ✓ gets one blow in eight to ten minutes, a real one that is heard of before, mostly out of the town, where they are missing afterwards 9395ms
+     ✓ with five of us about gets about fifteen at a time 3074ms
+     ✓ holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand 11702ms
+     ✓ is not tried again at the post that has just been weakened while nobody of us is there 16973ms
+     ✓ with five men in each post that has been dug in lasts a night and a day with nobody there 50473ms
+     ✓ keeps half of its men for its own walls: beyond that only those go who would go hungry otherwise 7399ms
+     ✓ a large party that finds them gone home sets out as a small one 1883ms
+   ✓ the ground of a place that is being surrounded (1)
+     ✓ gets one of the larger attacks in eight to ten minutes, however many of them the whole zone is good for 4667ms
+   ✓ a ring that has been broken open (1)
+     ✓ loses nothing for ten minutes; after that the stores fill slowly, and whoever has starved does not come back with the first man who gets through 4617ms
+   ✓ a camp that wins back a post which is only held (1)
+     ✓ is missing those men for a while, as after any other blow: nobody is sent there, and it has fewer for the next time 367ms
+   ✓ those who come to help a town that is being stormed (1)
+     ✓ come for whoever is in it, not for those who hold the roads round it, and whoever is stopped on the road is not replaced at once 3493ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 6226ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1547ms
+     ✓ an even fight is the same fight 348ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 4251ms
+ ✓ packages/client/test/ui-gear.test.ts (12 tests) 93ms
 
- Test Files  2 passed (2)
-      Tests  47 passed (47)
-   Start at  13:48:28
-   Duration  177.76s (tests 96%, transform 3%, import 1%)
+ Test Files  3 passed (3)
+      Tests  41 passed (41)
+   Start at  13:49:21
+   Duration  129.60s (tests 93%, transform 5%, import 2%)
 
