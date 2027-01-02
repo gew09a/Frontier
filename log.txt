@@ -1,97 +1,381 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
-moved 3 fresh 4 stood after 11 min, gone 1
+ ❯ packages/server/test/frontTales.test.ts (25 tests | 4 failed) 99176ms
+   ❯ every quest there is (11)
+     ✓ counts no other camps in words than there are 2ms
+     ✓ leads to nothing that lies under a wall 11680ms
+     ✓ leads whoever wants something rare to the camps before a captain, and to him when they are gone 205ms
+     ✓ says what it wants, short enough to be read 5ms
+     ✓ nobody has two names, and nobody at the portal stands in anything, however far it has grown 12ms
+     ✓ gives everybody a plain job and an ordinary sentence 3ms
+     × can be had, done and handed in, as written and as made for every node 29005ms
+     × hangs on no board that cannot be done, and what hangs there can 22272ms
+     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 6386ms
+     ✓ puts the thief where the arrow goes, for as long as somebody is after him 4061ms
+     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 17775ms
+   ❯ the first evening (4)
+     × nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 644ms
+     ✓ from the bare rise one sees the smoke of all three places, and from where they count us, our line or the camp behind it 51ms
+     ✓ leads to a herd for meat, counts what is on it, and what is in the stores no longer counts when it has gone 83ms
+     ✓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again 311ms
+   ❯ the way of a place (5)
+     ✓ Rook gets up when the last camp has fallen: he waits before the place, not behind whoever comes from there 96ms
+     × whoever comes when a place is ours already is not sent there, nor asked to break its camps 57ms
+     ✓ whoever has walked the wagons there waits for those on them to get down, and is not paid off before 116ms
+     ✓ whoever is told of somebody who lies there dead already is told that, not to kill him 73ms
+     ✓ what somebody else has done meanwhile is done 155ms
+   ✓ what one really does (5)
+     ✓ counts: goods, a hammer, spare gear, the horn 193ms
+     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 335ms
+     ✓ leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone 124ms
+     ✓ asks in every land for what that land has 1ms
+     ✓ leads to the old beast wherever it is this hour, and into its den when it has gone home 225ms
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 8995 m round
+slow_thunder: 5724 m round
+nine_oaks: 4206 m round
+longest: 3414 m round
+offering: 4535 m round
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
-men within 150 m 84 at this stretch of 139 m 22 all living 308 ms a step 3.03
-moved 29 hammers 10
+ ❯ packages/server/test/frontWild.test.ts (17 tests | 1 failed) 22268ms
+   ✓ the list of what lives there (2)
+     ✓ has six kinds and more for every sort of country by day, others by night, and a name for everybody 6ms
+     ✓ grows stronger with the way from the portal, and beside it is weaker than whoever has just come through 1ms
+   ✓ the country (8)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 7215ms
+     ✓ has others about by night, and nobody close by is seen to change 1279ms
+     ✓ turns over a few cells at a time when night falls, and all of them within seconds 648ms
+     ✓ sits at the edge of the firelight after dark, and looks in 779ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 622ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 327ms
+     ✓ has meat, bones and what it is made of on it, thinly, and the stores take it 3ms
+     ✓ tells whoever wants hides where the next herd is, and that herd is there 281ms
+   ❯ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 341ms
+     ✓ none of them stands anywhere for good 3937ms
+     × walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 614ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 693ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 566ms
+     ✓ by night draws something large, and says so 652ms
+   ✓ the caves (1)
+     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 3474ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 9169ms
+   ✓ what they are inside (6)
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 4132ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1141ms
+   ✓ one of them in the land (6)
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 582ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 627ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1006ms
+ ✓ packages/server/test/frontSiege.test.ts (14 tests) 25010ms
+   ✓ a place that is shut in (4)
+     ✓ goes hungry and strikes out while people of ours stand on the ring: that alone is no assault 4841ms
+     ✓ with nothing left to eat shows nobody who is not counted 708ms
+     ✓ with half its stores gone is not full again as soon as somebody attacks it: whoever lies ready inside takes the place of the fallen, and no more 2986ms
+     ✓ once one of them has fallen in there it is an assault, as long as somebody is about: nobody spreads out again and nobody sets out 2060ms
+   ✓ a town that is open (3)
+     ✓ gets no more help than finds room in what is still theirs: nobody waits in it whom one never sees 743ms
+     ✓ is what it was when our banner in it falls: nobody is there again who had gone hungry, or had gone out of it 1173ms
+   ✓ whoever holds a post (1)
+     ✓ holds it as long as he stands there, without touching a key for six minutes 6697ms
+   ✓ whoever stands between two posts (1)
+     ✓ is at both of them, and counts once where they add up how many of us there are 550ms
+   ✓ a quarter that is being stormed (1)
+     ✓ gets its new men running, out of a door or through the gate: nobody stands beside one of us all of a sudden 816ms
+   ✓ a fort (1)
+     ✓ has one way in: with the gate shut nobody walks in beside it, wherever it lies 3543ms
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 12283ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 4781ms
+     ✓ shows sums and places, and nobody's name 473ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 820ms
+   ✓ a night attack (3)
+     ✓ can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 1176ms
+     ✓ without an order nobody loses anything while he sleeps 2528ms
+ ❯ packages/server/test/frontAudit.test.ts (10 tests | 1 failed) 10875ms
+   ❯ nothing twice, nothing lost (6)
+     × what somebody gives to a place, or has of it, is stored together with it 4361ms
+     ✓ people seen on two days, while the database is busy, are both written down 22ms
+     ✓ one part that breaks takes neither the others along nor what is saved 58ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 491ms
+     ✓ a thing whose mark has come off is another thing on the trading table 1ms
+     ✓ who has made a thing is still looked at when it is read, and what a thing nobody made has been through 5ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 4762ms
+     ✓ a maul has its eight blows in a hall as well, and not one more 222ms
+     ✓ nobody who comes back after a start waits while places are laid out: it has been done 16ms
+     ✓ a dev command with half of it left out changes nothing 15ms
+ ✓ packages/client/test/front-outposts.test.ts (9 tests) 2863ms
+ ✓ packages/server/test/frontCampFight.test.ts (8 tests) 11015ms
+   ✓ a camp of theirs that is attacked (8)
+     ✓ with tents only: one is hit, he shouts, and within a few seconds all of them come 6178ms
+     ✓ a small node is still taken man by man: whoever sits at the fire does not hear it 576ms
+     ✓ behind earthworks: about half of them come out, the others man the works and the lookouts, and nobody sits on; with half of those outside down the rest falls back 635ms
+     ✓ a fort: whoever is up there sees one from afar, the gate is shut, a squad comes out at whoever stands off, and the gate stays open behind it until it is over 1499ms
+     ✓ has one who commands it, as tough as the group it is made for, who stays inside until hardly anybody is left; once he has fallen it has none until men come from a town 681ms
+     ✓ a small node has nobody who commands 395ms
+ ✓ packages/server/test/frontRefuge.test.ts (9 tests) 349ms
+ ✓ packages/client/test/front-wear.test.ts (8 tests) 5321ms
+   ✓ the Vhar (4)
+     ✓ are told apart by their outline alone, rank by rank 542ms
+     ✓ have more on the graver it is, and other colours in another land 329ms
+   ✓ our soldiers (2)
+     ✓ are known from every Vhar by his outline, and cold against warm 865ms
+   ✓ everybody in his clothes (2)
+     ✓ stays within what a body may cost, and says how tall he is 486ms
+ ✓ packages/server/test/frontPace.test.ts (8 tests) 118ms
+ ✓ packages/client/test/front-feed.test.ts (6 tests) 1495ms
+   ✓ nodes in the picture (6)
+     ✓ lays out the land we have a foot in, and of the others only what somebody comes near to 1291ms
+ ✓ packages/shared/test/frontTales.test.ts (3 tests) 35ms
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
-attack: seconds 125 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.28
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
 
- ✓ packages/server/test/frontOurLine.test.ts (10 tests) 23484ms
-   ✓ our own line, by the rules (7)
-     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 2377ms
-     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1395ms
-     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 968ms
-     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 3646ms
-   ✓ our own line, where somebody stands behind it (3)
-     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 4232ms
-     ✓ holds a small attack without us, from behind it, and helps up who has gone down 4238ms
-     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 965ms
- ✓ packages/server/test/frontPush.test.ts (13 tests) 49038ms
-   ✓ a push is seen (4)
-     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 3730ms
-     ✓ not where one or two take one now and then, and not where five take a few in an evening 5326ms
-     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 6028ms
-   ✓ more of them show up there (3)
-     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 817ms
-     ✓ so a second group elsewhere finds fewer of them than without the first 1634ms
-   ✓ they dig in ahead (1)
-     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 11525ms
-   ✓ they push back (4)
-     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 2745ms
-     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 2247ms
-     ✓ whoever has gathered in a camp does not march off while that camp is being attacked, and goes once it is quiet there 1030ms
-     ✓ nothing of it while nobody is on 10114ms
-   ✓ goes on with a front that was written down before any of this, and with its own 3811ms
- ✓ packages/server/test/frontRules.test.ts (15 tests) 2680ms
-   ✓ a place of theirs (5)
-     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 412ms
-   ✓ what we hold (5)
-     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 389ms
-     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 511ms
- ✓ packages/server/test/frontLearning.test.ts (12 tests) 657ms
-   ✓ what there is to learn (4)
-     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 618ms
- ✓ packages/server/test/frontTrouble.test.ts (11 tests) 500ms
-   ✓ a war gate (4)
-     ✓ makes a place at peace a place at the front, and gives it its peace back 381ms
- ✓ packages/server/test/frontSneak.test.ts (11 tests) 16031ms
-   ✓ not being seen (8)
-     ✓ past a small post: upright one is seen, crouched at night through what grows there one is not 9848ms
-     ✓ before his eyes in broad daylight one is seen all the same, behind his back not 1010ms
-     ✓ slower; over with the key, a jump, a blow of one's own; and no good in a fight 514ms
-     ✓ a fight carries: whoever has heard it looks round 526ms
-     ✓ says how much one is seen only while somebody is near who could 376ms
-     ✓ ends when one goes somewhere else: nobody creeps about in a hall for ever 382ms
-     ✓ is nothing at all with the switch off 370ms
-   ✓ what one loses out there (3)
-     ✓ a third of what was gathered on this trip, nothing else; told what it was; and one wakes up with ours 1568ms
-     ✓ nothing once it has been brought home, and nothing with the switch off 949ms
-     ✓ a camp of one's own behind their line is no place to wake up 395ms
-stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
-slowest way: 65 ms
+ FAIL  packages/server/test/frontAudit.test.ts > nothing twice, nothing lost > what somebody gives to a place, or has of it, is stored together with it
+AssertionError: expected 0 to be greater than 0
+ ❯ boundIn packages/server/test/frontAudit.test.ts:35:136
+     33| type Game = ReturnType<typeof game>;
+     34| /** The step in which something happens: whoever had a hand in it is s…
+     35| const boundIn = (g: Game, what: () => void): string[] => { g.step(100)…
+       |                                                                                                                                        ^
+     36|
+     37| describe('nothing twice, nothing lost', () => {
+ ❯ packages/server/test/frontAudit.test.ts:49:49
 
- ✓ packages/server/test/frontDev.test.ts (4 tests) 9530ms
-   ✓ the dev panel in The Crossing (4)
-     ✓ lets the owner go anywhere online, and never move the war the others play in 1199ms
-     ✓ moves the war on a server for building the game 2958ms
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1163ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 390ms
-     ✓ lets nobody out over the mountains, on whichever side 651ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 67465ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 6492ms
-     ✓ never disagrees with the server about a town that grows around a running player 21339ms
-     ✓ slides out from under a house that goes up right where I stand 6371ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2117ms
-     ✓ never disagrees with the server about a town that grows around a running player 23144ms
-     ✓ slides out from under a house that goes up right where I stand 8001ms
- ✓ packages/server/test/frontBench.test.ts (1 test) 8587ms
-   ✓ the workshop of every place (1)
-     ✓ has a bench one gets near enough to, on foot, from the road side of the house 7727ms
- ✓ packages/client/test/front-wagon.test.ts (2 tests) 158ms
- ✓ packages/client/test/front-ground.test.ts (1 test) 1446ms
-   ✓ places of theirs as ground to walk about in (1)
-     ✓ lays the next one out piece by piece while somebody plays, and the picture gets it when it is done 1444ms
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
 
- Test Files  12 passed (12)
-      Tests  91 passed (91)
-   Start at  14:36:27
-   Duration  194.90s (tests 93%, import 5%, transform 1%)
+ FAIL  packages/server/test/frontTales.test.ts > every quest there is > can be had, done and handed in, as written and as made for every node
+AssertionError: expected [ …(5) ] to deeply equal []
 
+- Expected
++ Received
+
+- []
++ [
++   "tale:shore:droves: tale:shore:droves cannot be had: [{\"id\":\"tale:shore:cattle\",\"status\":\"available\"}]: expected false to be true // Object.is equality",
++   "tale:shore:smaller_one: tale:shore:smaller_one cannot be had: []: expected false to be true // Object.is equality",
++   "tale:shore:ribs: tale:shore:ribs cannot be had: [{\"id\":\"tale:shore:well\",\"status\":\"available\"}]: expected false to be true // Object.is equality",
++   "tale:shore:fishermen: tale:shore:fishermen cannot be had: [{\"id\":\"tale:shore:goods_9\",\"status\":\"available\"}]: expected false to be true // Object.is equality",
++   "tale:shore:go_4: tale:shore:go_4 cannot be had: [{\"id\":\"tale:shore:line_thieves\",\"status\":\"available\"},{\"id\":\"tale:shore:build_10\",\"status\":\"available\"}]: expected false to be true // Object.is equality",
++ ]
+
+ ❯ packages/server/test/frontTales.test.ts:212:18
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > every quest there is > hangs on no board that cannot be done, and what hangs there can
+AssertionError: expected [ …(128) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "tale:shore:rift_0_w_rift_strand: never hangs there",
++   "tale:shore:thin_2_1: never hangs there",
++   "tale:shore:picket_2_1: never hangs there",
++   "tale:shore:fire_2_1: never hangs there",
++   "tale:shore:thin_2_3: never hangs there",
++   "tale:shore:picket_2_3: never hangs there",
++   "tale:shore:fire_2_3: never hangs there",
++   "tale:shore:thin_2_5: never hangs there",
++   "tale:shore:picket_2_5: never hangs there",
++   "tale:shore:fire_2_5: never hangs there",
++   "tale:shore:thief_2_0: never hangs there",
++   "tale:shore:thief_2_1: never hangs there",
++   "tale:shore:stuff_2_timber: never hangs there",
++   "tale:shore:stuff_2_iron: never hangs there",
++   "tale:shore:stuff_2_hides: never hangs there",
++   "tale:shore:stuff_2_grain: never hangs there",
++   "tale:shore:quiet_2_tally: never hangs there",
++   "tale:shore:thin_3_2: never hangs there",
++   "tale:shore:picket_3_2: never hangs there",
++   "tale:shore:fire_3_2: never hangs there",
++   "tale:shore:thin_4_5: never hangs there",
++   "tale:shore:picket_4_5: never hangs there",
++   "tale:shore:fire_4_5: never hangs there",
++   "tale:shore:thin_4_10: never hangs there",
++   "tale:shore:picket_4_10: never hangs there",
++   "tale:shore:fire_4_10: never hangs there",
++   "tale:shore:thin_4_7: never hangs there",
++   "tale:shore:picket_4_7: never hangs there",
++   "tale:shore:fire_4_7: never hangs there",
++   "tale:shore:thin_4_11: never hangs there",
++   "tale:shore:picket_4_11: never hangs there",
++   "tale:shore:fire_4_11: never hangs there",
++   "tale:shore:thief_4_5: never hangs there",
++   "tale:shore:thief_4_10: never hangs there",
++   "tale:shore:thief_4_7: never hangs there",
++   "tale:shore:thief_4_11: never hangs there",
++   "tale:shore:raid_4: never hangs there",
++   "tale:shore:stuff_4_timber: never hangs there",
++   "tale:shore:stuff_4_iron: never hangs there",
++   "tale:shore:stuff_4_hides: never hangs there",
++   "tale:shore:stuff_4_grain: never hangs there",
++   "tale:shore:den_4_w_den_bough: never hangs there",
++   "tale:shore:den_4_w_den_hollow: never hangs there",
++   "tale:shore:rift_4_w_rift_bough: never hangs there",
++   "tale:shore:feeds_4_tally: never hangs there",
++   "tale:shore:quiet_4_tally: never hangs there",
++   "tale:shore:mends_4_lamp: never hangs there",
++   "tale:shore:quiet_4_lamp: never hangs there",
++   "tale:shore:thin_5_2: never hangs there",
++   "tale:shore:picket_5_2: never hangs there",
++   "tale:shore:fire_5_2: never hangs there",
++   "tale:shore:thin_5_3: never hangs there",
++   "tale:shore:picket_5_3: never hangs there",
++   "tale:shore:fire_5_3: never hangs there",
++   "tale:shore:thin_5_13: never hangs there",
++   "tale:shore:picket_5_13: never hangs there",
++   "tale:shore:fire_5_13: never hangs there",
++   "tale:shore:thin_5_7: never hangs there",
++   "tale:shore:picket_5_7: never hangs there",
++   "tale:shore:fire_5_7: never hangs there",
++   "tale:shore:thin_5_9: never hangs there",
++   "tale:shore:picket_5_9: never hangs there",
++   "tale:shore:bring_5_9: never hangs there",
++   "tale:shore:fire_5_9: never hangs there",
++   "tale:shore:column_5_9: never hangs there",
++   "tale:shore:load_5_9: never hangs there",
++   "tale:shore:thin_5_4: never hangs there",
++   "tale:shore:picket_5_4: never hangs there",
++   "tale:shore:fire_5_4: never hangs there",
++   "tale:shore:column_5_4: never hangs there",
++   "tale:shore:thief_5_2: never hangs there",
++   "tale:shore:thief_5_3: never hangs there",
++   "tale:shore:thief_5_13: never hangs there",
++   "tale:shore:thief_5_7: never hangs there",
++   "tale:shore:thief_5_9: never hangs there",
++   "tale:shore:thief_5_4: never hangs there",
++   "tale:shore:raid_5: never hangs there",
++   "tale:shore:stuff_5_timber: never hangs there",
++   "tale:shore:stuff_5_iron: never hangs there",
++   "tale:shore:stuff_5_hides: never hangs there",
++   "tale:shore:stuff_5_grain: never hangs there",
++   "tale:shore:den_5_w_den_grass: never hangs there",
++   "tale:shore:feeds_5_tally: never hangs there",
++   "tale:shore:quiet_5_tally: never hangs there",
++   "tale:shore:arms_5_hammer: never hangs there",
++   "tale:shore:quiet_5_hammer: never hangs there",
++   "tale:shore:mends_5_lamp: never hangs there",
++   "tale:shore:quiet_5_lamp: never hangs there",
++   "tale:shore:thin_6_13: never hangs there",
++   "tale:shore:picket_6_13: never hangs there",
++   "tale:shore:fire_6_13: never hangs there",
++   "tale:shore:thin_6_7: never hangs there",
++   "tale:shore:picket_6_7: never hangs there",
++   "tale:shore:fire_6_7: never hangs there",
++   "tale:shore:thief_6_13: never hangs there",
++   "tale:shore:stuff_6_timber: never hangs there",
++   "tale:shore:stuff_6_iron: never hangs there",
++   "tale:shore:stuff_6_hides: never hangs there",
++   "tale:shore:stuff_6_grain: never hangs there",
++   "tale:shore:quiet_6_hammer: never hangs there",
++   "tale:shore:thin_7_5: never hangs there",
++   "tale:shore:picket_7_5: never hangs there",
++   "tale:shore:fire_7_5: never hangs there",
++   "tale:shore:thin_7_4: never hangs there",
++   "tale:shore:picket_7_4: never hangs there",
++   "tale:shore:fire_7_4: never hangs there",
++   "tale:shore:thin_8_6: never hangs there",
++   "tale:shore:picket_8_6: never hangs there",
++   "tale:shore:fire_8_6: never hangs there",
++   "tale:shore:thin_8_7: never hangs there",
++   "tale:shore:picket_8_7: never hangs there",
++   "tale:shore:fire_8_7: never hangs there",
++   "tale:shore:thin_8_11: never hangs there",
++   "tale:shore:picket_8_11: never hangs there",
++   "tale:shore:fire_8_11: never hangs there",
++   "tale:shore:thin_10_9: never hangs there",
++   "tale:shore:picket_10_9: never hangs there",
++   "tale:shore:fire_10_9: never hangs there",
++   "tale:shore:thin_11_4: never hangs there",
++   "tale:shore:picket_11_4: never hangs there",
++   "tale:shore:fire_11_4: never hangs there",
++   "tale:shore:thin_13_3: never hangs there",
++   "tale:shore:picket_13_3: never hangs there",
++   "tale:shore:fire_13_3: never hangs there",
++   "tale:shore:thin_13_5: never hangs there",
++   "tale:shore:picket_13_5: never hangs there",
++   "tale:shore:fire_13_5: never hangs there",
++   "tale:shore:thief_13_6: never hangs there",
++ ]
+
+ ❯ packages/server/test/frontTales.test.ts:229:18
+    227|     }
+    228|     clock.mockRestore();
+    229|     expect(left).toEqual([]); expect(done).toBe(all.length);
+       |                  ^
+    230|   }, 900_000);
+    231|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > the first evening > nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from
+AssertionError: expected [ 'tale:shore:go_1' ] to deeply equal [ 'tale:shore:go_1', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "tale:shore:go_1",
+-   "tale:shore:go_2",
+-   "tale:shore:go_9",
+  ]
+
+ ❯ packages/server/test/frontTales.test.ts:290:27
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  packages/server/test/frontTales.test.ts > the way of a place > whoever comes when a place is ours already is not sent there, nor asked to break its camps
+AssertionError: expected [ 'go' ] to deeply equal [ 'go', 'camps' ]
+
+- Expected
++ Received
+
+  [
+    "go",
+-   "camps",
+  ]
+
+ ❯ packages/server/test/frontTales.test.ts:330:20
+    328|   it('whoever comes when a place is ours already is not sent there, no…
+    329|     const g = game(), open = () => ['go', 'camps', 'captain', 'wagon']…
+    330|     expect(open()).toEqual(['go', 'camps']); node(g, 'shore.1' as Node…
+       |                    ^
+    331|   }, 120_000);
+    332|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  packages/server/test/frontWild.test.ts > the great ones > walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there
+AssertionError: Great Shore Crab march idle: expected 0 to be greater than 12
+ ❯ packages/server/test/frontWild.test.ts:126:240
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  3 failed | 10 passed (13)
+      Tests  6 failed | 144 passed (150)
+   Start at  14:36:29
+   Duration  203.37s (tests 99%, import 1%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontAudit.test.ts,title=packages/server/test/frontAudit.test.ts > nothing twice%2C nothing lost > what somebody gives to a place%2C or has of it%2C is stored together with it,line=35,column=136::AssertionError: expected 0 to be greater than 0%0A ❯ boundIn packages/server/test/frontAudit.test.ts:35:136%0A ❯ packages/server/test/frontAudit.test.ts:49:49%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > every quest there is > can be had%2C done and handed in%2C as written and as made for every node,line=212,column=18::AssertionError: expected [ …(5) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:shore:droves: tale:shore:droves cannot be had: [{\"id\":\"tale:shore:cattle\",\"status\":\"available\"}]: expected false to be true // Object.is equality",%0A+   "tale:shore:smaller_one: tale:shore:smaller_one cannot be had: []: expected false to be true // Object.is equality",%0A+   "tale:shore:ribs: tale:shore:ribs cannot be had: [{\"id\":\"tale:shore:well\",\"status\":\"available\"}]: expected false to be true // Object.is equality",%0A+   "tale:shore:fishermen: tale:shore:fishermen cannot be had: [{\"id\":\"tale:shore:goods_9\",\"status\":\"available\"}]: expected false to be true // Object.is equality",%0A+   "tale:shore:go_4: tale:shore:go_4 cannot be had: [{\"id\":\"tale:shore:line_thieves\",\"status\":\"available\"},{\"id\":\"tale:shore:build_10\",\"status\":\"available\"}]: expected false to be true // Object.is equality",%0A+ ]%0A%0A ❯ packages/server/test/frontTales.test.ts:212:18%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > every quest there is > hangs on no board that cannot be done%2C and what hangs there can,line=229,column=18::AssertionError: expected [ …(128) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "tale:shore:rift_0_w_rift_strand: never hangs there",%0A+   "tale:shore:thin_2_1: never hangs there",%0A+   "tale:shore:picket_2_1: never hangs there",%0A+   "tale:shore:fire_2_1: never hangs there",%0A+   "tale:shore:thin_2_3: never hangs there",%0A+   "tale:shore:picket_2_3: never hangs there",%0A+   "tale:shore:fire_2_3: never hangs there",%0A+   "tale:shore:thin_2_5: never hangs there",%0A+   "tale:shore:picket_2_5: never hangs there",%0A+   "tale:shore:fire_2_5: never hangs there",%0A+   "tale:shore:thief_2_0: never hangs there",%0A+   "tale:shore:thief_2_1: never hangs there",%0A+   "tale:shore:stuff_2_timber: never hangs there",%0A+   "tale:shore:stuff_2_iron: never hangs there",%0A+   "tale:shore:stuff_2_hides: never hangs there",%0A+   "tale:shore:stuff_2_grain: never hangs there",%0A+   "tale:shore:quiet_2_tally: never hangs there",%0A+   "tale:shore:thin_3_2: never hangs there",%0A+   "tale:shore:picket_3_2: never hangs there",%0A+   "tale:shore:fire_3_2: never hangs there",%0A+   "tale:shore:thin_4_5: never hangs there",%0A+   "tale:shore:picket_4_5: never hangs there",%0A+   "tale:shore:fire_4_5: never hangs there",%0A+   "tale:shore:thin_4_10: never hangs there",%0A+   "tale:shore:picket_4_10: never hangs there",%0A+   "tale:shore:fire_4_10: never hangs there",%0A+   "tale:shore:thin_4_7: never hangs there",%0A+   "tale:shore:picket_4_7: never hangs there",%0A+   "tale:shore:fire_4_7: never hangs there",%0A+   "tale:shore:thin_4_11: never hangs there",%0A+   "tale:shore:picket_4_11: never hangs there",%0A+   "tale:shore:fire_4_11: never hangs there",%0A+   "tale:shore:thief_4_5: never hangs there",%0A+   "tale:shore:thief_4_10: never hangs there",%0A+   "tale:shore:thief_4_7: never hangs there",%0A+   "tale:shore:thief_4_11: never hangs there",%0A+   "tale:shore:raid_4: never hangs there",%0A+   "tale:shore:stuff_4_timber: never hangs there",%0A+   "tale:shore:stuff_4_iron: never hangs there",%0A+   "tale:shore:stuff_4_hides: never hangs there",%0A+   "tale:shore:stuff_4_grain: never hangs there",%0A+   "tale:shore:den_4_w_den_bough: never hangs there",%0A+   "tale:shore:den_4_w_den_hollow: never hangs there",%0A+   "tale:shore:rift_4_w_rift_bough: never hangs there",%0A+   "tale:shore:feeds_4_tally: never hangs there",%0A+   "tale:shore:quiet_4_tally: never hangs there",%0A+   "tale:shore:mends_4_lamp: never hangs there",%0A+   "tale:shore:quiet_4_lamp: never hangs there",%0A+   "tale:shore:thin_5_2: never hangs there",%0A+   "tale:shore:picket_5_2: never hangs there",%0A+   "tale:shore:fire_5_2: never hangs there",%0A+   "tale:shore:thin_5_3: never hangs there",%0A+   "tale:shore:picket_5_3: never hangs there",%0A+   "tale:shore:fire_5_3: never hangs there",%0A+   "tale:shore:thin_5_13: never hangs there",%0A+   "tale:shore:picket_5_13: never hangs there",%0A+   "tale:shore:fire_5_13: never hangs there",%0A+   "tale:shore:thin_5_7: never hangs there",%0A+   "tale:shore:picket_5_7: never hangs there",%0A+   "tale:shore:fire_5_7: never hangs there",%0A+   "tale:shore:thin_5_9: never hangs there",%0A+   "tale:shore:picket_5_9: never hangs there",%0A+   "tale:shore:bring_5_9: never hangs there",%0A+   "tale:shore:fire_5_9: never hangs there",%0A+   "tale:shore:column_5_9: never hangs there",%0A+   "tale:shore:load_5_9: never hangs there",%0A+   "tale:shore:thin_5_4: never hangs there",%0A+   "tale:shore:picket_5_4: never hangs there",%0A+   "tale:shore:fire_5_4: never hangs there",%0A+   "tale:shore:column_5_4: never hangs there",%0A+   "tale:shore:thief_5_2: never hangs there",%0A+   "tale:shore:thief_5_3: never hangs there",%0A+   "tale:shore:thief_5_13: never hangs there",%0A+   "tale:shore:thief_5_7: never hangs there",%0A+   "tale:shore:thief_5_9: never hangs there",%0A+   "tale:shore:thief_5_4: never hangs there",%0A+   "tale:shore:raid_5: never hangs there",%0A+   "tale:shore:stuff_5_timber: never hangs there",%0A+   "tale:shore:stuff_5_iron: never hangs there",%0A+   "tale:shore:stuff_5_hides: never hangs there",%0A+   "tale:shore:stuff_5_grain: never hangs there",%0A+   "tale:shore:den_5_w_den_grass: never hangs there",%0A+   "tale:shore:feeds_5_tally: never hangs there",%0A+   "tale:shore:quiet_5_tally: never hangs there",%0A+   "tale:shore:arms_5_hammer: never hangs there",%0A+   "tale:shore:quiet_5_hammer: never hangs there",%0A+   "tale:shore:mends_5_lamp: never hangs there",%0A+   "tale:shore:quiet_5_lamp: never hangs there",%0A+   "tale:shore:thin_6_13: never hangs there",%0A+   "tale:shore:picket_6_13: never hangs there",%0A+   "tale:shore:fire_6_13: never hangs there",%0A+   "tale:shore:thin_6_7: never hangs there",%0A+   "tale:shore:picket_6_7: never hangs there",%0A+   "tale:shore:fire_6_7: never hangs there",%0A+   "tale:shore:thief_6_13: never hangs there",%0A+   "tale:shore:stuff_6_timber: never hangs there",%0A+   "tale:shore:stuff_6_iron: never hangs there",%0A+   "tale:shore:stuff_6_hides: never hangs there",%0A+   "tale:shore:stuff_6_grain: never hangs there",%0A+   "tale:shore:quiet_6_hammer: never hangs there",%0A+   "tale:shore:thin_7_5: never hangs there",%0A+   "tale:shore:picket_7_5: never hangs there",%0A+   "tale:shore:fire_7_5: never hangs there",%0A+   "tale:shore:thin_7_4: never hangs there",%0A+   "tale:shore:picket_7_4: never hangs there",%0A+   "tale:shore:fire_7_4: never hangs there",%0A+   "tale:shore:thin_8_6: never hangs there",%0A+   "tale:shore:picket_8_6: never hangs there",%0A+   "tale:shore:fire_8_6: never hangs there",%0A+   "tale:shore:thin_8_7: never hangs there",%0A+   "tale:shore:picket_8_7: never hangs there",%0A+   "tale:shore:fire_8_7: never hangs there",%0A+   "tale:shore:thin_8_11: never hangs there",%0A+   "tale:shore:picket_8_11: never hangs there",%0A+   "tale:shore:fire_8_11: never hangs there",%0A+   "tale:shore:thin_10_9: never hangs there",%0A+   "tale:shore:picket_10_9: never hangs there",%0A+   "tale:shore:fire_10_9: never hangs there",%0A+   "tale:shore:thin_11_4: never hangs there",%0A+   "tale:shore:picket_11_4: never hangs there",%0A+   "tale:shore:fire_11_4: never hangs there",%0A+   "tale:shore:thin_13_3: never hangs there",%0A+   "tale:shore:picket_13_3: never hangs there",%0A+   "tale:shore:fire_13_3: never hangs there",%0A+   "tale:shore:thin_13_5: never hangs there",%0A+   "tale:shore:picket_13_5: never hangs there",%0A+   "tale:shore:fire_13_5: never hangs there",%0A+   "tale:shore:thief_13_6: never hangs there",%0A+ ]%0A%0A ❯ packages/server/test/frontTales.test.ts:229:18%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > the first evening > nine pages%2C one after the other%2C none of them about a place of theirs; then the captain has three roads to choose from,line=290,column=27::AssertionError: expected [ 'tale:shore:go_1' ] to deeply equal [ 'tale:shore:go_1', …(2) ]%0A%0A- Expected%0A+ Received%0A%0A  [%0A    "tale:shore:go_1",%0A-   "tale:shore:go_2",%0A-   "tale:shore:go_9",%0A  ]%0A%0A ❯ packages/server/test/frontTales.test.ts:290:27%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > the way of a place > whoever comes when a place is ours already is not sent there%2C nor asked to break its camps,line=330,column=20::AssertionError: expected [ 'go' ] to deeply equal [ 'go', 'camps' ]%0A%0A- Expected%0A+ Received%0A%0A  [%0A    "go",%0A-   "camps",%0A  ]%0A%0A ❯ packages/server/test/frontTales.test.ts:330:20%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWild.test.ts,title=packages/server/test/frontWild.test.ts > the great ones > walk there when somebody comes%2C walk on%2C are on the map%2C fall once%2C and leave something to everybody who was there,line=126,column=240::AssertionError: Great Shore Crab march idle: expected 0 to be greater than 12%0A ❯ packages/server/test/frontWild.test.ts:126:240%0A%0A
