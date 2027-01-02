@@ -1,113 +1,86 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontGear.test.ts (32 tests) 4036ms
-   ✓ beasts (3)
-     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 1653ms
-     ✓ and an old one that has come home to a den is not in its lair as well, nor there again as soon as it has fallen 1317ms
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 5724 m round
-nine_oaks: 4206 m round
-longest: 3414 m round
-offering: 4535 m round
+ ✓ packages/server/test/realm.test.ts (52 tests) 233083ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 6071ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2848ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2324ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16865ms
+     ✓ has something for the other two classes as well 1354ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12387ms
+     ✓ has something for the other two classes as well 1818ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10642ms
+     ✓ has something for the other two classes as well 1030ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8597ms
+     ✓ has something for the other two classes as well 1340ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14275ms
+     ✓ has something for the other two classes as well 1807ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11410ms
+     ✓ has something for the other two classes as well 1557ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13143ms
+     ✓ has something for the other two classes as well 2150ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 19314ms
+     ✓ has something for the other two classes as well 1321ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9679ms
+     ✓ has something for the other two classes as well 1144ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13173ms
+     ✓ has something for the other two classes as well 1352ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8694ms
+     ✓ has something for the other two classes as well 1304ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8704ms
+     ✓ has something for the other two classes as well 1174ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13180ms
+     ✓ has something for the other two classes as well 1140ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8276ms
+     ✓ has something for the other two classes as well 1030ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7353ms
+     ✓ has something for the other two classes as well 811ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9039ms
+     ✓ has something for the other two classes as well 1329ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2447ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 565ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 585ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 618ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1021ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1785ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1255ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 1905ms
+     ✓ a wave has somebody for each of those who are there 654ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1205ms
+   ✓ the log (4)
+     ✓ has room for so many and no more 568ms
+     ✓ always has room for the next page of the thread, and for nothing beside it 481ms
+     ✓ gives nobody the quest of another class 503ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 464ms
+     ✓ a stable takes one to every stone one has touched, its own included 608ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 595ms
 
- ❯ packages/server/test/frontWild.test.ts (16 tests | 1 failed) 44807ms
-   ✓ the list of what lives there (2)
-     ✓ has six kinds and more for every sort of country by day, others by night, and a name for everybody 10ms
-     ✓ grows stronger with the way from the portal, and beside it is weaker than whoever has just come through 1ms
-   ✓ the country (7)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 14125ms
-     ✓ has others about by night, and nobody close by is seen to change 2687ms
-     ✓ sits at the edge of the firelight after dark, and looks in 1453ms
-     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 1085ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 1740ms
-     ✓ has meat, bones and what it is made of on it, thinly, and the stores take it 4ms
-     ✓ tells whoever wants hides where the next herd is, and that herd is there 383ms
-   ✓ the great ones (3)
-     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 1318ms
-     ✓ none of them stands anywhere for good 8072ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 2479ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 1081ms
-     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 1173ms
-     ✓ by night draws something large, and says so 1093ms
-   ❯ the caves (1)
-     × can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 5524ms
- ✓ packages/server/test/frontMesh.test.ts (16 tests) 45620ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 3314ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 21476ms
-   ✓ what is cut off (5)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 851ms
-     ✓ shuts a town in when the ring round it is closed, and not a moment before 907ms
-     ✓ lives on what it has in store: Longbridge for a night and a day, whoever is on, and no less than an evening; a town further in for days, the longer the fewer of us are about 924ms
-     ✓ wears a town down that is shut in: it strikes out, somebody from outside does, and what it has in store goes down step by step 8227ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 448ms
-     ✓ leaves us alone with nobody on but for a few 8064ms
-   ✓ a place of ours behind our line (3)
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 625ms
- ❯ packages/client/test/front-outposts.test.ts (9 tests | 1 failed) 6829ms
-   ❯ the front that moves, on the page (9)
-     ✓ says nothing before the net has come 2ms
-     × knows whose ground is whose as the server does 77ms
-     ✓ draws the line between their ground and all other, and has it worked out in a moment 75ms
-     ✓ marks where they gather, for which of ours and when, and takes what they dig in ahead of a push for a camp 20ms
-     ✓ builds the same yards as the server, and says what there is to do 70ms
-     ✓ says what keeps our soldiers away from one we hold that no ground of ours touches 16ms
-     ✓ says over which place there is fighting when that is what keeps our soldiers from coming, and not that they never come so far 7ms
-     ✓ lets those on the road walk on between two words of the server 2ms
-     ✓ says which camp sends its men to whom, when one points at it, and that a place is cut off 27ms
- ✓ packages/server/test/frontQuarters.test.ts (7 tests) 13079ms
-   ✓ a place of theirs, quarter by quarter (7)
-     ✓ has as many houses as so many people need 1938ms
-     ✓ is laid out in small pieces to the same end, and is not laid out twice 4406ms
-     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1542ms
-     ✓ lets one walk from a gate to every one of them, asleep and besieged 2909ms
- ✓ packages/server/test/frontSlaves.test.ts (5 tests) 59ms
- ✓ packages/client/test/fronts.test.ts (7 tests) 176ms
- ✓ packages/server/test/frontBench.test.ts (1 test) 17781ms
-   ✓ the workshop of every place (1)
-     ✓ has a bench one gets near enough to, on foot, from the road side of the house 15247ms
+ Test Files  1 passed (1)
+      Tests  52 passed (52)
+   Start at  00:41:09
+   Duration  239.13s (tests 98%, transform 2%)
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/server/test/frontWild.test.ts > the caves > can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once
-AssertionError: w_cave_east: expected '3280.7, -434.8 on the way to 3285.0, …' to be null
-
-- Expected:
-null
-
-+ Received:
-"3280.7, -434.8 on the way to 3285.0, -434.0"
-
- ❯ packages/server/test/frontWild.test.ts:172:322
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/client/test/front-outposts.test.ts > the front that moves, on the page > knows whose ground is whose as the server does
-AssertionError: expected 1383 to be 1444 // Object.is equality
-
-- Expected
-+ Received
-
-- 1444
-+ 1383
-
- ❯ packages/client/test/front-outposts.test.ts:17:250
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
-
-
- Test Files  2 failed | 6 passed (8)
-      Tests  2 failed | 91 passed (93)
-   Start at  00:42:32
-   Duration  145.62s (tests 91%, transform 5%, import 3%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWild.test.ts,title=packages/server/test/frontWild.test.ts > the caves > can each be walked with the keys from the grass to the end%2C everybody in them stands on ground with room round him%2C and whoever sits there leaves his hoard once,line=172,column=322::AssertionError: w_cave_east: expected '3280.7, -434.8 on the way to 3285.0, …' to be null%0A%0A- Expected:%0Anull%0A%0A+ Received:%0A"3280.7, -434.8 on the way to 3285.0, -434.0"%0A%0A ❯ packages/server/test/frontWild.test.ts:172:322%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-outposts.test.ts,title=packages/client/test/front-outposts.test.ts > the front that moves%2C on the page > knows whose ground is whose as the server does,line=17,column=250::AssertionError: expected 1383 to be 1444 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 1444%0A+ 1383%0A%0A ❯ packages/client/test/front-outposts.test.ts:17:250%0A%0A
