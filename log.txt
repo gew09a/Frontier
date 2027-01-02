@@ -1,75 +1,57 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMarks.test.ts (21 tests) 27339ms
-   ✓ strength (3)
-     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 6090ms
-     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 6503ms
-   ✓ a share (2)
-     ✓ is put by only for whoever has done something for the place, within the week 7664ms
-     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 6691ms
- ✓ packages/server/test/nearBorder.test.ts (11 tests) 38263ms
-   ✓ without the switch (1)
-     ✓ there is the coast alone, in the frame it always had 824ms
-   ✓ Eastwood Vale behind Eastgate (10)
-     ✓ leaves the coast as it is to the bit, before its ground is there and after 3371ms
-     ✓ has no step along its whole border, nor have the others 15478ms
-     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 1062ms
-     ✓ has trees where they are drawn, none on the road, and beasts of its own 4987ms
-     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1282ms
-     ✓ leaves the net of the outposts as it is, so that a saved front goes on; and no outpost of the coast lies on its ground 4314ms
-     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 4132ms
- ✓ packages/server/test/frontTrouble.test.ts (11 tests) 648ms
-   ✓ a war gate (4)
-     ✓ makes a place at peace a place at the front, and gives it its peace back 515ms
-stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
-slowest way: 94 ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 29281ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 8765ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 691ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 8952ms
+     ✓ a maul has its eight blows in a hall as well, and not one more 423ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 7378ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 2011ms
+     ✓ an even fight is the same fight 470ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 4793ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 4476ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 2044ms
+     ✓ lets a wagon through on every way in every state 674ms
+   ✓ how it wakes (3)
+     ✓ forgets again when nobody comes 397ms
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1248ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 1541ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 1018ms
+ ✓ packages/client/test/front-wear.test.ts (8 tests) 8632ms
+   ✓ the Vhar (4)
+     ✓ are told apart by their outline alone, rank by rank 905ms
+     ✓ have more on the graver it is, and other colours in another land 549ms
+   ✓ our soldiers (2)
+     ✓ are known from every Vhar by his outline, and cold against warm 1388ms
+   ✓ everybody in his clothes (2)
+     ✓ stays within what a body may cost, and says how tall he is 903ms
+     ✓ fights, falls and lies on the ground without a broken bone 426ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 40832ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 12034ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 5736ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 22378ms
+     ✓ off with the switch, and everybody is where he was 412ms
+ ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 2143ms
+   ✓ the second world (4)
+     ✓ clears the ground the portal stands on, the same for whoever asks 1026ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 2095ms
+   ✓ trees that are felled where they stand (3)
+     ✓ stand in the wood round the portal, enough for everybody, at the very trunk that is drawn and bumped into 307ms
+ ✓ packages/client/test/front-ground.test.ts (1 test) 2338ms
+   ✓ places of theirs as ground to walk about in (1)
+     ✓ lays the next one out piece by piece while somebody plays, and the picture gets it when it is done 2336ms
 
- ✓ packages/server/test/frontDev.test.ts (4 tests) 15140ms
-   ✓ the dev panel in The Crossing (4)
-     ✓ lets the owner go anywhere online, and never move the war the others play in 1860ms
-     ✓ moves the war on a server for building the game 4149ms
- ❯ packages/server/test/frontPower.test.ts (8 tests | 1 failed) 3201ms
-   ❯ who has how much (2)
-     ✓ goes by what they hold and how deep in the land, and nowhere by who is online 2ms
-     × and the wild ones by country: weak at the portal, and no country beyond the best gear by more than a little 3ms
-   ✓ what lies between two (2)
-     ✓ is the same share both ways, and has an end 0ms
-     ✓ counts between a player and an enemy, both ways, and between nobody else; and never for healing 18ms
-   ✓ how somebody stands to me (2)
-     ✓ has seven steps, each with a sign of its own, so that nobody needs the colour 0ms
-     ✓ and my own number goes up with the smallest ring 0ms
-   ✓ what gear can do and what it cannot (2)
-     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1348ms
-     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1826ms
- ✓ packages/server/test/frontAway.test.ts (6 tests) 8ms
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 988ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 3285ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2832ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 451ms
+ Test Files  9 passed (9)
+      Tests  64 passed (64)
+   Start at  09:22:28
+   Duration  108.55s (tests 92%, import 8%)
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/server/test/frontPower.test.ts > who has how much > and the wild ones by country: weak at the portal, and no country beyond the best gear by more than a little
-AssertionError: expected 190 to be less than or equal to 175
- ❯ packages/server/test/frontPower.test.ts:29:101
-     27|   it('and the wild ones by country: weak at the portal, and no country…
-     28|     const all = REGION_IDS.map((r) => REGIONS[r].levels.map(powerOf));
-     29|     expect(Math.min(...all.map((l) => l[0]!))).toBe(85); expect(Math.m…
-       |                                                                                                     ^
-     30|   });
-     31| });
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 8 passed (9)
-      Tests  1 failed | 67 passed (68)
-   Start at  09:22:24
-   Duration  99.08s (tests 90%, transform 6%, import 3%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontPower.test.ts,title=packages/server/test/frontPower.test.ts > who has how much > and the wild ones by country%3A weak at the portal%2C and no country beyond the best gear by more than a little,line=29,column=101::AssertionError: expected 190 to be less than or equal to 175%0A ❯ packages/server/test/frontPower.test.ts:29:101%0A%0A
