@@ -4,7 +4,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 const before = vi.hoisted(() => { const g = globalThis as { frontierWorld?: string }, was = g.frontierWorld; g.frontierWorld = 'frontline'; return was; });
 afterAll(() => { (globalThis as { frontierWorld?: string }).frontierWorld = before; });
 
-import { CONTINENT, lineOfSightBlocked } from '@frontier/shared';
+import { CONTINENT, FRONT_ON, lineOfSightBlocked } from '@frontier/shared';
 import { DEEP, FRONT_PLAN, SNEAK_AURA, setDeep } from '@frontier/shared/frontline';
 import { createArena, type Arena, type SimPlayer } from '../../../tests/bots/arena.ts';
 import { dress } from '../../../tests/bots/frontPower.ts';
@@ -20,6 +20,7 @@ import { removeEntity } from '../src/sim/zone.ts';
 import { pitchCamp } from '../src/world/frontline/wild/camp.ts';
 import { switchDeep } from '../src/world/frontline/deep/part.ts';
 import { coverHere } from '../src/world/frontline/deep/sneak.ts';
+import { postsNear } from '../src/world/frontline/deep/front.ts';
 import { deepIn } from '../src/world/frontline/deep/state.ts';
 import { frontWake } from '../src/world/frontline/settle.ts';
 import { manOf } from '../src/world/frontline/line/traffic.ts';
@@ -64,6 +65,11 @@ describe('not being seen', () => {
   }, 60_000);
   it('ends when one goes somewhere else: nobody creeps about in a hall for ever', () => {
     const q = scene(5, 24), { a, s } = q; q.press(true); expect(q.low()).toBe(true); const hall = a.zone; movePlayer(a.world, s.p, 'stormglass_light'); a.run(200); expect(hall.players.has(s.p.id)).toBe(false); expect([q.low(), deepIn(hall).low.size]).toEqual([false, 0]);
+  }, 60_000);
+  // Only where the front moves (FRONT=1) there are such posts.
+  it.runIf(FRONT_ON)('on the trodden ground round a fire of theirs one is in the open', () => {
+    const a = createArena(CONTINENT, 2, { start: 'continent' }), { zone } = a; setDeep(true); const f = warIn(zone)!, posts = postsNear(f, 0, 0, 1e5).filter((q) => !q.id.includes('.')).slice(0, 12); expect(posts.length).toBe(12);
+    for (const q of posts) for (const m of [0, 4]) expect(coverHere(zone, q.x + m, q.z)).toBeLessThan(0.25);
   }, 60_000);
   it('is nothing at all with the switch off', () => {
     const q = scene(5, 24); q.press(true); expect(q.low()).toBe(true); switchDeep(q.a.zone, false); expect(q.low()).toBe(false); q.press(true); expect([q.low(), deepIn(q.a.zone).low.size]).toEqual([false, 0]);
