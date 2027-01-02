@@ -15,6 +15,7 @@ import { CROUCHED } from '../src/sim/ai/unseen.ts';
 import { requestState } from '../src/sim/ai/types.ts';
 import { getMoveSpeed, type EnemyEntity } from '../src/sim/entities.ts';
 import { teleportPlayer } from '../src/sim/teleport.ts';
+import { movePlayer } from '../src/sim/world.ts';
 import { removeEntity } from '../src/sim/zone.ts';
 import { pitchCamp } from '../src/world/frontline/wild/camp.ts';
 import { switchDeep } from '../src/world/frontline/deep/part.ts';
@@ -60,6 +61,9 @@ describe('not being seen', () => {
   it('says how much one is seen only while somebody is near who could', () => {
     const q = scene(3, 7, 'away'); q.press(true); q.a.run(1500, q.calm); const words = (): { seen: number | null }[] => q.s.messages.flatMap((m) => (m.t === 'sneak' ? [m] : [])); expect(words().at(-1)!.seen).not.toBeNull();
     removeEntity(q.a.zone, q.man.id); q.a.run(2000, q.calm); expect(words().at(-1)!.seen).toBeNull();
+  }, 60_000);
+  it('ends when one goes somewhere else: nobody creeps about in a hall for ever', () => {
+    const q = scene(5, 24), { a, s } = q; q.press(true); expect(q.low()).toBe(true); const hall = a.zone; movePlayer(a.world, s.p, 'stormglass_light'); a.run(200); expect(hall.players.has(s.p.id)).toBe(false); expect([q.low(), deepIn(hall).low.size]).toEqual([false, 0]);
   }, 60_000);
   it('is nothing at all with the switch off', () => {
     const q = scene(5, 24); q.press(true); expect(q.low()).toBe(true); switchDeep(q.a.zone, false); expect(q.low()).toBe(false); q.press(true); expect([q.low(), deepIn(q.a.zone).low.size]).toEqual([false, 0]);

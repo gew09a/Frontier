@@ -6,6 +6,8 @@ import { snapshotAttacker } from '../../../sim/combat/rules.ts';
 import type { PlayerEntity } from '../../../sim/entities.ts';
 import type { Zone } from '../../../sim/zone.ts';
 import { wallClock } from '../../vale/night.ts';
+import { warIn } from '../war/state.ts';
+import { trodden } from './front.ts';
 import type { Deep } from './state.ts';
 
 /**
@@ -13,7 +15,7 @@ import type { Deep } from './state.ts';
  * sim/ai/unseen.ts; here is the key, what ends it, where one is, and the small sign on the page.
  */
 const EVERY = 4, MOVED_M = 0.6, AGAIN_MS = 1200;
-export interface Low { readonly c: Crouch; x: number; z: number; at: number; told: string }
+export interface Low { /** Himself: he may go elsewhere, down into a hall, and is not to go crouched there for ever. */ readonly p: PlayerEntity; readonly c: Crouch; x: number; z: number; at: number; told: string }
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); };
 
 /** The key. */
@@ -21,14 +23,14 @@ export function crouch(zone: Zone, d: Deep, p: PlayerEntity, on: boolean): void 
   if (!deepOn() || p.state === 'dead') return; if (!on) { rise(zone, d, p); return; } if (d.low.has(p.id)) return;
   if (p.self.combat) return refuse(p, 'You can\'t do that in combat.'); if (p.mount !== null) return refuse(p, 'Dismount first.'); if (p.move.mode !== ON_FOOT || p.aboard) return;
   const c: Crouch = { cover: 0, dark: 0, moves: false, seen: 0, sightAt: -Infinity, watchedAt: -Infinity, noises: d.noises }; applyAura(zone, p, SNEAK_AURA, snapshotAttacker(p), zone.now);
-  const l: Low = { c, x: Infinity, z: Infinity, at: -Infinity, told: '' }; d.low.set(p.id, l); CROUCHED.set(p, c); place(zone, p, l);
+  const l: Low = { p, c, x: Infinity, z: Infinity, at: -Infinity, told: '' }; d.low.set(p.id, l); CROUCHED.set(p, c); place(zone, p, l);
 }
 /** Up again. */
 function rise(zone: Zone, d: Deep, p: PlayerEntity): void {
   const l = d.low.get(p.id); if (!l) return; d.low.delete(p.id); CROUCHED.delete(p); removeAuras(zone, p, (a) => a.def.id === SNEAK_AURA);
   if (l.told) p.outbox.push({ t: 'sneak', seen: null, cover: 0 });
 }
-export function allRise(zone: Zone, d: Deep): void { for (const id of [...d.low.keys()]) { const p = zone.players.get(id); if (p) rise(zone, d, p); } d.low.clear(); d.noises.clear(); }
+export function allRise(zone: Zone, d: Deep): void { for (const l of [...d.low.values()]) rise(zone, d, l.p); d.noises.clear(); }
 
 /** Nobody does these things on his knees: fight, jump, run at somebody, ride, swim. Attacking takes the aura off by itself (`dropsOnAttack`). */
 const ends = (p: PlayerEntity): boolean => p.state === 'dead' || p.self.combat || p.mount !== null || p.aboard || p.move.mode !== ON_FOOT || p.move.dashT > 0 || (!p.move.grounded && p.move.vy > 1) || !p.activeAuras.some((a) => a.def.id === SNEAK_AURA);
@@ -44,8 +46,8 @@ function bushesAt(zone: Zone, cx: number, cz: number): readonly Bush[] {
 /** Another land under the same world (tests). */
 export const forgetBushes = (): void => { bushes.clear(); laidAt = -1; };
 /** Metres to where feet have trodden everything down. */
-const bareAt = (x: number, z: number): number => { let m = Infinity; for (const w of wornIn(Math.floor(x / CELL_M), Math.floor(z / CELL_M))) m = Math.min(m, Math.hypot(w.x - x, w.z - z) - w.r); return m; };
-export const coverHere = (zone: Zone, x: number, z: number): number => coverAt(theLand(), x, z, trees, (cx, cz) => bushesAt(zone, cx, cz), bareAt(x, z), (a, b, r) => zone.land?.cleared(a, b, r) ?? false);
+const bareAt = (zone: Zone, x: number, z: number): number => { const f = warIn(zone); let m = f ? trodden(f, x, z) : Infinity; for (const w of wornIn(Math.floor(x / CELL_M), Math.floor(z / CELL_M))) m = Math.min(m, Math.hypot(w.x - x, w.z - z) - w.r); return m; };
+export const coverHere = (zone: Zone, x: number, z: number): number => coverAt(theLand(), x, z, trees, (cx, cz) => bushesAt(zone, cx, cz), bareAt(zone, x, z), (a, b, r) => zone.land?.cleared(a, b, r) ?? false);
 function place(zone: Zone, p: PlayerEntity, l: Low): void {
   l.c.moves = p.spd > 0.3; l.c.dark = nightAt(dayShare(wallClock.now()));
   if (Math.hypot(p.move.x - l.x, p.move.z - l.z) < MOVED_M && zone.now - l.at < AGAIN_MS) return; l.x = p.move.x; l.z = p.move.z; l.at = zone.now; l.c.cover = coverHere(zone, l.x, l.z);
@@ -55,7 +57,7 @@ function place(zone: Zone, p: PlayerEntity, l: Low): void {
 export function tendLow(zone: Zone, d: Deep): void {
   if (zone.tick % EVERY === 0) listen(zone, d.noises);
   for (const [id, l] of d.low) {
-    const p = zone.players.get(id); if (!p) { d.low.delete(id); continue; } if (ends(p)) { rise(zone, d, p); continue; } if ((zone.tick + id) % EVERY !== 0) continue;
+    const { p } = l; if (zone.players.get(id) !== p || ends(p)) { rise(zone, d, p); continue; } if ((zone.tick + id) % EVERY !== 0) continue;
     const { c } = l; place(zone, p, l); if (zone.now - c.sightAt > 300) c.seen = forgets(c.seen, EVERY * 50);
     const shown = zone.now - c.watchedAt < DEEP.sneak.signMs, seen = shown ? seenStep(c.seen) : null, cover = shown ? coverStep(c.cover) : 0, text = shown ? `${seen}/${cover}` : ''; if (text === l.told) continue;
     l.told = text; p.outbox.push({ t: 'sneak', seen, cover });

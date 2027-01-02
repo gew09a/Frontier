@@ -23,7 +23,7 @@ const hears = (zone: Zone, at: { x: number; z: number }, c: Crouch, m: number): 
 export function overlooks(zone: Zone, p: PlayerEntity, far: number, reach: number, ms: number, earM: number, e: EnemyEntity | null, at: { x: number; z: number }): boolean {
   const c = CROUCHED.get(p); if (!c) return false; c.watchedAt = zone.now;
   const turn = e ? Math.atan2(p.move.x - e.move.x, p.move.z - e.move.z) - e.move.yaw : 0, off = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn)));
-  const more = surer(far, sightOf(reach, c, { off, alert: c.noises.size > 0 && hears(zone, at, c, earM), asleep: e?.ai.doing === 'sleep' }), ms);
+  const more = surer(far, sightOf(reach, c, { off, /* Whoever has been sent to look for us looks everywhere. */ alert: e?.march?.yard != null || (c.noises.size > 0 && hears(zone, at, c, earM)), asleep: e?.ai.doing === 'sleep' }), ms);
   if (more > 0) { c.sightAt = zone.now; c.seen = Math.min(1, c.seen + more); }
   return c.seen < 1 || more === 0;
 }

@@ -327,7 +327,7 @@ Rules, held by `server/test/frontLearning.test.ts`: every ability of a class is 
 | `/goto giver:<quest>`, `/goto goal:<quest>` | To whoever gives a quest; to where one in the log is done next |
 | `/great 1`, `/cave 1`, `/cave 11`, `/old 1` | A world boss, called out; before a cave, in the middle of it; an old beast |
 | `/trouble open rift`, `/trouble grow`, `/trouble end` | A war gate near by, a stage more, gone |
-| `/deep on`, `/deep off`, `/deep alarm 3`, `/deep run` | Behind the lines ("Behind the lines") |
+| `/deep on`, `/deep off`, `/deep alarm 3`, `/deep run`, `/deep hide`, `/deep trip`, `/deep die` | Behind the lines ("Behind the lines") |
 | `/hour 12`, `/wear 20`, `/mastery 100` | The hour for everybody; so much left of what one wears; a master of the weapon in hand |
 | `/gear 15 rare tank`, `/item sword 19 legendary` | An outfit, one piece: 12 to 19 is power 100 to 170 |
 | `/speed 3`, `/fly`, `/god on`, `/heal` | As in the old world |
@@ -635,7 +635,7 @@ Power is gear and ends at 170. What people look for beyond that are **marks**: s
 
 ## Behind the lines
 
-A prototype out of the owner's notes of 30 December 2026 ("Core ethos", "Incursions into Vhar territory", "Feints"), behind a switch: `DEEP=1` when a server starts, or `/deep on` and `/deep off` at any moment. Off (as it is by default, `DEEP.byDefault`) the game is what it was; tests hold it to that. The rules are in `shared/src/frontline/deep/`, the flesh in `server/src/world/frontline/deep/` (one line in `parts.ts`), and every number in `tuning.ts` and `blows.ts`.
+A prototype out of the owner's notes of 30 December 2026 ("Core ethos", "Incursions into Vhar territory", "Durability and death", "Feints"), behind a switch: `DEEP=1` when a server starts, or `/deep on` and `/deep off` at any moment. Off (as it is by default, `DEEP.byDefault`) the game is what it was; tests hold it to that. The rules are in `shared/src/frontline/deep/`, the flesh in `server/src/world/frontline/deep/` (one line in `parts.ts`), and every number in `tuning.ts` and `blows.ts`.
 
 | | where |
 |---|---|
@@ -646,6 +646,12 @@ A prototype out of the owner's notes of 30 December 2026 ("Core ethos", "Incursi
 | **They are missing there.** Out of the nearest places that can spare them (deeds `sent`, `back`): camps and quarters are emptier at once. They look for two and a half minutes, go home on foot and are there again. Whoever falls is replaced within six hours; of no place more than a quarter may be away or fallen for raids at once, then it sends nobody. So a raid weakens a place for hours and never decides a land (`men.ts`; `tests/bots/frontRaids.ts` raids for days). Columns and armies are on everybody's map, and the place says how many are away | `men.ts`, `war/theirs.ts` (`sendOut`), `ui/atlas/signs.ts` |
 | **Everything it asks of the front**: whose ground, the next post, the men of a place, how to take them and give them back. Today the places answer; the net of small posts (`outposts/ask.ts`) goes in there and nowhere else, and the old pickets are not asked | server `deep/front.ts` |
 | A way on foot across country, from the coarse land: 5 to 15 ms, so one in a step | `ways.ts` |
+| **Crouching.** X on foot: down, and up again (`descend` in `input/bindings.ts`, where the key can be changed; in water and in the air it is what it was). 55 % of one's pace. Whoever crouches is noticed later, anywhere under this sky, not in the halls; whoever does not is noticed exactly as before, for all of it is asked only about those who do. Over with the key, with attacking, jumping, a dash, a mount, deep water, a blow, or as soon as somebody has seen one; not possible in a fight | `sneak.ts`; server `deep/sneak.ts` (the key, what ends it), `sim/ai/unseen.ts` (the eyes), asked by `sim/ai/senses.ts` and by the lookouts of a camp (`outposts/defend.ts`) |
+| **How far they see him.** A share of the distance from which the same one would notice him upright: 80 % in the open by day, down to 42 % of that in the thick of it, 70 % at night, 80 % while he does not move. Enemies look where their faces point: to about 60 degrees on either side as well as straight ahead, behind them 40 %; asleep 20 %. Where there has been a fight within 42 m in the last ten seconds they look round: a third further, and nobody is behind them; so does whoever has been sent to look for us. Once somebody is in sight it takes them 0.3 s (right before them) to 1.7 s (at the edge) to be sure, all of them together, and 3.5 s to forget it | `sightOf`, `surer`, `forgets`; numbers `DEEP.sneak` |
+| **What hides.** What one sees there: the same patches the page plants its long grass, fern, reed and heather in (`TALL_GROWTH`; `client/test/deep-hide.test.ts` holds the two together), the very bushes it draws (`shared/src/realm/undergrowth/`, which the page takes them from as well), and the trunks of a wood. Roads, tracks and the trodden ground round a fire hide nobody. A plain meadow hides a quarter; the hem of a wood, reed and bushes nearly all | `hide.ts`; server `deep/sneak.ts` keeps the bushes by cell, half a millisecond each, one in a step |
+| **The sign.** An eye over the bar that opens the more one is seen, and a word about the place one is in (In the open, Partly hidden, Well hidden). Only while one crouches and somebody is near who would have noticed one upright | `ui/parts/unseen.ts`; told in tenths, `{ t: 'sneak' }` |
+| **A trip** begins when one crosses their line (also over the border of the coast) and is over on ground of ours, or after 20 s on the near side of it. What one digs, cuts and skins with one's own hands behind it is counted. The large sign that says one is behind enemy lines says once a trip what it may cost | `trip.ts`; server `deep/trip.ts`, asked by `crafts/gather.ts` |
+| **Death out there** takes a third of what has been gathered on this trip, all kinds together and rounded down: never gear, never anything that was in the bag before, never what a quest of his still asks for; what he uses up on the way comes off what he has gathered first. The window one dies with says what is gone. One wakes up at the nearest place of ours; a camp of one's own behind their line is none (and says so when it is set up) | `lostOn`; `fellOutThere`, `wild/camp.ts` |
 
 **Measured** (tables: `tests/bots/frontDeep.ts`, `frontRunner.ts`, `frontAnswer.ts`, `frontDeepLoad.ts`; held by `server/test/frontDeep.test.ts`, `frontRunner.test.ts`):
 | Crude gear against a soldier of 165, won of 60 (warrior, mage, ranger) | today | behind the lines |
@@ -659,15 +665,32 @@ A prototype out of the owner's notes of 30 December 2026 ("Core ethos", "Incursi
 The runner, 24 for each line: whoever goes after him at once has him after 4 to 6 s (warrior, ranger, any group); a mage alone lets 9 to 11 of 24 through. Whoever fights the others first: alone 18 to 23 get through (a warrior against two: 2), five of us against five 9. Nobody cares: 22 to 23, after 65 to 70 s; one or two get lost on steep ground and turn round. The answer is there after 66 to 125 s and home again after 6 to 22 minutes; a place is never more than 25 % weaker for it. Whoever goes 120 m off is found by a patrol in 3 of 20 tries, by hounds in 17 of 20; 250 m off in 1 and 20 of 20; 400 m off in 3 and 4 of 18 (`tests/bots/frontGetaway.ts`). A step of the server with 60 people behind the line: 6.8 ms on average, 17.9 of 99 in 100, with the switch off 4.6 and 13.1, of the 50 there are. Bots only: nobody has played it.
 
 
+**Not being seen, measured** (`tests/bots/frontSneak.ts`): past three men about a fire behind the line, straight on, 20 times each; noticed, upright and crouched. Cover: 23 % on average in the open, 65 % where much grows.
+
+| Metres from the fire | upright, day | crouched, open, day | in cover, day | open, night | in cover, night |
+|---|---|---|---|---|---|
+| 5 | 20, at 15 m | 20 | 15 | 16 | 8 |
+| 8 | 20 | 16 | 8 | 4 | 1 |
+| 12 | 20 | 2 | 0 | 0 | 0 |
+| theirs 40 stronger: 8 | 20, at 16 m | 19 | 7 | 6 | 1 |
+| 14 | 20 | 3 | 1 | 0 | 1 |
+
+Sixty people who creep about among their posts at once (`LOW=1`, `tests/bots/frontDeepLoad.ts`): LOAD_HERE. The first evening of somebody who never presses the key (`tests/bots/frontEvening.ts`, three classes, two evenings each, with both clocks stopped so that two runs of the same code are the same run) is line by line what it was before. Bots only: nobody has played it.
+
 | Type | What happens |
 |---|---|
 | `/deep on`, `/deep off` | For everybody on this server, at once; off, whoever is out is back home |
-| `/deep goto`, `/deep goto 3` | Behind their line, 40 m from three or four of theirs by a fire: the nearest watch, or the third after it |
+| `/deep goto`, `/deep goto 3` | Behind their line, 40 m from a few of theirs by a fire: the nearest post (without the front that moves the nearest watch), or the third after it |
 | `/deep run` | The nearest of them runs for help now |
 | `/deep alarm`, `/deep alarm 20` | As if one had got through, with so many of us seen |
 | `/deep list` | Whether one is behind the line, the next posts, who runs, who is out for us, and what each place could send |
 
-**Not there yet:** keeping from being seen (crouching, grass and woods, noise, night), what one loses when one falls over there, and scouts or people who speak of an army that has left. The game master does not know of any of it.
+| `/deep hide` | How well one is hidden here, and from how far each of theirs nearby would notice one, upright and crouched |
+| `/deep trip`, `/deep die` | What has been gathered on this trip and what one would lose now; one falls here |
+
+**What each class has for getting away, and what it lacks** (a list, nothing of it is built). *Warrior:* Shield Bash or Axe Hook (a second), Hobble as a lesson (one of them at half his pace). He lacks anything against several at once, anything that carries him away from them (Headlong Rush needs an enemy to run at), and anything against archers. *Mage:* Blink (12 m), Lull (one of them, 9 s, after 1.5 s of singing), Frost Nova and Hoarfrost as lessons. He lacks something at once against several before he has learned Frost Nova. *Ranger:* Disengage (9 m), Pinning Shot (one, 4 s), Jaw Trap and Smoke Pot as lessons. He lacks something against several; the Smoke Pot makes them less angry and does not make them forget him. *All three:* nothing ends a fight but distance: nobody can hide once he is in one, and nothing stops hounds on a trail.
+
+**Not there yet:** a word for new players that there is such a key (it stands in the list of keys only), scouts or people who speak of an army that has left. The game master does not know of any of it. On the lowest graphics settings fewer bushes and tufts are drawn than hide one; the word under the eye is right.
 
 ## Trouble behind the lines
 

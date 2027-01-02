@@ -57,5 +57,10 @@ export function allHome(f: FrontWar): void { for (const id of idsOf(f.plan)) { c
 export const inRing = (f: FrontWar, e: EnemyEntity): boolean => { const q = outpostSpawn(e.slot?.spawn); return q !== null && frontIn(f.zone)?.wires.get(q.outpost)?.front === true; };
 /** He has run away from his fire for good, and is missing there like one who has fallen. Otherwise nobody is left to be seen, and still nobody can raise a banner over it. */
 export function leftPost(f: FrontWar, e: EnemyEntity): void { const q = outpostSpawn(e.slot?.spawn); if (!q) return; leavesPlace(f, q.outpost, q.man); act(f, { t: 'front', d: { t: 'fell', id: q.outpost, n: 1 } }); }
+/** Metres to where feet have trodden everything down round a fire of theirs or ours; below nothing one stands on it. */
+const YARD_M = 7.5, CAMP_YARD_M = 15;
+export function trodden(f: FrontWar, x: number, z: number): number {
+  let m = Infinity; for (const d of f.war.front ? postsOf(f) : []) { const far = Math.hypot(d.x - x, d.z - z); if (far > m + CAMP_YARD_M) continue; const w = f.war.front!.posts[d.id]; if (w && (w.men >= 1 || w.built >= 1)) m = Math.min(m, far - (isKey(outpostNet(f.plan), siteNo(outpostNet(f.plan), d.id)) ? CAMP_YARD_M : YARD_M)); } return m;
+}
 /** How somebody walks from one spot to another over there. */
 export const wayTo = (a: Pt, b: Pt): Pt[] | null => footWay(a, b);
