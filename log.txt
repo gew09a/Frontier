@@ -1,15 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-way.test.ts (4 tests) 14256ms
-   ✓ the way the arrow leads (4)
-     ✓ leads from the camp to everything a newcomer is sent for 2838ms
-     ✓ and from each heap to the next ones, from whichever side he comes 1065ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2886ms
-     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 1245ms
+ ✓ packages/client/test/giants.test.ts (4 tests) 2454ms
+   ✓ a giant, drawn (4)
+     ✓ weighs what she may, near and far, and every corner of her is somewhere 1848ms
 
  Test Files  1 passed (1)
       Tests  4 passed (4)
-   Start at  08:32:42
-   Duration  14.47s (tests 99%)
+   Start at  08:32:45
+   Duration  7.87s (transform 55%, tests 32%, import 14%)
 
