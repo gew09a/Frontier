@@ -1,3 +1,4 @@
+import { cos, sin } from '../../exact.ts';
 import { CELL_M, type BiomeId, type Land } from '../../continent/api.ts';
 import { roll } from '../../continent/growthCell.ts';
 import { findCell } from '../../finds/index.ts';
@@ -50,7 +51,7 @@ export function edgeCell(land: Ground, cx: number, cz: number, trees: TreesOf): 
     if (t.h < 6 || Math.floor(t.x / CELL_M) !== cx || Math.floor(t.z / CELL_M) !== cz) continue; const b = land.biome(t.x, t.z); if (BARREN.has(b) || b === 'beach' || b === 'dunes') continue;
     const dice = (c: number): number => roll(t.seed & 0xffff, (t.seed >>> 16) & 0xffff, 620 + c), deep = among(t.x, t.z)[0]; if (deep > 2.4 && dice(0) > 0.3) continue;
     const bushes = BUSHES[b] ?? MILD_BUSH, n = (t.h > 14 ? 3 : 1) + Math.floor(dice(1) * 2.4), way = dice(2) * 6.283;
-    for (let k = 0; k < n && out.length < FEET_MOST; k++) { const a = way + k * 1.25 + dice(3 + k) * 0.7, d = t.r + 0.4 + dice(10 + k) * 1.3, x = t.x + Math.sin(a) * d, z = t.z + Math.cos(a) * d, what = dice(20 + k), any = Math.floor(dice(30 + k) * 1e6); if (Math.floor(x / CELL_M) !== cx || Math.floor(z / CELL_M) !== cz || shut(x, z)) continue; if (what < 0.42) lay('tussock', x, z, a, 0.8 + 0.6 * dice(40 + k), grass(b, false, any)); else if (what < 0.72 && !DRY.has(b) && !PALE.has(b)) lay('fernclump', x, z, a, 0.8 + 0.55 * dice(40 + k), any); else lay(bushes[any % bushes.length]!, x, z, a, 0.6 + 0.5 * dice(40 + k), any); }
+    for (let k = 0; k < n && out.length < FEET_MOST; k++) { const a = way + k * 1.25 + dice(3 + k) * 0.7, d = t.r + 0.4 + dice(10 + k) * 1.3, x = t.x + sin(a) * d, z = t.z + cos(a) * d, what = dice(20 + k), any = Math.floor(dice(30 + k) * 1e6); if (Math.floor(x / CELL_M) !== cx || Math.floor(z / CELL_M) !== cz || shut(x, z)) continue; if (what < 0.42) lay('tussock', x, z, a, 0.8 + 0.6 * dice(40 + k), grass(b, false, any)); else if (what < 0.72 && !DRY.has(b) && !PALE.has(b)) lay('fernclump', x, z, a, 0.8 + 0.55 * dice(40 + k), any); else lay(bushes[any % bushes.length]!, x, z, a, 0.6 + 0.5 * dice(40 + k), any); }
   }
   if (wood.length < 4) return out;
   // Not row by row: where there is more than may be, it is thinner everywhere and not missing on one side.

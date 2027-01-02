@@ -1,3 +1,4 @@
+import { cos, hypot, sin } from '../../exact.ts';
 import { CELL_M, type Land } from '../../continent/api.ts';
 import { newBiomeMix } from '../../continent/index.ts';
 import { FARMED } from '../../continent/fields.ts';
@@ -73,12 +74,12 @@ export function thicketCell(land: GrowthLand, cx: number, cz: number, trees: (cx
   // In the gaps, and where the wood ends: three to six together, the largest in the middle.
   for (let i = 0; i < CELL_M / STEP; i++) for (let k = 0; k < CELL_M / STEP; k++) {
     const gx = cx * (CELL_M / STEP) + i, gz = cz * (CELL_M / STEP) + k, x = x0 + (i + 0.15 + 0.7 * roll(gx, gz, 90)) * STEP, z = z0 + (k + 0.15 + 0.7 * roll(gx, gz, 91)) * STEP;
-    let tree = 40, trunks = 0, thing = 40; for (const t of wood) { const d = Math.hypot(t.x - x, t.z - z); if (d < tree) tree = d; if (d < 13) trunks++; } for (const p of plates) thing = Math.min(thing, Math.hypot(p.cx - x, p.cz - z) - p.r);
+    let tree = 40, trunks = 0, thing = 40; for (const t of wood) { const d = hypot(t.x - x, t.z - z); if (d < tree) tree = d; if (d < 13) trunks++; } for (const p of plates) thing = Math.min(thing, hypot(p.cx - x, p.cz - z) - p.r);
     const gap = thing > 1.5 && thing < 15 && tree > 3.4, edge = tree > 2.6 && tree < 8 && trunks > 0 && trunks < 4; if (roll(gx, gz, 92) > (gap ? 0.36 : edge ? 0.2 : 0)) continue;
     // And none of it where whoever walks a way has it between himself and the eye behind him.
     if (land.road(x, z) < 5.5 || worn.some((w) => (w.x - x) ** 2 + (w.z - z) ** 2 < (w.r + 4) ** 2)) continue;
     const n = 3 + Math.floor(roll(gx, gz, 93) * 3.6); put(x, z, 7, 1.12);
-    for (let q = 1; q < n; q++) { const a = roll(gx, gz, 94 + q) * 6.283, d = 0.9 + roll(gx, gz, 104 + q) * 1.7; put(x + Math.sin(a) * d, z + Math.cos(a) * d, 7 + q, 0.86, q === 3); }
+    for (let q = 1; q < n; q++) { const a = roll(gx, gz, 94 + q) * 6.283, d = 0.9 + roll(gx, gz, 104 + q) * 1.7; put(x + sin(a) * d, z + cos(a) * d, 7 + q, 0.86, q === 3); }
   }
   return out;
 }
