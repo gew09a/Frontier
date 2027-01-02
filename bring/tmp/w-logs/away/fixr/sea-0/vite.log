@@ -1,0 +1,7 @@
+
+  VITE v8.4.5  ready in 210 ms
+
+  ➜  Local:   http://127.0.0.1:6230/
+2:50:06 PM [vite] (client) [optimizer] scanning dependencies...
+2:50:25 PM [vite] (client) dependency optimized: three/examples/jsm/loaders/GLTFLoader.js
+2:50:25 PM [vite] (client) optimized dependencies changed. reloading
