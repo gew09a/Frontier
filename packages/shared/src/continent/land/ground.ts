@@ -36,7 +36,7 @@ export function createGround(data: LandData): Ground {
   const bedKind = new Uint8Array(riv.x.length); beds.shaped.forEach((s, k) => { if (s) bedKind.fill(riv.kinds[k] === 'lava' ? 1 : 2, riv.start[k]!, riv.start[k + 1]!); });
   beds.plain.forEach((p, i) => { if (p) { bedKind[i] = 0; if (i > 0) bedKind[i - 1] = 0; } });
   // Roads that are cut into the hill instead of lying on a broad ramp.
-  const { left: bedL, right: bedR, deep: bedDeep, bank: bedBank } = beds, dug = new Uint8Array(roads.x.length); for (const [k, a, b] of data.dug) dug.fill(roads.kinds[k] === 'path' ? 2 : 1, roads.start[k]! + a, roads.start[k]! + b);
+  const { left: bedL, right: bedR, deep: bedDeep, bank: bedBank, open: bedOpen } = beds, dug = new Uint8Array(roads.x.length); for (const [k, a, b] of data.dug) dug.fill(roads.kinds[k] === 'path' ? 2 : 1, roads.start[k]! + a, roads.start[k]! + b);
 
   // Bound here once: these run thousands of times for every tile, and an import costs a call to look up in some loaders.
   const sway = swell, soft = smooth, nearest = nearestLine, deepOf = troughDepth, banksOf = troughBank;
@@ -98,6 +98,11 @@ export function createGround(data: LandData): Ground {
   function bed(i: number, t: number, d: number, half: number, level: number, x: number, z: number, h: number): number {
     const ax = riv.x[i]!, az = riv.z[i]!, side = (x - ax) * (riv.z[i + 1]! - az) - (z - az) * (riv.x[i + 1]! - ax) >= 0 ? bedL : bedR, edge = side[i]! + (side[i + 1]! - side[i]!) * t;
     if (d > edge + 14) return h;
+    // Towards the sea a river opens: there the map has its bed, and what is cut here fades out.
+    const open = bedOpen[i]! + (bedOpen[i + 1]! - bedOpen[i]!) * t; if (open > 0) return open >= 1 ? h : h + (trough(i, t, d, half, level, x, z, h, edge) - h) * (1 - open);
+    return trough(i, t, d, half, level, x, z, h, edge);
+  }
+  function trough(i: number, t: number, d: number, half: number, level: number, x: number, z: number, h: number, edge: number): number {
     const shore = half * (0.82 + 0.18 * sway(x * 0.075, z * 0.075, 61)), rough = 0.10 * sway(x * 0.33, z * 0.33, 62);
     if (d < shore) { const u = d / shore; return level - 0.05 - (bedDeep[i]! + (bedDeep[i + 1]! - bedDeep[i]!) * t) * (1 - u * u) + rough * (1 - u); }
     const bank = bedBank[i]! + (bedBank[i + 1]! - bedBank[i]!) * t, u = (d - shore) / (edge - shore + 1e-6), low = level + (u < 1 ? bank * u : bank) + rough * soft(0, 0.5, u);
