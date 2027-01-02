@@ -1,54 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 5724 m round
-nine_oaks: 4206 m round
-longest: 3414 m round
-offering: 4535 m round
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
 
- ✓ packages/server/test/frontWild.test.ts (17 tests) 35949ms
-   ✓ the country (8)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 9352ms
-     ✓ has others about by night, and nobody close by is seen to change 2073ms
-     ✓ turns over a few cells at a time when night falls, and all of them within seconds 837ms
-     ✓ sits at the edge of the firelight after dark, and looks in 979ms
-     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 627ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 659ms
-     ✓ tells whoever wants hides where the next herd is, and that herd is there 321ms
-   ✓ the great ones (3)
-     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 633ms
-     ✓ none of them stands anywhere for good 5003ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 778ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 792ms
-     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 529ms
-     ✓ by night draws something large, and says so 600ms
-   ✓ the caves (1)
-     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 3951ms
- ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 25018ms
-   ✓ the front, where somebody stands before it (12)
-     ✓ has taken the place of the line and of the checkpoints 6632ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3371ms
-     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 770ms
-     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 1677ms
-     ✓ comes back to them if nobody stays 1885ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 1022ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 400ms
-     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2829ms
-     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 3827ms
-     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 476ms
-     ✓ is told in small pieces while nothing happens 759ms
- ✓ packages/client/test/front-way-ring.test.ts (3 tests) 11542ms
-   ✓ the arrow and the ring round the portal (3)
-     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 2894ms
-     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 4253ms
-     ✓ where there is no gap it leads through the weakest one, and says so 726ms
- ✓ packages/server/test/frontAway.test.ts (6 tests) 8ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
 
- Test Files  4 passed (4)
-      Tests  38 passed (38)
-   Start at  13:47:26
-   Duration  73.81s (tests 99%, import 1%)
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 174361ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 165971ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 7710ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 651ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  13:45:43
+   Duration  180.87s (tests 96%, transform 3%, import 1%)
 
