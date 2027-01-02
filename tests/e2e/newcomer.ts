@@ -160,7 +160,7 @@ export function play(every = 20_000): Newcomer {
     if (me.played - askedAt > every) { picture('on-the-way'); return; }
 
     const mine = followed(), want = mine?.t ? wantedBy(mine.t, mine.d) : { foes: new Set<string>(), things: new Set<string>() };
-    me.task = `${text('.quest.is-followed .quest__name')} | ${text('.quest.is-followed .quest__what')} ${text('.quest.is-followed .quest__count')} | ${text('.quest.is-followed .quest__far')}`;
+    me.task = `${text('.quest.is-followed .quest__name')} | ${text('.quest.is-followed .quest__goals')} | ${text('.quest.is-followed .quest__far')}`;
     const foes = d.entities.filter((e) => e.kind === 'enemy' && e.hostile && e.state !== 'dead' && e.hp > 0), on = foes.filter((e) => e.target === p.id && e.distance < 30).sort((a, b) => a.distance - b.distance);
     if (p.combat && p.hp < p.maxHp * 0.4 && at - looted > 31_000 && (d.inventory?.goods.potion ?? 0) > 0) { looted = at; press('Digit7'); }
     if (dodge()) { me.note = 'out of the red'; return; }
@@ -199,7 +199,7 @@ export function play(every = 20_000): Newcomer {
     if (!mine) { me.note = 'no arrow'; const hint = text('.guide__h'); if (hint === 'Look around') { toward(p.x + 4, p.z, 1); return; } if (d.zone === 'briarvale') visit('alda'); else stand(); return; }
     // In the other world: the server says where one gets on the coach, or who is nearest.
     const away = (who: string): boolean => (d.zone === 'continent') !== (PEOPLE[who as keyof typeof PEOPLE].area in PLACES && PLACES[PEOPLE[who as keyof typeof PEOPLE].area].zone === 'continent');
-    const { d: def, t } = mine, now = `${def.id} ${t?.status} ${t?.parts} ${text('.quest.is-followed .quest__what')}`;
+    const { d: def, t } = mine, now = `${def.id} ${t?.status} ${t?.parts} ${text('.quest.is-followed .quest__text')}`;
     if (now !== goalWas) { goalWas = now; goalAt = at; }
     // Two minutes and a half without getting anywhere: somebody gives him a hand, and that is written down.
     if (t && t.status === 'active' && at - goalAt > 150_000) { goalAt = at; me.helped.push(`no further with ${def.name} (${t.parts}), done for him`); d.dev({ k: 'tale', id: def.id, state: 'ready' }); return; }

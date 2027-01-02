@@ -63,40 +63,48 @@
 .load__name { font: 700 15px/1.2 var(--serif); color: #ffe08a; }
 .load__sub { font: 400 13px/1.25 var(--sans); color: var(--bone-dim); }
 .quests { display: flex; flex-direction: column; gap: 5px; }
-.quests.is-beside > :not(.is-followed) { padding-right: 46px; }
+.hud .quests.is-beside > :not(.is-followed) { padding-right: 46px; }
 .quests.is-aside { translate: -48px 0; }
-.quests.is-aside.is-beside > :not(.is-followed) { padding-right: 4px; }
-.hud .quest { position: relative; display: flex; gap: 9px; align-items: center; width: 100%; padding: 1px 4px; text-align: left; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
-.quest__dial { position: relative; flex: none; width: 22px; height: 22px; margin: 0 4px; }
+.hud .quests.is-aside.is-beside > :not(.is-followed) { padding-right: 7px; }
+.hud .quest { position: relative; display: flex; gap: 9px; align-items: flex-start; width: 100%; padding: 1px 4px; text-align: left; -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; }
+.quest__dial { position: relative; flex: none; width: 22px; height: 22px; margin: -2px 4px 0; }
 .quest__arrow, .quest__here { position: absolute; inset: 0; }
 .quest__here { display: none; }
 .is-here .quest__here { display: block; } .is-here .quest__arrow { display: none; }
 .quest__text { flex: 1; min-width: 0; }
 .quest__head { display: flex; align-items: baseline; gap: 8px; }
 .quest__name { flex: 1; min-width: 0; font: 700 14px/1.25 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.quest.is-long .quest__name { font-size: 12.5px; letter-spacing: -.01em; }
 .quest__count { flex: none; font: 700 13px/1.25 var(--sans); color: #ffe08a; }
-.quest__what, .quest__steps { display: none; }
-.quest__far { font: 700 max(12px, var(--least))/1.2 var(--sans); color: var(--bone-dim); }
+.quest__far { flex: none; font: 700 max(12px, var(--least))/1.2 var(--sans); color: var(--bone-dim); white-space: nowrap; }
 .hud .quest:hover .quest__name { color: #ffe08a; }
-.quest.is-ready .quest__name, .quest.is-ready .quest__count { color: #a9ec74; }
+.quest.is-ready .quest__name { color: #a9ec74; }
+/* What there is to do for it: a box, what it is, and how far along. */
+.goal { display: flex; align-items: baseline; gap: 6px; font: 500 12.5px/17px var(--sans); color: var(--bone); }
+.goal__box { position: relative; flex: none; align-self: flex-start; width: 9px; height: 9px; margin: 4px 1px 0 0; border: 1.5px solid #b9ab8d; border-radius: 2px; background: rgb(0 0 0 / .35); }
+.goal__text { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.goal__count { flex: none; margin-left: auto; font-weight: 700; color: #ffe08a; } .goal__more { flex: none; color: var(--bone-dim); }
+.goal__count:empty, .goal__more:empty { display: none; }
+.goal.is-done { color: var(--bone-dim); opacity: .72; } .goal.is-done .goal__count { color: inherit; }
+.goal.is-done .goal__box { border-color: transparent; background: none; }
+.goal.is-done .goal__box::after { content: ''; position: absolute; left: 1px; top: -3px; width: 4px; height: 8px; border: solid #a9ec74; border-width: 0 2.5px 2.5px 0; rotate: 42deg; }
+.goal.is-later { opacity: .78; } .goal.is-back { color: #a9ec74; font-weight: 700; }
+.goal.is-back .goal__box { border-color: #a9ec74; background: #a9ec74; }
+.goal.is-at .goal__box { border-color: #ffc94d; background: #ffc94d; }
+
+/* On snow and on a meadow at noon as well: a dark breath behind them. */
+.hud .quest:not(.is-followed) { padding: 3px 7px 4px 2px; background: linear-gradient(90deg, rgb(12 14 18 / .5), rgb(12 14 18 / .34)); border-radius: 7px; }
 
 /* The one I follow: on a card of its own. Clicks go through it, there is nothing to choose. */
 .hud .quest.is-followed { order: -1; pointer-events: none; padding: 1px 3px 2px 0; border: 9px solid transparent; border-image: var(--frame-slate) 18 fill / 12px stretch; -webkit-text-stroke: 0; }
 .is-followed .quest__dial { width: 34px; height: 34px; margin: 0; align-self: center; }
 .is-followed .quest__name { font: 700 16px/1.2 var(--serif); color: var(--title); white-space: normal; }
-.is-followed .quest__what { display: block; margin: 1px 0 4px; font: 400 13.5px/1.3 var(--sans); color: var(--bone); }
+.is-followed .quest__goals { margin: 2px 0 3px; } .is-followed .goal { font-size: 13px; line-height: 18px; } .is-followed .goal__text { white-space: normal; }
 .is-followed.is-ready { border-image-source: var(--frame-wood) !important; }
-.quest__foot { display: flex; align-items: center; gap: 9px; }
-.is-followed .quest__steps { display: flex; flex: 1; gap: 2.5px; max-width: 108px; }
-.quest__steps:empty { display: none !important; }
-.quest__steps > div { flex: 1; height: 9px; background: #150e1b; border: 2px solid var(--ink); }
-.quest__steps > .is-done { background: linear-gradient(#ffe9a8 0 30%, #ffc94d 30%); }
-.is-followed .quest__far { font-size: 13px; color: #ffe08a; margin-left: auto; white-space: nowrap; }
-/* In the list the count stands beside the metres, so that the name has the whole line. */
-.quest:not(.is-followed) .quest__head .quest__count, .quest__count--foot:empty { display: none; }
-.is-followed .quest__head .quest__count { display: none; } .is-followed.is-ready .quest__count--foot { display: none; }
-.is-followed .quest__steps:empty ~ .quest__far { margin-left: 0; }
+.quest__what { display: none; }
+.is-followed .quest__what { display: block; min-width: 0; font: 400 12.5px/1.3 var(--sans); color: #d9cba8; } .quest__what:empty { display: none !important; }
+.quest__foot { display: none; align-items: baseline; gap: 9px; }
+.is-followed .quest__foot { display: flex; } .is-followed .quest__head .quest__far { display: none; }
+.is-followed .quest__far { font-size: 13px; color: #ffe08a; }
 
 /* ── News: a cloth pulled across the top ──────────────────────────────────── */
 .moment { order: 1; position: relative; display: flex; align-items: center; gap: 16px; min-width: 430px; max-width: 640px; padding: 8px 54px 10px 30px; color: #fff6dc; }

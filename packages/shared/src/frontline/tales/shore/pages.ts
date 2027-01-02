@@ -35,7 +35,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     done: 'Now that\'s a proper weapon. Here is enough for a pair of gloves too. Craft them at the bench whenever you like.\n\nHanna Cobb at the cook fire is looking for hunters.',
     goals: [
       { t: 'gather', of: WOOD, count: FIRST_WOOD, label: 'Beech', area: ROUND }, { t: 'gather', of: IRON, count: FIRST_IRON, label: 'Iron ore', area: ROUND },
-      war('made', THRESHOLD, 'Craft a weapon at the crafting bench', 1, { stage: 1, only: 'weapon' }),
+      war('made', THRESHOLD, 'Craft a weapon at the bench', 1, { stage: 1, only: 'weapon' }),
       own('wear', THRESHOLD, 'Equip your new weapon', 1, { stage: 2 }),
     ],
   }),
