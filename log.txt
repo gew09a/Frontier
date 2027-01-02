@@ -1,23 +1,22 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontDeeds.test.ts (11 tests) 15112ms
-   ✓ the war horn (4)
-     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 4327ms
-   ✓ a wagon that is lost (2)
-     ✓ lies there with something in it, and those who have the rest run for home 497ms
-     ✓ does not stand there for ever because one of them has been drawn away and lain down 310ms
-   ✓ the ward in the gate of a main place (1)
-     ✓ keeps their lord inside until several voices have spoken it down 917ms
-   ✓ a column on its way to a captain who has fallen (1)
-     ✓ turns round, is home again by the rules, and does not come on top of the waves 662ms
- ✓ packages/client/test/ui-frontier.test.ts (31 tests) 19ms
- ✓ packages/server/test/frontReign.test.ts (5 tests) 1877ms
-   ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1461ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 18541ms
+   ✓ what they are inside (6)
+     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 349ms
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 4671ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1055ms
+   ✓ one of them in the land (6)
+     ✓ a door one goes through, a fight, and out again before it 343ms
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 655ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 740ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1557ms
+ ✓ packages/client/test/ui-logic.test.ts (20 tests) 14ms
+ ✓ packages/server/test/frontSeek.test.ts (3 tests) 1212ms
 
  Test Files  3 passed (3)
-      Tests  47 passed (47)
-   Start at  13:46:51
-   Duration  18.97s (tests 91%, import 8%, transform 1%)
+      Tests  42 passed (42)
+   Start at  13:46:53
+   Duration  21.22s (tests 95%, import 5%, transform 1%)
 
