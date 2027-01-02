@@ -15,8 +15,8 @@ let forms: TreeForm[] | null = null;
 /** All of them, standing on the ground as it is: once the zone's land is here. */
 export const forestForms = (): readonly TreeForm[] => (forms ??= FOREST_TREES.map((t) => treeForm(t, contHeight)));
 export const forgetForest = (): void => { forms = null; };
-/** One of them on even ground at her own height: for whoever sees her from a neighbor's land. */
-export const farForm = (t: Tree): TreeForm => treeForm(t, () => t.y);
+/** One of them without the land she stands on: for whoever sees her from afar, or from a neighbor's. Her roots go down into the ground at once, whichever way it falls. */
+export const farForm = (t: Tree): TreeForm => treeForm(t, (x, z) => t.y - 0.5 * Math.max(0, Math.hypot(x - t.x, z - t.z) - 34));
 export function forestSights(): Sights {
   forms = null; const solids: Collider[] = [], clears: { x: number; z: number; r: number }[] = [];
   for (const f of forestForms()) {

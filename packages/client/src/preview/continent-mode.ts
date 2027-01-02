@@ -1,7 +1,7 @@
 import { NEAR_M } from '@frontier/shared/frontline';
 import { neighborsFor } from '../game/nearLand.ts';
 import * as THREE from 'three';
-import { AT_HOME, NEAR_SHOWN, giants, REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, doorPlace, isDungeon, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
+import { AT_HOME, NEAR_ON, NEAR_SHOWN, giants, REGION_IDS, ZONES, caveFloor, contHeight, onSheet, underlandOf, contSites, installLand, liftAt, showStage, doorPlace, isDungeon, siteById, theLand, cellGround, type RegionId } from '@frontier/shared';
 import { ensureLand } from '../net/land.ts';
 import { runSteps } from '../steps.ts';
 import { smokeEye } from '../render/env/frontier/puffs.ts';
@@ -104,6 +104,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     const t1 = performance.now(), before = env.terrain.stats.built;
     await runSteps(env.settle(focus, camera.position), hurry, () => {});
     if (!AT_HOME) (await import('../render/frontline/capes/stage.ts')).settleStages(camera.position);
+    if (NEAR_ON) { env.update(0.1, clock, focus, camera); await (await import('../render/frontline/near/forest.ts')).settleForest(); }
     const settled = Math.round(performance.now() - t1), built = env.terrain.stats.built - before;
     // Portraits are painted while a picture is drawn, a few at a time.
     while (env.portraits.waiting) env.portraits.paint(renderer);

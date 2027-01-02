@@ -24,16 +24,16 @@ const LEAVES: Readonly<Record<Fine, Foliage>> = { near: { ...FOLIAGE.near, cards
 const C = (h: string): THREE.Color => new THREE.Color(h);
 /** In the shade, in the light, in the sun. */
 const DYES: Partial<Record<Tree['season'], readonly [THREE.Color, THREE.Color, THREE.Color]>> = { red: [C('#7c2416'), C('#cf4a2c'), C('#f79a5c')], violet: [C('#5a3da0'), C('#a47ae0'), C('#ecc6fa')], gold: [C('#8a5a18'), C('#dba032'), C('#fbd878')], silver: [C('#6f8474'), C('#b9cbb4'), C('#f0f4e0')] };
-const GREENS = ['#ffffff', '#f2f4c4', '#dcf0b4', '#f4e8b0', '#cfe8c0', '#e6eab4'].map(C), BARKS = ['#fff0d8', '#f0e0cc', '#e8dcc4', '#fbe6c8'].map(C);
+const GREENS = ['#ffffff', '#f2f4c4', '#dcf0b4', '#f4e8b0', '#cfe8c0', '#e6eab4'].map(C), BARKS = ['#e6d2b8', '#d8c6b0', '#cdbfa6', '#e0c8a8'].map(C);
 const k = new THREE.Color();
 /** Two greens never stand side by side, and the few that are red or violet are so down to the last leaf: what was dark in them stays dark. */
 function dyed(g: THREE.BufferGeometry, t: Tree): void {
   const q = g.getAttribute('color') as THREE.BufferAttribute, a = q.array as Float32Array, d = DYES[t.season], n = q.count;
-  if (!d) { const c = GREENS[Math.floor(dice(t.x * 0.37 + t.z) * GREENS.length)]!; for (let i = 0; i < n; i++) { a[i * 3] = a[i * 3]! * c.r * 1.1; a[i * 3 + 1] = a[i * 3 + 1]! * c.g * 1.1; a[i * 3 + 2] = a[i * 3 + 2]! * c.b * 1.1; } return; }
+  if (!d) { const c = GREENS[Math.floor(dice(t.x * 0.37 + t.z) * GREENS.length)]!; const young = t.season === 'new'; for (let i = 0; i < n; i++) { a[i * 3] = a[i * 3]! * c.r * (young ? 0.72 : 1.05); a[i * 3 + 1] = a[i * 3 + 1]! * c.g * (young ? 0.86 : 1.05); a[i * 3 + 2] = a[i * 3 + 2]! * c.b * (young ? 0.95 : 1.05); } return; }
   const lum = new Float32Array(n); for (let i = 0; i < n; i++) lum[i] = a[i * 3]! * 0.3 + a[i * 3 + 1]! * 0.56 + a[i * 3 + 2]! * 0.14; const s = lum.slice().sort(), lo = s[Math.floor(n * 0.05)]!, hi = s[Math.floor(n * 0.97)]!;
   for (let i = 0; i < n; i++) { const v = Math.min(1.1, Math.max(0, (lum[i]! - lo) / (hi - lo))); if (v < 0.45) k.copy(d[0]).lerp(d[1], v / 0.45); else k.copy(d[1]).lerp(d[2], (v - 0.45) / 0.55); k.multiplyScalar(0.8 + 0.3 * v); k.toArray(a, i * 3); }
 }
-function barked(g: THREE.BufferGeometry, t: Tree): void { const a = (g.getAttribute('color') as THREE.BufferAttribute).array as Float32Array, c = BARKS[Math.floor(dice(t.x + t.z * 0.61) * BARKS.length)]!; for (let i = 0; i < a.length; i += 3) { a[i] = a[i]! * c.r * 1.12; a[i + 1] = a[i + 1]! * c.g * 1.12; a[i + 2] = a[i + 2]! * c.b * 1.12; } }
+function barked(g: THREE.BufferGeometry, t: Tree): void { const a = (g.getAttribute('color') as THREE.BufferAttribute).array as Float32Array, c = BARKS[Math.floor(dice(t.x + t.z * 0.61) * BARKS.length)]!; for (let i = 0; i < a.length; i += 3) { a[i] = a[i]! * c.r; a[i + 1] = a[i + 1]! * c.g; a[i + 2] = a[i + 2]! * c.b; } }
 
 interface Made { wood: THREE.BufferGeometry; leaves: THREE.BufferGeometry | null }
 function* make(f: TreeForm, what: Fine | 'hull', ground: (x: number, z: number) => number): Steps<Made> {
@@ -53,11 +53,11 @@ function gathered(list: readonly THREE.BufferGeometry[], material: THREE.Materia
   return { mesh, show(i, want) { if (on[i] === want) return; on[i] = want; const { from, n } = at[i]!; if (want) shown.set(index.subarray(from, from + n), from); else shown.fill(0, from, from + n); attribute.addUpdateRange(from, n); attribute.needsUpdate = true; } };
 }
 
-export interface Grove { readonly object: THREE.Group; /** `near`: the zone's own ground is here, and finer trees may be made on it. */ update(x: number, z: number, near: boolean): void; /** How many steps of work are still to be done. */ readonly open: () => number; dispose(): void }
+export interface Grove { readonly object: THREE.Group; /** `near`: the zone's own ground is here, and finer trees may be made on it. */ update(x: number, z: number, near: boolean): void; /** For pictures and tests: resolves when all that is wanted from here stands. */ settle(): Promise<void>; dispose(): void }
 export function createGrove(): Grove {
   const object = new THREE.Group(); object.name = 'great trees'; let gone = false;
   interface One { t: Tree; d: number; has: Partial<Record<Fine, { meshes: THREE.Mesh[]; free(): void }>>; hull: ((on: boolean) => void) | null; shown: Fine | null }
-  const all: One[] = FOREST_TREES.map((t) => ({ t, d: Infinity, has: {}, hull: null, shown: null })); let busy = false, hulls = false, eyeX = Infinity, eyeZ = Infinity;
+  const all: One[] = FOREST_TREES.map((t) => ({ t, d: Infinity, has: {}, hull: null, shown: null })); let busy = false, eyeX = Infinity, eyeZ = Infinity;
   const hullsMade = (async () => {
     // By quarters, so that what is behind one is not drawn.
     const mx = FOREST_TREES.reduce((s, t) => s + t.x, 0) / FOREST_TREES.length, mz = FOREST_TREES.reduce((s, t) => s + t.z, 0) / FOREST_TREES.length;
@@ -66,9 +66,7 @@ export function createGrove(): Grove {
       const wood = gathered(made.map((m) => m.wood), barkMaterial(), `great trees far ${q}`), leafy = list.filter((_, i) => made[i]!.leaves), leaves = gathered(made.flatMap((m) => m.leaves ?? []), leafMaterial(), `great crowns far ${q}`); object.add(wood.mesh, leaves.mesh);
       list.forEach((o, i) => { const j = leafy.indexOf(o); o.hull = (on) => { wood.show(i, on); if (j >= 0) leaves.show(j, on); }; if (o.shown) o.hull(false); });
     }
-    hulls = true;
   })().catch((e: unknown) => { console.warn('the great trees could not be made:', e); });
-  void hullsMade;
   const want = (o: One): Fine | null => ORDER.find((g) => o.d < UP_TO[g] + EARLY_M && !o.has[g] && UP_TO[g] > 0) ?? null;
   const work = async (): Promise<void> => {
     if (busy || gone) return; busy = true;
@@ -87,7 +85,7 @@ export function createGrove(): Grove {
     if (o.shown) for (const m of o.has[o.shown]?.meshes ?? []) m.visible = false; if (now) for (const m of o.has[now]!.meshes) m.visible = true; o.hull?.(now === null); o.shown = now;
   };
   return {
-    object, open: () => all.filter((o) => want(o)).length + (hulls ? 0 : 1),
+    object, async settle() { await hullsMade; while (!gone && (busy || all.some((o) => want(o)))) { void work(); await new Promise((r) => setTimeout(r, 30)); } },
     update(x, z, near) {
       if (Math.hypot(x - eyeX, z - eyeZ) < 3) return; eyeX = x; eyeZ = z;
       for (const o of all) { o.d = near ? Math.hypot(x - o.t.x, z - o.t.z) : Infinity; show(o); for (const g of ORDER) if (o.has[g] && o.d > UP_TO[g] + LATE_M && o.shown !== g) { o.has[g]!.free(); delete o.has[g]; } }

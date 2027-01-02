@@ -81,7 +81,7 @@ export function createForestLight(): ForestLight {
       ground += (contHeight(x, z) - ground) * (Math.abs(contHeight(x, z) - ground) > 60 ? 1 : Math.min(1, dt)); const sun = lightUniforms.uSunDir.value, s = Math.max(0.62, sun.y), sx = sun.x / s, sz = sun.z / s, roof = ground + ROOF_M, day = 1 - lightUniforms.uNight.value;
       uGiant.value.set(eyeX, eyeZ, ROUND_M * (0.3 + 0.7 * much), 1); uGiantSun.value.set(sx, sz, roof, ground - 30);
       for (let i = 0; i < GAPS_MOST; i++) { const g = chosen[i]; if (g) uGaps.value[i]!.set(g.x - eyeX + sx * (roof - g.y), g.z - eyeZ + sz * (roof - g.y), g.r); else uGaps.value[i]!.set(0, 0, 0.001); }
-      rays.u.uSlope.value.set(sx, sz); rays.u.uMuch.value = 0.16 * much * day * Math.min(1, Math.max(0, (sun.y - 0.1) * 5)); banks.u.uMuch.value = 0.30 * much * (0.35 + 0.65 * day);
+      rays.u.uSlope.value.set(sx, sz); rays.u.uMuch.value = 0.085 * much * day * Math.min(1, Math.max(0, (sun.y - 0.1) * 5)); banks.u.uMuch.value = 0.30 * much * (0.35 + 0.65 * day);
     },
     dispose() { uGiant.value.w = 0; object.removeFromParent(); object.traverse((m) => { if (m instanceof THREE.Mesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } }); },
   };

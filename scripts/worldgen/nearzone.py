@@ -56,7 +56,7 @@ def neighbors(Z, at_):
         meta, _maps, raw = nearout.read_all(os.path.join(HERE, '..', '..', 'packages', 'shared', 'assets', 'frontline', o)); T = np.load(os.path.join(HERE, 'continent', 'near', o + '.npz')); U, V = xs + at_[0] - meta['at'][0], zs + at_[1] - meta['at'][1]
         d = cv2.remap(f32(T['d_in']), f32((U + 4250) / 20), f32((V + 4250) / 20), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=-1e5); h = cv2.remap(f32(raw), f32((U + 5120) / 5), f32((V + 5120) / 5), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=-34)
         on = d > best; out[on], best[on] = h[on], d[on]
-    return out, smooth(-3000, -2400, best)
+    return out, smooth(-700, -400, best)
 
 
 def gate(Z, at_, meta):
@@ -357,7 +357,7 @@ def make(Z):
     h = (h + (c['h'] - h) * k).astype(np.float32)
     if Z.GATE is None:
         # And with its neighbors: on the crest their ground holds, so that nothing moves there when this zone's file comes.
-        theirs, near = neighbors(Z, Z.T['at'].tolist()); far_east = smooth(1500, 1100, xs); h = (h + (theirs - h) * smooth(210, 50, in_) * near * far_east).astype(np.float32)
+        theirs, near = neighbors(Z, Z.T['at'].tolist()); far_east = smooth(1500, 1100, xs); h = (h + (theirs - h) * smooth(130, 30, in_) * near * far_east).astype(np.float32)
     # Right behind the gate the coast has a wall of rock with a slot for its road: from thirty metres on the pass is open, on this side of the gate nothing changes.
     if Z.GATE: (ex, ez), (qx, qz) = Z.GATE['at'], Z.PASSES[0][3][:2]; L = np.hypot(qx - ex, qz - ez); on = np.maximum(smooth(STRIP[0], STRIP[0] + 45, side), smooth(27, 62, np.hypot(xs - ex, zs - ez)) * smooth(-1, 12, ((xs - ex) * (qx - ex) + (zs - ez) * (qz - ez)) / L))
     else: on = np.ones_like(h)
