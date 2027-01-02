@@ -1,37 +1,64 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontGear.test.ts (32 tests) 1273ms
-   ✓ beasts (3)
-     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 340ms
- ✓ packages/server/test/frontRing.test.ts (13 tests) 123636ms
-   ✓ a ring that is closed (7)
-     ✓ gets one blow in eight to ten minutes, a real one that is heard of before, mostly out of the town, where they are missing afterwards 10254ms
-     ✓ with five of us about gets about fifteen at a time 3267ms
-     ✓ holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand 12900ms
-     ✓ is not tried again at the post that has just been weakened while nobody of us is there 18813ms
-     ✓ with five men in each post that has been dug in lasts a night and a day with nobody there 54830ms
-     ✓ keeps half of its men for its own walls: beyond that only those go who would go hungry otherwise 7778ms
-     ✓ a large party that finds them gone home sets out as a small one 1997ms
-   ✓ the ground of a place that is being surrounded (1)
-     ✓ gets one of the larger attacks in eight to ten minutes, however many of them the whole zone is good for 4861ms
-   ✓ a ring that has been broken open (1)
-     ✓ loses nothing for ten minutes; after that the stores fill slowly, and whoever has starved does not come back with the first man who gets through 4957ms
-   ✓ a camp that wins back a post which is only held (1)
-     ✓ is missing those men for a while, as after any other blow: nobody is sent there, and it has fewer for the next time 402ms
-   ✓ those who come to help a town that is being stormed (1)
-     ✓ come for whoever is in it, not for those who hold the roads round it, and whoever is stopped on the road is not replaced at once 3565ms
- ✓ packages/client/test/front-way-ring.test.ts (3 tests) 10901ms
-   ✓ the arrow and the ring round the portal (3)
-     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 2736ms
-     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 3954ms
-     ✓ where there is no gap it leads through the weakest one, and says so 680ms
- ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 1742ms
-   ✓ the second world (4)
-     ✓ clears the ground the portal stands on, the same for whoever asks 798ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 21839ms
+   ✓ the front, where somebody stands before it (12)
+     ✓ has taken the place of the line and of the checkpoints 4533ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2085ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 535ms
+     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 962ms
+     ✓ comes back to them if nobody stays 1094ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 597ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 1915ms
+     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 2802ms
+     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 427ms
+     ✓ is told in small pieces while nothing happens 561ms
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 7092ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 3395ms
+     ✓ shows sums and places, and nobody's name 409ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 722ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 4717ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1137ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3247ms
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 6647ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 4446ms
+     ✓ whoever lets go of a post has his breath back before it mends 525ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 423ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 408ms
+ ✓ packages/server/test/frontQuarters.test.ts (7 tests) 4914ms
+   ✓ a place of theirs, quarter by quarter (7)
+     ✓ has as many houses as so many people need 1132ms
+     ✓ is laid out in small pieces to the same end, and is not laid out twice 640ms
+     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 867ms
+     ✓ lets one walk from a gate to every one of them, asleep and besieged 1589ms
+ ✓ packages/server/test/frontHolds.test.ts (7 tests) 16051ms
+   ✓ what has been dug in (2)
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 3150ms
+     ✓ falls to a few where nobody has dug in yet 472ms
+   ✓ the towns (4)
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 11101ms
+     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1315ms
+ ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1163ms
+   ✓ the first land (5)
+     ✓ keeps what stands for good off the roads, and there is something by every road 388ms
+     ✓ lets nobody out over the mountains, on whichever side 652ms
+ ✓ packages/server/test/frontSpots.test.ts (6 tests) 5179ms
+   ✓ what has a spot of its own on this land (6)
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 367ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 13464ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 5064ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 3085ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 4876ms
 
- Test Files  4 passed (4)
-      Tests  52 passed (52)
-   Start at  14:21:26
-   Duration  147.35s (tests 94%, transform 5%, import 2%)
+ Test Files  9 passed (9)
+      Tests  77 passed (77)
+   Start at  14:22:32
+   Duration  89.83s (tests 91%, import 9%)
 
