@@ -35,6 +35,8 @@ export function benchesNow(state: ClientState): readonly Bench[] {
 
 /** From so far off the name is there, and the mark as well; and it goes when one stands at it, for then the line with the key says it. */
 const NEAR_M = 75, FAR_M = 95, UP_M = 3.1, LOOK_MS = 500, MOST = 3;
+/** Px from the right edge that belong to the column of buttons and half of the sign: it stops there and does not go under them. */
+const EDGE_PX = 160, OFF_PX = 60;
 export function createBenchSigns(ui: Ui): Part {
   const { state } = ui.g, layer = div('benches', ui.layers.world), at = { x: 0, y: 0, depth: 0 };
   const signs = Array.from({ length: MOST }, () => { const el = div('bsign', layer), mark = div(`bsign__mark ${iconClass('mk', 'goal')}`, el), row = div('bsign__row', el); div(`bsign__art ${BENCH_ICON}`, row); const t = div('', row), name = textOf(div('bsign__name', t)); textOf(div('bsign__sub', t))('Weapons and armor'); el.hidden = true; return { el, mark, name, shown: shownOf(el), place: placeOf(el), alpha: styleOf(el, 'opacity'), wanted: flagOf(el, 'is-wanted'), near: flagOf(el, 'is-near') }; });
@@ -47,9 +49,9 @@ export function createBenchSigns(ui: Ui): Part {
         near = benchesNow(state).map((b) => ({ b, d: Math.hypot(b.x - me.x, b.z - me.z) })).filter((o) => o.d < FAR_M).sort((a, b) => a.d - b.d).slice(0, MOST).map(({ b }) => ({ ...b, y: contHeight(b.x, b.z) }));
       }
       for (const [i, s] of signs.entries()) {
-        const b = there ? near[i] : undefined, d = b ? Math.hypot(b.x - me!.x, b.z - me!.z) : Infinity, on = b !== undefined && d < FAR_M && ui.g.project(b.x, b.y + UP_M, b.z, at) === true;
+        const b = there ? near[i] : undefined, d = b ? Math.hypot(b.x - me!.x, b.z - me!.z) : Infinity, on = b !== undefined && d < FAR_M && ui.g.project(b.x, b.y + UP_M, b.z, at) === true && at.x / ui.scale > -OFF_PX && at.x / ui.scale < ui.w + OFF_PX;
         s.shown(on); if (!on) continue;
-        s.name(b.name); s.wanted(wanted); s.near(d < 14); s.alpha(d <= NEAR_M ? '1' : ((FAR_M - d) / (FAR_M - NEAR_M)).toFixed(2)); s.place(at.x / ui.scale, Math.max(64, at.y / ui.scale));
+        s.name(b.name); s.wanted(wanted); s.near(d < 14); s.alpha(d <= NEAR_M ? '1' : ((FAR_M - d) / (FAR_M - NEAR_M)).toFixed(2)); s.place(Math.min(at.x / ui.scale, ui.w - EDGE_PX), Math.max(64, at.y / ui.scale));
       }
     },
   };
