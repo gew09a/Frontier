@@ -7,7 +7,10 @@ import { overhead } from '../../camera.ts';
 import { PLAIN } from '../../graphics.ts';
 import { createDrifting } from './drifting.ts';
 import { createForestLight, type ForestLight } from './forest/light.ts';
+import { createFelled } from './forest/felled.ts';
+import { createSmoke } from './forest/smoke.ts';
 import { createGrove } from './forest/trees.ts';
+import { createWorks } from './forest/works.ts';
 import { lightUniforms } from '../../env/continent/light.ts';
 import { createLife, type Life } from '../../env/giants/life.ts';
 
@@ -18,11 +21,11 @@ let settling: (() => Promise<void>) | null = null;
 export const settleForest = (): Promise<void> => settling?.() ?? Promise.resolve();
 /** The Giant Forest. Its crowns are there for its neighbors as well; all the rest only on its own ground. */
 export function scene(): Marvel {
-  const object = new THREE.Group(); object.name = 'near forest'; void loadGiants(); const grove = createGrove(), petals = PLAIN ? null : createDrifting(PETALS, 260); let light: ForestLight | null = null, birds: { of: Tree; life: Life } | null = null; object.add(grove.object); settling = grove.settle; if (petals) object.add(petals.object);
+  const object = new THREE.Group(); object.name = 'near forest'; void loadGiants(); const grove = createGrove(), petals = PLAIN ? null : createDrifting(PETALS, 260); let light: ForestLight | null = null, birds: { of: Tree; life: Life } | null = null; const felled = createFelled(), works = createWorks(), smoke = PLAIN ? null : createSmoke(); object.add(grove.object, felled.object, works.object); if (smoke) object.add(smoke.mesh); settling = async () => { await Promise.all([grove.settle(), felled.settle()]); }; if (petals) object.add(petals.object);
   return {
     id: 'near-forest', object,
     update(dt, x, z) {
-      const ground = neighborHere('forest'), here = ground && nearAt(x, z)?.id === 'forest'; grove.update(x, z, ground); if (here && !light) { light = createForestLight(); object.add(light.object); } light?.update(x, z, here, dt); petals?.update(dt, here);
+      const ground = neighborHere('forest'), here = ground && nearAt(x, z)?.id === 'forest'; grove.update(x, z, ground); felled.update(x, z, ground); works.update?.(dt, x, z); if (smoke) smoke.mesh.visible = here; if (here && !light) { light = createForestLight(); object.add(light.object); } light?.update(x, z, here, dt); petals?.update(dt, here);
       // Birds round the crown next to one, and shreds of cloud at half her height: nobody takes her for a small one then.
       if (here) {
         let m = 1e9, next: Tree | null = null; for (const t of FOREST_TREES) { const d = Math.hypot(t.x - x, t.z - z); if (d < m) m = d; if (t.shape !== 'stump' && (!next || d < Math.hypot(next.x - x, next.z - z))) next = t; }
@@ -31,6 +34,6 @@ export function scene(): Marvel {
       }
       if (birds) { birds.life.object.visible = here; if (here) birds.life.update(1 - lightUniforms.uNight.value, lightUniforms.uSunCol.value, lightUniforms.uSkyLow.value, Math.hypot(birds.of.x - x, birds.of.z - z), lightUniforms.uSunDir.value); }
     },
-    dispose() { settling = null; overhead.great = 0; grove.dispose(); birds?.life.dispose(); light?.dispose(); petals?.dispose(); },
+    dispose() { settling = null; overhead.great = 0; grove.dispose(); felled.dispose(); works.dispose(); smoke?.dispose(); birds?.life.dispose(); light?.dispose(); petals?.dispose(); },
   };
 }

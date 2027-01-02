@@ -1,5 +1,5 @@
 import { CELL_M, INVENTORY_SIZE, PEOPLE, TALES, contSlope, enderOf, goalCountOf, resolveCollisions, taleGifts, wildGround } from '@frontier/shared';
-import { CAMP_FOLK, COUNTER, FRONT_MATERIALS, FRONT_PEOPLE, FRONT_PLAN, OLD_ONES, RARES, forgeSpot, frontNow, isOver, isThere, kindsDid, type Did, nodeOf, shownBy, spotOf, tellFront, tellLines, tellPickets, whyNoCamp, wireConvoys, wireLines, wirePickets, picketsBy, isBefore, type NodeId } from '@frontier/shared/frontline';
+import { NEAR_ON, CAMP_FOLK, COUNTER, FRONT_MATERIALS, FRONT_PEOPLE, FRONT_PLAN, OLD_ONES, RARES, forgeSpot, frontNow, isOver, isThere, kindsDid, type Did, nodeOf, shownBy, spotOf, tellFront, tellLines, tellPickets, whyNoCamp, wireConvoys, wireLines, wirePickets, picketsBy, isBefore, type NodeId } from '@frontier/shared/frontline';
 import { CRAFT_NODES, nodesNear, isGrown, nextToMake, shortOf } from '@frontier/shared/crafts';
 import { createNpc, type PlayerEntity } from '../../../sim/entities.ts';
 import { addLife, stir, type CellFigure } from '../../../sim/regions.ts';
@@ -18,6 +18,7 @@ import { hadCache } from '../incidents/caches.ts';
 import { ON_TROUBLE } from '../incidents/state.ts';
 import { counterFor, counters } from './counters.ts';
 import { haunts } from './haunts.ts';
+import { forestFolk, forestTalk } from './forest.ts';
 import { hideouts, seekThieves } from './thieves.ts';
 import { runWatches } from './watch.ts';
 import { ON_DEED, act, type FrontDeed } from '../war/run.ts';
@@ -160,12 +161,12 @@ export const talesOfTheShore: FrontPart = {
     look(zone);
     addLife(zone, { id: 'front people', cell: people });
     addLife(zone, hideouts(zone));
-    addLife(zone, counters); addLife(zone, haunts);
+    addLife(zone, counters); addLife(zone, haunts); if (NEAR_ON) addLife(zone, forestFolk);
   },
   // What one sees there is built (layouts/ours.ts); this is only something to press F on.
   meta(_zone, p, e) { const d = e.person; return d?.board ? hangs(intern('talk', 0, taleMark(p, d.id), { who: d.id, title: d.title, prompt: 'Read the orders' })) : null; },
   run(zone) {
-    const t = told.get(zone);
+    if (NEAR_ON) forestTalk(zone); const t = told.get(zone);
     if (!t || zone.now < t.at) return;
     t.at = zone.now + LOOK_MS;
     look(zone); tendPeople(zone, t); seekThieves(zone);

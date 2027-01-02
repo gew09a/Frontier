@@ -56,7 +56,7 @@ export function createStage(zone: string, pieces: () => readonly Piece[], more?:
   let last = performance.now(); far.onBeforeRender = (_r, _s, camera) => { const now = performance.now(), long = now - last; last = now; tick(camera.position, Math.max(WORK_MS, Math.min(MOST_MS, long / 8))); };
   settling.set(zone, (eye) => { next = 0; while (tick(eye, 200)) { /* until nothing is left */ } next = 0; tick(eye, 200); });
   // In the forest the mountains stand between.
-  return { id: `capes ${zone}`, object, update(_dt, x, z) { object.visible = nearAt(x, z)?.id !== 'forest'; }, dispose() { settling.delete(zone); drop(); none.dispose(); } };
+  return { id: `capes ${zone}`, object, update(_dt, x, z) { object.visible = zone === 'forest' || nearAt(x, z)?.id !== 'forest'; }, dispose() { settling.delete(zone); drop(); none.dispose(); } };
 }
 /** Many shapes as one, each at its place, and where the triangles of each begin. */
 function together(list: readonly THREE.BufferGeometry[], at: readonly { x: number; y: number; z: number }[]): [THREE.BufferGeometry, [number, number][]] {

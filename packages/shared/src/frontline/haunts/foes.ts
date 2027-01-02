@@ -53,8 +53,11 @@ const WORKERS = Object.fromEntries([
   foe('blood_priest', { name: 'High Priest Vorrak', kind: 'caster', rank: 'elite', body: 'cultist', scale: 1.28, tint: ['#7a1410', 0.55], abilities: ['h_ember', 'e_rend'], school: 'fire', tough: 0.72, fierce: 0.44 }),
   foe('fire_keeper', { name: 'Fire Keeper Ulgra', kind: 'fighter', rank: 'elite', body: 'champion', scale: 1.2, tint: ['#6a2a1a', 0.5], abilities: ['e_sweeping_blade', 'e_heavy_blow'], tough: 0.84, fierce: 0.52 }),
 ]) as Readonly<Record<FrontFoeId, EnemyDef>>;
+/** An elf of the Giant Forest, who lives there somewhat freely: nobody's soldier, but he has a knife and his people's ground under his feet. */
+export const FOREST_ELF: FrontFoeId = 'front:forest_elf';
+const FREE = Object.fromEntries([foe('forest_elf', { name: 'Forest Elf', kind: 'fighter', body: 'cutthroat', scale: 1, abilities: ['e_lunge'], hide: 'bare', carries: 'bandit', tough: 0.7, fierce: 0.6 })]) as Readonly<Record<FrontFoeId, EnemyDef>>;
 /** Elves and dwarves who are made to work here (../foes.ts), and whose place each of them has: he fights exactly as that one does, has the same things on him, and counts as one of them wherever somebody counts. */
 const IN_PLACE_OF = { elf_feller: 'feller', elf_gleaner: 'gleaner', dwarf_hauler: 'hauler', dwarf_digger: 'digger' } as const;
-export const FRONT_HAUNT_FOES: Readonly<Record<FrontFoeId, EnemyDef>> = { ...WORKERS, ...Object.fromEntries(Object.entries(IN_PLACE_OF).map(([id, of]) => { const key: FrontFoeId = `front:${id}`, dwarf = id.startsWith('dwarf_'); return [key, { ...WORKERS[`front:${of}`]!, id: key as EnemyDef['id'], name: dwarf ? 'Enslaved Dwarf' : 'Enslaved Elf' }]; })) };
+export const FRONT_HAUNT_FOES: Readonly<Record<FrontFoeId, EnemyDef>> = { ...WORKERS, ...FREE, ...Object.fromEntries(Object.entries(IN_PLACE_OF).map(([id, of]) => { const key: FrontFoeId = `front:${id}`, dwarf = id.startsWith('dwarf_'); return [key, { ...WORKERS[`front:${of}`]!, id: key as EnemyDef['id'], name: dwarf ? 'Enslaved Dwarf' : 'Enslaved Elf' }]; })) };
 /** All who do this work, by the name of one: him and whoever is made to do it for him. */
 export const allWho = (work: string): readonly string[] => [work, ...Object.entries(IN_PLACE_OF).filter(([, of]) => of === work).map(([id]) => id)];

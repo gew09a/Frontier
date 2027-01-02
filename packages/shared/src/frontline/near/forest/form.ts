@@ -40,6 +40,8 @@ const TURN = Math.PI * 2, mix = (a: number, b: number, t: number): number => a +
 const GATE_HALF = 12.5;
 export interface TreeForm extends Form { readonly tree: Tree; readonly top: Build['top']; /** Which strands end in a splintered stump of a limb and bear nothing. */ readonly dead: ReadonlySet<number>; /** Where the two crowns of a fork have their middle, from hers. */ readonly heads: readonly (readonly [x: number, z: number])[] }
 
+/** Where the elves' road goes round her (gallery.ts) her legs stand straight and have no roots: between these directions, degrees. */
+const STRAIGHT: Readonly<Record<string, readonly [from: number, to: number]>> = { first: [6, 172] };
 /** `toRoad`: metres to the nearest road. No root goes over one: where it would, it ends before it. */
 export function treeForm(tree: Tree, ground: (x: number, z: number) => number, toRoad: (x: number, z: number) => number = () => 1e3): TreeForm {
   const { x: X, z: Z, thick, shape } = tree, b = BUILD[shape], stump = shape === 'stump', high = stump ? 300 : tree.high, k = thick / 57, v = high / 320, c = Math.min(1, pow(k, 0.72)), shut = 38 * c * b.shut, y0 = tree.y, rng = mulberry32(hashString(`forest ${tree.id}`));
@@ -62,8 +64,9 @@ export function treeForm(tree: Tree, ground: (x: number, z: number) => number, t
     const g = (a: number, out: number): number => at(X + sin(a) * out * k, Z + cos(a) * out * k), D = between(foot, place), low = Math.max(-16 * c, Math.min(17 * c, g(foot, 50))), climb = (out: number, a: number, up: number): number => Math.min(g(a, out) + up * c, low + 17 * c);
     let end = 96 * long; for (let o = 54; o < end; o += 2) { const t = (o - 50) / (end - 50), w = foot + wander * ease(0, 1, t); if (toRoad(X + sin(w) * o * k, Z + cos(w) * o * k) < 6.5 + 4 * (1 - t)) { end = o - 5; break; } }
     const o2 = mix(50.5, end, 0.6), o1 = mix(50.5, end, 0.25);
+    const way = STRAIGHT[tree.id], deg = ((((foot * 180) / Math.PI) % 360) + 540) % 360 - 180; if (way && deg > way[0] && deg < way[1]) { const deep = g(foot, 30); put(foot, 30, deep - 7, 8.2); put(foot, 28.6, deep + 1, 7.9); put(foot + D * 0.15, 27.6, mix(deep + 1, shut, 0.36), 7.7); put(foot + D * 0.5, 26.2, mix(deep + 1, shut, 0.7), 8.3); } else {
     put(foot + wander, end, Math.min(g(foot + wander, end), low + 15 * c) - 2.4 * c, 0.9); put(foot + wander * 0.6, o2, climb(o2, foot + wander * 0.6, -0.1), 2.5); put(foot + wander * 0.25, o1, climb(o1, foot + wander * 0.25, 1.4), 4.2);
-    put(foot, 50.5, low + 4.2 * c, 5.8); put(foot + D * 0.06, 42, mix(low + 4 * c, shut, 0.30), 6.9); put(foot + D * 0.3, 33, mix(low + 4 * c, shut, 0.70), 8.1); put(foot + D * 0.8, 25, shut, 9.3);
+    put(foot, 50.5, low + 4.2 * c, 5.8); put(foot + D * 0.06, 42, mix(low + 4 * c, shut, 0.30), 6.9); put(foot + D * 0.3, 33, mix(low + 4 * c, shut, 0.70), 8.1); } put(foot + D * 0.8, 25, shut, 9.3);
     const closes = knots.length; put(place, 20.4, 1.5 * shut, 10.1);
     const rest = order[i]!, tier = shape === 'tiers' ? Math.round(rest * 2) / 2 + (rest - 0.5) * 0.06 : rest, leave = mix(b.leave[0], b.leave[1], tier) * high, wide = mix(19.6, 19.6 * b.stout * 0.9, 1), ring = (y: number): number => mix(19.6, wide, ease(0.15, 0.78, y / high)) * (apart ? 1 - 0.3 * ease(0.3, 0.6, y / high) : 1), stout = (y: number): number => mix(10.2, 10.2 * b.stout, ease(0.2, 0.8, y / high)), turn = (y: number): number => place + turns * ((y - 1.5 * shut) / 200);
     for (let y = shut + 50 * c; y < leave - 18 * v; y += shape === 'twist' ? 22 : 32) put(turn(y), ring(y), y, stout(y));

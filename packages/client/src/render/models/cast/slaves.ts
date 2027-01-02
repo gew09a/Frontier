@@ -34,7 +34,10 @@ const FACES = ['face', 'face_b', 'face_c'];
 const PALE: Picked = { skin: '#e6bd9c' };
 type Slave = readonly [people: People, clothes: readonly string[], holds: string | null];
 const SHIFT = ['villager_chest', 'monk_waist', 'monk_legs'], RAGS = ['monk_waist', 'monk_legs'];
+/** Who is nobody's: his own clothes, clean, and no iron on him. */
+const FREE = new Set(['front:forest_elf']), OWN_CLOTHES = ['druid_chest', 'druid_waist', 'druid_legs', 'druid_feet'];
 const SLAVES: Readonly<Record<string, Slave>> = {
+  'front:forest_elf': ['elf', OWN_CLOTHES, null],
   'front:elf_sling': ['elf', SHIFT, 'bow_hunting'], 'front:elf_spear': ['elf', SHIFT, 'villager_pitchfork'], 'front:elf_feller': ['elf', SHIFT, 'axe_hatchet'], 'front:elf_gleaner': ['elf', SHIFT, null],
   'front:dwarf_axe': ['dwarf', RAGS, 'axe_hatchet'], 'front:dwarf_spear': ['dwarf', RAGS, 'villager_pitchfork'], 'front:dwarf_digger': ['dwarf', RAGS, '=mainhand/tool_pick/iron'], 'front:dwarf_hauler': ['dwarf', RAGS, null],
 };
@@ -51,10 +54,10 @@ export function slaveFor(enemy: string, seed = 0): Part | null {
     const look = n >> 1, face = pieces[`${race}_${FACES[look]}`] ? FACES[look]! : 'face', ears = face.replace('face', 'ears'), arm = holds?.startsWith('=') ? oldArm(holds.slice(1)) : holds, scale = (ENEMIES as Readonly<Record<string, { scale?: number }>>)[enemy]?.scale ?? 1, [skin, hair] = OWN[people][n]!;
     // A shift on a woman, and on a man of the elves; a dwarf woman wears one, too, and her men do not.
     const wears = race === 'dwarf_f' ? SHIFT : clothes;
-    const colours = { ...DIRTY[people], skin, hair }, coats: Record<string, Picked> = people === 'elf' ? { [`${race}_${ears}`]: PALE } : {}, linen = wears === SHIFT ? stuffOf(`villager_chest_${race}`, 'second color: trim', colours) : null;
+    const free = FREE.has(enemy), colours = { ...(free ? {} : DIRTY[people]), skin, hair }, coats: Record<string, Picked> = people === 'elf' ? { [`${race}_${ears}`]: PALE } : {}, linen = wears === SHIFT ? stuffOf(`villager_chest_${race}`, 'second color: trim', colours) : null;
     // As with everybody who has nothing over the shoulders (person.ts): an arm in the sleeve, in its colour.
     if (linen) coats[`${race}_upper_arms@shown`] = { skin: linen };
-    const worn = [...REGIONS.map((r) => (linen && r === 'upper_arms' ? `${r}@shown` : r)), face, ears, ...HAIR[race][look]!].map((r) => `${race}_${r}`).concat(wears.map((c) => `${c}_${race}`), irons(race) ?? [], arm ?? []).filter((id) => pieces[id.split('@')[0]!]);
+    const worn = [...REGIONS.map((r) => (linen && r === 'upper_arms' ? `${r}@shown` : r)), face, ears, ...HAIR[race][look]!].map((r) => `${race}_${r}`).concat(wears.map((c) => `${c}_${race}`), free ? [] : irons(race) ?? [], arm ?? []).filter((id) => pieces[id.split('@')[0]!]);
     kept.set(name, (role = { worn, height: TALL[race] / scale, colours, coats, rim: '#ffe2bd', rimStrength: 0.45, muzzle: { bone: 'handR', at: [0, 0, 0.6] } }));
   }
   return { name, role };

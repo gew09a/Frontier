@@ -1,5 +1,5 @@
 import type { NearId } from '@frontier/shared';
-import { moorYards, NEAR_LANDS, neighborHere, onNear } from '@frontier/shared/frontline';
+import { forestYards, moorYards, NEAR_LANDS, neighborHere, onNear } from '@frontier/shared/frontline';
 import { structureFeed } from '../../env/continent/feed.ts';
 import { marvels, type Marvel } from '../../env/continent/marvels.ts';
 
@@ -10,7 +10,7 @@ const SEEN_FROM: Partial<Record<NearId, readonly NearId[]>> = { forest: ['eastwo
 export function showNear(): void {
   if (NEAR_LANDS.length === 0) return;
   // Said before anything is drawn: whoever tells the picture later has all of it looked through again.
-  const yards = moorYards().map((y) => ({ ...y, grade: 0.35 })); structureFeed.add({ id: 'near trodden', structures: () => [], yards: () => yards });
+  const yards = [...moorYards(), ...forestYards()].map((y) => ({ ...y, grade: 0.35 })); structureFeed.add({ id: 'near trodden', structures: () => [], yards: () => yards });
   const shown = new Set<string>();
   const look = (): void => { for (const { id } of NEAR_LANDS) { const make = PAINTERS[id as NearId], here = neighborHere(id) || (SEEN_FROM[id as NearId]?.some(neighborHere) ?? false); if (!make || here === shown.has(id)) continue; if (here) { shown.add(id); void make().then((m) => { if (shown.has(id)) marvels.add(m.scene()); }); } else { shown.delete(id); marvels.remove(`near-${id}`); } } };
   onNear(look); look();

@@ -9,6 +9,7 @@ import { FRONT_GIANTS, frontNieces } from './giants.ts';
 import { withNear, type InCell } from './near/cell.ts';
 import { NEAR_ON } from './near/switch.ts';
 import { nearAt } from './near/lands.ts';
+import { forestFloor } from './near/sights/forestHeld.ts';
 import { capeCell, type CapeCell } from './near/capes/cells.ts';
 import { capeFloor } from './near/capes/boards.ts';
 
@@ -53,7 +54,7 @@ let done: unknown = null;
 /** Once the land is there, before anybody sets foot on it: on the server, in the page and in every helper thread. */
 export function settleFrontline(): void {
   if (done === contSites()) return;
-  done = contSites(); sorted = null; if (NEAR_ON) setFloors(capeFloor); openGiants(contHeight, [], FRONT_GIANTS, frontNieces);
+  done = contSites(); sorted = null; if (NEAR_ON) setFloors((x, z) => Math.max(capeFloor(x, z), forestFloor(x, z))); openGiants(contHeight, [], FRONT_GIANTS, frontNieces);
   setCellSource((cx, cz) => {
     const trees = clearOfGiants(cellScatter(cx, cz), cx, cz), { structures, clears, solids } = frontCell(cx, cz), walls = [...structureColliders(structures, restOf(contHeight)), ...solids], legs = giantColliders(cx, cz);
     return { scatter: clears.length ? trees.filter((t) => !clears.some((c) => (c.x - t.x) ** 2 + (c.z - t.z) ** 2 < (c.r + t.r) ** 2)) : trees, colliders: legs.length ? [...walls, ...legs] : walls };

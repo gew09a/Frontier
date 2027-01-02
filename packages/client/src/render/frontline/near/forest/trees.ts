@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { contHeight } from '@frontier/shared';
-import { farForm, FOREST_TREES, forestForm, type Tree, type TreeForm } from '@frontier/shared/frontline';
+import { farForm, FOREST_TREES, forestForm, NOTCH, type Tree, type TreeForm } from '@frontier/shared/frontline';
 import { runSteps, type Steps } from '../../../../steps.ts';
 import { PLAIN } from '../../../graphics.ts';
 import { boughSkin, FOLIAGE, leafSteps, type Foliage } from '../../../env/giants/crown.ts';
@@ -10,6 +10,7 @@ import { GRADES, trunkSteps, type Grade } from '../../../env/giants/trunk.ts';
 import { crownOf } from './crown.ts';
 import { dress, joined, mossed } from './dress.ts';
 import { ROOF } from './roofLaid.ts';
+import { notched } from './felled.ts';
 import { sawn } from './stump.ts';
 
 /**
@@ -42,7 +43,7 @@ interface Made { wood: THREE.BufferGeometry; leaves: THREE.BufferGeometry | null
 function* make(f: TreeForm, what: Fine | 'hull', ground: (x: number, z: number) => number): Steps<Made> {
   const skin = createSkin(), stump = f.tree.shape === 'stump', c = stump ? { heaps: [], boughs: [] } : crownOf(f, what === 'far' || what === 'hull', ROOF[f.tree.id]); yield 0.05;
   yield* trunkSteps(f, skin, what === 'hull' ? HULL : WOOD[what], ground, () => 0); const green = what === 'near' && !stump ? createSkin() : null, small = what === 'hull' || stump ? null : dress(f, skin, green, what, c.boughs, LEAVES[what]); yield 0.4; if (what !== 'hull') { boughSkin(c.boughs, skin, what === 'near' ? 6 : 3, 'green'); yield 0.5; }
-  const wood = yield* skin.build(); barked(wood, f.tree); if (what !== 'hull') mossed(wood, f); if (stump) return { wood: sawn(wood, f, what === 'near' ? 48 : what === 'hull' ? 6 : 18), leaves: null };
+  const wood = yield* skin.build(); barked(wood, f.tree); if (what !== 'hull') mossed(wood, f); if (f.tree.id === NOTCH.id) notched(wood, { x: f.tree.x, y: f.y, z: f.tree.z, deg: NOTCH.deg, low: NOTCH.low, high: NOTCH.high, deep: NOTCH.deep, r: 0.53 * f.tree.thick }); if (stump) return { wood: sawn(wood, f, what === 'near' ? 48 : what === 'hull' ? 6 : 18), leaves: null };
   const leaves = yield* leafSteps(f, c.heaps, [], what === 'hull' ? HULL_LEAVES : LEAVES[what]); dyed(leaves, f.tree); return { wood, leaves: small ? joined(leaves, yield* small.leaves()) : leaves, ...(green ? { green: yield* green.build() } : {}) };
 }
 
