@@ -1,5 +1,37 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-v1 {"calls":140,"triangles":848688,"programs":28,"geometries":171,"x":2420,"y":57,"z":-1370,"fetchMs":593,"createMs":7669,"helped":true,"settleMs":653,"built":0,"updateMs":0.13,"slots":141,"kinds":74,"items":1757,"vertices":305828,"near":45,"far":39,"cards":30089,"portraits":48,"home":"f_longgrass"}
-v2 {"calls":135,"triangles":862107,"spent":{"land":1099,"rivers":14,"bridges":47,"foliage":250,"things":48,"woods":29,"small things":2,"air":1},"drawn":{"land":51,"woods":2,"small things":1,"bridges":1,"things":14,"foliage":26,"air":1,"rivers":3,"puffs":1,"drift":2},"x":-1082,"y":23,"z":-1470,"fetch
-v2c {"calls":170,"triangles":949831,"spent":{"land":1209,"rivers":14,"bridges":47,"foliage":277,"things":80,"woods":11,"drift":1,"small things":12,"air":1,"caves":77},"drawn":{"land":64,"woods":2,"bridges":1,"things":22,"foliage":26,"air":1,"rivers":7,"puffs":1,"caves":4,"drift":3},"x":-1082,"y":33,
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 1273ms
+   ✓ beasts (3)
+     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 340ms
+ ✓ packages/server/test/frontRing.test.ts (13 tests) 123636ms
+   ✓ a ring that is closed (7)
+     ✓ gets one blow in eight to ten minutes, a real one that is heard of before, mostly out of the town, where they are missing afterwards 10254ms
+     ✓ with five of us about gets about fifteen at a time 3267ms
+     ✓ holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand 12900ms
+     ✓ is not tried again at the post that has just been weakened while nobody of us is there 18813ms
+     ✓ with five men in each post that has been dug in lasts a night and a day with nobody there 54830ms
+     ✓ keeps half of its men for its own walls: beyond that only those go who would go hungry otherwise 7778ms
+     ✓ a large party that finds them gone home sets out as a small one 1997ms
+   ✓ the ground of a place that is being surrounded (1)
+     ✓ gets one of the larger attacks in eight to ten minutes, however many of them the whole zone is good for 4861ms
+   ✓ a ring that has been broken open (1)
+     ✓ loses nothing for ten minutes; after that the stores fill slowly, and whoever has starved does not come back with the first man who gets through 4957ms
+   ✓ a camp that wins back a post which is only held (1)
+     ✓ is missing those men for a while, as after any other blow: nobody is sent there, and it has fewer for the next time 402ms
+   ✓ those who come to help a town that is being stormed (1)
+     ✓ come for whoever is in it, not for those who hold the roads round it, and whoever is stopped on the road is not replaced at once 3565ms
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 10901ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 2736ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 3954ms
+     ✓ where there is no gap it leads through the weakest one, and says so 680ms
+ ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 1742ms
+   ✓ the second world (4)
+     ✓ clears the ground the portal stands on, the same for whoever asks 798ms
+
+ Test Files  4 passed (4)
+      Tests  52 passed (52)
+   Start at  14:21:26
+   Duration  147.35s (tests 94%, transform 5%, import 2%)
+
