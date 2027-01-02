@@ -1,11 +1,29 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-r_salt {"calls":87,"triangles":375588,"programs":20,"geometries":130,"x":330,"y":3,"z":1290,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":451,"built":0,"updateMs":0.063,"slots":129,"kinds":79,"items":2042,"vertices":307787,"near":50,"far":42,"cards":19871,"portraits":52,"home":"f_strand"}
-r_salt2 {"calls":81,"triangles":395798,"spent":{"land":1200,"rivers":14,"bridges":37},"drawn":{"land":36,"woods":2,"bridges":1,"things":12,"air":1,"rivers":5,"puffs":1,"drift":2},"x":820,"y":5,"z":1180,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":1362,"built":40,"updateMs":0.037,"slots":16
-r_reed {"calls":86,"triangles":381198,"spent":{"land":1135,"rivers":21,"bridges":22},"drawn":{"land":58,"woods":2,"bridges":1,"things":2,"air":1,"rivers":5,"puffs":1,"drift":2},"x":-60,"y":4,"z":-180,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":1462,"built":48,"updateMs":0.038,"slots":176,
-r_north {"calls":84,"triangles":310186,"spent":{"land":1068,"rivers":14,"bridges":36},"drawn":{"land":42,"woods":2,"things":10,"air":1,"rivers":3,"puffs":1,"drift":2},"x":-1060,"y":0,"z":-960,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":1447,"built":56,"updateMs":0.057,"slots":176,"kinds":
-r_north2 {"calls":89,"triangles":449300,"spent":{"land":1099,"rivers":14,"bridges":38},"drawn":{"land":47,"woods":2,"bridges":1,"things":7,"air":1,"rivers":3,"puffs":1,"drift":2},"x":-1100,"y":48,"z":-1500,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":820,"built":44,"updateMs":0.03,"slots":
-r_mill {"calls":79,"triangles":399134,"spent":{"land":1129,"rivers":11,"bridges":28},"drawn":{"land":44,"woods":2,"things":7,"air":1,"rivers":3,"puffs":1,"drift":2},"x":-2300,"y":1,"z":-2000,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":1182,"built":60,"updateMs":0.015,"slots":176,"kinds":9
-r_camp {"calls":81,"triangles":339130,"spent":{"land":1177,"rivers":14,"bridges":31},"drawn":{"land":41,"woods":2,"things":9,"air":1,"rivers":3,"puffs":1,"drift":2},"x":420,"y":5,"z":2120,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":1305,"built":88,"updateMs":0.028,"slots":176,"kinds":101,
-r_low {"calls":156,"triangles":827742,"spent":{"land":1265,"rivers":14,"bridges":37,"drift":1},"drawn":{"land":54,"woods":2,"small things":1,"bridges":4,"things":25,"foliage":29,"air":1,"rivers":6,"puffs":1,"drift":3},"x":400,"y":0,"z":1180,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":808,
-r_low2 {"calls":161,"triangles":751363,"spent":{"land":1135,"rivers":21,"bridges":20},"drawn":{"land":56,"woods":2,"bridges":2,"things":42,"foliage":21,"air":1,"rivers":6,"puffs":1,"drift":2},"x":-40,"y":0,"z":-270,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":802,"built":48,"updateMs":0.13
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/front-outposts.test.ts (9 tests) 6572ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 4636ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1134ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3166ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46340ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 522ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9611ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 934ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35139ms
+ ✓ packages/server/test/frontQuarters.test.ts (7 tests) 5140ms
+   ✓ a place of theirs, quarter by quarter (7)
+     ✓ has as many houses as so many people need 1189ms
+     ✓ is laid out in small pieces to the same end, and is not laid out twice 633ms
+     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 931ms
+     ✓ lets one walk from a gate to every one of them, asleep and besieged 1685ms
+
+ Test Files  4 passed (4)
+      Tests  37 passed (37)
+   Start at  14:18:42
+   Duration  66.79s (tests 94%, transform 3%, import 3%)
+
