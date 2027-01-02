@@ -1,82 +1,25 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 218456ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3260ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1463ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 862ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 574ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1644ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1373ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1976ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 620ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2656ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1540ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2690ms
-     ✓ give at least nine tenths of the country a reason within 100 m 362ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1438ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3300ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1145ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 4982ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 4363ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1781ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1015ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2089ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 889ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1033ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 844ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 5089ms
-     ✓ give at least nine tenths of the country a reason within 100 m 469ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 572ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2170ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 917ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2213ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 700ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1599ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 433ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3705ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 952ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 1204ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 5650ms
-     ✓ finds and settles everything there is in hollowdown 12537ms
-     ✓ finds and settles everything there is in sallowfen 4687ms
-     ✓ finds and settles everything there is in elderwood 7934ms
-     ✓ finds and settles everything there is in skerrow 5389ms
-     ✓ finds and settles everything there is in dawnreach 14320ms
-     ✓ finds and settles everything there is in highmarch 11074ms
-     ✓ finds and settles everything there is in amberveldt 12725ms
-     ✓ finds and settles everything there is in jadewater 23228ms
-     ✓ finds and settles everything there is in sunscar 9775ms
-     ✓ finds and settles everything there is in frostmere 8317ms
-     ✓ finds and settles everything there is in gloamwood 5582ms
-     ✓ finds and settles everything there is in palewaste 5887ms
-     ✓ finds and settles everything there is in cinderlands 9081ms
-     ✓ finds and settles everything there is in stormcrown 5531ms
-     ✓ finds and settles everything there is in wyrmspine 3794ms
-     ✓ finds and settles everything there is in riven 7273ms
-     ✓ is told by whoever knew the name on a stone, once 960ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1230ms
+ ✓ packages/server/test/frontPower.test.ts (8 tests) 5268ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 2451ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 2784ms
+ ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 8675ms
+   ✓ what stands at a node (7)
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 2218ms
+     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 6263ms
+ ✓ packages/server/test/frontBench.test.ts (1 test) 11119ms
+   ✓ the workshop of every place (1)
+     ✓ has a bench one gets near enough to, on foot, from the road side of the house 9695ms
+ ✓ packages/client/test/front-wild.test.ts (2 tests) 4163ms
+   ✓ what lives in the country (1)
+     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 3608ms
+   ✓ the caves (1)
+     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 553ms
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  13:45:45
-   Duration  224.89s (tests 97%, transform 2%)
+ Test Files  4 passed (4)
+      Tests  18 passed (18)
+   Start at  13:49:08
+   Duration  40.28s (tests 73%, transform 20%, import 7%)
 
