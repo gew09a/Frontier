@@ -8,7 +8,7 @@ import { emitAt, type Zone } from '../../../sim/zone.ts';
  * Who lives in the Giant Forest besides its beasts (shared/frontline/near/sights/forestPlaces.ts): the Vhar at their work and in their camps, patrols on the roads, elves and dwarves they have taken among them; and in two villages elves who live there
  * somewhat freely. Those start nothing with anybody, and whoever stops beside one of them hears a plain word.
  */
-const BACK_MS = 6 * 60_000, EAR_M = 10, POWER = 178, OFFICERS: ReadonlySet<string> = new Set(['caller', 'breaker', 'shield']);
+const BACK_MS = 6 * 60_000, EAR_M = 10, POWER = 171, OFFICERS: ReadonlySet<string> = new Set(['caller', 'breaker', 'shield']);
 /** So near to a camp or a house no beast stands. */
 const QUIET_M = 24;
 const cellOf = (v: number): number => Math.floor(v / CELL_M), keyOf = (cx: number, cz: number): number => (cx + 4096) * 8192 + cz + 4096;

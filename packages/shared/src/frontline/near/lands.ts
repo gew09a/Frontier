@@ -16,8 +16,8 @@ const zone = (id: NearId, exit: string, power: readonly [number, number], more: 
 const ALL: readonly NearLand[] = [
   zone('eastwood', 'eastgate', [150, 170], { f_eastrim: [155, 175] }),
   zone('moors', 'moor_pass', [150, 170]), zone('westcape', 'coast_road', [150, 170]), zone('southcape', 'cape_road', [150, 170]),
-  // Behind two of them, and a step stronger. It comes last: where it meets its neighbors it lies on top.
-  { ...zone('forest', '', [170, 190], { f_highwood: [170, 185] }), door: [LAID_NEAR.eastwood.through[1][0], LAID_NEAR.eastwood.through[1][1], LAID_NEAR.eastwood.through[1][2] + Math.PI] },
+  // Behind two of them, and a step stronger; not beyond 175, or nobody's gear would do (frontPower.test.ts). It comes last: where it meets its neighbors it lies on top.
+  { ...zone('forest', '', [162, 175]), door: [LAID_NEAR.eastwood.through[1][0], LAID_NEAR.eastwood.through[1][1], LAID_NEAR.eastwood.through[1][2] + Math.PI] },
 ];
 export const NEAR_LANDS: readonly NearLand[] = NEAR_ON ? ALL : [];
 /** In whose ground a spot lies, whether its file is there or not; null: the coast's, or nobody's. */
