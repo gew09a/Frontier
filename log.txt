@@ -1,13 +1,47 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 4881ms
-   ✓ what stands at a node (7)
-     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1283ms
-     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 3484ms
+ ✓ tests/integration/landSense.test.ts (20 tests) 44532ms
+   ✓ hollowdown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5110ms
+   ✓ sallowfen (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1683ms
+   ✓ elderwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2691ms
+   ✓ skerrow (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1969ms
+   ✓ dawnreach (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3312ms
+   ✓ highmarch (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2029ms
+   ✓ amberveldt (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2784ms
+   ✓ jadewater (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2813ms
+   ✓ sunscar (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2034ms
+   ✓ frostmere (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2269ms
+   ✓ gloamwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1378ms
+   ✓ palewaste (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1738ms
+   ✓ cinderlands (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2511ms
+   ✓ stormcrown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1234ms
+   ✓ wyrmspine (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 910ms
+   ✓ riven (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1208ms
+   ✓ hollowdown, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2253ms
+   ✓ sallowfen, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 1629ms
+   ✓ knows how much ground every kind of thing covers 4405ms
 
  Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  14:02:28
-   Duration  9.17s (tests 54%, transform 37%, import 9%)
+      Tests  20 passed (20)
+   Start at  14:02:05
+   Duration  51.12s (tests 87%, transform 11%, import 2%)
 
