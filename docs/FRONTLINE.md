@@ -675,7 +675,7 @@ The runner, 24 for each line: whoever goes after him at once has him after 4 to 
 | theirs 40 stronger: 8 | 20, at 16 m | 19 | 7 | 6 | 1 |
 | 14 | 20 | 3 | 1 | 0 | 1 |
 
-Sixty people who creep about among their posts at once (`LOW=1`, `tests/bots/frontDeepLoad.ts`): LOAD_HERE. The first evening of somebody who never presses the key (`tests/bots/frontEvening.ts`, three classes, two evenings each, with both clocks stopped so that two runs of the same code are the same run) is line by line what it was before. Bots only: nobody has played it.
+Sixty people who creep about among their posts at once (`LOW=1`, `tests/bots/frontDeepLoad.ts`): a step of the server takes 6.1 to 7.3 ms on average and 25 to 31 of 99 in 100, of the 50 there are; the same people on the same ways upright 5.2 to 6.8 and 24 to 30; about half a word a second to each page. (At nightfall, every 48 minutes, one step takes 0.6 s with sixty people in fifteen places, when the beasts of the night come out everywhere at once. That was so before and has nothing to do with this.). The first evening of somebody who never presses the key (`tests/bots/frontEvening.ts`, three classes, two evenings each, with both clocks stopped so that two runs of the same code are the same run) is line by line what it was before. Bots only: nobody has played it.
 
 | Type | What happens |
 |---|---|

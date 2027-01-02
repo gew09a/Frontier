@@ -47,6 +47,7 @@
 - **Every text of the Crossing written plainly** (about 900 quests, all names, job titles, notices, war news). Whoever has nothing to ask says one sentence of his own.
 - **Landmarks that belong to a coast**: windmill, lighthouse, beacon tower, chapels, old trees, quarry crane instead of horns, bones and stone thrones.
 - **Behind the lines** one may go anywhere; nothing is locked, no order is required.
+- **Not being seen, and what it costs to die out there** (1 January, behind the switch `DEEP`): X crouches; long grass, bushes, woods and the night hide, theirs see late what is behind them, an eye over the bar says how much one is seen. Whoever dies behind their line loses a third of the raw materials gathered on that trip, nothing else, and wakes up with ours. docs/FRONTLINE.md, "Behind the lines".
 - **24 quests of kinds there were not yet** (`shared/src/frontline/jobs`): free prisoners from cages, burn tents and stores, walk somebody home, hold a spot against waves, follow a trail. Most for one, some for two or three, three for five. None is required for anything.
 - **The map** (M): the Saltmouth Coast as one painted sheet with everything that happens on it, three steps of zoom, and one step out the whole continent with its zones; the small map in the same colours.
 - **The first evening flows again**: ore on slopes and flax in patches near the camp, more to fight on the way, less running for one lump of iron. Scripted: warrior 48 to 52 min, mage 40 to 42, ranger 36 to 40; a person rather twice that.
