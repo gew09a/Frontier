@@ -1,13 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 6837ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 319ms
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 474ms
+ ✓ packages/server/test/frontPace.test.ts (8 tests) 117ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  14:27:17
-   Duration  12.66s (tests 54%, transform 37%, import 8%)
+      Tests  8 passed (8)
+   Start at  14:27:16
+   Duration  4.14s (transform 80%, import 17%, tests 3%)
 
