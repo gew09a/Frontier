@@ -1,5 +1,5 @@
 import { CELL_M, type Land } from '../../continent/api.ts';
-import { endRoads, landFrom, theLand, type LandData } from '../../continent/index.ts';
+import { askedOf, endRoads, landFrom, theLand, type LandData } from '../../continent/index.ts';
 import { forgetCellsIn } from '../../continent/ground.ts';
 import { BLEND_M, joinLands, withinArea, type JoinedLand, type NearLines } from '../../continent/joined.ts';
 import { NEAR_LANDS, metersTo, type NearLand } from './lands.ts';
@@ -14,6 +14,8 @@ export function coastFrom(data: LandData): Land { if (NEAR_LANDS.length === 0) r
 export function joinNeighbors(coast: Land, lines: (id: string) => NearLines): Land { return NEAR_LANDS.length === 0 ? coast : joined = joinLands(coast, NEAR_LANDS.map((place) => ({ place, lines: lines(place.id) }))); }
 /** The coast's own land, whether a neighbor's ground is here or not: whoever works out something that server and page have to agree on asks this one, and gets what he would get without neighbors. */
 export const theCoast = (): Land => (joined && (whole ?? joined.first)) ?? theLand();
+/** Everything that is asked of the land in `f` is asked of the coast alone. The net of the outposts is worked out so: its key has to be the same with neighbors and without, or a saved front would begin anew. */
+export const onCoast = <T>(f: () => T): T => { const c = theCoast(); return c === theLand() ? f() : askedOf(c, f); };
 export const neighborHere = (id: string): boolean => joined?.has(id) ?? false;
 
 export type Touches = (x0: number, z0: number, x1: number, z1: number) => boolean;

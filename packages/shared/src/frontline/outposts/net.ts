@@ -1,6 +1,7 @@
 import { hypot } from '../../exact.ts';
 import { contRoadDistance, contRoads, contSites } from '../../continent/index.ts';
 import { hashString } from '../../rng.ts';
+import { onCoast } from '../near/here.ts';
 import { homeOf, roomOf } from '../theatre.ts';
 import type { FrontPlan, NodeId } from '../types.ts';
 import { cellOf, FIELD_M, fieldOf, lieAt, stepCost, xOf, zOf, type Field } from './field.ts';
@@ -13,7 +14,7 @@ import type { Link, LinkEnd, LinkId, Net, OutpostDef, OutpostId, Site, SiteId } 
 let land: unknown = null; const known = new WeakMap<FrontPlan, Net>();
 export function netOf(plan: FrontPlan): Net {
   if (land !== contSites()) land = contSites(); else { const g = known.get(plan); if (g) return g; }
-  const g = work(plan, fieldOf(plan)); known.set(plan, g); return g;
+  const f = fieldOf(plan), g = onCoast(() => work(plan, f)); known.set(plan, g); return g;
 }
 /** Somebody else has worked it out (wire.ts): this one, as long as the land is that one. */
 export function giveNet(plan: FrontPlan, of: unknown, net: Net): void { land = of; known.set(plan, net); }

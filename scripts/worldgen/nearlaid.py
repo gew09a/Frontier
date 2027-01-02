@@ -14,6 +14,8 @@ from scipy.ndimage import map_coordinates
 import nearout
 
 HERE = os.path.dirname(os.path.abspath(__file__)); SHARED = os.path.join(HERE, '..', '..', 'packages', 'shared'); ASSETS = os.path.join(SHARED, 'assets', 'frontline')
+# Ground of the coast's own country that the continent's border has given away although the coast lives on it (outposts at the foot of the east wall, the mouth of a cave): it stays the coast's as far as both have about the same height there.
+LIVED = {'eastwood': [(3136, -256), (3267, -914), (3174, -497), (3267, -622), (3393, -865), (3296, -752), (3265, -359), (3405, -763), (3285, -434)]}
 ZONES, CELL, EDGE, REACH, MEET = ('eastwood', 'moors', 'westcape', 'southcape'), 8.0, 8128, 4130, 40
 g = np.arange(-EDGE, EDGE + 1, CELL); X, Z = [a.astype(np.float32) for a in np.meshgrid(g, g)]
 take = lambda a, x, z, half, cell, out=0.0: map_coordinates(a, [(z + half) / cell, (x + half) / cell], order=1, mode='constant', cval=out)
@@ -28,7 +30,8 @@ for name in ZONES:
     n = T['coast'].shape[0]; step = 8500 / (n - 1); there = np.maximum(np.abs(u), np.abs(v)) < REACH
     theirs = take(T['coast'].astype(np.float32), u, v, 4250, step, 255.0); own = take(T['d_in'].astype(np.float32), u, v, 4250, step, -1e4)
     near = np.maximum(np.abs(X), np.abs(Z)) < 4040; differs = there & near & (theirs > 60) & (np.abs(take(h, u, v, 5120, 5.0) - take(coast, X, Z, 5120, 5.0)) > 1.5)
-    p = importlib.import_module('nearby.' + name).PASSES[0]; gx, gz = p[1][0] + ox, p[1][1] + oz; differs &= np.hypot(X - gx, Z - gz) < 420; got[name] = dict(at=(ox, oz), there=there, coast=theirs, own=own, differs=differs, gate=(gx, gz))
+    p = importlib.import_module('nearby.' + name).PASSES[0]; gx, gz = p[1][0] + ox, p[1][1] + oz; differs &= np.hypot(X - gx, Z - gz) < 420
+    alike = there & near & (np.abs(take(h, u, v, 5120, 5.0) - take(coast, X, Z, 5120, 5.0)) < 9); got[name] = dict(alike=alike, at=(ox, oz), there=there, coast=theirs, own=own, differs=differs, gate=(gx, gz))
 # Which way the coast's road goes through its gate: the line lies across it.
 def read_road(zone=''):
     folder = os.path.join(ASSETS, zone); l = next(q for q in json.load(open(os.path.join(folder, 'land.json')))['layers'] if q['name'] == 'roads')
@@ -41,6 +44,9 @@ for k, name in enumerate(ZONES):
     bulge = grown(q['differs'], 34) | ((along > 0) & (along < 90) & (np.abs(across) < 14 + 0.8 * along)); bulge &= ~((along < 0) & (np.hypot(X - gx, Z - gz) < 160))
     mine = q['there'] & ((q['coast'] < 128) | bulge); others = np.max([np.where(got[o]['there'], got[o]['own'], -1e4) for o in ZONES if o != name], 0); mine &= ((q['own'] > others - 2 * MEET) & ~(sea & (q['own'] < -60))) | bulge
     mine = cv2.morphologyEx(mine.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) | (bulge & (np.hypot(X - gx, Z - gz) < 90)).astype(np.uint8)
+    if name in LIVED:
+        close = np.min([np.hypot(X - x, Z - z) for x, z in LIVED[name]], 0) < 180; _n, parts = cv2.connectedComponents(cv2.morphologyEx(((mine > 0) & q['alike'] & close & ~bulge).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)))
+        at = lambda v: int(round((v + EDGE) / CELL)); ids = [parts[at(z), at(x)] for x, z in LIVED[name] if parts[at(z), at(x)] > 0]; mine = np.where(np.isin(parts, ids), 0, mine).astype(np.uint8)
     lines, _h = cv2.findContours(mine, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); line = max(lines, key=cv2.contourArea); line = cv2.approxPolyDP(line, 22 / CELL, True).reshape(-1, 2) * CELL - EDGE
     # At the gate to the metre: what the grid has there goes, two corners across the road come in.
     a, b = [((np.array([gx, gz]) + s * 13 * np.array([-d[1], d[0]])).round(1)) for s in (-1, 1)]; line = line[np.hypot(line[:, 0] - gx, line[:, 1] - gz) > 40]

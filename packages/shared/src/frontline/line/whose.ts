@@ -1,7 +1,7 @@
 import { hypot } from '../../exact.ts';
 import { CONTINENT_BOUNDS as B } from '../../continent/api.ts';
 import { contHeight, contSites, waterAt } from '../../continent/index.ts';
-import { theCoast } from '../near/here.ts';
+import { onCoast, theCoast } from '../near/here.ts';
 import { nearAt } from '../near/lands.ts';
 import { linksOf } from '../paths.ts';
 import { homeOf } from '../theatre.ts';
@@ -24,7 +24,7 @@ export interface Ground {
 let land: unknown = null; const known = new WeakMap<FrontPlan, Ground>();
 export function groundsFor(plan: FrontPlan): Ground {
   if (land !== contSites()) land = contSites(); else { const g = known.get(plan); if (g) return g; }
-  const g = work(plan); known.set(plan, g); return g;
+  const g = onCoast(() => work(plan)); known.set(plan, g); return g;
 }
 function work(plan: FrontPlan): Ground {
   const xs = plan.nodes.map((n) => n.x), zs = plan.nodes.map((n) => n.z), snap = (v: number): number => Math.floor(v / STEP) * STEP;

@@ -29,6 +29,8 @@ let land: Land = STUB_LAND;
 export function installLand(l: Land): void { land = l; forgetCells(); forgetUnderland(); }
 /** The land itself, for bulk questions (`sampleGrid`, rivers, lakes). */
 export const theLand = (): Land => land;
+/** For as long as `f` runs another land answers, and nothing that is kept is forgotten: for what has to come out the same whether a neighbor's ground is here or not (frontline/near/here.ts, `onCoast`). */
+export function askedOf<T>(l: Land, f: () => T): T { const was = land; land = l; try { return f(); } finally { land = was; } }
 export const landInstalled = (): boolean => land !== STUB_LAND;
 
 export const contHeight = (x: number, z: number): number => land.height(x, z);

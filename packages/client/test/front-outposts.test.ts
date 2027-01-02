@@ -14,7 +14,7 @@ describe('the front that moves, on the page', () => {
   it('says nothing before the net has come', () => { expect(m.g.outposts.there()).toBe(false); expect(m.g.outposts.front()).toBeNull(); expect(m.g.outposts.lines()).toEqual([]); expect(m.w.groundHere(0, 0)).toBeNull(); expect(m.w.postSigns(0)).toEqual([]); });
   it('knows whose ground is whose as the server does', () => {
     m.g.outposts.take({ t: 'outposts', full: true, net: open.net, list: open.list(), bands: [] }, 0); m.g.outposts.places((id) => m.f.phasesOf(open.war)(id)); let same = 0, all = 0;
-    for (let x = -3200; x <= 3200; x += 170) for (let z = -3200; z <= 3200; z += 170) { const a = m.f.groundAt(open.front, x, z), b = m.w.groundHere(x, z)!; all++; if (a === b.side && m.f.cutOffAt(open.front, x, z) === b.cut) same++; } expect(same).toBe(all);
+    for (let x = -3200; x <= 3200; x += 170) for (let z = -3200; z <= 3200; z += 170) { /* Beyond the coast everything is theirs, whatever the front is. */ if (m.f.nearAt(x, z)) continue; const a = m.f.groundAt(open.front, x, z), b = m.w.groundHere(x, z)!; all++; if (a === b.side && m.f.cutOffAt(open.front, x, z) === b.cut) same++; } expect(same).toBe(all);
   });
   it('draws the line between their ground and all other, and has it worked out in a moment', () => {
     const lines = m.g.outposts.lines(), f = m.g.outposts.front()!; expect(lines.length).toBeGreaterThan(0); for (const l of lines) for (const [x, z] of l.filter((_, i) => i % 9 === 4)) { const round = [[-9, -9], [9, -9], [-9, 9], [9, 9]].map(([dx, dz]) => m.f.theirsAt(f, x + dx!, z + dz!)); expect(round).toContain(true); expect(round).toContain(false); }

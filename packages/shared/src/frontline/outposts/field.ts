@@ -1,5 +1,5 @@
 import { hypot } from '../../exact.ts';
-import { theCoast } from '../near/here.ts';
+import { onCoast, theCoast } from '../near/here.ts';
 import { contHeight, contRoadDistance, contSites, regionAt, theLand, waterAt } from '../../continent/index.ts';
 import { CONTINENT_BOUNDS as B, type BiomeId } from '../../continent/api.ts';
 import { LAID_EXITS } from '../laid.ts';
@@ -38,7 +38,7 @@ export const steepAt = (x: number, z: number, e: number): number => hypot(lieAt(
 let land: unknown = null; const known = new WeakMap<FrontPlan, Field>();
 export function fieldOf(plan: FrontPlan): Field {
   if (land !== contSites()) land = contSites(); else { const g = known.get(plan); if (g) return g; }
-  const g = work(plan); known.set(plan, g); return g;
+  const g = onCoast(() => work(plan)); known.set(plan, g); return g;
 }
 function work(plan: FrontPlan): Field {
   const xs = plan.nodes.map((n) => n.x), zs = plan.nodes.map((n) => n.z), snap = (v: number): number => Math.floor(v / FIELD_M) * FIELD_M;

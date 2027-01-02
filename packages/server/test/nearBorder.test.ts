@@ -56,6 +56,9 @@ describe('Eastwood Vale behind Eastgate', () => {
     expect(walls.length).toBeGreaterThan(300); expect(solid).toBeGreaterThan(20); for (const w of walls) { expect(on.s.contRoadDistance(w.x, w.z)).toBeGreaterThan(2); expect(on.f.nearAt(w.x, w.z)?.id).toBe('westcape'); }
     expect(off.f.frontCell(Math.floor(walls[0]!.x / 64), Math.floor(walls[0]!.z / 64)).structures).toHaveLength(0);
   });
+  it('leaves the net of the outposts as it is, so that a saved front goes on; and no outpost of the coast lies on its ground', () => {
+    const a = on.f.outpostNet(on.f.FRONT_PLAN), b = off.f.outpostNet(off.f.FRONT_PLAN); expect(a.key).toBe(b.key); expect(a.links.map((l) => l.m)).toEqual(b.links.map((l) => l.m)); expect(a.sites.filter((s) => s.post && inside(s))).toEqual([]);
+  });
   it('is theirs, far behind their lines, and the war on the coast does not know that it is there', () => {
     const { FRONT_PLAN: plan } = on.f, war = on.f.newWar(plan, 0); expect(on.f.whose(plan, war, 3600, 700)).toBe('theirs'); expect(on.f.cutOff(plan, war, 3600, 700)).toBe(true); expect(on.f.groundOf(plan, 3600, 700)).toBeNull();
     const a = on.f.groundsFor(plan), b = off.f.groundsFor(off.f.FRONT_PLAN); expect([a.n, a.x0, a.z0]).toEqual([b.n, b.x0, b.z0]); expect(Buffer.from(a.owner.buffer).equals(Buffer.from(b.owner.buffer))).toBe(true);
