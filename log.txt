@@ -1,47 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/landSense.test.ts (20 tests) 79946ms
-   ✓ hollowdown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 8016ms
-   ✓ sallowfen (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3148ms
-   ✓ elderwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 5198ms
-   ✓ skerrow (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3601ms
-   ✓ dawnreach (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 6263ms
-   ✓ highmarch (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3585ms
-   ✓ amberveldt (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 5056ms
-   ✓ jadewater (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 5190ms
-   ✓ sunscar (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3656ms
-   ✓ frostmere (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4316ms
-   ✓ gloamwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2429ms
-   ✓ palewaste (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3321ms
-   ✓ cinderlands (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4821ms
-   ✓ stormcrown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2335ms
-   ✓ wyrmspine (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1711ms
-   ✓ riven (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2214ms
-   ✓ hollowdown, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 4015ms
-   ✓ sallowfen, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2992ms
-   ✓ knows how much ground every kind of thing covers 7123ms
+ ✓ packages/server/test/aldermark.test.ts (14 tests) 97005ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 89181ms
+     ✓ remembers who was killed, also while nobody is there 1463ms
+   ✓ getting about (6)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 4922ms
 
  Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  15:00:37
-   Duration  90.57s (tests 88%, transform 10%, import 2%)
+      Tests  14 passed (14)
+   Start at  15:00:38
+   Duration  105.66s (tests 92%, transform 7%, import 1%)
 
