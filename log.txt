@@ -1,33 +1,45 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontRing.test.ts (13 tests) 114053ms
-   ✓ a ring that is closed (7)
-     ✓ gets one blow in eight to ten minutes, a real one that is heard of before, mostly out of the town, where they are missing afterwards 9395ms
-     ✓ with five of us about gets about fifteen at a time 3074ms
-     ✓ holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand 11702ms
-     ✓ is not tried again at the post that has just been weakened while nobody of us is there 16973ms
-     ✓ with five men in each post that has been dug in lasts a night and a day with nobody there 50473ms
-     ✓ keeps half of its men for its own walls: beyond that only those go who would go hungry otherwise 7399ms
-     ✓ a large party that finds them gone home sets out as a small one 1883ms
-   ✓ the ground of a place that is being surrounded (1)
-     ✓ gets one of the larger attacks in eight to ten minutes, however many of them the whole zone is good for 4667ms
-   ✓ a ring that has been broken open (1)
-     ✓ loses nothing for ten minutes; after that the stores fill slowly, and whoever has starved does not come back with the first man who gets through 4617ms
-   ✓ a camp that wins back a post which is only held (1)
-     ✓ is missing those men for a while, as after any other blow: nobody is sent there, and it has fewer for the next time 367ms
-   ✓ those who come to help a town that is being stormed (1)
-     ✓ come for whoever is in it, not for those who hold the roads round it, and whoever is stopped on the road is not replaced at once 3493ms
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 6226ms
-   ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1547ms
-     ✓ an even fight is the same fight 348ms
-   ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 4251ms
- ✓ packages/client/test/ui-gear.test.ts (12 tests) 93ms
+ ✓ packages/server/test/frontPush.test.ts (13 tests) 67636ms
+   ✓ a push is seen (4)
+     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 5103ms
+     ✓ not where one or two take one now and then, and not where five take a few in an evening 6960ms
+     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 8169ms
+   ✓ more of them show up there (3)
+     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 1085ms
+     ✓ so a second group elsewhere finds fewer of them than without the first 2137ms
+   ✓ they dig in ahead (1)
+     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 18508ms
+   ✓ they push back (4)
+     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 2224ms
+     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 2934ms
+     ✓ whoever has gathered in a camp does not march off while that camp is being attacked, and goes once it is quiet there 1295ms
+     ✓ nothing of it while nobody is on 13497ms
+   ✓ goes on with a front that was written down before any of this, and with its own 5679ms
+ ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1678ms
+   ✓ the first land (5)
+     ✓ keeps what stands for good off the roads, and there is something by every road 540ms
+     ✓ lets nobody out over the mountains, on whichever side 970ms
+ ✓ packages/server/test/frontBusy.test.ts (4 tests) 11807ms
+   ✓ the line, where somebody stands before it (2)
+     ✓ is manned, comes out when its guard is down, is open when those are down too, and can be burnt 6145ms
+     ✓ opens for a column of their own and shuts behind it 740ms
+   ✓ ground that is theirs, and ground that is ours (2)
+     ✓ has their people about, as numbers until somebody is near, and nobody sent after whoever fights there 1414ms
+     ✓ is left by all of them when the place is ours, and our own people are about instead 650ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 69820ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 8240ms
+     ✓ never disagrees with the server about a town that grows around a running player 21434ms
+     ✓ slides out from under a house that goes up right where I stand 6455ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2183ms
+     ✓ never disagrees with the server about a town that grows around a running player 23369ms
+     ✓ slides out from under a house that goes up right where I stand 8136ms
 
- Test Files  3 passed (3)
-      Tests  41 passed (41)
-   Start at  13:49:21
-   Duration  129.60s (tests 93%, transform 5%, import 2%)
+ Test Files  4 passed (4)
+      Tests  28 passed (28)
+   Start at  13:48:59
+   Duration  165.11s (tests 92%, import 5%, transform 3%)
 
