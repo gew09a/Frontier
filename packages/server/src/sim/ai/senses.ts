@@ -1,10 +1,12 @@
-import { trueDx, LOSES_INTEREST_MS, aggroReach, contRoadDistance, isQuiet, leashOf, selectTarget, type EvadeWhy } from '@frontier/shared';
+import { DEEP } from '@frontier/shared/frontline';
+import { trueDx, TICK_MS, LOSES_INTEREST_MS, aggroReach, contRoadDistance, isQuiet, leashOf, selectTarget, type EvadeWhy } from '@frontier/shared';
 import { addThreatTo } from '../combat/threat.ts';
 import { canSee, distance, edgeDistance, livingPlayer } from '../combat/rules.ts';
 import { isAloft, type EnemyEntity, type Entity, type PlayerEntity } from '../entities.ts';
 import { inTown, nearbySafe } from '../safe.ts';
 import { around, emitAt, type Zone } from '../zone.ts';
 import { isBeyond, type Stand } from './types.ts';
+import { CROUCHED, overlooks } from './unseen.ts';
 import { atWallsEnd } from './wayRound.ts';
 
 /** Close enough that a challenger pulls at the lower melee threshold. */
@@ -56,7 +58,7 @@ export function lookForPrey(zone: Zone, e: EnemyEntity): void {
     if (garrison && contRoadDistance(o.move.x, o.move.z) < ON_ROAD_M) continue;
     const d = distance(e, o);
     if (!asPlaced && !e.march?.yard && d > Math.min(ear, aggroReach(e.def, e.level, o.level))) continue;
-    if (d < bestD && canSee(zone, e, o) && (d <= close || !besidePerson(zone, o))) { best = o; bestD = d; }
+    if (d < bestD && canSee(zone, e, o) && (d <= close || !besidePerson(zone, o)) && !(CROUCHED.has(o) && overlooks(zone, o, d, e.march?.yard ? most : Math.min(ear, aggroReach(e.def, e.level, o.level)), LOOK_EVERY_TICKS * TICK_MS, DEEP.sneak.earM, e, e.move))) { best = o; bestD = d; }
   }
   if (best) addThreatTo(zone, e, best.id, 1);
 }

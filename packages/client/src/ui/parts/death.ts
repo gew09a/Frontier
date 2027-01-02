@@ -7,7 +7,7 @@ import type { Part, Ui } from '../ui.ts';
 export interface DeathOverlay extends Part { readonly open: boolean; respawn(): void }
 
 /** A beat to see yourself fall before the screen closes in. */
-const DELAY_MS = 900;
+const DELAY_MS = 900, /** What he has lost is told in the moment he falls. */ LOST_MS = 1500;
 
 export function createDeath(ui: Ui): DeathOverlay {
   const { state, intents } = ui.g;
@@ -58,7 +58,7 @@ export function createDeath(ui: Ui): DeathOverlay {
       const dead = state.me?.state === 'dead' && /* On the Proving Ground one lies until the round is over, and sees how it goes on. */ state.proving === null;
       if (!dead) { since = 0; if (open) { open = false; shown(false); last = null; killer = ''; } return; }
       if (since === 0) since = now;
-      if (!open && now - since > DELAY_MS) { open = true; cause(killer); hint(riseHint(state.dungeon)); shown(true); }
+      if (!open && now - since > DELAY_MS) { open = true; cause(killer); hint(riseHint(state.dungeon, state.lost && state.lost.at > since - LOST_MS ? state.lost.text : '')); shown(true); }
     },
   };
 }

@@ -72,7 +72,7 @@ None of your settings, accounts or characters are in it. A newer zip goes on wit
 |---|---|
 | W A S D, or the arrow keys | Move (Q and E also step sideways) |
 | Space | Jump; in the water up, on a horse a leap |
-| X | In the water: under. Look where you want to go and swim; Space brings you up |
+| X | In the water: under. Look where you want to go and swim; Space brings you up. In The Crossing, on foot, with "behind the lines" on: crouch, and stand up again |
 | Right mouse button, held | Turn the camera and yourself |
 | Left mouse button, held | Look around |
 | Both mouse buttons | Run forward |

@@ -89,7 +89,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     build: null as Build | null, bar: [],
     ability(id: string) { return state.build && resolveAbility(id, state.build, empowering(id, state.me.auras.map((a) => a.id))); },
     serverNow: now, world: null, quests: { log: [], carrying: null }, mateTales: [], seekers: [], sieges: [], modifiers: [], bank: null, crafts: NO_CRAFTS, currentNode: null, interactId: null, tales: { log: [], done: new Set() }, area: null, seen: new Set(), scenes: new Map(), ways: new Set(), towns: { all: new Map(), book: null, work: [] }, town: null, shop: null, trainer: null, party: null, pings: [], invite: null, barterAsk: null, barter: null, friends: null, around: null, dungeon: null,
-    front: null, squad: { squad: null, again: 0, at: 0 }, trouble: [], deep: NO_DEEP, halls: { list: [], at: 0 }, council: { list: [], at: 0 },
+    front: null, squad: { squad: null, again: 0, at: 0 }, trouble: [], deep: NO_DEEP, low: false, sneak: null, lost: null, halls: { list: [], at: 0 }, council: { list: [], at: 0 },
   } as unknown as Fake['state'];
 
   const finish = (completed: boolean) => {
@@ -109,7 +109,7 @@ export function createFake(uiRoot: HTMLElement): Fake {
     bus.emit({ e: 'local:inventory' });
   };
   const intents: Intents = {
-    service() {}, craft() {}, takeTrade() {}, mark() {}, takeShares() {}, leaveTrade() {}, answer() {}, buy() {}, sell() {}, buyBack() {}, sellJunk() {}, train() {}, useGood() {}, way() {}, tool() {}, fly() {}, ride() {}, horn() {}, give() {}, spare() {}, civic() {}, find() {}, party() {}, friend() {}, whisper() {}, barter() {}, targetMember(i) { state.targetId = state.party?.members[i]?.id ?? null; },
+    service() {}, craft() {}, takeTrade() {}, mark() {}, takeShares() {}, leaveTrade() {}, answer() {}, buy() {}, sell() {}, buyBack() {}, sellJunk() {}, train() {}, useGood() {}, way() {}, tool() {}, fly() {}, ride() {}, crouch() {}, horn() {}, give() {}, spare() {}, civic() {}, find() {}, party() {}, friend() {}, whisper() {}, barter() {}, targetMember(i) { state.targetId = state.party?.members[i]?.id ?? null; },
     useSlot(slot) { const x = state.bar[slot]; if (!x) return; if (x in ABILITIES) intents.castAbility(x); else bus.emit({ e: 'local:useGood', entry: x }); },
     setBar(bar) { state.self.bar = bar; (state as { bar: typeof bar }).bar = bar; bus.emit({ e: 'local:bar' }); },
     learnTalents(t) { setTimeout(() => { learn(t); bus.emit({ e: 'local:build' }); bus.emit({ e: 'local:bar' }); }, 60); },

@@ -20,6 +20,7 @@ export const AT_POST: readonly (readonly [text: string, cmd: (n: number) => War]
 ];
 export const BEHIND: readonly (readonly [text: string, cmd: (n: number) => War])[] = [
   ['On', () => ({ k: 'deep', do: 'on' })], ['Off', () => ({ k: 'deep', do: 'off' })], ['Alarm', (n) => ({ k: 'deep', do: 'alarm', n })], ['The nearest runs for help', () => ({ k: 'deep', do: 'run' })],
+  ['What hides me here', () => ({ k: 'deep', do: 'hide' })], ['What I would lose', () => ({ k: 'deep', do: 'trip' })], ['I die here', () => ({ k: 'deep', do: 'die' })],
 ];
 export const WAR_GATE: readonly (readonly [text: string, cmd: () => War])[] = [['Open the nearest', () => ({ k: 'trouble', do: 'open', id: 'rift' })], ['It grows', () => ({ k: 'trouble', do: 'grow' })], ['It ends', () => ({ k: 'trouble', do: 'end' })]];
 

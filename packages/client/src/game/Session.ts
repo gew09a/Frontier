@@ -307,6 +307,9 @@ export function createSession(d: SessionDeps): Session {
       case 'outposts': outposts.take(m, performance.now()); bus.emit({ e: 'local:front', nodes: true }); break;
       case 'line': lineGround.set(m.list); tellLines(m.list); bus.emit({ e: 'local:front', nodes: true }); break;
       case 'deep': setDeep(m.on); state.deep = { on: m.on, runs: m.runs, hunts: m.hunts }; bus.emit({ e: 'local:deep' }); break;
+      case 'sneak': state.sneak = m.seen === null ? null : { seen: m.seen, cover: m.cover }; break;
+      case 'trip': bus.emit({ e: 'local:trip' }); break;
+      case 'lost': state.lost = { text: m.text, at: performance.now() }; bus.emit({ e: 'local:notice', text: m.text, kind: 'info' }); break;
       case 'trouble': tellOfTrouble(m.list); state.trouble = m.list; troubleGround.set(m.list); bus.emit({ e: 'local:trouble' }); break;
       case 'own_camp': state.ownCamp = m.camp; bus.emit({ e: 'local:trouble' }); break;
       case 'great': state.great = m.list; bus.emit({ e: 'local:trouble' }); break;

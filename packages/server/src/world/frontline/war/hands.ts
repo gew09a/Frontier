@@ -102,6 +102,7 @@ export function askedOf(zone: Zone, p: PlayerEntity, msg: FrontClientMsg): boole
   const f = warIn(zone);
   if (!f) return false;
   if (msg.do === 'horn') { blowHorn(f, p); return true; }
+  if (msg.do === 'crouch') return false;
   const e = zone.npcs.get(msg.npc), r = e && roleOf(e);
   if (!e || !r || p.state === 'dead') return true;
   if (!inReach(p, e)) { refuse(p, 'Too far away.'); return true; }
