@@ -1,28 +1,37 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontWar.test.ts (5 tests) 13604ms
-   ✓ node 1, with flesh on it (5)
-     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 5937ms
-     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 646ms
-     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 353ms
-     ✓ is fought over again as soon as the first of a warband stands before the banner 462ms
- ✓ packages/server/test/frontCampFight.test.ts (8 tests) 10369ms
-   ✓ a camp of theirs that is attacked (8)
-     ✓ with tents only: one is hit, he shouts, and within a few seconds all of them come 5770ms
-     ✓ a small node is still taken man by man: whoever sits at the fire does not hear it 571ms
-     ✓ behind earthworks: about half of them come out, the others man the works and the lookouts, and nobody sits on; with half of those outside down the rest falls back 606ms
-     ✓ a fort: whoever is up there sees one from afar, the gate is shut, a squad comes out at whoever stands off, and the gate stays open behind it until it is over 1358ms
-     ✓ has one who commands it, as tough as the group it is made for, who stays inside until hardly anybody is left; once he has fallen it has none until men come from a town 683ms
-     ✓ a small node has nobody who commands 387ms
- ✓ packages/server/test/frontPower.test.ts (8 tests) 2283ms
-   ✓ what gear can do and what it cannot (2)
-     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1041ms
-     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1223ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
+ ✓ packages/shared/test/crafts.test.ts (25 tests) 6495ms
+   ✓ what comes out (6)
+     ✓ is worth what a rare find of its level is worth, never more 4015ms
+     ✓ is the same thing every time, and looks like something the wardrobe knows 1509ms
+     ✓ does not pay for itself at a merchant's 363ms
+   ✓ a recipe somebody has found (5)
+     ✓ makes a slightly better thing than the usual pattern, always, and one that is worn from the same level 452ms
+ ✓ packages/client/test/front-wear.test.ts (8 tests) 6141ms
+   ✓ the Vhar (4)
+     ✓ are told apart by their outline alone, rank by rank 586ms
+     ✓ have more on the graver it is, and other colours in another land 367ms
+   ✓ our soldiers (2)
+     ✓ are known from every Vhar by his outline, and cold against warm 953ms
+   ✓ everybody in his clothes (2)
+     ✓ stays within what a body may cost, and says how tall he is 570ms
+ ✓ packages/server/test/frontHolds.test.ts (7 tests) 15982ms
+   ✓ what has been dug in (2)
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 3160ms
+     ✓ falls to a few where nobody has dug in yet 475ms
+   ✓ the towns (4)
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 11107ms
+     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1227ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 13945ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 4971ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 3107ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 5405ms
 
  Test Files  4 passed (4)
-      Tests  23 passed (23)
-   Start at  14:20:41
-   Duration  27.52s (tests 96%, import 3%, transform 1%)
+      Tests  45 passed (45)
+   Start at  14:20:19
+   Duration  50.98s (tests 84%, transform 11%, import 5%)
 
