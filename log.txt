@@ -1,10 +1,14 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-moor1431 {"calls":76,"triangles":359886,"programs":21,"geometries":122,"x":2547,"y":47,"z":-278,"fetchMs":129,"createMs":7199,"helped":true,"settleMs":494,"built":0,"updateMs":0.043,"slots":125,"kinds":73,"items":2670,"vertices":357704,"near":52,"far":37,"cards":27640,"portraits":54,"home":"f_longgr
-reed2138 {"calls":86,"triangles":363868,"spent":{"land":1135,"rivers":21,"bridges":15,"things":17,"woods":15,"air":1},"drawn":{"land":56,"woods":2,"bridges":1,"things":3,"air":1,"rivers":5,"puffs":1,"drift":2},"x":-80,"y":1,"z":-208,"fetchMs":129,"createMs":7199,"helped":true,"settleMs":1231,"built"
-north1098 {"calls":96,"triangles":424778,"spent":{"land":1218,"rivers":26,"things":26,"woods":26,"air":1,"caves":76},"drawn":{"land":39,"caves":9,"woods":2,"things":15,"air":1,"rivers":2,"falls":1,"puffs":1,"drift":2},"x":104,"y":95,"z":-2724,"fetchMs":129,"createMs":7199,"helped":true,"settleMs":18
-ridge772 {"calls":104,"triangles":440379,"spent":{"land":1240,"rivers":21,"bridges":68,"things":28,"woods":15,"air":1},"drawn":{"land":65,"woods":2,"bridges":1,"things":11,"air":1,"rivers":4,"puffs":1,"drift":2},"x":324,"y":12,"z":-417,"fetchMs":129,"createMs":7199,"helped":true,"settleMs":762,"buil
-east2549 {"calls":82,"triangles":376622,"spent":{"land":1124,"rivers":29,"bridges":95,"things":22,"woods":15,"air":1},"drawn":{"land":50,"woods":2,"things":5,"air":1,"rivers":6,"puffs":1,"drift":2},"x":1949,"y":15,"z":-446,"fetchMs":129,"createMs":7199,"helped":true,"settleMs":680,"built":72,"update
-saltmouth5434 {"calls":93,"triangles":445892,"spent":{"land":1166,"rivers":29,"bridges":88,"things":25,"woods":17,"air":1},"drawn":{"land":52,"woods":2,"bridges":1,"things":10,"air":1,"rivers":4,"puffs":1,"drift":2},"x":1472,"y":10,"z":286,"fetchMs":129,"createMs":7199,"helped":true,"settleMs":554,"
-west836 {"calls":88,"triangles":395471,"spent":{"land":1133,"rivers":19,"bridges":81,"things":28,"woods":24,"air":1},"drawn":{"land":54,"woods":2,"things":9,"air":1,"rivers":5,"puffs":1,"drift":2},"x":1053,"y":40,"z":-750,"fetchMs":129,"createMs":7199,"helped":true,"settleMs":497,"built":52,"updateM
-saltmouth5854 {"calls":93,"triangles":451034,"spent":{"land":1227,"rivers":29,"bridges":59,"things":35,"woods":22,"air":1},"drawn":{"land":48,"woods":2,"bridges":1,"things":13,"air":1,"rivers":5,"puffs":1,"drift":2},"x":1286,"y":4,"z":677,"fetchMs":129,"createMs":7199,"helped":true,"settleMs":744,"b
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 4246ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 884ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 386ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1036ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  14:50:49
+   Duration  9.97s (transform 47%, tests 43%, import 10%)
+
