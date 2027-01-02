@@ -1,84 +1,65 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 227037ms
-   ✓ what is written on finds (7)
-     ✓ every place with a heart has something to do in the middle of it, and stands where the place says 308ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3346ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1449ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 954ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 583ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1717ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1377ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2030ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 617ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2769ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1649ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2800ms
-     ✓ give at least nine tenths of the country a reason within 100 m 379ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1467ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3420ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1139ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 5162ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 4349ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1895ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 993ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2148ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 963ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1096ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 878ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 5251ms
-     ✓ give at least nine tenths of the country a reason within 100 m 484ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 570ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2305ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 916ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2273ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 691ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1638ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 423ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3876ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 917ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 1225ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 5792ms
-     ✓ finds and settles everything there is in hollowdown 13148ms
-     ✓ finds and settles everything there is in sallowfen 4846ms
-     ✓ finds and settles everything there is in elderwood 8236ms
-     ✓ finds and settles everything there is in skerrow 5618ms
-     ✓ finds and settles everything there is in dawnreach 14562ms
-     ✓ finds and settles everything there is in highmarch 11512ms
-     ✓ finds and settles everything there is in amberveldt 13413ms
-     ✓ finds and settles everything there is in jadewater 23825ms
-     ✓ finds and settles everything there is in sunscar 10518ms
-     ✓ finds and settles everything there is in frostmere 8801ms
-     ✓ finds and settles everything there is in gloamwood 5761ms
-     ✓ finds and settles everything there is in palewaste 6045ms
-     ✓ finds and settles everything there is in cinderlands 9204ms
-     ✓ finds and settles everything there is in stormcrown 5705ms
-     ✓ finds and settles everything there is in wyrmspine 4329ms
-     ✓ finds and settles everything there is in riven 7981ms
-     ✓ is told by whoever knew the name on a stone, once 991ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1210ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 22858ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 6599ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 621ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 7220ms
+     ✓ a maul has its eight blows in a hall as well, and not one more 350ms
+ ✓ packages/server/test/nearBorder.test.ts (11 tests) 34045ms
+   ✓ without the switch (1)
+     ✓ there is the coast alone, in the frame it always had 835ms
+   ✓ Eastwood Vale behind Eastgate (10)
+     ✓ leaves the coast as it is to the bit, before its ground is there and after 3331ms
+     ✓ has no step along its whole border, nor have the others 11840ms
+     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 1070ms
+     ✓ has trees where they are drawn, none on the road, and beasts of its own 4649ms
+     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1307ms
+     ✓ leaves the net of the outposts as it is, so that a saved front goes on; and no outpost of the coast lies on its ground 4147ms
+     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 4221ms
+ ✓ packages/server/test/frontTrouble.test.ts (11 tests) 647ms
+   ✓ a war gate (4)
+     ✓ makes a place at peace a place at the front, and gives it its peace back 520ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 5544ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1541ms
+     ✓ an even fight is the same fight 353ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3559ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3452ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1598ms
+     ✓ lets a wagon through on every way in every state 518ms
+   ✓ how it wakes (3)
+     ✓ forgets again when nobody comes 320ms
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 922ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 1172ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 783ms
+ ✓ packages/client/test/front-wear.test.ts (8 tests) 6834ms
+   ✓ the Vhar (4)
+     ✓ are told apart by their outline alone, rank by rank 736ms
+     ✓ have more on the graver it is, and other colours in another land 432ms
+   ✓ our soldiers (2)
+     ✓ are known from every Vhar by his outline, and cold against warm 1153ms
+   ✓ everybody in his clothes (2)
+     ✓ stays within what a body may cost, and says how tall he is 660ms
+     ✓ fights, falls and lies on the ground without a broken bone 324ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 30813ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 9432ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 4005ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 16800ms
+     ✓ off with the switch, and everybody is where he was 364ms
+ ✓ packages/client/test/front-ground.test.ts (1 test) 1706ms
+   ✓ places of theirs as ground to walk about in (1)
+     ✓ lays the next one out piece by piece while somebody plays, and the picture gets it when it is done 1704ms
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  01:03:36
-   Duration  234.47s (tests 97%, transform 3%, import 1%)
+ Test Files  9 passed (9)
+      Tests  79 passed (79)
+   Start at  01:05:40
+   Duration  114.56s (tests 94%, import 6%)
 
