@@ -1,24 +1,17 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontStreets.test.ts (12 tests) 17324ms
-   ✓ what stands in the streets (4)
-     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 634ms
-     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 428ms
-     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 3171ms
-   ✓ the way through while somebody is there (1)
-     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 5976ms
- ✓ packages/server/test/frontMaster.test.ts (14 tests) 8284ms
-   ✓ the desk (4)
-     ✓ a proposal changes nothing, whatever it is; neither does a no 4087ms
-     ✓ shows sums and places, and nobody's name 433ms
-   ✓ what an order may do (4)
-     ✓ men come from where they are and are missing there; nobody sends more than he has 822ms
- ✓ packages/client/test/ui-siege.test.ts (23 tests) 11ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
+ ✓ packages/client/test/edges.test.ts (6 tests) 38046ms
+   ✓ edges (6)
+     ✓ mage at 0 ms round trip 17777ms
+     ✓ ranger at 0 ms round trip 14277ms
+     ✓ mage at 120 ms round trip 19566ms
+     ✓ ranger at 120 ms round trip 15271ms
+     ✓ mage at 200 ms round trip 20574ms
+     ✓ ranger at 200 ms round trip 15485ms
 
- Test Files  4 passed (4)
-      Tests  51 passed (51)
-   Start at  13:45:47
-   Duration  27.01s (tests 96%, import 3%, transform 1%)
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  13:45:58
+   Duration  43.51s (tests 88%, transform 10%, import 2%)
 
