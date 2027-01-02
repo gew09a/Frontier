@@ -1,38 +1,44 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontJobs.test.ts (17 tests) 24019ms
-   ✓ where they are (1)
-     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 5527ms
-   ✓ people let out of cages (2)
-     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 3733ms
-     ✓ once for both of a party, and not for somebody who is nobody's friend 482ms
-   ✓ things set on fire (2)
-     ✓ burn, count once, stay black for a while, and are there again 1198ms
-     ✓ and who owns the place is what it was 500ms
-   ✓ a spot that is held (5)
-     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 561ms
-     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 675ms
-     ✓ is over even if one of them hangs behind a rock where nobody gets to him 519ms
-     ✓ is lost when nobody stands by it any more, and nothing is lost by that 603ms
-   ✓ somebody walked along a road (4)
-     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 1099ms
-     ✓ fights a little himself, and when he falls one asks him again 624ms
-     ✓ gets back onto the road even if something stands all round him 418ms
-     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 639ms
-   ✓ tracks (2)
-     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 449ms
-     ✓ end at a chest where nobody lives 445ms
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 874ms
- ✓ packages/client/test/tracker-lines.test.ts (4 tests) 88ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 3212ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2786ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 424ms
+ ✓ packages/server/test/crafts.test.ts (24 tests) 7649ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 4790ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 774ms
+   ✓ everything there is to make (2)
+     ✓ is no way to print money: the stuff is not for sale, and a merchant pays little more for the thing than for a few hands full of it 599ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 11753ms
+   ✓ what they are inside (6)
+     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 325ms
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 5054ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1100ms
+   ✓ one of them in the land (6)
+     ✓ a door one goes through, a fight, and out again before it 355ms
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 648ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 708ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1691ms
+ ✓ packages/server/test/frontRules.test.ts (15 tests) 5377ms
+   ✓ a place of theirs (5)
+     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 779ms
+     ✓ is manned again after a group has given up: by the road, column by column, and not by a road we hold 424ms
+     ✓ wants a siege camp and rams if ten are meant for it, and a town wants its feeders ours or besieged 404ms
+   ✓ a picket (2)
+     ✓ has the road: theirs keep our pioneers from it, ours their columns, and burnt it is manned again 418ms
+     ✓ of ours is lost when nobody comes, and held when somebody does; never while nobody is on 416ms
+   ✓ what we hold (5)
+     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 834ms
+     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 1047ms
+ ✓ packages/client/test/front-way.test.ts (4 tests) 8810ms
+   ✓ the way the arrow leads (4)
+     ✓ leads from the camp to everything a newcomer is sent for 2711ms
+     ✓ and from each heap to the next ones, from whichever side he comes 1028ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2676ms
+     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 1255ms
 
  Test Files  4 passed (4)
-      Tests  26 passed (26)
-   Start at  14:20:20
-   Duration  29.39s (tests 97%, import 2%, transform 1%)
+      Tests  62 passed (62)
+   Start at  14:20:07
+   Duration  43.43s (tests 78%, transform 16%, import 6%)
 
