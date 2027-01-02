@@ -1,10 +1,21 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-c1 {"calls":73,"triangles":417790,"programs":20,"geometries":100,"x":-3000,"y":33,"z":-1400,"fetchMs":202,"createMs":6609,"helped":true,"settleMs":148,"built":4,"updateMs":0.053,"slots":133,"kinds":37,"items":54,"vertices":193654,"near":45,"far":36,"cards":10646,"portraits":54,"home":"f_shoulder"}
-c2 {"calls":73,"triangles":367678,"spent":{"land":868,"rivers":6,"bridges":28,"things":4,"air":1},"drawn":{"land":47,"woods":2,"bridges":1,"things":4,"air":1,"rivers":4,"puffs":1,"drift":1},"x":-2000,"y":-21,"z":-700,"fetchMs":202,"createMs":6609,"helped":true,"settleMs":971,"built":28,"updateMs":0.
-c3 {"calls":75,"triangles":395928,"spent":{"land":977,"rivers":6,"bridges":36,"things":18,"air":1},"drawn":{"land":47,"woods":2,"bridges":1,"things":5,"air":1,"rivers":5,"puffs":1,"drift":1},"x":-1150,"y":-27,"z":-500,"fetchMs":202,"createMs":6609,"helped":true,"settleMs":937,"built":40,"updateMs":0
-c4 {"calls":83,"triangles":356383,"spent":{"land":938,"rivers":14,"bridges":36,"things":31,"air":1},"drawn":{"land":41,"woods":2,"bridges":2,"things":17,"air":1,"rivers":6,"puffs":1,"drift":1},"x":-500,"y":-22,"z":-350,"fetchMs":202,"createMs":6609,"helped":true,"settleMs":622,"built":16,"updateMs":
-c5 {"calls":84,"triangles":434659,"spent":{"land":885,"rivers":21,"bridges":17,"things":32,"air":1},"drawn":{"land":52,"woods":2,"bridges":1,"things":8,"air":1,"rivers":6,"puffs":1,"drift":1},"x":-450,"y":-25,"z":500,"fetchMs":202,"createMs":6609,"helped":true,"settleMs":676,"built":20,"updateMs":0.
-c6 {"calls":83,"triangles":411282,"spent":{"land":922,"rivers":10,"bridges":23,"things":33,"air":1},"drawn":{"land":49,"woods":2,"bridges":3,"things":8,"air":1,"rivers":6,"puffs":1,"drift":1},"x":-200,"y":-22,"z":1100,"fetchMs":202,"createMs":6609,"helped":true,"settleMs":577,"built":24,"updateMs":0
-c7 {"calls":83,"triangles":422405,"spent":{"land":919,"rivers":14,"bridges":19,"things":45,"air":1},"drawn":{"land":50,"woods":2,"bridges":2,"things":9,"air":1,"rivers":5,"puffs":1,"drift":1},"x":-100,"y":-23,"z":2100,"fetchMs":202,"createMs":6609,"helped":true,"settleMs":749,"built":32,"updateMs":0
-c8 {"calls":73,"triangles":377157,"spent":{"land":919,"rivers":8,"bridges":6,"things":46,"air":1},"drawn":{"land":47,"woods":2,"bridges":1,"things":3,"air":1,"rivers":5,"puffs":1,"drift":1},"x":-100,"y":-21,"z":2900,"fetchMs":202,"createMs":6609,"helped":true,"settleMs":556,"built":32,"updateMs":0.0
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontTales.test.ts (25 tests) 86843ms
+   ✓ every quest there is (11)
+     ✓ leads to nothing that lies under a wall 14231ms
+     ✓ can be had, done and handed in, as written and as made for every node 26249ms
+     ✓ hangs on no board that cannot be done, and what hangs there can 20197ms
+     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 6297ms
+     ✓ puts the thief where the arrow goes, for as long as somebody is after him 4268ms
+     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 5899ms
+   ✓ the first evening (4)
+     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 430ms
+   ✓ what one really does (5)
+     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 466ms
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  14:27:21
+   Duration  87.10s (tests 100%)
+
