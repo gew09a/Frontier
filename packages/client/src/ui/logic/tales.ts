@@ -51,7 +51,7 @@ export function makeHint(t: WireTale, d: TaleDef, c: ClassId, inv: InventoryStat
   const g = d.goals.find((q, i) => (at === undefined || i === at) && q.t === 'war' && q.act === 'made' && !q.plot && goalOpen(d, t.parts, i)), n = g?.t === 'war' ? nextToMake(c, inv.gear, inv.bag, inv.goods, g.only) : null;
   if (!n) return '';
   const word = n.slot === 'weapon' ? 'A weapon' : SLOT_WORDS[n.slot] ?? n.slot;
-  return shortOf(n) ? `${word} next: ${n.stuff.filter((s) => s.have < s.need).map((s) => `${s.have} of ${s.need} ${s.name}`).join(', ')}` : `${word} next: you have all it takes, and the bench is waiting`;
+  return shortOf(n) ? `${word} next: ${n.stuff.filter((s) => s.have < s.need).map((s) => `${s.have} of ${s.need} ${s.name}`).join(', ')}` : `${word} next: you have everything. Go to the crafting bench`;
 }
 const SLOT_WORDS: Readonly<Record<string, string>> = { chest: 'Something for the chest', legs: 'Something for the legs', head: 'Something for the head', shoulders: 'Something for the shoulders', feet: 'Something for the feet', hands: 'Something for the hands', waist: 'Something for the waist', wrists: 'Something for the wrists' };
 /** Whoever is to be walked home waits until one says the word: without it the line said where to, and nothing happened. Null: nobody waits. */
@@ -74,7 +74,7 @@ export function goalWhere(g: TaleGoal, d: TaleDef, c: ClassId): { name: string; 
   // Who comes for it is as strong as the quest, whatever else lives there.
   if (g.t === 'defend') return { name: PLACES[g.area].name, band: levelBand([g.level, g.level]) };
   if (g.t === 'find' && FINDS[g.id]) { const f = FINDS[g.id]!; return { name: f.name, band: levelBand([f.level, Math.min(50, f.level + 1)]) }; }
-  if (g.t === 'war' && (g.act === 'horn' || g.act === 'rare' || g.act === 'mark' || g.act === 'did')) return { name: 'Anywhere', band: '' };
+  if (g.t === 'war' && (g.act === 'horn' || g.act === 'rare' || g.act === 'mark' || g.act === 'wear' || g.act === 'did')) return { name: 'Anywhere', band: '' };
   const at: PlaceId = g.t === 'talk' ? PEOPLE[g.who ?? enderOf(d, c)].area : g.t === 'escort' ? g.to : 'area' in g ? g.area : PEOPLE[d.giver].area;
   return { name: PLACES[at].name, band: areaBand(at) };
 }

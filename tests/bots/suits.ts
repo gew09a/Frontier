@@ -1,5 +1,6 @@
 import type { ClassId } from '@frontier/shared';
 import { PATTERN_LIST } from '@frontier/shared/crafts';
+import { ITEM_BASES } from '@frontier/shared';
 import { costAt } from '@frontier/shared/frontline';
 
 /** An outfit, made: every piece of it, in stuff, less the third one gets back. */
@@ -10,4 +11,4 @@ const SUITS: Readonly<Record<ClassId, readonly string[]>> = {
 };
 /** The bases of it, for whoever reckons with each piece. */
 export const suitOf = (c: ClassId): readonly string[] => SUITS[c];
-export const suitCost = (c: ClassId, step = 0): number => (SUITS[c].reduce((n, b) => n + (PATTERN_LIST.find((p) => p.base === b)?.bill.reduce((m, [, k]) => m + costAt(k, step), 0) ?? 0), 0) * 2) / 3;
+export const suitCost = (c: ClassId, step = 0): number => (SUITS[c].reduce((n, b) => n + (PATTERN_LIST.find((p) => p.base === b)?.bill.reduce((m, [, k]) => m + costAt(k, step, /hand$/.test(ITEM_BASES[b]!.slot) && ITEM_BASES[b]!.slot !== 'offhand'), 0) ?? 0), 0) * 2) / 3;

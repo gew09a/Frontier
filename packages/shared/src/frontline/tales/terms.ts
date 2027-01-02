@@ -18,7 +18,7 @@ export type WarAct =
   /** Trouble behind the lines ended, a war gate, a den, a ruin (incidents/): `wild` says where. */ | 'trouble'
   /** Something made at a bench, and kept. */ | 'made'
   /** By hand at a building ground there; something brought for its stores; gear handed in for its soldiers. */ | 'build' | 'give' | 'spare'
-  /** What only he himself has done, wherever: soldiers have come to his horn, a cache is open (`wild`), he has something rare in his hands, there is a mark on something of his. */ | 'horn' | 'cache' | 'rare' | 'mark'
+  /** What only he himself has done, wherever: soldiers have come to his horn, a cache is open (`wild`), he has something rare in his hands, there is a mark on something of his, he has a weapon in his hands that he or somebody else has made. */ | 'horn' | 'cache' | 'rare' | 'mark' | 'wear'
   /** A picket of theirs on one of the roads round it has fallen; their line before it is broken; goods brought for our siege camp there; it has been held against those who came to have it back. */ | 'picket' | 'breach' | 'bring' | 'defend'
   /** Standing by something that wants to be stood by, at `at`, until whatever comes for it has stopped coming (server .../tales/watch.ts). */ | 'watch'
   /** A job for one's hands or feet (../jobs): somebody freed, something burnt, held, walked home, followed: `job` says which. */ | 'job'

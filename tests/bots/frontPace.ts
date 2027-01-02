@@ -5,8 +5,8 @@ import { FRONT_MATERIALS, FRONT_PLAN, LEAVES, PACE, crudeKit, finePowerOf, front
 import { suitOf } from './suits.ts';
 
 /**
- * How many hours it takes to be dressed over there: DESIGN-3, section 2, asks for a first weapon after 30 to 40 minutes, a plain outfit (about 120) after
- * 4 to 6 hours, 130 after about 15, 150 after about 40.
+ * How many hours it takes to be dressed over there: DESIGN-3, section 2, asks for 130 after about 15 and 150 after about 40; since
+ * 2 January the first weapon is a matter of minutes, and the plain outfit (about 118) of an evening or two.
  *   WORLD=frontline npx tsx tests/bots/frontPace.ts
  *
  * What is COUNTED: the bills, what every vein gives, how far they lie apart in the country they lie in, how long they rest, what theirs have on them.
@@ -78,7 +78,7 @@ export const hourOf = (c: ClassId, power: number): number => course(c).find((m) 
 export function upkeep(c: ClassId, step: 0 | 1 | 2): number { const pieces = suitOf(c).reduce((n, b) => n + cost(b, step).pieces, 0); return ((pieces * 2) / 3 / PACE.lastsH[step]) * (HOUR.fights + HOUR.hunts) * 0.75 / income(step).all; }
 
 /** The first weapon, for somebody who has just come ashore: what lies at the camp, taken by somebody who does nothing else and is slow at it. */
-export function firstWeapon(base: string): { pieces: number; minutes: number } { const k = cost(base, 0); return { pieces: k.pieces, minutes: ((k.pieces / (walked(0, 1) * (1 - HOUR.bitten[0]) * 0.6)) * 60) + 12 }; }
+export function firstWeapon(base: string): { pieces: number; minutes: number } { const k = cost(base, 0); return { pieces: k.pieces, minutes: ((k.pieces / (walked(0, 1) * (1 - HOUR.bitten[0]) * 0.6)) * 60) + 3 }; }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   if (AT_HOME) throw new Error('WORLD=frontline, please');

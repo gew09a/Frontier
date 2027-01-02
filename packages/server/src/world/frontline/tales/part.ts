@@ -88,6 +88,7 @@ function hisOwn(zone: Zone, p: PlayerEntity, goal: { act: string; wild?: string;
     case 'horn': { const s = warIn(zone)?.squads.get(p.id); return s && !s.home ? 1 : 0; }
     case 'cache': return hadCache(zone, p, goal.wild!) ? 1 : 0;
     case 'mark': return isMarked(p) ? 1 : 0;
+    case 'wear': return p.inv.gear.mainhand?.made ? 1 : 0;
     case 'rare': return isMarked(p) || RARES.some((r) => (p.inv.goods[r.id] ?? 0) > 0) ? 1 : 0;
     default: return 0;
   }

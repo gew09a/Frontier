@@ -20,7 +20,7 @@ export const firsts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── What the camp grows by ──
   quest(THRESHOLD, 'crates', {
-    name: 'Supplies for the Camp', giver: 'front:quartermaster', after: ['first'], open: ALWAYS, aside: true, deeds: 50, goods: { potion: 2, stew: 2 },
+    name: 'Supplies for the Camp', giver: 'front:quartermaster', after: ['felling'], open: ALWAYS, aside: true, deeds: 50, goods: { potion: 2, stew: 2 },
     text: 'We need materials to build a wall and a workshop here.\n\nBring iron, wood, hides or meat to the stores. Everything you hand in goes into the next building.',
     wait: 'The stores are next to the wagons. Hand in several pieces at a time.',
     done: 'Thank you. The builders can go on with their work.',

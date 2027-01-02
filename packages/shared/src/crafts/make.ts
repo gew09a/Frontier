@@ -99,8 +99,9 @@ export const workshopFee = (i: Pick<ItemInstance, 'ilvl' | 'rarity' | 'slot'>): 
 const sidesOf = (family: Family, m: MaterialDef): MaterialDef[] => MATERIAL_LIST.filter((x) => x.family === family && x.needs >= m.needs).sort((a, b) => a.needs - b.needs);
 
 export interface Line { family: Family; need: number; have: number; /** What is taken, and how many of each. */ of: readonly (readonly [string, number])[]; /** The second world: any of the rarest its land has, of whatever kind; this one stands for them in a picture. */ rare?: MaterialDef }
+const isArm = (p: PatternDef): boolean => { const s = ITEM_BASES[p.base]!.slot; return s === 'mainhand' || s === 'twohand'; };
 /** How much of it this pattern takes, made of this stuff. */
-const muchOf = (n: number, m: MaterialDef): number => (AT_HOME ? n : costAt(n, stepOfStuff(m)));
+const muchOf = (p: PatternDef, n: number, m: MaterialDef): number => (AT_HOME ? n : costAt(n, stepOfStuff(m), isArm(p)));
 /** The bill for this material, against what somebody has: the lowest that will do first, so that nobody sews with his best thread. */
 export function billOf(p: PatternDef, m: MaterialDef, have: Goods): Line[] {
   const gone: Record<string, number> = {};
@@ -110,7 +111,7 @@ export function billOf(p: PatternDef, m: MaterialDef, have: Goods): Line[] {
     for (const x of from) { const n = Math.max(0, (have[x.id] ?? 0) - (gone[x.id] ?? 0)); all += n; const take = Math.min(n, left); if (take > 0) { of.push([x.id, take]); left -= take; gone[x.id] = (gone[x.id] ?? 0) + take; } }
     return { family, need, have: all, of };
   };
-  const bill = p.bill.map(([family, need], i) => line(family, muchOf(need, m), i === 0 ? [m] : sidesOf(family, m)));
+  const bill = p.bill.map(([family, need], i) => line(family, muchOf(p, need, m), i === 0 ? [m] : sidesOf(family, m)));
   if (AT_HOME || stepOfStuff(m) !== 2) return bill;
   // Whatever one has most of goes first: one kind of beast must not be all there is to hunt.
   const best = sameLand(m).filter((x) => x.needs === STEP_RANKS[3]), like = best.find((x) => x.family === m.family) ?? best[0]!;
@@ -142,7 +143,7 @@ export function scrapsOf(i: ItemInstance): Record<string, number> {
   const p = PATTERN_LIST.find((x) => x.base === i.base && (!i.made || materialOf(i.made.of)?.family === x.bill[0]![0])), out: Record<string, number> = {};
   if (!p) return out;
   for (const [n, [family, need]] of p.bill.entries()) {
-    const own = n === 0 && i.made ? materialOf(i.made.of) : undefined, m = own ?? sameLand(i.made && materialOf(i.made.of)).filter((x) => x.family === family && x.ilvl <= i.ilvl).at(-1), cost = m ? muchOf(need, m) : need, back = n === 0 ? Math.max(1, Math.round(cost / 3)) : Math.floor(cost / 3);
+    const own = n === 0 && i.made ? materialOf(i.made.of) : undefined, m = own ?? sameLand(i.made && materialOf(i.made.of)).filter((x) => x.family === family && x.ilvl <= i.ilvl).at(-1), cost = m ? muchOf(p, need, m) : need, back = n === 0 ? Math.max(1, Math.round(cost / 3)) : Math.floor(cost / 3);
     if (m && back > 0) out[m.id] = (out[m.id] ?? 0) + back;
   }
   return out;
