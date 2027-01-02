@@ -1,9 +1,47 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-reed {"calls":73,"triangles":355944,"programs":19,"geometries":131,"x":-215,"y":-11,"z":-50,"fetchMs":416,"createMs":7754,"helped":true,"settleMs":250,"built":0,"updateMs":0.047,"slots":109,"kinds":70,"items":730,"vertices":133892,"near":50,"far":42,"cards":18238,"portraits":35,"home":null}
-salt {"calls":67,"triangles":329940,"spent":{"land":1181,"rivers":14,"bridges":25,"things":4,"air":1},"drawn":{"land":43,"woods":2,"things":1,"air":1,"rivers":5,"puffs":1,"drift":1},"x":120,"y":-6,"z":1420,"fetchMs":416,"createMs":7754,"helped":true,"settleMs":1905,"built":68,"updateMs":0.057,"slots
-camp {"calls":69,"triangles":355330,"spent":{"land":1267,"rivers":14,"bridges":31,"things":4,"air":1},"drawn":{"land":47,"woods":2,"air":1,"rivers":5,"puffs":1,"drift":1},"x":235,"y":-10,"z":1930,"fetchMs":416,"createMs":7754,"helped":true,"settleMs":692,"built":36,"updateMs":0.045,"slots":176,"kind
-north {"calls":64,"triangles":309460,"spent":{"land":1208,"rivers":6,"bridges":36,"things":4,"air":1},"drawn":{"land":43,"woods":2,"air":1,"rivers":4,"puffs":1,"drift":1},"x":-1125,"y":-9,"z":-775,"fetchMs":416,"createMs":7754,"helped":true,"settleMs":1195,"built":79,"updateMs":0.043,"slots":176,"ki
-mill {"calls":63,"triangles":330004,"spent":{"land":1180,"rivers":11,"bridges":28,"things":4,"air":1},"drawn":{"land":40,"woods":2,"bridges":1,"things":1,"air":1,"rivers":2,"puffs":1,"drift":1},"x":-2335,"y":-13,"z":-1795,"fetchMs":416,"createMs":7754,"helped":true,"settleMs":1504,"built":72,"update
-salt300 {"calls":76,"triangles":345182,"spent":{"land":986,"rivers":14,"bridges":25,"things":8,"air":1},"drawn":{"land":44,"woods":2,"bridges":1,"things":7,"air":1,"rivers":7,"puffs":1,"drift":1},"x":-60,"y":-21,"z":1560,"fetchMs":416,"createMs":7754,"helped":true,"settleMs":930,"built":68,"updateMs
-reed300 {"calls":82,"triangles":387749,"spent":{"land":894,"rivers":21,"bridges":15,"things":16,"air":1},"drawn":{"land":44,"woods":2,"bridges":3,"things":12,"air":1,"rivers":6,"puffs":1,"drift":1},"x":-400,"y":-21,"z":60,"fetchMs":416,"createMs":7754,"helped":true,"settleMs":375,"built":36,"updateM
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/landSense.test.ts (20 tests) 57493ms
+   ✓ hollowdown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 5760ms
+   ✓ sallowfen (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2186ms
+   ✓ elderwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3628ms
+   ✓ skerrow (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2499ms
+   ✓ dawnreach (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 4455ms
+   ✓ highmarch (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2647ms
+   ✓ amberveldt (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3649ms
+   ✓ jadewater (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3580ms
+   ✓ sunscar (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2534ms
+   ✓ frostmere (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3007ms
+   ✓ gloamwood (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1771ms
+   ✓ palewaste (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 2313ms
+   ✓ cinderlands (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 3353ms
+   ✓ stormcrown (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1718ms
+   ✓ wyrmspine (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1361ms
+   ✓ riven (1)
+     ✓ has nothing in its roads and tracks, and its boats on the water 1637ms
+   ✓ hollowdown, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 3204ms
+   ✓ sallowfen, thing by thing (1)
+     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2280ms
+   ✓ knows how much ground every kind of thing covers 5214ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  14:13:35
+   Duration  65.01s (tests 89%, transform 10%, import 2%)
+
