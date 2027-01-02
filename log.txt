@@ -1,13 +1,63 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/nearForest.test.ts (5 tests) 6872ms
-   ✓ the Giant Forest (5)
-     ✓ has trunks fifty metres through, and no two of one shape 362ms
-     ✓ leaves every road free, two metres to each side 460ms
+ ❯ packages/server/test/nearBorder.test.ts (11 tests | 2 failed) 49441ms
+   ✓ without the switch (1)
+     ✓ there is the coast alone, in the frame it always had 979ms
+   ❯ Eastwood Vale behind Eastgate (10)
+     × leaves the coast as it is to the bit, before its ground is there and after 3765ms
+     ✓ has no step along its whole border, nor have the others 16154ms
+     ✓ is drawn as it is walked on: at the border and beyond it the corners of the picture are the ground 236ms
+     × is entered by an open gate, on a road that goes on, and the other neighbors have theirs 1252ms
+     ✓ has trees where they are drawn, none on the road, and beasts of its own 7428ms
+     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1535ms
+     ✓ leaves the net of the outposts as it is, so that a saved front goes on; and no outpost of the coast lies on its ground 5015ms
+     ✓ is theirs, far behind their lines, and the war on the coast does not know that it is there 178ms
+     ✓ goes again, and the coast is what it was 9ms
+     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 4976ms
 
- Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  06:47:42
-   Duration  7.00s (tests 99%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/nearBorder.test.ts > Eastwood Vale behind Eastgate > leaves the coast as it is to the bit, before its ground is there and after
+AssertionError: expected 442.62983204211923 to be 474.9615804131124 // Object.is equality
+
+- Expected
++ Received
+
+- 474.9615804131124
++ 442.62983204211923
+
+ ❯ packages/server/test/nearBorder.test.ts:29:139
+     27|     // Everybody who keeps something worked out from the land asks the…
+     28|     expect(on.s.contSites()).toBe(sites); expect(on.s.contRoads()).toB…
+     29|     const read = on.land.readNeighbor('eastwood'); for (const p of spo…
+       |                                                                                                                                           ^
+     30|   });
+     31|   it('has no step along its whole border, nor have the others', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/server/test/nearBorder.test.ts > Eastwood Vale behind Eastgate > is entered by an open gate, on a road that goes on, and the other neighbors have theirs
+AssertionError: expected [ 'old_gate', 'old_gate', …(2) ] to have a length of 5 but got 4
+
+- Expected
++ Received
+
+- 5
++ 4
+
+ ❯ packages/server/test/nearBorder.test.ts:43:304
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 9 passed (11)
+   Start at  06:47:27
+   Duration  49.65s (tests 100%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/nearBorder.test.ts,title=packages/server/test/nearBorder.test.ts > Eastwood Vale behind Eastgate > leaves the coast as it is to the bit%2C before its ground is there and after,line=29,column=139::AssertionError: expected 442.62983204211923 to be 474.9615804131124 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 474.9615804131124%0A+ 442.62983204211923%0A%0A ❯ packages/server/test/nearBorder.test.ts:29:139%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/nearBorder.test.ts,title=packages/server/test/nearBorder.test.ts > Eastwood Vale behind Eastgate > is entered by an open gate%2C on a road that goes on%2C and the other neighbors have theirs,line=43,column=304::AssertionError: expected [ 'old_gate', 'old_gate', …(2) ] to have a length of 5 but got 4%0A%0A- Expected%0A+ Received%0A%0A- 5%0A+ 4%0A%0A ❯ packages/server/test/nearBorder.test.ts:43:304%0A%0A
