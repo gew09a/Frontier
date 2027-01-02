@@ -1,21 +1,34 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMarks.test.ts (21 tests) 16733ms
-   ✓ strength (3)
-     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 4946ms
-     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 5396ms
-   ✓ a share (2)
-     ✓ is put by only for whoever has done something for the place, within the week 3221ms
-     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 2832ms
- ✓ tests/integration/front-war.test.ts (1 test) 18116ms
-   ✓ the war for the Far Shore (1)
-     ✓ is as it was when the server comes back 17990ms
- ✓ packages/client/test/fronts.test.ts (7 tests) 118ms
- ✓ packages/server/test/frontSmithy.test.ts (3 tests) 241ms
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 17355ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 5529ms
+     ✓ shows sums and places, and nobody's name 470ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 960ms
+ ✓ packages/server/test/frontSneak.test.ts (11 tests | 1 skipped) 20225ms
+   ✓ not being seen (8)
+     ✓ past a small post: upright one is seen, crouched at night through what grows there one is not 11807ms
+     ✓ before his eyes in broad daylight one is seen all the same, behind his back not 1517ms
+     ✓ slower; over with the key, a jump, a blow of one's own; and no good in a fight 723ms
+     ✓ a fight carries: whoever has heard it looks round 728ms
+     ✓ says how much one is seen only while somebody is near who could 507ms
+     ✓ ends when one goes somewhere else: nobody creeps about in a hall for ever 426ms
+     ✓ is nothing at all with the switch off 366ms
+   ✓ what one loses out there (3)
+     ✓ a third of what was gathered on this trip, nothing else; told what it was; and one wakes up with ours 2315ms
+     ✓ nothing once it has been brought home, and nothing with the switch off 1250ms
+     ✓ a camp of one's own behind their line is no place to wake up 582ms
+stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
+67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
 
- Test Files  4 passed (4)
-      Tests  32 passed (32)
-   Start at  14:21:29
-   Duration  44.80s (tests 79%, transform 13%, import 8%)
+ ✓ packages/server/test/frontAssault.test.ts (1 test) 9278ms
+   ✓ a post (1)
+     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 7924ms
+
+ Test Files  3 passed (3)
+      Tests  25 passed | 1 skipped (26)
+   Start at  14:21:30
+   Duration  48.85s (tests 97%, import 3%, transform 1%)
 
