@@ -90,4 +90,16 @@ describe('whose ground a place of theirs lies on', () => {
     const war = { ...g.f.war, nodes: Object.fromEntries(Object.entries(g.f.war.nodes).map(([id, n]) => [id, { ...n, phase: 'front' as const }])) } as typeof g.f.war; expect(m.f.openings(g.f.plan, war, m.f.noTrouble(0)).some((o) => o.place.id === rift.id)).toBe(false);
     expect(m.f.frontNow().gone).toContain('job.refugees');
   }, 240_000);
+  it('the wall of the camp goes round the portal, where people come out, and round whoever lives there; with a gate for every road and one to the shore', () => {
+    const home = m.f.homeOf(m.f.FRONT_PLAN), ring = m.f.ringAt(home), plan = m.f.FRONT_PLAN, inside = (p: P): boolean => m.f.behindWall(home, p);
+    const toWall = (p: P): number => Math.min(...ring.pieces.map((q) => off(q, p))); expect(inside(plan.portal)).toBe(true); expect(toWall(plan.portal)).toBeGreaterThan(18); expect(inside(plan.start)).toBe(true); expect(inside(home.banner)).toBe(true);
+    for (let k = 0; k < 24; k++) expect(inside({ x: plan.portal.x + Math.sin(k * 0.2618) * 16, z: plan.portal.z + Math.cos(k * 0.2618) * 16 })).toBe(true);
+    // No circle: the longest side is far longer than the shortest, and it lies further out on one side than on the other.
+    const sides = ring.line.map((a, i) => off(a, ring.line[(i + 1) % ring.line.length]!)); expect(Math.max(...sides)).toBeGreaterThan(Math.min(...sides) * 2);
+    expect(ring.gates.filter((g) => m.s.contRoadDistance(g.x, g.z) < 1.5).length).toBeGreaterThanOrEqual(2); expect(ring.gates.length).toBeGreaterThanOrEqual(3);
+    // Nothing stands in it or across it: with the whole palisade up, every gate is open and nobody's tent or house lies in the wall.
+    const w = m.f.newWar(plan, 0, 1), n = w.nodes[home.id], l = m.f.layout(home, { ...n, growth: 2, plots: { ...n.plots, palisade: 1 } }, {}), wall = l.structures.filter((q) => q.kind === 'palisade'); expect(wall.length).toBeGreaterThan(60);
+    for (const q of l.structures) if (/^(refuge_(tent|house|kitchen|half)|tent|cottage)/.test(q.kind)) expect(Math.min(...wall.map((p) => off(p, q))), `${q.kind} at ${Math.round(q.x)},${Math.round(q.z)}`).toBeGreaterThan(2.4);
+    for (const q of l.structures) if (/^refuge_(house|kitchen|half)/.test(q.kind)) expect(inside(q), q.kind).toBe(true); for (const q of m.f.reserveMen()) expect(toWall(q)).toBeGreaterThan(4);
+  }, 60_000);
 });
