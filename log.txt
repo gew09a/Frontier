@@ -1,86 +1,84 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontGear.test.ts (32 tests) 1474ms
-   ✓ beasts (3)
-     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 414ms
- ✓ packages/server/test/frontMarks.test.ts (21 tests) 26364ms
-   ✓ strength (3)
-     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 6485ms
-     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 7145ms
-   ✓ a share (2)
-     ✓ is put by only for whoever has done something for the place, within the week 6565ms
-     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 5718ms
- ✓ packages/server/test/frontStreets.test.ts (12 tests) 17553ms
-   ✓ what stands in the streets (4)
-     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 782ms
-     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 504ms
-     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 5607ms
-   ✓ the way through while somebody is there (1)
-     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 8719ms
- ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 24356ms
-   ✓ the front, where somebody stands before it (12)
-     ✓ has taken the place of the line and of the checkpoints 6590ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 3304ms
-     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 772ms
-     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 1461ms
-     ✓ comes back to them if nobody stays 1524ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 835ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 360ms
-     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2604ms
-     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 4156ms
-     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 455ms
-     ✓ is told in small pieces while nothing happens 750ms
- ✓ packages/client/test/front-ears.test.ts (13 tests) 16754ms
-   ✓ the war by ear (13)
-     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 14188ms
-     ✓ lets one hear a wagon before one sees it, going by, and gone 716ms
- ❯ packages/server/test/frontWar.test.ts (5 tests | 1 failed) 17231ms
-   ❯ node 1, with flesh on it (5)
-     × falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 13349ms
-     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 1025ms
-     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 547ms
-     ✓ is fought over again as soon as the first of a warband stands before the banner 1012ms
-     ✓ goes on in the next land: by a word of whoever tries it out one stands before it, and what is far away is nobody's work 24ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 731ms
-   ✓ says the same to a server and to a browser that has every number off the wire 579ms
- ✓ packages/client/test/atlas.test.ts (17 tests) 800ms
-   ✓ the ground under the round map (1)
-     ✓ has water blue, woods darker than fields, and roads on it 383ms
- ❯ packages/client/test/front-next.test.ts (10 tests | 1 failed) 984ms
-   ❯ whom the arrow leads to on the Far Shore (10)
-     ✓ is the captain first, and page after page from there 3ms
-     × then whoever sends one to the next place, not the lookout who lies before it, and never a board 7ms
-     ✓ and a page of the evening keeps the arrow, whatever else lies nearer 1ms
-     ✓ and under the name of a quest stands all of it from the first moment, what comes later too 7ms
-     ✓ and the bench opens on the thing one has been told to make 1ms
-     ✓ is nobody while there is something in hand 1ms
-     ✓ says that whoever is to hear of it is still getting down from the wagon, and whoever has nothing more to do with it names him 1ms
-     ✓ says of a choice that it is one, and names all there is to choose from 0ms
-     ✓ puts off what is made for more than there are of us, and what is told by the way; a full party is led to anything 1ms
-     ✓ leads whoever has nothing left to do to a board, and not for work that is made for more than there are of us 1ms
- ✓ packages/client/test/front-way.test.ts (4 tests) 7888ms
-   ✓ the way the arrow leads (4)
-     ✓ leads from the camp to everything a newcomer is sent for 2537ms
-     ✓ and from each heap to the next ones, from whichever side he comes 942ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2260ms
-     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 1091ms
- ✓ packages/server/test/frontCache.test.ts (2 tests) 9843ms
-   ✓ an ancient cache (2)
-     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 6384ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 2198ms
- ✓ packages/shared/test/frontSneak.test.ts (12 tests) 19ms
-stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
-67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
+ ❯ packages/server/test/frontDeeds.test.ts (11 tests | 1 failed) 25726ms
+   ✓ the war horn (4)
+     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 8948ms
+     ✓ leave a fight when they are sent home, however long he stays in it 304ms
+     ✓ is answered by nobody where nobody can be spared, or nobody is near enough 55ms
+     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 616ms
+   ✓ a hand lent (2)
+     ✓ takes goods and spare gear, and the soldiers are the better for it 91ms
+     ✓ builds for as long as he stands there 289ms
+   ❯ a wagon that is lost (2)
+     × lies there with something in it, and those who have the rest run for home 1590ms
+     ✓ does not stand there for ever because one of them has been drawn away and lain down 1049ms
+   ✓ the ward in the gate of a main place (1)
+     ✓ keeps their lord inside until several voices have spoken it down 1412ms
+   ✓ a column on its way to a captain who has fallen (1)
+     ✓ turns round, is home again by the rules, and does not come on top of the waves 1239ms
+   ✓ our siege camp before a place of theirs (1)
+     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 522ms
+ ✓ packages/server/test/frontMesh.test.ts (16 tests) 48370ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 3318ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 22060ms
+   ✓ what is cut off (5)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 1002ms
+     ✓ shuts a town in when the ring round it is closed, and not a moment before 1065ms
+     ✓ lives on what it has in store: Longbridge for a night and a day, whoever is on, and no less than an evening; a town further in for days, the longer the fewer of us are about 1099ms
+     ✓ wears a town down that is shut in: it strikes out, somebody from outside does, and what it has in store goes down step by step 9411ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 520ms
+     ✓ leaves us alone with nobody on but for a few 8290ms
+   ✓ a place of ours behind our line (3)
+     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 680ms
+stdout | packages/server/test/frontTrade.test.ts > money in the second world > a first evening brings what three to five useful things cost
+a first evening: 8s 85c for quests, 3s 4c from forty of theirs; a useful thing costs 2s 62c
 
- ✓ packages/server/test/frontAssault.test.ts (1 test) 11219ms
-   ✓ a post (1)
-     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 9952ms
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 1145ms
+ ✓ packages/server/test/frontTrade.test.ts (17 tests) 456ms
+   ✓ money in the second world (6)
+     ✓ making things is not how one gets rich, and neither is selling what they are made of 381ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 4671ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 2109ms
+     ✓ lets a wagon through on every way in every state 719ms
+   ✓ how it wakes (3)
+     ✓ forgets again when nobody comes 432ms
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1293ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46529ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 608ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9652ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 956ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35155ms
+ ✓ packages/server/test/frontHolds.test.ts (7 tests) 28119ms
+   ✓ what has been dug in (2)
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 5287ms
+     ✓ falls to a few where nobody has dug in yet 798ms
+   ✓ the towns (4)
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 19823ms
+     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 2197ms
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 2460ms
+   ✓ whose land it is (2)
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1947ms
+   ✓ a mountain of steps (3)
+     ✓ has a stair that feet get up, to the fire on top 318ms
+ ✓ packages/server/test/frontSlaves.test.ts (5 tests) 56ms
+ ✓ packages/server/test/frontAway.test.ts (6 tests) 10ms
+ ✓ packages/client/test/front-theatre.test.ts (4 tests) 444ms
+ ✓ packages/client/test/front-wild.test.ts (2 tests) 3894ms
+   ✓ what lives in the country (1)
+     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 3373ms
+   ✓ the caves (1)
+     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 519ms
+ ✓ packages/client/test/front-gain.test.ts (3 tests) 6ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll
+ FAIL  packages/server/test/frontDeeds.test.ts > a wagon that is lost > lies there with something in it, and those who have the rest run for home
 AssertionError: expected false to be true // Object.is equality
 
 - Expected
@@ -89,34 +87,16 @@ AssertionError: expected false to be true // Object.is equality
 - true
 + false
 
- ❯ packages/server/test/frontWar.test.ts:74:106
-     72|     expect(went).toBeGreaterThan(22); expect(went).toBeLessThan(45); e…
-     73|     // A raid: they come out, and it stands.
-     74|     m.run.act(f, { t: 'raid', convoy: c().id }); expect(g.until(() => …
-       |                                                                                                          ^
-     75|     expect([...f.foes.values()].filter((r) => r.t === 'raid')).toHaveL…
-     76|     for (const [id, r] of [...f.foes]) if (r.t === 'raid') g.slay(g.zo…
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
-
- FAIL  packages/client/test/front-next.test.ts > whom the arrow leads to on the Far Shore > then whoever sends one to the next place, not the lookout who lies before it, and never a board
-AssertionError: expected 'shore:wil' to be 'front:captain' // Object.is equality
-
-Expected: "front:captain"
-Received: "shore:wil"
-
- ❯ packages/client/test/front-next.test.ts:18:21
+ ❯ packages/server/test/frontDeeds.test.ts:100:166
 
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
 
- Test Files  2 failed | 12 passed (14)
-      Tests  2 failed | 159 passed (161)
-   Start at  14:36:32
-   Duration  150.86s (tests 91%, transform 5%, import 4%)
+ Test Files  1 failed | 11 passed (12)
+      Tests  1 failed | 88 passed (89)
+   Start at  14:36:21
+   Duration  174.36s (tests 93%, import 6%, transform 1%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWar.test.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > falls camp by camp%2C its captain comes out%2C a banner is planted%2C waves come up the roads%2C and wagons roll,line=74,column=106::AssertionError: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ packages/server/test/frontWar.test.ts:74:106%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/front-next.test.ts,title=packages/client/test/front-next.test.ts > whom the arrow leads to on the Far Shore > then whoever sends one to the next place%2C not the lookout who lies before it%2C and never a board,line=18,column=21::AssertionError: expected 'shore:wil' to be 'front:captain' // Object.is equality%0A%0AExpected: "front:captain"%0AReceived: "shore:wil"%0A%0A ❯ packages/client/test/front-next.test.ts:18:21%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontDeeds.test.ts,title=packages/server/test/frontDeeds.test.ts > a wagon that is lost > lies there with something in it%2C and those who have the rest run for home,line=100,column=166::AssertionError: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ packages/server/test/frontDeeds.test.ts:100:166%0A%0A
