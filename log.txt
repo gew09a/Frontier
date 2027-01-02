@@ -1,30 +1,73 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/vale.test.ts (5 tests) 8591ms
-   ✓ Briarvale is saved (5)
-     ✓ begins there, and brings back quests, coins, goods, lessons and places 5367ms
-     ✓ takes old characters as they are: everything of their level known, no coins, in the zone they were in 526ms
-     ✓ gives those who paid for a lesson that is no longer taught the one that took its place 877ms
-     ✓ drops what the game no longer knows, and never coins below nothing 879ms
-     ✓ travels to Dawnhold by coach, and back 733ms
- ✓ tests/integration/riding.test.ts (3 tests) 33282ms
-   ✓ a horse (3)
-     ✓ is bought, ridden without a visible correction, and still there after the server has slept (0 ms round trip) 17676ms
-     ✓ is bought, ridden without a visible correction, and still there after the server has slept (120 ms round trip) 14621ms
-     ✓ that nobody knows any more is left in the stables, and its rider keeps the rest 587ms
- ✓ tests/integration/front-marks.test.ts (1 test) 4046ms
-   ✓ marks in the database (1)
-     ✓ stay on the thing, come off it, and what is known of them is known the next day 3995ms
- ✓ tests/integration/front-power.test.ts (1 test) 1803ms
-   ✓ power in the database (1)
-     ✓ is kept to the tenth, for the start screen and for whoever sends feedback 1736ms
- ✓ tests/integration/front-leaving.test.ts (1 test) 8402ms
-   ✓ leaving the Far Shore (1)
-     ✓ writes down what a fight has taken from his gear, and what his hands have learned 8352ms
+ ❯ packages/server/test/frontTales.test.ts (25 tests | 1 failed) 98251ms
+   ❯ every quest there is (11)
+     ✓ counts no other camps in words than there are 3ms
+     ✓ leads to nothing that lies under a wall 15804ms
+     ✓ leads whoever wants something rare to the camps before a captain, and to him when they are gone 279ms
+     ✓ says what it wants, short enough to be read 7ms
+     ✓ nobody has two names, and nobody at the portal stands in anything, however far it has grown 16ms
+     × gives everybody a plain job and an ordinary sentence 9ms
+     ✓ can be had, done and handed in, as written and as made for every node 29866ms
+     ✓ hangs on no board that cannot be done, and what hangs there can 23093ms
+     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 7085ms
+     ✓ puts the thief where the arrow goes, for as long as somebody is after him 4592ms
+     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 6769ms
+   ✓ the first evening (4)
+     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 478ms
+     ✓ from the bare rise one sees the smoke of all three places, and from where they count us, us 45ms
+     ✓ leads to a herd for meat, counts what is on it, and what is in the stores no longer counts when it has gone 68ms
+     ✓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again 210ms
+   ✓ the way of a place (5)
+     ✓ Rook gets up when the last camp has fallen: he waits before the place, not behind whoever comes from there 101ms
+     ✓ whoever comes when a place is ours already is not sent there, nor asked to break its camps 49ms
+     ✓ whoever has walked the wagons there waits for those on them to get down, and is not paid off before 107ms
+     ✓ whoever is told of somebody who lies there dead already is told that, not to kill him 68ms
+     ✓ what somebody else has done meanwhile is done 203ms
+   ✓ what one really does (5)
+     ✓ counts: goods, a hammer, spare gear, the horn 173ms
+     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 500ms
+     ✓ leads whoever wants hides to beasts that have them on, and on to the next herd when these are gone 122ms
+     ✓ asks in every land for what that land has 1ms
+     ✓ leads to the old beast wherever it is this hour, and into its den when it has gone home 173ms
+ ✓ packages/server/test/frontDeeds.test.ts (11 tests) 9744ms
+   ✓ the war horn (4)
+     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 4796ms
+     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 304ms
+   ✓ a wagon that is lost (2)
+     ✓ lies there with something in it, and those who have the rest run for home 586ms
+     ✓ does not stand there for ever because one of them has been drawn away and lain down 338ms
+   ✓ the ward in the gate of a main place (1)
+     ✓ keeps their lord inside until several voices have spoken it down 1010ms
+   ✓ a column on its way to a captain who has fallen (1)
+     ✓ turns round, is home again by the rules, and does not come on top of the waves 736ms
+ ✓ packages/server/test/frontLearning.test.ts (12 tests) 1096ms
+   ✓ what there is to learn (4)
+     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 1040ms
+ ✓ packages/server/test/frontRefuge.test.ts (9 tests) 518ms
 
- Test Files  5 passed (5)
-      Tests  11 passed (11)
-   Start at  13:26:37
-   Duration  70.84s (tests 80%, transform 11%, import 9%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/frontTales.test.ts > every quest there is > gives everybody a plain job and an ordinary sentence
+AssertionError: Marn Askew: expected 'Steward, General Goods' to match /^([A-Z][a-z]+( [A-Z][a-z]+)?)?$/
+
+- Expected:
+/^([A-Z][a-z]+( [A-Z][a-z]+)?)?$/
+
++ Received:
+"Steward, General Goods"
+
+ ❯ packages/server/test/frontTales.test.ts:200:115
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 56 passed (57)
+   Start at  13:26:35
+   Duration  112.52s (tests 98%, import 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontTales.test.ts,title=packages/server/test/frontTales.test.ts > every quest there is > gives everybody a plain job and an ordinary sentence,line=200,column=115::AssertionError: Marn Askew: expected 'Steward, General Goods' to match /^([A-Z][a-z]+( [A-Z][a-z]+)?)?$/%0A%0A- Expected:%0A/^([A-Z][a-z]+( [A-Z][a-z]+)?)?$/%0A%0A+ Received:%0A"Steward, General Goods"%0A%0A ❯ packages/server/test/frontTales.test.ts:200:115%0A%0A
