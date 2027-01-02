@@ -66,11 +66,13 @@ describe('a jump', () => {
       const s = over(flat(...one(kind)), 1.6);
       expect(s.z, kind).toBeGreaterThan(3);
     }
+    // The front: the low works of our line and of theirs, from wherever one takes off within half a metre.
+    for (const kind of ['ours_bank', 'ours_baskets', 'ours_wagon', 'ours_abatis', 'ours_sacks', 'ours_stores', 'ours_spikes', 'field_stakes', 'field_barricade', 'field_cart', 'field_stumps', 'vhar_stakes', 'ours_pale'] as const) for (const off of [2, 2.25, 2.5]) expect(over(flat(...one(kind)), off).z, `${kind} ${off}`).toBeGreaterThan(3);
     for (const size of [0.92, 1.28]) expect(over(flat(rock('boulder', 1.2 * size, 2.2 * size)), 2.1).z, `boulder ${size}`).toBeGreaterThan(3);
   });
 
   it('clears nothing that is meant to keep one out, however often one tries', () => {
-    for (const kind of ['palisade', 'stone_wall', 'castle_wall', 'cottage', 'townhouse', 'bee_bole', 'thorn_wall'] as const) {
+    for (const kind of ['palisade', 'stone_wall', 'castle_wall', 'cottage', 'townhouse', 'bee_bole', 'thorn_wall', 'ours_deck', 'field_palisade', 'vhar_wall'] as const) {
       const w = flat(...one(kind)), s = createMoveState(0, -9, 0, w);
       run(s, w, 900, (i) => ({ z: 1, jump: i % 7 === 0 }));
       expect(s.z, kind).toBeLessThan(0);
