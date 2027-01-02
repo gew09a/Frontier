@@ -1,52 +1,86 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (16 tests) 35628ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2645ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 16657ms
-   ✓ what is cut off (5)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 664ms
-     ✓ shuts a town in when the ring round it is closed, and not a moment before 727ms
-     ✓ lives on what it has in store: Longbridge for a night and a day, whoever is on, and no less than an evening; a town further in for days, the longer the fewer of us are about 715ms
-     ✓ wears a town down that is shut in: it strikes out, somebody from outside does, and what it has in store goes down step by step 6562ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 355ms
-     ✓ leaves us alone with nobody on but for a few 6207ms
-   ✓ a place of ours behind our line (3)
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 498ms
- ✓ packages/server/test/land.test.ts (16 tests) 9887ms
-   ✓ the real Aldermark (16)
-     ✓ keeps what every land has to keep 1128ms
-     ✓ is the same land every time 498ms
-     ✓ lays every line once, and on the ground 923ms
-     ✓ leads no road through deep water where there is no bridge 760ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 2577ms
-     ✓ has no pit one falls into and never leaves, but where a dungeon lies in it 2584ms
- ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3787ms
-   ✓ a place of theirs (4)
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1637ms
-     ✓ lets a wagon through on every way in every state 537ms
-   ✓ how it wakes (3)
-     ✓ forgets again when nobody comes 359ms
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1151ms
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1662ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 517ms
-     ✓ lets nobody out over the mountains, on whichever side 933ms
- ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 6159ms
-   ✓ what stands at a node (7)
-     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1678ms
-     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 4331ms
- ✓ packages/client/test/used-land.test.ts (4 tests) 2959ms
-   ✓ a land that is used (4)
-     ✓ is never in the first world, and can be switched off 1581ms
-     ✓ goes further with the second strength, and stays gentle on people 696ms
-     ✓ leaves what one looks for its own colours, and lifts beasts only where the ground is dark 447ms
- ✓ packages/client/test/open-land.test.ts (2 tests) 3ms
+ ✓ packages/server/test/realm.test.ts (52 tests) 328410ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 8359ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3706ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3283ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 23249ms
+     ✓ has something for the other two classes as well 1819ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16896ms
+     ✓ has something for the other two classes as well 2421ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14786ms
+     ✓ has something for the other two classes as well 1450ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14111ms
+     ✓ has something for the other two classes as well 1815ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 19480ms
+     ✓ has something for the other two classes as well 2537ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15896ms
+     ✓ has something for the other two classes as well 2153ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 18252ms
+     ✓ has something for the other two classes as well 3057ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 26599ms
+     ✓ has something for the other two classes as well 1838ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13779ms
+     ✓ has something for the other two classes as well 1707ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 19047ms
+     ✓ has something for the other two classes as well 1935ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12243ms
+     ✓ has something for the other two classes as well 1837ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12344ms
+     ✓ has something for the other two classes as well 1703ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 18659ms
+     ✓ has something for the other two classes as well 1689ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11910ms
+     ✓ has something for the other two classes as well 1494ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10657ms
+     ✓ has something for the other two classes as well 1198ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12604ms
+     ✓ has something for the other two classes as well 1860ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 3495ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 822ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 832ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 866ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1413ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 2504ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1785ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 2702ms
+     ✓ a wave has somebody for each of those who are there 943ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1745ms
+   ✓ the log (4)
+     ✓ has room for so many and no more 817ms
+     ✓ always has room for the next page of the thread, and for nothing beside it 729ms
+     ✓ gives nobody the quest of another class 742ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 694ms
+     ✓ a stable takes one to every stone one has touched, its own included 867ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 824ms
 
- Test Files  7 passed (7)
-      Tests  58 passed (58)
-   Start at  13:50:06
-   Duration  76.66s (tests 79%, import 15%, transform 6%)
+ Test Files  1 passed (1)
+      Tests  52 passed (52)
+   Start at  13:45:40
+   Duration  337.51s (tests 97%, transform 2%)
 
