@@ -63,6 +63,8 @@ export const FOOT_M = 8;
 export const BANKS_M = { lava: 44, river: 24 } as const;
 /** A river is known this far within its edge as well: on a coarse grid its edge would be a saw otherwise. */
 export const WITHIN_M = 6;
+/** So far beyond the edge of its line a river may still be wet (`LAP` in shared/src/continent/land, and a step of the grid). */
+const LAP_M = 2.5;
 /** From this level on squares are too wide for a river: it gets a ribbon of its own (rivers.ts), and the ground a trench for it. */
 export const RIBBON_LEVEL = 2;
 
@@ -148,6 +150,9 @@ export function createBuilder(land: BuildLand): Builder {
         if (flow[v + 2]! >= RIVER && flow[v + 2]! <= RIVER + SALT) flow[v + 2] = salted(open);
       }
     }
+    // Beside a stream that comes down steeply the sheet takes its height from further up, over ground that is dry: scraps of white water hung on the hillside. No river reaches further than LAP_M beyond its edge.
+    const { level, h } = out;
+    for (let q = 0; q < NEAREST.length; q++) if (NEAREST[q]! > LAP_M && flow[q * 4 + 2]! >= RIVER && flow[q * 4 + 2]! <= RIVER + SALT) for (let k = q * 2; k < q * 2 + 2; k++) if (level[k]! > h[k]! - 0.4) level[k] = h[k]! - 0.4;
   }
   /** Level, flow and kind at every second vertex: 0 dry, else index in WATERS + 1. */
   function* soak(x0: number, z0: number, step: number): Steps<void> {
