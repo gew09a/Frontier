@@ -66,6 +66,8 @@ export function wildSigns(ui: Ui): Sign[] {
     ...HAUNTS.filter((q) => !isGone(frontNow(), q.id)).map((q): Sign => ({ key: q.id, x: q.x, z: q.z, look: 'is-foes', svg: glyph('fight'), size: 17, from: 1, name: q.name, named: 1, rank: 40, tip: said(q.name, q.blurb, `Power ${q.power}`) })),
     ...HALLS.map((q): Sign => { const w = state.halls.list.find((o) => o.id === q.id), b = w && boardNow(state.halls, w, now); return { key: q.id, x: q.at.x, z: q.at.z, look: 'is-hall', svg: glyph('hall'), size: 21, from: 1, name: q.name, named: 1, rank: 50, tip: said(q.name, b ? `${b.line}.` : 'A dungeon.', w ? meantFor(q.lives[lifeNow(w)]) : '') }; }),
     ...theDelves().map((q, i): Sign => ({ key: `cave ${i}`, x: q.plan.mouths[0]!.x, z: q.plan.mouths[0]!.z, look: 'is-cave', svg: glyph('cave'), size: 17, from: 2, name: q.kind.name, named: 2, rank: 30, tip: said(q.kind.name, `Cave ${FOR_SO_MANY[q.people]}.`) })),
+    // From afar as well, beside the camp at the portal: that is where somebody new looks for it.
+    ...FRONT_PLAN.nodes.filter((d) => d.ring === 0).map((d): Sign => ({ key: `bench of ${d.id}`, x: d.x, z: d.z, dx: SIZE.portal / 2 + 11, dy: 7, look: 'is-bench', icon: BENCH_ICON, size: 21, from: 0, to: 0, tip: said('Crafting Bench', BENCH_LINE, `At ${d.name}`) })),
     ...benchesNow(state).map((b): Sign => ({ key: `bench ${Math.round(b.x)} ${Math.round(b.z)}`, x: b.x, z: b.z, look: 'is-bench', icon: BENCH_ICON, size: 24, from: 1, name: b.name, named: 2, rank: 60, tip: said(b.name, BENCH_LINE) })),
     ...(state.ownCamp ? [{ key: 'camp', x: state.ownCamp.x, z: state.ownCamp.z, look: 'is-mine', svg: glyph('camp'), size: 19, from: 1, name: 'Your camp', rank: 45 } satisfies Sign] : []),
   ];
