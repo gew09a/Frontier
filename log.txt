@@ -1,10 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/nearLands.test.ts (8 tests) 501ms
+ ✓ packages/server/test/nearForest.test.ts (5 tests) 6872ms
+   ✓ the Giant Forest (5)
+     ✓ has trunks fifty metres through, and no two of one shape 362ms
+     ✓ leaves every road free, two metres to each side 460ms
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  06:47:37
-   Duration  5.24s (transform 73%, import 17%, tests 10%)
+      Tests  5 passed (5)
+   Start at  06:47:42
+   Duration  7.00s (tests 99%)
 
