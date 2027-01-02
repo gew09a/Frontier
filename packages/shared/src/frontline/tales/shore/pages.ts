@@ -47,7 +47,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [{ t: 'gather', of: ['game_meat'], count: 10, label: 'Meat from wild animals', area: ROUND }],
   }),
   quest(THRESHOLD, 'blankets', {
-    aside: true, name: 'Hides for the Wounded', giver: 'front:healer', after: ['pot'], open: ALWAYS, deeds: 60, goods: { potion: 2, [HIDES[0]!]: 2 }, takes: { of: HIDES, n: 10, good: 'hides' },
+    aside: true, name: 'Hides for the Wounded', giver: 'front:healer', after: ['lamp'], open: ALWAYS, deeds: 60, goods: { potion: 2, [HIDES[0]!]: 2 }, takes: { of: HIDES, n: 10, good: 'hides' },
     text: 'I don\'t have enough blankets for the wounded, and the nights are cold here.\n\nBring me ten hides from the animals around the camp.',
     wait: 'Goats, deer and wolves all have a usable hide.',
     done: 'Thank you. This will keep them warm tonight.',

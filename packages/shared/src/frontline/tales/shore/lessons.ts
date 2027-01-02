@@ -119,11 +119,18 @@ const LABELS: Readonly<Partial<Record<Did, string>>> = {
 const GOODS: Readonly<Record<Bring['family'], Good>> = { metal: 'iron', timber: 'timber', fibre: 'herbs', hide: 'hides' };
 const goal = (a: Ask): TaleGoal => own('did', THRESHOLD, LABELS[a.what]!, a.n, { what: a.what, ...(a.kinds ? { kinds: true } : {}) });
 
+/** Two teachers at a time for everybody: each lesson comes after the last but one of his class, in the order of LESSON_LIST. The first after he has hunted for the camp, the second after the night at the lamp. */
+const BEGIN = ['pot', 'lamp'] as const;
+function before(abil: string): string[] {
+  const { classId, teacher } = LESSON_LIST.find((l) => l.abil === abil)!, mine = LESSON_LIST.filter((l) => l.classId === classId && l.teacher), i = mine.findIndex((l) => l.abil === abil);
+  return [...new Set([i < 2 ? BEGIN[i]! : taleOfLesson(mine[i - 2]!.abil), ...(teacher!.after ? [taleOfLesson(teacher!.after)] : [])])];
+}
+
 export const lessons = ({ quest }: Pen): readonly TaleDef[] => LESSON_LIST.flatMap(({ abil, classId, teacher: t }) => {
   if (!t) return [];
   const m = t.brings && frontMaterial(t.brings.family, t.brings.step, COUNTRY[THRESHOLD]);
   return [quest(THRESHOLD, taleOfLesson(abil), {
-    ...SAID[abil]!, giver: t.who, after: [t.after ? taleOfLesson(t.after) : 'muster'], open: ALWAYS, aside: true, deeds: 0, classId, learns: abil,
+    ...SAID[abil]!, giver: t.who, after: before(abil), open: ALWAYS, aside: true, deeds: 0, classId, learns: abil,
     ...(m && t.brings ? { takes: { of: [m.id], n: t.brings.n, good: GOODS[t.brings.family] } } : {}),
     goals: [...t.wants.map(goal), ...(m && t.brings ? [{ t: 'gather', of: [m.id], count: t.brings.n, label: m.name, area: place(THRESHOLD) } satisfies TaleGoal] : [])],
   })];

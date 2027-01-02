@@ -32,7 +32,7 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [{ t: 'gather', of: hides(STAIR), count: 6, label: 'Animal hides', area: place(STAIR, '_camp0') }],
   }),
   quest(STAIR, 'grave', {
-    name: 'The Opened Grave', giver: 'shore:dob', open: AT_PEACE, keep: AT_PEACE, deeds: 80, goods: { [frontMaterial('metal', 0, COUNTRY[STAIR]).id]: 6 },
+    name: 'The Opened Grave', giver: 'shore:dob', after: ['horns'], open: AT_PEACE, keep: AT_PEACE, deeds: 80, goods: { [frontMaterial('metal', 0, COUNTRY[STAIR]).id]: 6 },
     text: 'I was digging for stone near the old camp and opened a grave by mistake. Now the dead are walking around down there.\n\nPlease put four of them to rest.',
     wait: 'The undead are in the old camp near the fort.',
     done: 'I closed the grave again. I\'ll be more careful where I dig.',
@@ -40,7 +40,7 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── Red Meadow ──
   quest(MEADOW, 'knots', {
-    name: 'Vhar Prayer Cords', giver: 'shore:amery', open: OURS, keep: OURS, deeds: 80, goods: { potion: 3 },
+    name: 'Vhar Prayer Cords', giver: 'shore:amery', after: ['ribs'], open: OURS, keep: OURS, deeds: 80, goods: { potion: 3 },
     text: 'The Vhar carry a knotted cord for their dead. If they are buried without it, they rise again.\n\nBring me six of the cords, so I can bury them properly.',
     wait: 'Most Vhar soldiers carry one. There are many of them near Longbridge.',
     done: 'Thank you. I\'ll put these into the graves tonight.',

@@ -59,10 +59,9 @@ const REASON: Readonly<Record<Work, (t: TaleDef, on: NodeId, v: FrontNow) => boo
   quiet: (t, on, v) => hallIn(t, on, v)?.broken === true,
   rift: begun, den: begun, ruin: begun,
 };
-/** What cannot wait hangs there as long as it lasts, and does not take the place of anything else. */
+/** What cannot wait comes first. */
 const AT_ONCE: ReadonlySet<Work> = new Set<Work>(['load', 'bring', 'raid', 'column', 'feeds', 'arms', 'mends', 'rift', 'den', 'ruin']);
-/** Work for whoever has a weapon of his own; the rest is for whoever has fought one of them. */
-const PEACEFUL: ReadonlySet<Work> = new Set<Work>(['stuff', 'hunt', 'walk', 'load', 'quiet', 'bring']);
+/** So many notices hang on a board, whoever reads them. */
 const MOST = 3;
 /** What there is to be done there, in one line. */
 const TODO: Readonly<Record<TroubleKind, string>> = { rift: 'Close the war gate at {what}', den: 'Kill the beast in {what}', ruin: 'Put the dead to rest in {what}' };
@@ -78,7 +77,7 @@ export function isPosted(t: TaleDef, v: FrontNow, standsOpen: (t: TaleDef) => bo
     const rest = all.filter((o) => !now.includes(o)).sort((a, b) => hashString(`${v.hour} ${a.id}`) - hashString(`${v.hour} ${b.id}`)), kinds = new Set<Work>(), first: TaleDef[] = [];
     // One of a kind before two of any.
     for (const o of rest) if (!kinds.has(o.front!.board!.work)) { kinds.add(o.front!.board!.work); first.push(o); }
-    hung.ids.set(t.giver, ids = new Set([...now, ...[...first, ...rest.filter((o) => !first.includes(o))].slice(0, MOST)].map((o) => o.id)));
+    hung.ids.set(t.giver, ids = new Set([...now, ...first, ...rest.filter((o) => !first.includes(o))].slice(0, MOST).map((o) => o.id)));
   }
   return ids.has(t.id);
 }
@@ -91,9 +90,9 @@ const REPEAT_MIN = 55;
 /** Everything that could ever hang on the board of this node. */
 export function workOf(book: LandBook, plan: FrontPlan, d: NodeDef, pen: Pen): TaleDef[] {
   const on = d.id, no = numberOf(on), giver = boardId(book, on), out: TaleDef[] = [], the = (n: { readonly name: string }): string => n.name.replace(/^The /, 'the '), nodeAt = (id: NodeId): NodeDef => plan.nodes.find((n) => n.id === id)!;
-  // Whoever has only just arrived has one golden mark before him, and not two.
+  // Nothing for whoever is still on his first evening: he has the arrow, and people who ask him for something.
   const hang = (work: Work, at: NodeDef, tail: string, q: Pick<Draft, 'open' | 'goals'> & Partial<Draft>, o: Readonly<Record<string, string>> = {}): void => {
-    const id = `${work}_${no}${tail}`, needs = PEACEFUL.has(work) ? book.first : book.ready ?? book.first, w = oneOf(FRONT_ON && work === 'picket' ? RING_NOTICES : NOTICES[work], `${book.land} ${id}`), say = (s: string): string => fill(s, { place: the(at), here: the(d), ...o }), mine = frontMaterial((['timber', 'metal', 'fibre', 'hide'] as const)[hashString(id) % 4]!, stepFor(levelOf(plan, at.id, 0)), countryIn(book, plan, on));
+    const id = `${work}_${no}${tail}`, needs = book.ready ?? book.first, w = oneOf(FRONT_ON && work === 'picket' ? RING_NOTICES : NOTICES[work], `${book.land} ${id}`), say = (s: string): string => fill(s, { place: the(at), here: the(d), ...o }), mine = frontMaterial((['timber', 'metal', 'fibre', 'hide'] as const)[hashString(id) % 4]!, stepFor(levelOf(plan, at.id, 0)), countryIn(book, plan, on));
     out.push(pen.quest(at.id, id, { name: say(w.name), text: say(w.text), wait: say(w.wait), done: say(w.done), giver, deeds: 40 + 12 * at.ring, goods: { [mine.id]: 3, potion: 1 }, repeat: REPEAT_MIN, ...(needs ? { after: [needs] } : {}), board: { work, on }, ...q }));
   };
   for (const l of linksOf(plan, on)) {

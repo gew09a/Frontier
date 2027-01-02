@@ -5,7 +5,7 @@ import { FRONT_ENEMIES, captainOf } from '../foes.ts';
 import type { EnemyId } from '../../data/enemies.ts';
 import type { RewardSlot } from '../../items/index.ts';
 import type { TaleDef } from '../../realm/tale.ts';
-import { numberOf, type FrontPlan, type NodeDef, type NodeId } from '../types.ts';
+import { landOf, numberOf, type FrontPlan, type NodeDef, type NodeId } from '../types.ts';
 import { FRONT_ON } from '../outposts/switch.ts';
 import { linksOf } from '../paths.ts';
 import { placeOf } from '../places/types.ts';
@@ -54,7 +54,11 @@ export function chainOf(book: LandBook, plan: FrontPlan, d: NodeDef, people: rea
   const no = String(numberOf(d.id)), key = `${book.land}:${no}`, own = book.own?.[d.id] ?? [], from = before(plan, d), ring = d.ring, out: TaleDef[] = [];
   const scout = people.find((p) => p.node === d.id && p.scout)!.id, lead = people.find((p) => p.node === d.id && p.leads)!.id, sends = people.find((p) => p.node === from.id && p.leads)!.id;
   const here = d.name.replace(/^The /, 'the '), captain = d.lord ? FRONT_ENEMIES[captainOf(d)]!.name.replace(/^The /, 'the ') : 'their captain';
-  const size = groupOf(placeOf(d)), open = inTheOpen(plan, d.id), broken = open ? {} : { after: [`line_${no}`] };
+  const size = groupOf(placeOf(d)), open = inTheOpen(plan, d.id);
+  const first = book.ready ?? book.first;
+  // Whoever sits before a place has one thing at a time: an outpost, their line, goods for our camp, their camps, the captain. And whoever sends people on names one place at a time, the nearest first.
+  const way: readonly Step[] = ['picket', ...(open ? [] : ['line' as const]), ...(campNeeds(plan, d.id) > 0 ? ['goods' as const] : []), 'camps', 'captain'], then = (step: Step): { after?: string[] } => { const i = way.indexOf(step); return i > 0 ? { after: [`${way[i - 1]}_${no}`] } : first ? { after: [first] } : {}; };
+  const far = (o: NodeDef): number => linksOf(plan, o.id).find((l) => l.to === from.id)?.length ?? 0, next = plan.nodes.filter((o) => o.ring > 0 && landOf(o.id) === landOf(d.id) && before(plan, o).id === from.id).sort((a, b) => far(a) - far(b) || a.id.localeCompare(b.id)), last = next[next.indexOf(d) - 1];
   const say = (step: Step): Words => { const w = FRONT_ON && step === 'picket' ? RING_WORDS[Number(no) % RING_WORDS.length]! : book.words?.[d.id]?.[step] ?? (step === 'picket' && open ? PICKET_IN_THE_OPEN : BY_KIND[placeOf(d)]?.[step]) ?? EVERYWHERE[step][(Number(no) + STEPS.indexOf(step)) % EVERYWHERE[step].length]!, o = { place: here, captain, n: NUMBER[d.camps.length] ?? String(d.camps.length), size: manyWord(size) }; 
     // Whoever sends somebody against a whole place says for how many that is, whoever has written the rest of it.
     const text = step === 'camps' && !w.text.includes('{size}') ? `${w.text}\n\n${SIZED[Number(no) % SIZED.length]!}` : w.text;
@@ -62,12 +66,12 @@ export function chainOf(book: LandBook, plan: FrontPlan, d: NodeDef, people: rea
   const add = (step: Step, q: Omit<Draft, keyof Words>): void => { if (!own.includes(step)) out.push(pen.quest(d.id, `${step}_${no}`, { ...say(step), ...q })); };
   const country = countryIn(book, plan, d.id), stuff = (step: number): string => frontMaterial(['metal', 'timber', 'fibre', 'hide'][Number(no) % 4] as 'metal', step, country).id, level = levelOf(plan, d.id, 0), strength = Math.min(18, Math.floor(level)), step = stepFor(level);
   // Whoever has come here by himself is not sent here any more.
-  add('go', { giver: sends, ender: scout, open: THEIRS, yard: true, not: [`picket_${no}`, `line_${no}`, `goods_${no}`, `camps_${no}`, `captain_${no}`].filter((q) => !(open && q.startsWith('line')) && !(campNeeds(plan, d.id) === 0 && q.startsWith('goods'))), ...(book.ready ?? book.first ? { after: [(book.ready ?? book.first)!] } : {}), deeds: 20 + 10 * ring, goals: [{ t: 'talk', label: `Find our scout near ${here}` }] });
+  add('go', { giver: sends, ender: scout, open: THEIRS, yard: true, not: [`picket_${no}`, `line_${no}`, `goods_${no}`, `camps_${no}`, `captain_${no}`].filter((q) => !(open && q.startsWith('line')) && !(campNeeds(plan, d.id) === 0 && q.startsWith('goods'))), ...(first || last ? { after: [...(first ? [first] : []), ...(last ? [`go_${numberOf(last.id)}`] : [])] } : {}), deeds: 20 + 10 * ring, goals: [{ t: 'talk', label: `Find our scout near ${here}` }] });
   // Whoever is alone or with a friend or two goes round their line; five break it. After that there is a way for wagons, for a camp of ours and for everybody else.
-  add('picket', { giver: scout, open: THEIRS, group: FEW, deeds: 60 + 20 * ring, goods: { potion: 3, [stuff(step)]: 5 }, goals: [war('picket', d.id, FRONT_ON ? `Clear a Vhar outpost near ${here}` : `Clear a Vhar checkpoint on a road to ${here}`)] });
-  if (!open) add('line', { giver: scout, open: THEIRS, group: groupOf('line'), deeds: 90 + 30 * ring, goods: { potion: 3, [stuff(step)]: 7 }, goals: [war('breach', d.id, `Break the Vhar line at ${here}`)] });
-  if (campNeeds(plan, d.id) > 0) add('goods', { giver: scout, ...broken, open: THEIRS, deeds: 50 + 20 * ring, goods: { stew: 3, potion: 2 }, goals: [war('bring', d.id, `Bring materials to our siege camp at ${here}`, 3)] });
-  add('camps', { giver: scout, ...broken, open: THEIRS, group: size, deeds: 70 + 35 * ring, goods: { potion: 2, [stuff(step)]: 6 }, goals: [war('camp', d.id, `Vhar camps destroyed around ${here}`, d.camps.length)] });
+  add('picket', { giver: scout, ...then('picket'), open: THEIRS, group: FEW, deeds: 60 + 20 * ring, goods: { potion: 3, [stuff(step)]: 5 }, goals: [war('picket', d.id, FRONT_ON ? `Clear a Vhar outpost near ${here}` : `Clear a Vhar checkpoint on a road to ${here}`)] });
+  if (!open) add('line', { giver: scout, ...then('line'), open: THEIRS, group: groupOf('line'), deeds: 90 + 30 * ring, goods: { potion: 3, [stuff(step)]: 7 }, goals: [war('breach', d.id, `Break the Vhar line at ${here}`)] });
+  if (campNeeds(plan, d.id) > 0) add('goods', { giver: scout, ...then('goods'), open: THEIRS, deeds: 50 + 20 * ring, goods: { stew: 3, potion: 2 }, goals: [war('bring', d.id, `Bring materials to our siege camp at ${here}`, 3)] });
+  add('camps', { giver: scout, ...then('camps'), open: THEIRS, group: size, deeds: 70 + 35 * ring, goods: { potion: 2, [stuff(step)]: 6 }, goals: [war('camp', d.id, `Vhar camps destroyed around ${here}`, d.camps.length)] });
   add('captain', { giver: scout, after: [`camps_${no}`], open: UNTIL_OURS, group: size, deeds: 110 + 45 * ring, gear: { slot: SLOTS[(Number(no) + book.land.length) % SLOTS.length]!, ilvl: strength, rarity: rarityAt(strength) }, goals: [war('captain', d.id, `Kill ${captain}`), ...(isSeat(d) ? [] : [war('held', d.id, `Plant the banner at ${here} and hold it`, 1, { stage: 1 })])] });
   // With whoever sits in its main place the land falls, and there is no yard and no wagon in between.
   if (!isSeat(d)) add('wagon', { giver: scout, ender: lead, after: [`captain_${no}`], open: ['taken'], group: FEW, deeds: 110 + 30 * ring, goods: { potion: 3, [stuff(step)]: 8 }, goals: [war('load', d.id, 'Help load the wagons', 5), war('walk', d.id, `Escort the wagons to ${here}`, 1, { stage: 1 })] });

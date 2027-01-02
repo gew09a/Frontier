@@ -56,7 +56,7 @@ function hasSense(g: TaleGoal, v: FrontNow): boolean {
 const isUntold = (v: FrontNow): boolean => FRONT_ON && v.posts === null;
 /** Its turn has come. What came before it is behind him, or the war has gone on without it: nobody is asked to break a camp in the middle of our tents. */
 export function isTold(t: TaleDef, v: FrontNow, find: (id: string) => TaleDef | undefined, done: Is, has: Is): boolean {
-  const behind = (id: string): boolean => { const a = find(id); return !a || done(id) || (!has(id) && !isOpen(a, v) && a.after.every(behind)); };
+  const behind = (id: string): boolean => { const a = find(id); return !a || done(id) || (!has(id) && (!isOpen(a, v) || /* He has gone on without it. */ (a.front!.not?.some((o) => done(o) || has(o)) ?? false)) && a.after.every(behind)); };
   return isOpen(t, v) && !(t.front!.not?.some((id) => done(id) || has(id)) ?? false) && t.after.every(behind);
 }
 
