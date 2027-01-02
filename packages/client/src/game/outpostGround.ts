@@ -1,6 +1,7 @@
 import { CELL_M, type Structure } from '@frontier/shared';
 import { FRONT_PLAN, YARD_R, backed, backingOf, groundShares, hangsOn, isKey, layNow, siteNo, placeOnWay, builtOf, frontLines, hasNet, outpostLook, outpostNet, outpostOf, pageFront, siteName, takeNet, tellPosts, thingsAt, viewKeyOf, type Front, type OutpostDef, type OutpostId, type OutpostServerMsg, type Phases, type NodeId, type OutpostSite, type SiteId, type WireBand, type WireGather, type WireOutpost, type WireShut } from '@frontier/shared/frontline';
 import { landBuilt } from './landCollision.ts';
+import { hauntGround } from './hauntGround.ts';
 import { oursLine } from './oursLine.ts';
 
 /**
@@ -39,7 +40,7 @@ export const outposts = {
   /** Whether there is such a front in this world. */ there,
   take(m: OutpostServerMsg, now: number): void {
     if (m.net && (!hasNet(FRONT_PLAN) || outpostNet(FRONT_PLAN).key !== m.net.key || !there())) { takeNet(FRONT_PLAN, m.net); sort(); }
-    if (!there()) return; if (m.line) oursLine.take(m.line);
+    if (!there()) return; if (m.line) oursLine.take(m.line); if (m.gone || m.full) hauntGround.take(m.gone ?? []);
     const before = m.full ? list.map((d) => [d, keyOf(d.id)] as const) : m.list.flatMap((w) => { const d = outpostOf(outpostNet(FRONT_PLAN), w.id); return d ? [[d, keyOf(d.id)] as const] : []; }), whose = JSON.stringify(m.list.map((w) => [posts.get(w.id)?.by, posts.get(w.id)?.held]));
     if (m.full) posts = new Map(); for (const w of m.list) posts.set(w.id, { ...w, said: now }); if (m.list.length || m.full) fresh = null;
     if (m.shut || m.full) shut = new Map((m.shut ?? []).map((q) => [q.id, { ...q, said: now }]));

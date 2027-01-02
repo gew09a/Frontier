@@ -25,19 +25,20 @@ function follow(from: P, to: P, /** Times as fast as he runs: a horse. */ fast: 
   }
   STUCK.push(`${Math.round(me.x)},${Math.round(me.z)}`); return Infinity;
 }
-const STUCK: string[] = [];
+const STUCK: string[] = [], FIRST = ['felling', 'scratchings', 'graves', 'counter.0', 'counter.1', 'counter.2'], spotOf = (id: string): P & { r: number } => m.f.HAUNTS.find((q) => q.id === id) ?? { ...m.f.COUNTERS[Number(id.slice(-1))]!, r: 4 };
 describe('the arrow and the ring round the portal', () => {
   it('leads to whatever lies beyond it without coming near anybody, and out of our line by a gate', () => {
     m.f.tellPosts(m.f.FRONT_PLAN, outposts); const posts = m.f.frontNow().posts!, bad: string[] = [], net = m.f.outpostNet(m.f.FRONT_PLAN), walls = m.f.frontNow().works!.map((id) => m.f.paceWall(m.f.planOfWall(net, id)!)); expect(posts.length).toBeGreaterThan(20); expect(walls.length).toBeGreaterThan(8);
-    for (const id of ['kennels', 'rows', 'droves', 'picked', 'stockade']) {
-      const h = m.f.HAUNTS.find((q) => q.id === id)!, { line, past } = walk(h); if (line.length < 2) { bad.push(`no way to ${id}`); continue; } if (past !== 'between') bad.push(`says "${past}" on the way to ${id}`);
+    // Between two of them, or where nobody of them sits: the first evening's places lie in gaps of their ring, for somebody alone in what he was handed.
+    for (const id of [...FIRST, 'kennels', 'rows', 'droves', 'picked', 'stockade']) {
+      const h = spotOf(id), { line, past } = walk(h); if (line.length < 2) { bad.push(`no way to ${id}`); continue; } if (past !== 'between' && past !== null) bad.push(`says "${past}" on the way to ${id}`);
       for (const q of posts) { const d = Math.min(...line.map((p) => far(p, q))); if (d < 24 && far(q, h) > h.r + 40) bad.push(`to ${id} past ${q.id} at ${Math.round(d)} m`); }
       line.forEach((p, i) => { if (!i) return; const o = line[i - 1]!, x = (p.x + o.x) / 2, z = (p.z + o.z) / 2; for (const w of walls) if (w.some((q) => !q.shut && Math.hypot(q.x - x, q.z - z) < 4) && !w.some((q) => q.road < 0 && Math.hypot(q.x - x, q.z - z) < 16)) bad.push(`to ${id} over our barricade at ${Math.round(x)},${Math.round(z)}`); });
     }
     expect(bad).toEqual([]);
   }, 240_000);
   it('and whoever only walks where it points gets there, from the portal and from a corner of our own ground', () => {
-    m.f.tellPosts(m.f.FRONT_PLAN, outposts); const all = ['kennels', 'droves', 'picked', 'stockade'].flatMap((id) => { const h = m.f.HAUNTS.find((q) => q.id === id)!; return ([[home, 1], [home, 1.6], [{ x: 189, z: -937 }, 1]] as const).map(([from, fast]) => ({ id, fast, from: `${Math.round(from.x)},${Math.round(from.z)}`, m: follow(from, h, fast) })); });
+    m.f.tellPosts(m.f.FRONT_PLAN, outposts); const all = [...FIRST, 'kennels', 'droves', 'picked', 'stockade'].flatMap((id) => { const h = spotOf(id); return ([[home, 1], [home, 1.6], [{ x: 189, z: -937 }, 1]] as const).map(([from, fast]) => ({ id, fast, from: `${Math.round(from.x)},${Math.round(from.z)}`, m: follow(from, h, fast) })); });
     expect(all.filter((q) => q.m === Infinity), STUCK.join(' ')).toEqual([]);
   }, 400_000);
   it('where there is no gap it leads through the weakest one, and says so', () => {

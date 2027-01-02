@@ -4,6 +4,7 @@ import { landOf, type FrontPlan, type NodeId } from '../types.ts';
 import { aloneAt, fightFor } from './ask.ts';
 import { layOf, wantOf, yields, type Lay } from './front.ts';
 import { grow, leaves, stir } from './grow.ts';
+import { goneBy } from './given.ts';
 import { hold, OTHER, tendHeld } from './held.ts';
 import { blows, etaMs, fallen, following, haul, look, walk, type Round } from './men.ts';
 import { forget, holdsOut, tendCut, tendDry, tendShut } from './mesh/cut.ts';
@@ -61,6 +62,7 @@ export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: num
   grow(s, (id, what, stage) => a.news.push({ t: what === 'grown' ? 'outpostGrown' : 'outpostStripped', id, by: o.posts[id]!.by!, stage }));
   tendLine(s); walk(s, a.seen ?? NOBODY, (b, i) => arrive(s, a, b, i));
   net.sites.forEach((q, i) => { const w = warAt(net, o, i); if (w && !(w.by === 'theirs' && w.men === 0 && w.built === 0 && !w.fight && !l.front[i] && l.fed[i] && w.dry === undefined)) tend(s, a, q.id as OutpostId, i, w); });
+  if (now >= o.lookAt) giveUp(plan, o, p, l);
   // They look round in four rounds, one after the other, each in a step of its own: ours; theirs, who sends whom; their wagons and patrols; and what they do against us.
   for (let k = 0; k < 4 && now >= o.lookAt; k++) {
     o.lookAt = Math.max(o.lookAt, now - MEN.look) + MEN.look / 4; const what = (o.phase = ((o.phase ?? 3) + 1) % 4), was = o.ids, fresh: Round = { ...s, l: layOf(net, o, p, home), urgent: brokenIn(net, o) }; o.turn = what === 0 ? 'ours' : 'theirs';
@@ -69,6 +71,8 @@ export function tendOutposts(plan: FrontPlan, o: OutpostsWar, p: Places, dt: num
     for (const b of o.bands) if (b.id >= was) a.news.push(outOf(s.plan, b));
   }
 }
+/** Places of theirs that our line has come to are given up for good. */
+export function giveUp(plan: FrontPlan, o: OutpostsWar, p: Places, l: Lay = layOf(netOf(plan), o, p, siteNo(netOf(plan), homeOf(plan).id))): void { const gone = goneBy({ plan, o, p }, l); if (gone.length !== (o.gone?.length ?? 0)) o.gone = gone; }
 /** On whose ground there is fighting now: the place behind it gives what it has kept back. */
 function brokenIn(net: Net, o: OutpostsWar): ReadonlySet<NodeId> { const out = new Set<NodeId>(); for (const s of net.sites) if (s.post?.of && (o.posts[s.post.id]?.heat ?? 0) >= HEAT.hot) out.add(s.post.of); return out; }
 /** So long after the last blow they are still at it. */

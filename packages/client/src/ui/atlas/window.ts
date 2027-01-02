@@ -8,7 +8,7 @@ import { isOurs } from '../frontline/words.ts';
 import { bearing } from '../logic/compass.ts';
 import { createPartyMarks } from '../map/marks.ts';
 import { createMates } from '../map/mates.ts';
-import { FRONT_COUNTRIES, FRONT_PLAN, HAUNTS, layNow, outpostNet, outside, theirsAt, type NodeId } from '@frontier/shared/frontline';
+import { FRONT_COUNTRIES, FRONT_PLAN, HAUNTS, frontNow, isGone, layNow, outpostNet, outside, theirsAt, type NodeId } from '@frontier/shared/frontline';
 import type { NodeNow } from '../../contracts.ts';
 import type { Tracking } from '../tracking.ts';
 import type { Part, Ui } from '../ui.ts';
@@ -114,7 +114,7 @@ export function createAtlas(ui: Ui, mount: HTMLElement, tracking: Tracking): Par
     if (f && (warOf !== f.nodes || warAt !== outposts.version)) { warOf = f.nodes; warAt = outposts.version; const own = FRONT_PLAN.nodes.map((d) => { const n = f.nodes.get(d.id); return n !== undefined && isOurs(n); }); const moving = outposts.front(); if (moving) { const lay = layNow(moving).side; p.sheets.tint((n) => (lay[n] === 'ours' ? 1 : lay[n] === 'theirs' ? 2 : 0), outpostNet(FRONT_PLAN)); } else p.sheets.tint((n) => (own[n] ? 1 : 2)); const of = (id: NodeId): NodeNow | undefined => f.nodes.get(id), before = outside(FRONT_PLAN, of); front = frontOf(frontRuns(of), (n) => before(FRONT_PLAN.nodes[n]!.id), moving ? (x, z) => { const t = theirsAt(moving, x, z); return t === null ? null : !t; } : undefined); alongFront = front.runs.flatMap((r) => every(r.points)); along = [...contRoads().flatMap((r) => every(r.points.map((q) => [q.x, q.z] as const))), ...alongFront]; inked = ''; fronts++; }
     if (f) { p.board.set('places', placeSigns(ui, f, look)); p.board.set('posts', outpostSigns(f)); }
      p.board.set('wild', wildSigns(ui));
-    areas = [...HAUNTS.map((q): Area => ({ x: q.x, z: q.z, r: q.r * 1.25, look: 'foes' })), ...quests(tracking).filter((t) => tracking.pinned.includes(t.id) || t === tracking.followed).sort((a) => (a === tracking.followed ? 1 : -1)).flatMap((t) => (t === tracking.followed ? t.t.goals : t.t.goals.slice(0, 1)).map((q): Area => ({ x: q.x, z: q.z, r: q.r, look: t === tracking.followed ? 'followed' : 'quest' })))];
+    areas = [...HAUNTS.filter((q) => !isGone(frontNow(), q.id)).map((q): Area => ({ x: q.x, z: q.z, r: q.r * 1.25, look: 'foes' })), ...quests(tracking).filter((t) => tracking.pinned.includes(t.id) || t === tracking.followed).sort((a) => (a === tracking.followed ? 1 : -1)).flatMap((t) => (t === tracking.followed ? t.t.goals : t.t.goals.slice(0, 1)).map((q): Area => ({ x: q.x, z: q.z, r: q.r, look: t === tracking.followed ? 'followed' : 'quest' })))];
     const t = tracking.followed, aim = t ? tracking.aim(t) : null; p.board.set('people', peopleSigns(state, met, aim)); p.board.set('goal', t && aim && Number.isFinite(aim.x) && aim.r !== Infinity ? [{ key: 'goal', x: aim.x, z: aim.z, look: 'is-goal', icon: iconClass('mk', t.ready ? 'ready' : 'goal'), size: 27, from: 0, dx: 0, dy: FRONT_PLAN.nodes.some((d) => Math.hypot(d.x - aim.x, d.z - aim.z) < d.r) && stepOf(eye.k, hole) < 2 ? -27 : -15, tip: (card) => { div('atlas__cardhead', card, t.name); } }] : []);
     const was = p.side.scrollTop; drawSide(ui, tracking, p.side, look); p.side.scrollTop = was; void now;
   };

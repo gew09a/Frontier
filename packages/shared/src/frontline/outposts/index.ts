@@ -4,7 +4,8 @@ export { netOf as outpostNet, siteNo, siteAt, linkNo, postOf as outpostOf, neigh
 export { NET, RING, MESH, POST, STRIP, STUFF, MEN, HEAT, PRESS, CLASH, TAKE, BEGIN, type Stage as OutpostStage } from './tuning.ts';
 export { PACE as FRONT_PACE } from './tuning.ts';
 export { pressAnswer, surgeAt, surgeOf, answersFor, reachOf, ringOf, strengthOf as townStrength, fedShare, type Answer as FrontAnswer } from './pace.ts';
-export { HUSHED, isHomely, isHushed } from './first.ts';
+export { isHomely, isHushed } from './first.ts';
+export { HUSHED } from './hushed.ts';
 export { FRONT_ON } from './switch.ts';
 export { OURS } from './ours/tuning.ts';
 export { RESERVE, reserveMen } from './ours/reserve.ts';
@@ -36,4 +37,5 @@ export { YARD_R, standsAt, thingsAt, viewKeyOf, yardOf, type Post as YardPost, t
 export { bandKey, placeOnWay, metresAlong, outpostLook, squareOf, takeNet, wayOfBand, whereBand, wireBands, wireGathers, wireNet, wireOurs, wireOutposts, wireShut, type WireOurs, type OutpostServerMsg, type WireShut, type WireBand, type WireGather, type WireNet, type WireOutpost } from './wire.ts';
 export { hasNet } from './net.ts';
 export { frontLines, pageFront, theirsAt } from './page.ts';
+export { CLEAR_M, givenUp, goneBy, toOurs, type TheirPlace } from './given.ts';
 export { cutOffAt, fightFor, groundAt, layNow, menOf, nextSite, placeBefore, whyAlone, type Front } from './ask.ts';

@@ -7,7 +7,7 @@ import type { Zone } from '../../../../sim/zone.ts';
 import type { FrontWar, Soldier } from '../../war/state.ts';
 
 /** How somebody fights who stands behind our line: over it, from where he stands. He does not climb out for anybody; whoever has got in he goes for like every other soldier. */
-const OVER_M = 5, IN_M = 12, BOW_M = 34, SHARE_BOW = 0.045, near: Entity[] = [];
+const OVER_M = 5, IN_M = 20, BOW_M = 34, SHARE_BOW = 0.045, near: Entity[] = [];
 /** Out of a man's full strength: so much less does he get behind it. */
 export const COVER = 0.4;
 const turn = (e: NpcEntity, yaw: number, most: number): void => { const t = Math.atan2(Math.sin(yaw - e.move.yaw), Math.cos(yaw - e.move.yaw)); e.move.yaw += Math.max(-most, Math.min(most, t)); };

@@ -1,3 +1,8 @@
+# No Vhar behind our line, and the wall round the portal (2027-01-02, morning)
+- **Nobody of theirs lives, works or watches on ground of ours or within 90 m of our line**, not on the first morning and not when the line has moved on: then they strike their tents and go for good. One rule, in `shared/src/frontline/outposts/given.ts` (docs/FRONTLINE.md, "Whose ground a place of theirs lies on"). The sawmill, the iron diggings, the three lookouts and the burial ground lie outside our line now.
+- **The palisade of the camp takes in the portal** and the houses of those who have fled.
+- The saved front goes on: the net's key is still `asqa0j`.
+
 # The zones round the coast, to look at (2027-01-01, evening)
 - **Eastwood Vale, the Western Moors, the Western Cape and the Southwest Cape** lie behind the four gates of the coast, and one walks over the border. Behind `NEAR=1`: on in development (`scripts/tried.mjs`), off in `npm start`. Nobody lives there, nothing is to do there yet.
 - The front's net is the same with and without them (`onCoast`), so a saved war goes on.

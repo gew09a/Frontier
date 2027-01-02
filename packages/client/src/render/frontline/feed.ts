@@ -1,5 +1,5 @@
 import { CELL_M, cellKey, cellOf, levelSeat, contHeight, type Structure } from '@frontier/shared';
-import { holds, inAHaunt, isLaid, keepAt, layout, layoutKey, placeOf, type FrontPlan, type LayoutMore, type NodeDef, type NodeId, type NodeLayout, type NodeState } from '@frontier/shared/frontline';
+import { frontNow, holds, inAHaunt, isLaid, keepAt, layout, layoutKey, placeOf, type FrontPlan, type LayoutMore, type NodeDef, type NodeId, type NodeLayout, type NodeState } from '@frontier/shared/frontline';
 import { outposts } from '../../game/outpostGround.ts';
 import { structureFeed } from '../env/continent/feed.ts';
 import { BLEAK } from '../env/continent/bleak.ts';
@@ -18,7 +18,7 @@ const BLEAK_M = 30;
 /** Is this theirs: the level ground of a place they hold, a camp of it, a yard where they work, a picket on a road, ground on which they raise their gates? */
 export function theirGround(plan: FrontPlan, stateOf: (id: NodeId) => NodeView | null, x: number, z: number): boolean {
   const in_ = (ox: number, oz: number, r: number): boolean => (ox - x) ** 2 + (oz - z) ** 2 < (r + BLEAK_M) ** 2;
-  if (inAHaunt(x, z, BLEAK_M) || plan.pickets.some((p) => in_(p.x, p.z, p.r)) || plan.wilds.some((w) => w.kind === 'rift' && in_(w.x, w.z, w.r))) return true;
+  if (inAHaunt(x, z, BLEAK_M, frontNow().gone) || plan.pickets.some((p) => in_(p.x, p.z, p.r)) || plan.wilds.some((w) => w.kind === 'rift' && in_(w.x, w.z, w.r))) return true;
   return plan.nodes.some((n) => in_(n.x, n.z, n.r + 60) && !holds(stateOf(n.id)?.state) && ((n.ground ?? [[0, 0, n.r] as const]).some(([a, b, r]) => in_(n.x + a, n.z + b, r)) || n.camps.some((c) => in_(c.x, c.z, c.r))));
 }
 export interface FrontFeed { changed(id?: NodeId): void; dispose(): void }

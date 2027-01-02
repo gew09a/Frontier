@@ -17,7 +17,7 @@ import { ON_HALL } from '../halls/state.ts';
 import { hadCache } from '../incidents/caches.ts';
 import { ON_TROUBLE } from '../incidents/state.ts';
 import { counterFor, counters } from './counters.ts';
-import { haunts } from './haunts.ts';
+import { buildHaunts, giveGround, haunts } from './haunts.ts';
 import { hideouts, seekThieves } from './thieves.ts';
 import { runWatches } from './watch.ts';
 import { ON_DEED, act, type FrontDeed } from '../war/run.ts';
@@ -158,7 +158,7 @@ export const talesOfTheShore: FrontPart = {
   id: 'tales',
   settle(zone) {
     told.set(zone, { at: 0, who: new Map() });
-    look(zone);
+    look(zone); buildHaunts(zone);
     addLife(zone, { id: 'front people', cell: people });
     addLife(zone, hideouts(zone));
     addLife(zone, counters); addLife(zone, haunts);
@@ -169,7 +169,7 @@ export const talesOfTheShore: FrontPart = {
     const t = told.get(zone);
     if (!t || zone.now < t.at) return;
     t.at = zone.now + LOOK_MS;
-    look(zone); tendPeople(zone, t); seekThieves(zone);
+    look(zone); giveGround(zone); tendPeople(zone, t); seekThieves(zone);
     for (const p of zone.players.values()) if (p.tales.active.length) { if (p.state !== 'dead') creditPlaces(p); countStores(p); settleTales(zone, p); }
     runWatches(zone);
   },

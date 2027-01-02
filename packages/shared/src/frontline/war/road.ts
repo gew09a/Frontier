@@ -1,5 +1,6 @@
 import { stirUp } from '../alert.ts';
-import { linkBetween } from '../paths.ts';
+import { linkBetween, whereIs } from '../paths.ts';
+import { whose } from '../line/whose.ts';
 import { cameIn } from '../places/alarm.ts';
 import { cameToCamp } from '../places/answer.ts';
 import { isOurs, type ConvoyWar, type NodeWar } from '../state.ts';
@@ -19,6 +20,8 @@ export function march(s: Step, c: ConvoyWar): void {
   if (s.a.held?.has(c.id) && !c.ambush?.out) return;
   if (c.ours) {
     const a = c.ambush;
+    // Nobody of theirs lies in wait on ground of ours: further on, or not at all.
+    if (a && !a.out && c.at >= a.at && w.front) { const p = whereIs(plan, c); if (whose(plan, w, p.x, p.z) === 'ours') a.at = c.at + 40; }
     if (a && !a.out && c.at >= a.at) { a.out = true; s.news.push({ t: 'ambush', convoy: c.id, from: c.from, to: c.via[0]!, men: a.men, what: what(c) }); }
     if (a?.out) {
       c.halted = true;

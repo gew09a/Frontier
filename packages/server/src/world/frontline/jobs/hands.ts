@@ -1,5 +1,5 @@
 import { WORLD_ABILITIES } from '@frontier/shared';
-import { HANDLES, JOBS, handsAt, trailOf, wayOutOf, type BurnJob, type Frame, type FreeJob, type HandleId, type JobDef, type TrailJob } from '@frontier/shared/frontline';
+import { HANDLES, JOBS, frontNow, handsAt, isGone as givenUp, trailOf, wayOutOf, type BurnJob, type Frame, type FreeJob, type HandleId, type JobDef, type TrailJob } from '@frontier/shared/frontline';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
 import { createNpc, type NpcEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { emitAt, removeEntity, type Zone } from '../../../sim/zone.ts';
@@ -31,8 +31,8 @@ export function rowsOf(): Row[] {
   const out: Row[] = [], isGone = (zone: Zone, key: string): boolean => jobsIn(zone)?.gone.has(key) ?? false;
   for (const job of JOBS) {
     if (job.kind === 'free' || job.kind === 'burn') handsAt(job).forEach((at, n) => {
-      const key = keyOf(job.id, n); out.push({ key, x: at.x, z: at.z, there: () => true, make: (z) => thingEntity(z, job, n, job.look, at, isGone(z, key)) });
-      if (job.kind === 'free') { const by = job.look === 'cage' ? 0 : POST_M, x = at.x + Math.sin(at.yaw) * by, z = at.z + Math.cos(at.yaw) * by; out.push({ key: `${key}.who`, x, z, there: (q) => !isGone(q, key), make: (q) => captive(q, job, n, { x, z, yaw: at.yaw }) }); }
+      const key = keyOf(job.id, n), theirs = (): boolean => !givenUp(frontNow(), job.haunt); out.push({ key, x: at.x, z: at.z, there: theirs, make: (z) => thingEntity(z, job, n, job.look, at, isGone(z, key)) });
+      if (job.kind === 'free') { const by = job.look === 'cage' ? 0 : POST_M, x = at.x + Math.sin(at.yaw) * by, z = at.z + Math.cos(at.yaw) * by; out.push({ key: `${key}.who`, x, z, there: (q) => theirs() && !isGone(q, key), make: (q) => captive(q, job, n, { x, z, yaw: at.yaw }) }); }
     });
     if (job.kind === 'trail') trailOf(job).forEach((at, n, l) => { out.push({ key: keyOf(job.id, n), x: at.x, z: at.z, there: () => true, make: (z) => thingEntity(z, job, n, job.last && n === l.length - 1 ? job.last : job.look, at, false) }); });
   }

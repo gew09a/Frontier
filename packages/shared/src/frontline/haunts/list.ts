@@ -17,7 +17,7 @@ import type { NodeId } from '../types.ts';
 type At = readonly [right: number, ahead: number];
 export interface HauntFoes { readonly enemy: string; /** The last of them is this one instead, and one of the same pack. */ readonly last?: string; readonly at: readonly At[]; readonly doing?: Doing; /** What they turn to for it: the nearest of these. */ readonly by?: readonly At[]; readonly roam?: number; /** So much stronger than the place, in power. */ readonly more?: number; /** They stand together, and come together. */ readonly pair?: true; readonly backMs?: number }
 export interface Haunt {
-  readonly id: string; readonly node: NodeId; readonly name: string; readonly blurb: string; readonly x: number; readonly z: number; readonly yaw: number; /** For the map, and for whoever is sent there. */ readonly r: number; readonly power: number;
+  readonly id: string; readonly node: NodeId; readonly name: string; readonly blurb: string; readonly x: number; readonly z: number; readonly yaw: number; /** Not the Vhar: the dead get up there, and whose ground it lies on is all the same to them (theirs.ts). */ readonly dead?: true; /** For the map, and for whoever is sent there. */ readonly r: number; readonly power: number;
   /** And the ground there is beaten earth and ash. */ readonly worn?: true;
   /** Where nothing grows, in lobes that run into each other. */ readonly clears: readonly (readonly [right: number, ahead: number, r: number])[];
   readonly things: readonly (readonly [kind: StructureKind, right: number, ahead: number, yaw?: number, s?: number])[]; readonly foes: readonly HauntFoes[];
@@ -27,7 +27,7 @@ const BLOCKS: readonly At[] = [[6, 9], [-7, 18], [19, -5], [-25, -5], [31, -12],
 const RING: readonly (readonly [right: number, ahead: number, yaw: number])[] = Array.from({ length: 9 }, (_, i) => { const a = Math.PI + (i - 4) * 0.56; return [Math.round(sin(a) * 105) / 10, Math.round(cos(a) * 105) / 10 - 3, a + Math.PI] as const; });
 export const HAUNTS: readonly Haunt[] = [
   {
-    id: 'felling', node: 'shore.0' as NodeId, name: 'The Sawmill', blurb: 'A sawmill in the forest, taken by the Vhar.', x: 186, z: -760, yaw: -2.15, r: 62, power: 97,
+    id: 'felling', node: 'shore.0' as NodeId, name: 'The Sawmill', blurb: 'A sawmill by the road, taken by the Vhar.', x: 428, z: -790, yaw: 5.4, r: 62, power: 97,
     clears: [[0, 0, 34], [-29, 14, 25], [31, 8, 25], [0, -33, 27], [2, 40, 21], [-37, -15, 20], [36, -19, 20]],
     things: [
       ['campfire', 0, 0], ['log_pile', -14, 5, 0.1, 1.4], ['log_pile', -14, 9.5, 0, 1.4], ['log_pile', -19.5, 7.5, 0.05, 1.4], ['log_pile', 15, 10, 1.5, 1.4], ['log_pile', 19.5, 10.5, 1.55, 1.4], ['log_pile', 27, 4, 1.4, 1.4], ['log_pile', -33, 21, 0.7, 1.4], ['log_pile', 30, 24, -0.6, 1.4],
@@ -52,7 +52,7 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'scratchings', node: 'shore.0' as NodeId, name: 'The Iron Diggings', blurb: 'The Vhar are digging for iron here.', x: -262, z: -1108, yaw: 0.25, r: 56, power: 98,
+    id: 'scratchings', node: 'shore.0' as NodeId, name: 'The Iron Diggings', blurb: 'The Vhar are digging for iron here.', x: -38, z: -340, yaw: 2.36, r: 56, power: 98,
     clears: [[0, 0, 30], [-26, -12, 22], [27, -10, 22], [3, -34, 22], [-4, 32, 20], [24, 22, 17]],
     things: [
       ['host_pit', 0, -6, 0, 1.3], ['host_crane', -9, -14, 0.5], ['host_slag', -20, -4, 0.3, 1.4], ['host_slag', 22, -14, 1, 1.5], ['host_slag', 14, 12, 0.6, 1.2], ['host_slag', -28, -20, 2, 1.5], ['ore_cart', 8, 4, 0.9], ['ore_cart', -12, 10, 2.2], ['ore_cart', 26, 2, 0.2],
@@ -61,7 +61,7 @@ export const HAUNTS: readonly Haunt[] = [
     foes: [
       { enemy: 'digger', doing: 'dig', at: [[-19, 2], [20, -8], [-31, -14], [30, -16], [6, 12], [-26, -28]] },
       { enemy: 'hauler', roam: 8, at: [[-8, 24], [18, 30], [24, 2]] },
-      { enemy: 'sifter', roam: 2, at: [[-34, 2], [36, -6], [0, 36], [-16, -18]] },
+      { enemy: 'sifter', roam: 2, at: [[-33.5, 1.5], [34.5, -6], [0, 36], [-16, -18]] },
       { enemy: 'digger', pair: true, doing: 'dig', at: [[-3, -12.5], [4, -12.5]] },
       { enemy: 'hauler', pair: true, more: 2, doing: 'sit', by: [[3, -32]], at: [[-1, -33.5], [0.5, -35.5]] },
       { enemy: 'old_seam', more: 4, doing: 'watch', by: [[0, -6]], at: [[9, -36]], backMs: 240_000 },
@@ -70,7 +70,7 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'graves', node: 'shore.0' as NodeId, name: 'The Old Burial Ground', blurb: 'The dead are rising here.', x: -462, z: -988, yaw: 0.55, r: 56, power: 97,
+    id: 'graves', node: 'shore.0' as NodeId, name: 'The Old Burial Ground', blurb: 'The dead are rising here.', dead: true, x: -672, z: -950, yaw: 2.5, r: 56, power: 97,
     clears: [[0, 0, 30], [-24, 10, 22], [26, 6, 23], [-6, -28, 23], [20, -24, 20], [4, 30, 18]],
     things: [
       ...([[-8, 12], [-4, 12.4], [0, 12], [4, 12.5], [8, 12], [-9, 5], [-4.5, 5.3], [5, 5], [9.5, 5.4], [-24, 14], [-20, 14.4], [-28, 13.6], [-26, 7], [-22, 7.2], [24, 10], [28, 10.3], [32, 9.6], [26, 3], [30, 3.4], [-10, -20], [-5.5, -20.4], [-1, -20], [18, -18], [22, -18.4], [-12, -27], [24, -25]] as const).map(([r, a], i) => ['gravestone', r, a, ((i * 37) % 9) * 0.06 - 0.24, 0.9 + ((i * 13) % 5) * 0.08] as const),
@@ -132,7 +132,7 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'picked', node: 'shore.0' as NodeId, name: 'The Old Battlefield', blurb: 'Ghouls and fallen soldiers haunt this field.', x: 655, z: -850, yaw: -1.3, r: 60, power: 107,
+    id: 'picked', node: 'shore.0' as NodeId, name: 'The Old Battlefield', blurb: 'Ghouls and fallen soldiers haunt this field.', dead: true, x: 655, z: -850, yaw: -1.3, r: 60, power: 107,
     clears: [[0, 0, 34], [-30, 10, 25], [30, 8, 25], [0, -34, 25], [0, 36, 20], [-32, -20, 19], [32, -20, 19]],
     things: [
       ['host_palisade_burnt', -12, 26, 0.2], ['host_palisade_burnt', 14, 27, -0.3], ['host_tent_burnt', -26, 8, 0.8], ['host_tent_burnt', 25, 10, -0.6], ['host_tent_burnt', 10, -10, 0.2], ['host_engine_burnt', -8, -6, 0.9], ['host_engine_burnt', 32, -14, -1], ['host_tower_burnt', -30, -20, 0.5, 0.9],
@@ -247,6 +247,10 @@ export const HAUNTS: readonly Haunt[] = [
 export const inHaunt = (h: Pick<Haunt, 'x' | 'z' | 'yaw'>, [right, ahead]: readonly [number, number, ...number[]]): { x: number; z: number } => { const s = sin(h.yaw), c = cos(h.yaw); return { x: h.x + right * c + ahead * s, z: h.z - right * s + ahead * c }; };
 export const foeOf = (enemy: string): FrontFoeId => `front:${enemy}` as FrontFoeId;
 const built = (h: Haunt): Structure[] => h.things.map(([kind, r, a, turn = 0, s = 1], i) => ({ kind, ...inHaunt(h, [r, a]), yaw: h.yaw + turn, s, seed: 700 + i * 7 }));
-standing('haunts', () => ({ structures: HAUNTS.flatMap(built), clears: HAUNTS.flatMap((h) => h.clears.map((c) => ({ ...inHaunt(h, c), r: c[2] }))) }));
+/** What a place of theirs is made of and nobody of ours would leave standing: it goes with them (theirs.ts). Beams, blocks, slag and the pit stay. */
+const THEIRS = /^(vhar_|war_tent$|spike_wall$|campfire$|host_(cage|rack|pots|wagon|scaffold)$)/;
+const comesAndGoes = (h: Haunt, q: Structure): boolean => !h.dead && THEIRS.test(q.kind);
+export const thingsOfTheirs = (h: Haunt): Structure[] => built(h).filter((q) => comesAndGoes(h, q));
+standing('haunts', () => ({ structures: HAUNTS.flatMap((h) => built(h).filter((q) => !comesAndGoes(h, q))), clears: HAUNTS.flatMap((h) => h.clears.map((c) => ({ ...inHaunt(h, c), r: c[2] }))) }));
 /** Nothing of the country's own lives there: they have seen to that. */
-export const inAHaunt = (x: number, z: number, room = 0): boolean => HAUNTS.some((h) => (h.x - x) ** 2 + (h.z - z) ** 2 < (h.r + room) ** 2);
+export const inAHaunt = (x: number, z: number, room = 0, /** They have left these. */ gone: readonly string[] = []): boolean => HAUNTS.some((h) => !gone.includes(h.id) && (h.x - x) ** 2 + (h.z - z) ** 2 < (h.r + room) ** 2);

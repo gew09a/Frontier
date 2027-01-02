@@ -14,7 +14,7 @@ import { netOf } from './net.ts';
 import { answersFor, fedShare, reachOf, ringOf } from './pace.ts';
 import { fieldAt, freeAt, mendReady, roomAt, sendFrom } from './ready.ts';
 import type { OutpostsWar, Places } from './state.ts';
-import { beginOutposts, outpostDeed, outpostsFrom, tendOutposts, type OutpostDeed, type OutpostNews, type OutpostsAround } from './step.ts';
+import { beginOutposts, giveUp, outpostDeed, outpostsFrom, tendOutposts, type OutpostDeed, type OutpostNews, type OutpostsAround } from './step.ts';
 import { MEN, MESH } from './tuning.ts';
 import type { OutpostId } from './types.ts';
 
@@ -61,7 +61,7 @@ export function frontDeed(s: Step, d: OutpostDeed): void {
 function hear(s: Step, news: readonly OutpostNews[]): void { for (const n of news) if (n.t === 'outpostTaken' && n.by === 'ours') wake(s, n.id, WAR.alert.camp); s.news.push(...news); }
 function wake(s: Step, id: OutpostId, much: number): void { const net = netOf(s.plan), of = net.sites.find((q) => q.id === id)?.post?.of; if (of && s.w.nodes[of].phase === 'enemy') stirUp(s.plan, s.w, of, much, s.now); }
 /** What was saved, or the first morning. A war older than this front, or on another land, begins one: ours is what lies round the portal and round every place we have. */
-export function openFront(plan: FrontPlan, w: War, saved: unknown): OutpostsWar { return outpostsFrom(plan, saved) ?? beginOutposts(plan, placesOf(plan, w), w.now, alarmOf(w)); }
+export function openFront(plan: FrontPlan, w: War, saved: unknown): OutpostsWar { const p = placesOf(plan, w), o = outpostsFrom(plan, saved) ?? beginOutposts(plan, p, w.now, alarmOf(w)); giveUp(plan, o, p); return o; }
 
 // ── The roads: whoever sits beside one has it ───────────────────────────────────
 export interface RoadPost { readonly id: OutpostId; /** Its number in the net, and metres along the road from its first end. */ readonly site: number; readonly at: number }

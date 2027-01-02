@@ -7,7 +7,7 @@ import type { NodeId } from '../../types.ts';
 import { FRONT_ON } from '../../outposts/switch.ts';
 import { FEW, TRIO } from '../size.ts';
 import { ALWAYS, OURS, place, type Pen } from '../write.ts';
-import { BELLOWS, BOUGH, BRIDGE, COUNTRY, LANTERN, MEADOW, STAIR, FIELDS, TEETH, THRESHOLD } from './nodes.ts';
+import { BELLOWS, BOUGH, BRIDGE, COUNTRY, LANTERN, MEADOW, STAIR, TEETH, THRESHOLD } from './nodes.ts';
 
 /**
  * Quests that are neither killing nor gathering: people let out of cages, things burnt, somebody walked home, a spot held, tracks followed (../../jobs says where and how).
@@ -26,7 +26,7 @@ export const jobs = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'mill_hands', {
     aside: true, name: 'Prisoners at the Sawmill', giver: 'shore:agnes', after: ['pot'], open: ALWAYS, deeds: 60, goods: { potion: 2, stew: 2 },
     text: 'The Vhar are holding people from the villages at the sawmill. They work them all day and lock them in cages at night.\n\nOpen the cages and let four of them out.',
-    wait: 'The cages are spread around the sawmill, east of the camp. Kill the guards near a cage before you open it.',
+    wait: 'The cages are spread around the sawmill, outside the east gate. Kill the guards near a cage before you open it.',
     done: 'They made it here. Sister Oda is looking after them now.',
     goals: [job('mill_hands', 'Villagers freed', 4)],
   }),
@@ -55,26 +55,26 @@ export const jobs = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'scouts', {
     aside: true, name: 'The Missing Scouts', giver: 'front:scout', after: ['kennels'], open: ALWAYS, deeds: 70, goods: { potion: 3 },
     text: 'My missing scouts are alive. The Vhar keep them in cages at the kennels, right beside the hounds.\n\nGet three of them out.',
-    wait: 'The cages are at the edge of the kennels, southeast of the sawmill.',
+    wait: 'The cages are at the edge of the kennels, southeast of our line.',
     done: 'All of them are back. I owe you a lot for this.',
     goals: [job('scouts', 'Scouts freed', 3)],
   }),
   quest(THRESHOLD, 'miners', {
     aside: true, name: 'Free the Miners', giver: 'front:smith', after: ['scratchings'], open: ALWAYS, deeds: 70, goods: { potion: 2, [stuff('metal', 0, THRESHOLD)]: 6 },
     text: 'Not everyone at the iron diggings is a Vhar. They bring in miners from the villages and tie them to posts when they rest.\n\nCut five of them loose.',
-    wait: 'The prisoners are tied to posts around the diggings, north of the camp.',
+    wait: 'The prisoners are tied to posts around the diggings, in the valley south of our line.',
     done: 'Two of them asked for work at my forge. I can use the help.',
     goals: [job('miners', 'Miners freed', 5)],
   }),
   quest(THRESHOLD, 'blessing', {
     aside: true, name: 'Bless the Burial Ground', giver: 'front:healer', after: ['graves'], open: ALWAYS, group: FEW, deeds: 90, goods: { potion: 4 },
     text: 'I have blessed a lamp for the old burial ground. If it burns there for a while, the dead should stay in their graves.\n\nThey will try to put it out. Light it and protect it.',
-    wait: 'The lamp stands at the entrance of the burial ground, west of the camp.',
+    wait: 'The lamp stands at the entrance of the burial ground, west of our line.',
     done: 'Then the prayer worked. We will keep the lamp filled.',
     goals: [job('blessing', 'Light the blessed lamp and defend it')],
   }),
   quest(THRESHOLD, 'flax_hands', {
-    aside: true, name: 'The Flax Workers', giver: 'shore:lettice', after: ['rows'], open: ALWAYS, ...FIELDS, deeds: 80, goods: { potion: 2, [stuff('fibre', 0, THRESHOLD)]: 8 },
+    aside: true, name: 'The Flax Workers', giver: 'shore:lettice', after: ['rows'], open: ALWAYS, deeds: 80, goods: { potion: 2, [stuff('fibre', 0, THRESHOLD)]: 8 },
     text: 'The Vhar make the villagers harvest the flax. Whoever is too slow gets tied to a post and left there.\n\nFree five of them.',
     wait: 'They are tied to posts between the rows in the flax fields.',
     done: 'Their families have worked those fields for the Empire for eighty years. They want to stay and help us.',

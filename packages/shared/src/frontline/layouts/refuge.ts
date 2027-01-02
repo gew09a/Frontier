@@ -5,6 +5,7 @@ import { beyondBox, touch, type Box } from '../../realm/boxes.ts';
 import { depthAt, unevenness } from '../../realm/ground.ts';
 import { HOME_COUNT } from '../refuge/homes.ts';
 import type { Load } from '../refuge/arrivals.ts';
+import { inside } from '../../war/layoutGround.ts';
 import type { FrontExtra } from './types.ts';
 import { path, trampled } from './lived.ts';
 import { by, far, round, spot, type Desk, type Pt, type Ring, type When } from './desk.ts';
@@ -41,8 +42,8 @@ export function refuge(s: Desk, ring: Ring): void {
     return unevenness(q.x, q.z, Math.max(q.hx, q.hz)) < 1.1 + Math.max(q.hx, q.hz) * 0.42;
   };
   /** The nearest free ground to where one would like to have it, turned as one would like, or a little more; it is kept. */
-  const place = (want: Pt, yaw: number, [half, front, back]: Room, within = 15, gap = 0.4): At | null => {
-    for (let i = 0; i < 150; i++) { const q = round(want, i * 2.399963, within * Math.sqrt(i / 150)), turn = yaw + s.dice(-0.32, 0.32), c = by({ ...q, yaw: turn }, 0, (front - back) / 2), box: Box = { ...c, yaw: turn, hx: half, hz: (front + back) / 2 }; if (!open(box, gap)) continue; s.boxes.push(box); return { ...q, yaw: turn }; }
+  const place = (want: Pt, yaw: number, [half, front, back]: Room, within = 15, gap = 0.4, /** All of it behind the wall. */ behind = true): At | null => {
+    for (let i = 0; i < 150; i++) { const q = round(want, i * 2.399963, within * Math.sqrt(i / 150)), turn = yaw + s.dice(-0.32, 0.32), c = by({ ...q, yaw: turn }, 0, (front - back) / 2), box: Box = { ...c, yaw: turn, hx: half, hz: (front + back) / 2 }; if (!open(box, gap) || (behind && [-1, 1].some((a) => [-1, 1].some((b) => { const e = by(box, a * box.hx, b * box.hz); return !inside(ring.line, e.x, e.z); })))) continue; s.boxes.push(box); return { ...q, yaw: turn }; }
     return null;
   };
   const put = (kind: StructureKind, q: At, look: number, looks: number, when: When = ours, size = 1): void => { const it = s.set(kind, q, q.yaw, when, size); it.seed = it.seed - (it.seed % looks) + (look % looks); };
@@ -60,12 +61,12 @@ export function refuge(s: Desk, ring: Ring): void {
     extra(16, 'eats.0', 'villager', by(kitchen, -2.7, 3.0), kitchen.yaw + 0.9, 'sit');
   }
   s.part('refuge:names'); const board = place(at(-8.5, 19), to + 2.2, ROOM.names, 17); if (board) { put('refuge_names', board, 0, 1); worn(by(board, 0, 1.6), 2.6); sides.push(by(board, 0, 2.6)); extra(5, 'reads.0', 'pilgrim_wife', by(board, -0.7, 1.5), board.yaw + Math.PI, 'stand'); }
-  s.part('refuge:bell'); const bell = place(at(9, 33), to + 3.6, ROOM.bell, 10); if (bell) { put('refuge_bell', bell, 0, 1); worn(bell, 1.9); }
+  s.part('refuge:bell'); const bell = place(at(9, 33), to + 3.6, ROOM.bell, 20); if (bell) { put('refuge_bell', bell, 0, 1); worn(bell, 1.9); }
 
   // ── Houses going up ──
   const wanted: readonly (readonly [number, number, number])[] = [[25, 5, 4.2], [35, 16, 3.3], [-34, 21, 1.7], [-21, 12, 1.8], [38, 0, 4.7], [-24, 42, 0.8]], homes: { q: At; i: number }[] = [];
   s.part('refuge:homes'); for (let i = 0; i < HOME_COUNT; i++) {
-    const [r, a, yaw] = wanted[i]!, q = place(at(r, a), to + yaw, ROOM.house, 17); if (!q) continue; const begun: When = (v) => v.ours && (v.homes[i] ?? 0) > 0, busy: When = (v) => v.ours && (v.homes[i] ?? 0) > 0 && v.homes[i]! < 4;
+    const [r, a, yaw] = wanted[i]!, q = place(at(r, a), to + yaw, ROOM.house, 26); if (!q) continue; const begun: When = (v) => v.ours && (v.homes[i] ?? 0) > 0, busy: When = (v) => v.ours && (v.homes[i] ?? 0) > 0 && v.homes[i]! < 4;
     homes.push({ q, i }); sides.push(by(q, 0, 3.6)); worn(by(q, 0, 0.4), 4.2, begun); put('refuge_house_1', q, i, 3, (v) => { const k = v.ours ? v.homes[i] ?? 0 : 0; return k === 0 ? false : k === 4 ? 'refuge_house_4' : k === 3 ? 'refuge_house_3' : k === 2 ? 'refuge_house_2' : true; });
     extra([1, 2, 7, 11, 15, 19][i]!, `home.${i}.0`, ['folk_miner', 'villager', 'folk_carter', 'folk_smith', 'folk_farmer', 'folk_miner'][i]!, by(q, i % 2 ? -1.9 : 1.9, 2.95), q.yaw + Math.PI + s.dice(-0.2, 0.2), 'hammer', {}, busy);
     if (i < 3) extra(8 + i * 3, `home.${i}.1`, ['folk_carter', 'folk_trapper', 'villager'][i]!, by(q, -0.3 + i * 0.4, 4.05), q.yaw + 2.7, i === 1 ? 'hammer' : 'talk', {}, busy);
@@ -80,9 +81,9 @@ export function refuge(s: Desk, ring: Ring): void {
   s.part('refuge:wall'); { const g = at(16, 12), first = [...ring.pieces].sort((x, y) => far(x, g) - far(y, g)).slice(0, 3).sort((x, y) => x.rank - y.rank); first.forEach((q, i) => put('refuge_wall', { x: q.x, z: q.z, yaw: q.yaw }, i === 1 ? 1 : 0, 2, (v) => v.ours && v.wall === 0 && v.plots.palisade === 0 && v.growth < 3)); }
 
   // ── Whoever has no more than canvas ──
-  s.part('refuge:tents'); [[21, -9, 4.4], [-31, 34, 1.2]].forEach(([r, a, yaw], i) => { const q = place(at(r!, a!), to + yaw!, ROOM.half, 16); if (!q) return; put('refuge_half_tent', q, i, 2); worn(by(q, 0, 0.6), 3.4); sides.push(by(q, 0, 4.6)); extra(2 + i * 4, `ropes.${i}.0`, i ? 'folk_fisher' : 'pilgrim', by(q, -0.62, 3.95), q.yaw + Math.PI - 0.08, 'haul'); extra(2 + i * 5, `ropes.${i}.1`, i ? 'folk_farmwife' : 'villager', by(q, 0.62, 4.3), q.yaw + Math.PI + 0.08, 'haul'); });
+  s.part('refuge:tents'); [[21, -9, 4.4], [-31, 34, 1.2]].forEach(([r, a, yaw], i) => { const q = place(at(r!, a!), to + yaw!, ROOM.half, 28); if (!q) return; put('refuge_half_tent', q, i, 2); worn(by(q, 0, 0.6), 3.4); sides.push(by(q, 0, 4.6)); extra(2 + i * 4, `ropes.${i}.0`, i ? 'folk_fisher' : 'pilgrim', by(q, -0.62, 3.95), q.yaw + Math.PI - 0.08, 'haul'); extra(2 + i * 5, `ropes.${i}.1`, i ? 'folk_farmwife' : 'villager', by(q, 0.62, 4.3), q.yaw + Math.PI + 0.08, 'haul'); });
   const spread: readonly (readonly [number, number, number])[] = [[28, 26, 3.6], [33, 28, 4.4], [27, 31, 2.9], [41, 9, 4.4], [-24, 20, 1.4], [-27, 25, 2.1], [15, -12, 5.2], [44, 20, 3.9], [36, 6, 4.0], [46, 12, 3.4], [47, -3, 4.6], [31, 22, 3.1], [-30, 7, 1.0], [-36, 14, 1.9], [-41, 27, 0.6], [-36, 40, 1.3], [27, -20, 5.4], [52, 18, 3.7], [-29, 48, 0.4], [40, 28, 2.7]]; spread.forEach(([r, a, yaw], i) => { const q = place(at(r, a), to + yaw, ROOM.tent, i < 8 ? 14 : 24, 0.2); if (!q) return; put('refuge_tent', q, i, 4, (v) => v.ours && (i < 16 || v.growth >= 2)); worn(by(q, 0, 1.4), 2.3); sides.push(by(q, 0, 3)); });
-  s.part('refuge:pen'); const pen = place(at(40, -14), to + 4.3, ROOM.pen, 18);
+  s.part('refuge:pen'); const pen = place(at(40, -14), to + 4.3, ROOM.pen, 26) ?? place(at(50, -22), to + 4.3, ROOM.pen, 30, 0.4, false);
   if (pen) { put('refuge_pen', pen, 0, 1); worn(pen, 3.7); sides.push(by(pen, 0, 3.8)); ([['march_cow', -1.4, -0.4, 14], ['goat', 0.9, 0.7, 10], ['goat', 1.7, -0.9, 18]] as const).forEach(([look, x, z, rank], i) => extra(rank, `pen.${i}`, look, by(pen, x, z), pen.yaw + 0.8 + i * 2.1, 'graze')); }
 
   // ── What they would not leave behind ──

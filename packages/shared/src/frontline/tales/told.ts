@@ -19,7 +19,10 @@ import { siegeHands, siegeSpot } from '../war/yards.ts';
 import { homeOfPerson, isThere, lookout, placeId, watcherAt } from './people.ts';
 import { FRONT_PLACES } from './places.ts';
 import { jobPart } from '../jobs/lay.ts';
-import { hasYard, isHeld, lineBefore, picketsBy, soldiersFor, standOf, type FrontNow } from './view.ts';
+import { counterId, jobId } from '../haunts/theirs.ts';
+import { COUNTER } from './outlaws.ts';
+import { COUNTERS } from './shore/nodes.ts';
+import { hasYard, isGone, isHeld, lineBefore, picketsBy, soldiersFor, standOf, type FrontNow } from './view.ts';
 
 /** What the war has to do with quests: when one is told, what the land itself has already done of it, and when it is over. Pure: it is told how things stand. */
 type Is = (id: string) => boolean;
@@ -88,11 +91,16 @@ export function isOver(t: TaleDef, ready: boolean, v: FrontNow, c: ClassId): boo
   if (f.keep !== undefined && !f.keep.includes(standOf(v.nodes[f.node]))) return true;
   return beyond(t, v);
 }
+/** It wants somebody of theirs who is no longer there, because our line has come to where he lived (haunts/theirs.ts). */
+export const lostGround = (t: TaleDef, v: FrontNow): boolean => Boolean(v.gone?.length) && t.goals.some((g) => {
+  if (g.t === 'kill' && g.enemies[0] === COUNTER) return COUNTERS.filter((_, i) => !isGone(v, counterId(i))).length < 2;
+  if (g.t === 'war' && g.act === 'job' && isGone(v, jobId(g.job!))) return true; const at = 'area' in g ? g.area : undefined; return at !== undefined && v.gone!.some((id) => at.endsWith(`_${id}`));
+});
 const OF_THEM: ReadonlySet<string | undefined> = new Set(['vhar', 'fought', 'hound', 'singer', 'mailed']);
 /** It is about them, and nobody of theirs is left in any land, or on any road. */
 function beyond(t: TaleDef, v: FrontNow): boolean {
   const gone = !IDS.some((id) => !isHeld(v, id)), beaten = !v.convoys.some((o) => o.hostile || o.beset);
-  return t.goals.some((g) => (g.t === 'war' && (g.act === 'trouble' ? !v.trouble.some((o) => o.place === g.wild) : g.act === 'raid' ? beaten : g.act === 'stop' && !soldiersFor(v, g.node!))) || (gone && ((g.t === 'war' && g.act === 'did' && OF_THEM.has(g.what)) || (g.t === 'kill' && g.enemies.every(isTheirs)) || (g.t === 'collect' && g.from.every(isTheirs)))));
+  return lostGround(t, v) || t.goals.some((g) => (g.t === 'war' && (g.act === 'trouble' ? !v.trouble.some((o) => o.place === g.wild) : g.act === 'raid' ? beaten : g.act === 'stop' && !soldiersFor(v, g.node!))) || (gone && ((g.t === 'war' && g.act === 'did' && OF_THEM.has(g.what)) || (g.t === 'kill' && g.enemies.every(isTheirs)) || (g.t === 'collect' && g.from.every(isTheirs)))));
 }
 
 /** Where the road goes through the line before a place: the way in that is open, or else the nearest to its lookout. */
