@@ -113,7 +113,7 @@ def grows(g):
     wood = 0.56 + 0.42 * g['n1'] + 0.42 * g['n2'] + 0.25 * g['n3'] - 0.95 * g['wish'](OPEN) - 0.8 * g['bare'] - 0.8 * s(34, 10, g['road'] + 10 * g['n2']) - 0.9 * s(70, 26, g['water'] + 22 * g['n2']) - 0.9 * g['lanes'](LANES) - 0.9 * s(122, 84, d + 18 * g['n2'])
     deep = s(0.28, 0.46, wood)
     who = np.where(s(190, 236, g['h'] + 20 * g['n2']) > 0.5, 1, 0).astype(np.uint8)
-    # Along the water it is fern and moss as under the trees, and no marsh: where there is one the page lays out what grows in a broadleaf wood as well (LENDS in patch.ts), and that weighed more than all the great trees.
+    # Along the water it is fern and moss as under the trees, and no marsh.
     wet = s(22, 6, g['water']) * s(0.3, 0.12, g['steep']) * s(-0.1, 0.25, g['n2']) * s(60, 120, g['inland'])
     return who, dict(greatwood=1.3 * deep + 0.8 * wet, greatglade=1.05 * (1 - deep) + 0.12)
 
