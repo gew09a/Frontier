@@ -1,49 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMarks.test.ts (21 tests) 23101ms
-   ✓ strength (3)
-     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 5064ms
-     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 5499ms
-   ✓ a share (2)
-     ✓ is put by only for whoever has done something for the place, within the week 6449ms
-     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 5748ms
- ✓ packages/server/test/nearBorder.test.ts (11 tests) 28887ms
-   ✓ without the switch (1)
-     ✓ there is the coast alone, in the frame it always had 762ms
-   ✓ Eastwood Vale behind Eastgate (10)
-     ✓ leaves the coast as it is to the bit, before its ground is there and after 3027ms
-     ✓ has no step along its whole border, nor have the others 9434ms
-     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 970ms
-     ✓ has trees where they are drawn, none on the road, and beasts of its own 3996ms
-     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1151ms
-     ✓ leaves the net of the outposts as it is, so that a saved front goes on; and no outpost of the coast lies on its ground 3688ms
-     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 3635ms
- ✓ packages/server/test/frontTrouble.test.ts (11 tests) 578ms
-   ✓ a war gate (4)
-     ✓ makes a place at peace a place at the front, and gives it its peace back 460ms
-stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
-slowest way: 76 ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
 
- ✓ packages/server/test/frontDev.test.ts (4 tests) 12994ms
-   ✓ the dev panel in The Crossing (4)
-     ✓ lets the owner go anywhere online, and never move the war the others play in 1562ms
-     ✓ moves the war on a server for building the game 3613ms
- ✓ packages/server/test/frontPower.test.ts (8 tests) 2565ms
-   ✓ what gear can do and what it cannot (2)
-     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1096ms
-     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1447ms
- ✓ packages/server/test/frontAway.test.ts (6 tests) 10ms
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 888ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 3ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 2830ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2434ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 395ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
 
- Test Files  9 passed (9)
-      Tests  68 passed (68)
-   Start at  04:11:09
-   Duration  81.09s (tests 89%, transform 7%, import 4%)
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 148322ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 141311ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 6472ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 515ms
+
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  04:10:07
+   Duration  154.11s (tests 96%, transform 3%, import 1%)
 
