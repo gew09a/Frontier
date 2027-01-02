@@ -9,7 +9,7 @@ import { dressCell, edgeCell, hedgeCell, thicketCell, type DressKind, type Dress
  */
 type Tall = 'tallgrass' | 'plumes' | 'fern' | 'heather' | 'reeds';
 /** How much one tuft to the square metre hides. Heather goes up to the knee, reed over the head. */
-const WORTH: Readonly<Record<Tall, number>> = { tallgrass: 1.1, plumes: 1.3, fern: 1.5, heather: 0.35, reeds: 2.6 };
+const WORTH: Readonly<Record<Tall, number>> = { tallgrass: 0.75, plumes: 1.1, fern: 1.5, heather: 0.3, reeds: 2.6 };
 /** What is left of each kind deep among trees, and how much more of it stands where they begin. */
 const SHADED: Readonly<Record<Tall, readonly [deep: number, rim: number]>> = { tallgrass: [0.2, 3.4], plumes: [0.1, 0.7], fern: [1.7, 2.6], heather: [0.4, 0.8], reeds: [1, 0] };
 /** Of every kind of ground what stands high on it: [kind, tufts on a tile of 62 m, how much it keeps to patches, their size, which patches]. */
