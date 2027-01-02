@@ -1,23 +1,58 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 3119ms
+   ✓ beasts (3)
+     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 1356ms
+     ✓ and an old one that has come home to a den is not in its lair as well, nor there again as soon as it has fallen 1106ms
+ ✓ packages/server/test/frontMesh.test.ts (16 tests) 32008ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2363ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 14789ms
+   ✓ what is cut off (5)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 619ms
+     ✓ shuts a town in when the ring round it is closed, and not a moment before 606ms
+     ✓ lives on what it has in store: Longbridge for a night and a day, whoever is on, and no less than an evening; a town further in for days, the longer the fewer of us are about 640ms
+     ✓ wears a town down that is shut in: it strikes out, somebody from outside does, and what it has in store goes down step by step 5974ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 330ms
+     ✓ leaves us alone with nobody on but for a few 5667ms
+   ✓ a place of ours behind our line (3)
+     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 465ms
+ ✓ packages/server/test/frontWar.test.ts (5 tests) 16485ms
+   ✓ node 1, with flesh on it (5)
+     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 12278ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 926ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 518ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 796ms
+ ✓ packages/client/test/front-outposts.test.ts (9 tests) 4892ms
+ ✓ packages/server/test/frontQuarters.test.ts (7 tests) 9584ms
+   ✓ a place of theirs, quarter by quarter (7)
+     ✓ has as many houses as so many people need 1350ms
+     ✓ is laid out in small pieces to the same end, and is not laid out twice 3472ms
+     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1062ms
+     ✓ lets one walk from a gate to every one of them, asleep and besieged 1955ms
+ ✓ packages/server/test/frontSlaves.test.ts (5 tests) 44ms
+ ✓ packages/server/test/nearForestFolk.test.ts (5 tests) 4735ms
+   ✓ who lives in the Giant Forest (5)
+     ✓ lets one walk round the eldest tree and out on the piers, on foot and on a horse, both ways 1173ms
+     ✓ puts nobody into a wall, and knows all whom it names 1150ms
+ ✓ packages/server/test/nearForest.test.ts (5 tests) 3426ms
+   ✓ the Giant Forest (5)
+     ✓ has its trees where its land has lifted the ground for them (scripts/worldgen/sculpt/grove.py, after nearzone.py) 464ms
+     ✓ has trunks fifty metres through, and no two of one shape 369ms
+     ✓ leaves every road free, two metres to each side 492ms
+ ✓ packages/server/test/nearSights.test.ts (4 tests) 2275ms
+   ✓ what the neighbor zones have of their own (4)
+     ✓ leaves every road free 344ms
+ ✓ packages/client/test/fronts.test.ts (7 tests) 118ms
+ ✓ packages/server/test/frontBench.test.ts (1 test) 13145ms
+   ✓ the workshop of every place (1)
+     ✓ has a bench one gets near enough to, on foot, from the road side of the house 11223ms
+ ✓ packages/client/test/deep-place.test.ts (3 tests) 20ms
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 174171ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 165757ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 7738ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 647ms
-
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  12:26:12
-   Duration  180.48s (tests 97%, transform 2%, import 1%)
+ Test Files  12 passed (12)
+      Tests  99 passed (99)
+   Start at  12:27:45
+   Duration  104.81s (tests 86%, transform 7%, import 7%)
 
