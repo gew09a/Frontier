@@ -1,22 +1,10 @@
-warrior seed 1: all nine after 29.5 min, 1 deaths, power 104.2, lowest 2%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.9 A Proper Weapon: yes
-   2.0 A Proper Weapon: done, power 101.7
-   2.3 Food for the Camp: yes
-   7.4 Food for the Camp: done, power 101.7
-   7.7 Clear the Sawmill: yes
-   12.4 warrior falls
-   12.4 nobody left
-   12.6 Clear the Sawmill: done, power 101.7
-   12.8 Guard the Shore Lamp: yes
-   16.3 Guard the Shore Lamp: done, power 101.7
-   16.6 Scout the Coast: yes
-   18.6 Scout the Coast: done, power 101.7
-   18.9 Set Up Camp: yes
-   20.1 Set Up Camp: done, power 101.7
-   20.3 Armor Up: yes
-   22.9 Armor Up: done, power 104.2
-   23.1 Vhar Lookouts: yes
-   29.4 Vhar Lookouts: done, power 104.2
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 560ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  13:42:37
+   Duration  6.82s (transform 76%, import 16%, tests 8%)
+
