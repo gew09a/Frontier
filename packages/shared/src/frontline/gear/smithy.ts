@@ -6,7 +6,7 @@ import type { NodeDef, Spot } from '../types.ts';
  * its front to whoever comes, with nothing before it. A leaf: no land, no plan, so that the layout of the camp can keep its ground free (layouts/ours.ts).
  */
 /** Seen from the banner: right of it, ahead of it, and which way the front looks. */
-const AT = [12.2, 7.6, 1.98] as const;
+const AT = [12.6, 5.9, 1.98] as const;
 /** What it takes, from the middle of the house: half as wide, half as deep, and so far forward, for there is the room before the anvil. */
 export const SMITHY_GROUND = { hx: 6.4, hz: 6.2, ahead: 2.8 } as const;
 /** As large as that against any other smithy. */

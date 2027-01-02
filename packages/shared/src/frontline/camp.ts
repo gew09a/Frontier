@@ -19,7 +19,7 @@ const person = (id: string, name: string, title: string, look: PersonDef['look']
 export const CAMP_FOLK: readonly PersonDef[] = [
   person('captain', 'Captain Merrow', 'Captain', 'folk_captain', 1.8, -3.6, 0, ['Stay alert. The Vhar could attack at any time.']),
   person('quartermaster', 'Ansel Pike', 'Quartermaster', 'folk_grocer_m', 1.2, 10.6, 3, ['Bring me any materials you can spare. The camp needs them.']),
-  person('smith', 'Berrit Holt', 'Blacksmith', 'folk_smith', 15.7, 3.4, 1.9, ['This is the crafting bench. Bring iron and wood, and you can make your own gear here.']),
+  person('smith', 'Berrit Holt', 'Blacksmith', 'folk_smith', 16.1, 1.7, 1.9, ['This is the crafting bench. Bring iron and wood, and you can make your own gear here.']),
   person('healer', 'Sister Oda', 'Healer', 'folk_priestess', -9, -5, 0.8, ['Are you hurt? Let me take a look.']),
   person('carter', 'Joss Wender', 'Carter', 'folk_carter', -4.2, 7.4, 1.4, ['The wagons leave as soon as the road is clear.']),
   person('scout', 'Tamsin Reed', 'Scout', 'folk_huntress', 4, 26, 0, ['Stay off the roads if you\'re alone. The Vhar patrol them.']),
