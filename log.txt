@@ -1,22 +1,20 @@
-mage seed 1: all nine after 37.9 min, 1 deaths, power 105, 9s 56c in the purse and 1s 58c to sell, lowest 2%
+ranger seed 1: all nine after 36.7 min, 0 deaths, power 104.2, 9s 90c in the purse and 1s 90c to sell, lowest 33%
    0.1 enemy
    0.2 Report for Duty: yes
    0.7 Report for Duty: done, power 100
    0.8 Food for the Camp: yes
-   4.7 Food for the Camp: done, power 100
+   4.6 Food for the Camp: done, power 100
    4.9 Clear the Sawmill: yes
-   11.3 mage falls
-   11.3 nobody left
-   11.6 Clear the Sawmill: done, power 100
-   11.7 A Proper Weapon: yes
-   15.0 A Proper Weapon: done, power 102.6
-   15.2 Guard the Shore Lamp: yes
-   18.8 Guard the Shore Lamp: done, power 102.6
-   19.1 Scout the Coast: yes
-   21.6 Scout the Coast: done, power 102.6
-   21.9 Set Up Camp: yes
-   22.8 Set Up Camp: done, power 102.6
-   23.0 Armor Up: yes
-   31.6 Armor Up: done, power 105
-   31.7 Vhar Lookouts: yes
-   37.7 Vhar Lookouts: done, power 105
+   11.4 Clear the Sawmill: done, power 100
+   11.6 A Proper Weapon: yes
+   14.8 A Proper Weapon: done, power 101.7
+   15.0 Guard the Shore Lamp: yes
+   18.4 Guard the Shore Lamp: done, power 101.7
+   18.7 Scout the Coast: yes
+   21.2 Scout the Coast: done, power 101.7
+   21.5 Set Up Camp: yes
+   22.4 Set Up Camp: done, power 101.7
+   22.6 Armor Up: yes
+   30.4 Armor Up: done, power 104.2
+   30.6 Vhar Lookouts: yes
+   36.5 Vhar Lookouts: done, power 104.2
