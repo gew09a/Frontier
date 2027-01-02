@@ -1,45 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
-moved 3 fresh 4 stood after 11 min, gone 1
+ ✓ packages/client/test/front-way.test.ts (4 tests) 10128ms
+   ✓ the way the arrow leads (4)
+     ✓ leads from the camp to everything a newcomer is sent for 1868ms
+     ✓ and from each heap to the next ones, from whichever side he comes 690ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1933ms
+     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 891ms
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
-men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.04
-moved 30 hammers 7
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  13:51:07
+   Duration  10.30s (tests 99%, transform 1%)
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
-attack: seconds 170 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.28
-
- ❯ packages/server/test/frontOurLine.test.ts (10 tests | 1 failed) 26417ms
-   ✓ our own line, by the rules (7)
-     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 2452ms
-     ✓ is manned far better than theirs, and everybody at it belongs to a strong point 6ms
-     ✓ is the same for whoever knows no more than its name 24ms
-     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1407ms
-     ✓ bends back where nobody was left, and is dug anew behind it 38ms
-     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1013ms
-     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 3888ms
-   ❯ our own line, where somebody stands behind it (3)
-     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 4592ms
-     ✓ holds a small attack without us, from behind it, and helps up who has gone down 5855ms
-     × gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 829ms
- ✓ packages/server/test/frontTrees.test.ts (3 tests) 353ms
-
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does
-AssertionError: expected 'dead' not to be 'dead' // Object.is equality
- ❯ packages/server/test/frontOurLine.test.ts:90:176
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 1 passed (2)
-      Tests  1 failed | 12 passed (13)
-   Start at  13:50:24
-   Duration  27.67s (tests 97%, import 2%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOurLine.test.ts,title=packages/server/test/frontOurLine.test.ts > our own line%2C where somebody stands behind it > gets a man on his feet again if somebody reaches him%2C and counts him as dead if nobody does,line=90,column=176::AssertionError: expected 'dead' not to be 'dead' // Object.is equality%0A ❯ packages/server/test/frontOurLine.test.ts:90:176%0A%0A
