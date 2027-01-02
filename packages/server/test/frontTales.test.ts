@@ -15,8 +15,7 @@ const load = async () => ({
   inter: await import('../src/world/interact.ts'), talk: await import('../src/world/vale/talk.ts'), tales: await import('../src/world/vale/tales.ts'), gather: await import('../src/world/crafts/gather.ts'), halls: await import('../src/world/frontline/halls/state.ts'), part: await import('../src/world/frontline/halls/part.ts'), st: await import('../src/world/frontline/war/state.ts'), run: await import('../src/world/frontline/war/run.ts'), dev: await import('../src/dev/frontCommands.ts'), jobs: await import('../src/world/frontline/jobs/state.ts'), made: await import('../src/world/crafts/make.ts'), did: await import('../src/world/frontline/gear/did.ts'), horn: await import('../src/world/frontline/war/horn.ts'), hands: await import('../src/world/frontline/war/hands.ts'), wild: await import('../src/world/frontline/gear/wild.ts'), caches: await import('../src/world/frontline/incidents/caches.ts'), boxes: await import('../../shared/src/realm/boxes.ts'), trouble: await import('../src/world/frontline/incidents/state.ts'), begin: await import('../src/world/frontline/incidents/run.ts'), ent: await import('../src/sim/entities.ts'), zone: await import('../src/sim/zone.ts'),
 });
 let m: Awaited<ReturnType<typeof load>>;
-// Every quest is played here by itself, in any order: how many one is offered at a time is another matter (frontQuestPace.test.ts).
-beforeAll(async () => { m = await load(); m.land.installRealLand(); m.s.QUEST_PACE.on = false; }, 120_000);
+beforeAll(async () => { m = await load(); m.land.installRealLand(); }, 120_000);
 
 interface Game { world: World; zone: Zone; f: FrontWar; p: PlayerEntity; step(ms: number): void; until(ok: () => boolean, ms: number): boolean; to(x: number, z: number): void; wire(id: string): WireTale | undefined }
 function game(cls: 'warrior' | 'mage' | 'ranger' = 'warrior'): Game {

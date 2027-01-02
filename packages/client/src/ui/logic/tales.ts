@@ -1,6 +1,6 @@
 import {
   ABILITIES, AT_HOME, closedDungeon,
-  coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isBehind, isLastWord, isNext, mayOffer, isPast, pagesOf, PEOPLE, PLACES, regionOf, stageOf, talesOf, TALES,
+  coinText, enderOf, FINDS, goalClosed, goalCountOf, goalOpen, GOODS, holdDef, holdOfGoal, isBehind, isLastWord, isNext, isPast, pagesOf, PEOPLE, PLACES, regionOf, stageOf, talesOf, TALES,
   type ClassId, type InventoryState, type PersonId, type PlaceId, type RegionId, type TaleDef, type TaleGoal, type TaleOffer, type WireTale,
 } from '@frontier/shared';
 import { nextToMake, shortOf, type PatternDef } from '@frontier/shared/crafts';
@@ -180,9 +180,6 @@ export function taleStatus(o: TaleOffer, me: TaleLog, logIsNewer: boolean): Tale
   return o.status === 'active' || o.status === 'ready' ? 'available' : o.status;
 }
 
-/** Which of them would be offered to me now: in the second world nobody has everything for me at once (shared realm/tables.ts mayOffer). */
-export const offersFor = (me: TaleLog, c: ClassId): ((d: TaleDef) => boolean) => (AT_HOME ? () => true : mayOffer(me.done, c, (a) => me.done.has(a), hasOrHad(me), `${c}|${me.done.size}|${me.log.map((t) => t.id).join()}`));
-
 /** What somebody would have over their head, worked out for people too far away to be seen. */
 export function markOver(who: PersonId, me: TaleLog, level: number, c: ClassId): 'ready' | 'offer' | 'active' | '' {
   let mark: 'offer' | 'active' | '' = '';
@@ -192,9 +189,8 @@ export function markOver(who: PersonId, me: TaleLog, level: number, c: ClassId):
     if (t.status === 'ready' && enderOf(d, c) === who) return 'ready';
     if (d.giver === who || enderOf(d, c) === who) mark ||= 'active';
   }
-  const may = offersFor(me, c);
   for (const d of talesOf(who)) {
-    if (d.giver === who && may(d) && d.minLevel <= level && (!d.classId || d.classId === c) && !me.done.has(d.id) && me.resting?.[d.id] === undefined && !me.log.some((t) => t.id === d.id) && !isPast(d, level, hasOrHad(me)) && !isBehind(d, hasOrHad(me), level) && isNext(d, (a) => me.done.has(a), level, hasOrHad(me)) && !closedDungeon(d)) return 'offer';
+    if (d.giver === who && d.minLevel <= level && (!d.classId || d.classId === c) && !me.done.has(d.id) && me.resting?.[d.id] === undefined && !me.log.some((t) => t.id === d.id) && !isPast(d, level, hasOrHad(me)) && !isBehind(d, hasOrHad(me), level) && isNext(d, (a) => me.done.has(a), level, hasOrHad(me)) && !closedDungeon(d)) return 'offer';
   }
   return mark;
 }
