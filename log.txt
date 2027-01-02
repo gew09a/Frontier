@@ -1,6 +1,2 @@
-sight crouched 0.8, covered 0.42, night 0.7
-upright, day             12 m off: noticed 20 of 20, at 14.5 m; cover 49.2 %; nearest 14.5 m
-crouched, day, open      12 m off: noticed 2 of 20, at 9.5 m; cover 22.7 %; nearest 10.1 m
-crouched, day, cover     12 m off: noticed 0 of 20, at - m; cover 66.9 %; nearest 10.0 m
-crouched, night, open    12 m off: noticed 0 of 20, at - m; cover 22.7 %; nearest 10.4 m
-crouched, night, cover   12 m off: noticed 0 of 20, at - m; cover 66.9 %; nearest 10.0 m
+on  60 people, 3 min: a step takes 5.3 ms on average, 3.7 median, 15.3 of 95, 28.5 of 99, longest 56.5; awake at most 563; runners at once 3, parties out 3 with 27 men, alarms and runs 3; fell 0; crouched at once on average 0, signs sent a second 0.0
+runFront 2.14, runEnemyMotion 1.23, runEnemyAi 0.63, publish 0.50, runPlayerCommands 0.37, runLife 0.13, wakeNeighbourhoods 0.11, runUpkeep 0.04
