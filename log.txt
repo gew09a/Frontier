@@ -1,52 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontMesh.test.ts (16 tests) 37816ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2623ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 17897ms
-   ✓ what is cut off (5)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 729ms
-     ✓ shuts a town in when the ring round it is closed, and not a moment before 723ms
-     ✓ lives on what it has in store: Longbridge for a night and a day, whoever is on, and no less than an evening; a town further in for days, the longer the fewer of us are about 768ms
-     ✓ wears a town down that is shut in: it strikes out, somebody from outside does, and what it has in store goes down step by step 7007ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 394ms
-     ✓ leaves us alone with nobody on but for a few 6480ms
-   ✓ a place of ours behind our line (3)
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 549ms
- ✓ packages/server/test/land.test.ts (16 tests) 9965ms
-   ✓ the real Aldermark (16)
-     ✓ keeps what every land has to keep 1126ms
-     ✓ is the same land every time 522ms
-     ✓ lays every line once, and on the ground 930ms
-     ✓ leads no road through deep water where there is no bridge 764ms
-     ✓ can be reached on foot from the gate: every place, and most of the ground 2589ms
-     ✓ has no pit one falls into and never leaves, but where a dungeon lies in it 2612ms
- ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3750ms
-   ✓ a place of theirs (4)
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1627ms
-     ✓ lets a wagon through on every way in every state 520ms
-   ✓ how it wakes (3)
-     ✓ forgets again when nobody comes 365ms
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1137ms
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1513ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 521ms
-     ✓ lets nobody out over the mountains, on whichever side 826ms
- ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 6198ms
-   ✓ what stands at a node (7)
-     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1668ms
-     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 4381ms
- ✓ packages/client/test/used-land.test.ts (4 tests) 2975ms
-   ✓ a land that is used (4)
-     ✓ is never in the first world, and can be switched off 1596ms
-     ✓ goes further with the second strength, and stays gentle on people 690ms
-     ✓ leaves what one looks for its own colours, and lifts beasts only where the ground is dark 453ms
- ✓ packages/client/test/open-land.test.ts (2 tests) 3ms
+ ✓ packages/client/test/dev-front.test.ts (2 tests) 169ms
 
- Test Files  7 passed (7)
-      Tests  58 passed (58)
-   Start at  13:59:56
-   Duration  79.30s (tests 79%, import 14%, transform 7%)
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  14:01:14
+   Duration  4.28s (transform 78%, import 17%, tests 4%)
 
