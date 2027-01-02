@@ -32,9 +32,11 @@ it('goes straight on where no wall stands, and between two who are both within',
   expect(byGate(nodes, a, b)).toBeNull(); expect(byGate(new Map([[FRONT_HOME.id, { ...node, plots: {} }]]), out, a)).toBeNull(); expect(byGate(nodes, { x: FRONT_PLAN.nodes[5]!.x, z: FRONT_PLAN.nodes[5]!.z }, a)).toBeNull();
 });
 
+/** One for all of them, as a page has: with the zones round the coast it takes some fifty megabytes. */
+let sheet: ReturnType<typeof aldermarkGround> | null = null;
 /** As the page does it (ui/tracking.ts): the way over the land knows no palisade, and its road runs right through the camp. */
 function led(from: { x: number; z: number }, to: { x: number; z: number }): { gone: number; through: number; left: number } {
-  const guide = createGuide(aldermarkGround()), me = { x: from.x, z: from.z, mode: 0 }; let now = 1000, gone = 0, through = 0;
+  const guide = createGuide(sheet ??= aldermarkGround()), me = { x: from.x, z: from.z, mode: 0 }; let now = 1000, gone = 0, through = 0;
   for (let k = 0; k < 6000 && Math.hypot(to.x - me.x, to.z - me.z) > 3; k++) {
     now += 80; guide.work(50, now); const l = guide.lead('t', me as never, 1, to, now); if (!guide.way('t')) continue; const g = byGate(nodes, me, to, l) ?? l, d = Math.hypot(g.x - me.x, g.z - me.z) || 1, was = behindWall(FRONT_HOME, me), step = Math.min(0.6, d);
     me.x += ((g.x - me.x) / d) * step; me.z += ((g.z - me.z) / d) * step; gone += step; if (behindWall(FRONT_HOME, me) !== was) through++;

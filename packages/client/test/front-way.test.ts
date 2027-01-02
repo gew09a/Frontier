@@ -9,8 +9,10 @@ beforeAll(async () => { m = await load(); (await import(/* @vite-ignore */ new U
 
 /** Metres he has walked; Infinity: he never gets there. As soon as he sees it the arrow points at the thing itself, and no longer along the way. */
 const SEEN_M = 80;
+/** One for all of them, as a page has. */
+let sheet: ReturnType<Awaited<ReturnType<typeof load>>['at']['aldermarkGround']> | null = null;
 function follow(from: P, to: P, near = 2.4): number {
-  const guide = m.g.createGuide(m.at.aldermarkGround(/* avoid.ts, WILDER */ 4)), world = m.s.collisionForZone(m.s.ZONES.continent), me = m.s.createMoveState(from.x, from.z, 0, world); let now = 1000, gone = 0, held = 0;
+  const guide = m.g.createGuide(sheet ??= m.at.aldermarkGround(/* avoid.ts, WILDER */ 4)), world = m.s.collisionForZone(m.s.ZONES.continent), me = m.s.createMoveState(from.x, from.z, 0, world); let now = 1000, gone = 0, held = 0;
   for (let i = 0; i < 9000; i++, now += m.s.INPUT_DT * 1000) {
     const off = Math.hypot(to.x - me.x, to.z - me.z); if (off < near) return Math.round(gone);
     let l: P = to; if (off > SEEN_M) { guide.work(50, now); l = guide.lead('t', me as never, 1, to, now); if (!guide.way('t')) continue; }
@@ -47,7 +49,7 @@ describe('the way the arrow leads', () => {
   }, 240_000);
   it('leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse', async () => {
     const { createAvoid, WILDER } = await import('../src/ui/frontline/avoid.ts'), g = m.at.aldermarkGround(WILDER), world = m.s.collisionForZone(m.s.ZONES.continent), bad: string[] = []; createAvoid(g);
-    for (const [where, low, high] of [['Eastgate', { x: 2750, z: 464 }, { x: 2822, z: 523 }], ['Moor Pass', { x: 2617, z: -2387 }, { x: 2653, z: -2427 }], ['Coast Road', { x: -2879, z: -1636 }, { x: -3254, z: -1624 }], ['Moor Pass road', { x: 2735, z: -2324 }, { x: 2617, z: -2387 }]] as const) for (const [a, b] of [[low, high], [high, low]] as const) for (const pace of [1, m.s.RIDE.pace]) {
+    for (const [where, low, high] of [['Eastgate', { x: 2750, z: 464 }, { x: 2822, z: 523 }], ['Moor Pass', { x: 2617, z: -2387 }, { x: 2653, z: -2427 }], ['Coast Road', { x: -2879, z: -1636 }, /* Behind the gate the neighbor has a road of his own. */ m.f.NEAR_LANDS.length > 0 ? { x: -3140, z: -1603 } : { x: -3254, z: -1624 }], ['Moor Pass road', { x: 2735, z: -2324 }, { x: 2617, z: -2387 }]] as const) for (const [a, b] of [[low, high], [high, low]] as const) for (const pace of [1, m.s.RIDE.pace]) {
       const guide = m.g.createGuide(g), me = m.s.createMoveState(a.x, a.z, 0, world); let now = 1000, i = 0, off = Infinity, held = 0;
       for (; i < 15000 && off > 8; i++, now += m.s.INPUT_DT * 1000) { guide.work(50, now); const l = guide.lead('t', me as never, 12, b, now); if (!guide.way('t')) continue; const dx = l.x - me.x, dz = l.z - me.z, d = Math.hypot(dx, dz) || 1, { x, z } = me; m.s.stepMovement(me, { seq: i, mx: dx / d, mz: dz / d, yaw: Math.atan2(dx, dz), jump: held > 20 && i % 20 === 0, ability: null, target: null, dtMs: 50 } as never, m.s.PLAYER_SPEED * pace, world); held = Math.hypot(me.x - x, me.z - z) < 0.05 ? held + 1 : 0; off = Math.hypot(b.x - me.x, b.z - me.z); }
       if (off > 8) bad.push(`${where} ${a === low ? 'up' : 'down'} at ${pace}: stands at ${Math.round(me.x)}, ${Math.round(me.z)}`);
