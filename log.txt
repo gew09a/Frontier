@@ -1,14 +1,20 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/nearForest.test.ts (5 tests) 10146ms
-   ✓ the Giant Forest (5)
-     ✓ has its trees where its land has lifted the ground for them (scripts/worldgen/sculpt/grove.py, after nearzone.py) 852ms
-     ✓ has trunks fifty metres through, and no two of one shape 450ms
-     ✓ leaves every road free, two metres to each side 649ms
+ ✓ packages/server/test/nearBorder.test.ts (11 tests) 43318ms
+   ✓ without the switch (1)
+     ✓ there is the coast alone, in the frame it always had 872ms
+   ✓ Eastwood Vale behind Eastgate (10)
+     ✓ leaves the coast as it is to the bit, before its ground is there and after 3388ms
+     ✓ has no step along its whole border, nor have the others 15161ms
+     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 1054ms
+     ✓ has trees where they are drawn, none on the road, and beasts of its own 6364ms
+     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1275ms
+     ✓ leaves the net of the outposts as it is, so that a saved front goes on; and no outpost of the coast lies on its ground 4239ms
+     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 4179ms
 
  Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  08:32:45
-   Duration  10.32s (tests 99%)
+      Tests  11 passed (11)
+   Start at  08:32:48
+   Duration  43.47s (tests 100%)
 
