@@ -452,12 +452,15 @@ def make():
 
 
 def main():
+    from frontmouths import opened
     from frontout import picture, write
     from frontroads import roads
     m = make()
     if '--sketch' not in sys.argv:
         m = roads(m, say)
         write(m, say)
+        # The mouths of the rivers, on the finished files: nothing before this step knows of them.
+        opened()
     if '--pictures' in sys.argv or '--sketch' in sys.argv:
         picture(m, say)
 

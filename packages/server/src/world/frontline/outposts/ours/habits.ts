@@ -11,7 +11,7 @@ import { cameAt } from './walls.ts';
  * is, also from the next outposts; and whoever goes down is pulled back from the barricade and helped up, if somebody gets to him in time. Every one of them counts.
  */
 type Man = { e: NpcEntity; s: Soldier };
-const SEEN_M = 170, CALLS_M = 175, /** So long until the next one of an outpost is relieved. */ RELIEF_MS = [22_000, 45_000] as const, HELPS_M = 45, DRAG_M = 8, DRAG_MPS = 1.35, LIFTS_MS = 3500;
+const SEEN_M = 170, CALLS_M = 175, /** So long until the next one of an outpost is relieved. */ RELIEF_MS = [22_000, 45_000] as const, HELPS_M = 45, DRAG_M = 8, DRAG_MPS = 1.35, LIFTS_MS = 3500, CLIMBS_MPS = 2;
 const nextAt = new WeakMap<Camp, number>(), called = new WeakMap<Camp, number>(), CALLS = ['Here they come! Everyone to the barricade!', 'Vhar! To the barricade, quickly!', 'They are attacking! Hold the line!'] as const;
 const up = (m: Man): boolean => m.e.state !== 'dead', calm = (m: Man): boolean => m.e.state === 'idle' && m.s.foe === null && m.s.help === undefined && m.s.errand === undefined;
 
@@ -66,7 +66,11 @@ export function drag(f: FrontWar, dt: number): void {
   for (const s of f.soldiers.values()) {
     const h = s.help; if (!h) continue; const d = zone.npcs.get(h.id), t = f.soldiers.get(h.id), done = (): void => { delete s.help; const c = frontIn(zone)?.camps.get(s.outpost!), p = c && placesOf(f, c)[s.man ?? 0]; if (p) belongs(s, p, s.man ?? 0); }; if (!d || !t || d.state !== 'dead') { done(); continue; }
     const e = [...f.soldiers].find(([, q]) => q === s)?.[0], me = e === undefined ? undefined : zone.npcs.get(e); if (!me || me.state === 'dead') { delete s.help; continue; }
-    const out = t.cover?.yaw ?? s.cover?.yaw ?? d.move.yaw, m = Math.hypot(me.move.x - d.move.x, me.move.z - d.move.z); s.post = { x: d.move.x - Math.sin(out) * 0.9, z: d.move.z - Math.cos(out) * 0.9, yaw: out }; if (m > 1.7) continue;
+    const out = t.cover?.yaw ?? s.cover?.yaw ?? d.move.yaw, m = Math.hypot(me.move.x - d.move.x, me.move.z - d.move.z); s.post = { x: d.move.x - Math.sin(out) * 0.9, z: d.move.z - Math.cos(out) * 0.9, yaw: out }; if (m > 1.7) {
+      // Hemmed in where he stood at work (walk() finds no way at all and stands still): he climbs over what is in his way, or the other one would lie there until he is dead.
+      if (me.spd === 0) { const by = Math.min(1, (CLIMBS_MPS * dt) / m); me.move.x += (s.post.x - me.move.x) * by; me.move.z += (s.post.z - me.move.z) * by; me.move.y = zone.collision.height(me.move.x, me.move.z); }
+      continue;
+    }
     t.downUntil = Math.max(t.downUntil, zone.now + 9000);
     if (h.gone < DRAG_M && t.cover) { const by = DRAG_MPS * dt; h.gone += by; const x = d.move.x - Math.sin(out) * by, z = d.move.z - Math.cos(out) * by; d.move.x = x; d.move.z = z; d.move.y = zone.collision.height(x, z); zone.grid.update(d); continue; }
     if (h.at === 0) { h.at = zone.now + LIFTS_MS; me.doing = 'dig'; } else if (zone.now >= h.at) { me.doing = null; getUp(f, d); const c = frontIn(zone)?.camps.get(t.outpost!), p = c && placesOf(f, c)[t.man ?? 0]; if (p) belongs(t, p, t.man ?? 0); done(); }

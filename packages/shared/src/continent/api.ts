@@ -83,6 +83,8 @@ export interface RiverPoint {
   bank: number;
   /** Lava: 0 open and glowing, 1 under a closed crust. Water: always 0. */
   crust: number;
+  /** Left out: 0. How far the river has opened into the sea there: at 1 it has no bed and no banks of its own any more, and its water looks like the sea's. */
+  open?: number;
 }
 /** A river from its head to its mouth, always downhill. A steep drop between two points is a fall. */
 export interface RiverLine { name: string; kind: 'river' | 'lava'; head: LineHead; mouth: LineMouth; points: readonly RiverPoint[] }

@@ -64,7 +64,7 @@ function linesOf(raw: Uint8Array, meta: LayerMeta): LineSet {
   return { x: pick((i) => at(0, i) / 5), z: pick((i) => at(1, i) / 5), level: pick((i) => at(2, i) * 0.025), half: pick((i) => (at(3, i) % 10000) * 0.02), flag, start, kinds: meta.kinds!, names: meta.names! };
 }
 
-/** The layer `beds`, five numbers for every point of the lines it speaks of: banks in decimetres, depth and height of the banks in 2 cm, crust in thousandths. The other lines keep the plain trough. */
+/** The layer `beds`, five numbers for every point of the lines it speaks of: banks in decimetres, depth and height of the banks in 2 cm, crust in thousandths (of a river: how far it is open, `Beds.open`). The other lines keep the plain trough. */
 function shapeBeds(beds: Beds, raw: Uint8Array, meta: LayerMeta, l: LineSet): Beds {
   const v = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), m = meta.counts!.reduce((a, b) => a + b, 0); let i = 0;
   meta.of!.forEach((k, q) => {
@@ -74,7 +74,7 @@ function shapeBeds(beds: Beds, raw: Uint8Array, meta: LayerMeta, l: LineSet): Be
       const at = (c: number): number => v.getInt16((c * m + i) * 2, true);
       // Beyond the border of the country it was shaped in, a river keeps the plain trough it had: no depth is said there.
       if (at(2) === 0 && l.kinds[k] !== 'lava') { beds.plain[p] = 1; continue; }
-      beds.left[p] = at(0) * 0.1; beds.right[p] = at(1) * 0.1; beds.deep[p] = at(2) * 0.02; beds.bank[p] = at(3) * 0.02; beds.crust[p] = at(4) * 0.001;
+      beds.left[p] = at(0) * 0.1; beds.right[p] = at(1) * 0.1; beds.deep[p] = at(2) * 0.02; beds.bank[p] = at(3) * 0.02; (l.kinds[k] === 'lava' ? beds.crust : beds.open)[p] = at(4) * 0.001;
     }
   });
   return beds;
