@@ -1,23 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontQuarters.test.ts (7 tests) 13532ms
-   ✓ a place of theirs, quarter by quarter (7)
-     ✓ has as many houses as so many people need 2047ms
-     ✓ is laid out in small pieces to the same end, and is not laid out twice 1109ms
-     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1628ms
-     ✓ lets one walk from a gate to every one of them, asleep and besieged 2618ms
- ✓ packages/server/test/frontCache.test.ts (2 tests) 9893ms
-   ✓ an ancient cache (2)
-     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 4948ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1734ms
- ✓ packages/client/test/fronts.test.ts (7 tests) 167ms
- ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 2224ms
-   ✓ the second world (4)
-     ✓ clears the ground the portal stands on, the same for whoever asks 1082ms
+ ✓ packages/server/test/aldermark.test.ts (14 tests) 64381ms
+   ✓ life on the continent (5)
+     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 59268ms
+     ✓ remembers who was killed, also while nobody is there 875ms
+   ✓ getting about (6)
+     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 3321ms
 
- Test Files  4 passed (4)
-      Tests  20 passed (20)
-   Start at  13:46:32
-   Duration  27.69s (tests 95%, import 4%, transform 1%)
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+   Start at  13:45:52
+   Duration  70.59s (tests 91%, transform 7%, import 2%)
 
