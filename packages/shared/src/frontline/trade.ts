@@ -45,7 +45,7 @@ const GEAR = 0.4;
 /** What the camp hands out, and what is for sale: no better, whatever its colour. */
 const PLAIN = 12;
 /** Of a thing somebody has made of the first step of stuff: that takes one short walk, and must not be how one earns his money. */
-const STARTER = { upTo: 14, share: 0.4 } as const;
+const STARTER = { upTo: 14, share: 0.35 } as const;
 /** What a vendor pays for a piece of gear. `usual`: by the rule of the first world for a common thing, `rarity`: what its colour makes of it. */
 export function gearWorth(i: { ilvl: number; rarity: string; made?: unknown }, usual: number, rarity: number): number {
   // Handed out for nothing, again and again: nobody pays for that.
