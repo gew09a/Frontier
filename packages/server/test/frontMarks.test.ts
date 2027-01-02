@@ -207,9 +207,10 @@ describe('six from three places', () => {
     // Seven evenings, each time everything that has been put by since the last one.
     let mine: Record<string, number> = Object.fromEntries(near.map((n) => [deedKey(n), 0])), got = 0; const kinds = new Set<string>();
     for (let day = 0; day < 7; day++) { const now = day * 24 * 3_600_000; for (const s of sharesOf((n) => near.includes(n), mine, now)) if (s.earned && s.at <= now) { got += s.n; kinds.add(materialOf(s.id)!.family); mine = { ...mine, [shareKey(s.node)]: now }; } }
-    expect(got).toBe(7 * 3 * SHARE.each); expect(got / need).toBeGreaterThan(0.9); expect(got / need).toBeLessThan(1.6);
-    // One place is not enough for that, and what they do not give lies in the countries round them, or walks about there.
-    expect(got / 3 / need).toBeLessThan(0.6);
+    expect(got).toBe(7 * 3 * SHARE.each); // Of the plainest step everything costs a third since 2 January (gear/pace.ts): three places now give what three people wear out of it.
+    expect(got / need).toBeGreaterThan(0.9); expect(got / need).toBeLessThan(3.2);
+    // One place is no more than enough for one, and what they do not give lies in the countries round them, or walks about there.
+    expect(got / 3 / need).toBeLessThan(1.1);
     for (const f of ['metal', 'timber', 'fibre', 'hide']) if (!kinds.has(f)) expect([f, f === 'hide' ? WILD_KINDS.some((k) => k.way === 'herd' && k.in.includes('grass')) : CRAFT_NODES.some((n) => n.material.family === f && ['f_strand', 'f_longgrass', 'f_underbough'].includes(n.country))]).toEqual([f, true]);
   });
   it('and is there once a day, at any bench, as long as the place is ours', () => {

@@ -8,7 +8,7 @@ import type { NodeDef, Spot } from '../types.ts';
 /** Seen from the banner: right of it, ahead of it, and which way the front looks. */
 const AT = [12.2, 7.6, 1.98] as const;
 /** What it takes, from the middle of the house: half as wide, half as deep, and so far forward, for there is the room before the anvil. */
-export const SMITHY_GROUND = { hx: 6.6, hz: 6.4, ahead: 2.8 } as const;
+export const SMITHY_GROUND = { hx: 6.4, hz: 6.2, ahead: 2.8 } as const;
 /** As large as that against any other smithy. */
 export const SMITHY_SIZE = 1.3;
 const turned = (o: Spot, x: number, z: number): { x: number; z: number } => { const c = Math.cos(o.yaw), s = Math.sin(o.yaw); return { x: o.x + x * c + z * s, z: o.z - x * s + z * c }; };

@@ -88,9 +88,10 @@ export function createTracker(ui: Ui, parent: HTMLElement, tracking: Tracking): 
       r.siege(!!q.def.siegeId);
     } else {
       const { t, d } = task, scene = state.scenes.get(t.id), hint = makeHint(t, d, state.classId ?? 'warrior', state.inv, r.at);
+      const g = r.at === undefined ? undefined : d.goals[r.at], puton = g?.t === 'war' && g.act === 'wear' && !task.ready ? `Open your bag (${ui.key('bag')}) and click it` : '';
       const word = scene ? null : waitsForWord(t, d), size = d.front ? forHowMany(d.group) : null, many = size && manyWith(size, sameAim(d, state.seekers, (id) => id === state.me?.id || (state.party?.members.some((m) => m.id === id) ?? false)));
       // What is good to know about it just now, one thing at a time: the goals themselves stand above.
-      r.what(r.mates ? r.mates : scene ? scene.text : word ? `Tell ${word} when you are ready` : r.by ? `By waystone to ${r.by}` : r.past ? r.past : hint ? hint : many && !task.ready ? many : '');
+      r.what(r.mates ? r.mates : scene ? scene.text : word ? `Tell ${word} when you are ready` : r.by ? `By waystone to ${r.by}` : r.past ? r.past : puton || hint ? puton || hint : many && !task.ready ? many : '');
       r.all = taleLines(t, d, state.classId ?? 'warrior', r.at);
       r.siege(false);
     }

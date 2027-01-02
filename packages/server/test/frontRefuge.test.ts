@@ -62,7 +62,8 @@ describe('the camp of those who have fled', () => {
   it('is about sixty figures from wherever one looks; what is over that from the edge the browser holds back', () => {
     /* Of its posts the camp has only as many as it has soldiers (server war/people.ts). */ const l = camp(), all = [...l.people, ...l.posts.slice(0, Math.ceil(WAR.garrison.portal)), ...folkAt(home.id), ...l.extras, ...l.extras.filter((q) => q.two)]; let worst = 0;
     for (let x = home.x - 80; x <= home.x + 80; x += 10) for (let z = home.z - 80; z <= home.z + 60; z += 10) for (let a = 0; a < 6.28; a += 0.4) worst = Math.max(worst, all.filter((q) => { const d = Math.hypot(q.x - x, q.z - z), b = Math.atan2(q.x - x, q.z - z) - a; return d < 80 && Math.abs(Math.atan2(Math.sin(b), Math.cos(b))) < 0.8; }).length);
-    expect(worst).toBeLessThanOrEqual(68);
+    // Since the smithy stands among them (gear/smithy.ts) they are a little closer together: 70.
+    expect(worst).toBeLessThanOrEqual(72);
   });
   it('gives those who come somewhere to go: behind the tents, and out of the gate for soldiers', () => {
     const l = camp(), w = waysIn(l), stop = { x: P.x + Math.sin(P.yaw) * 8, z: P.z + Math.cos(P.yaw) * 8 }, hides = l.structures.filter((q) => q.kind === 'refuge_tent' && far(q, P) < 78 && far(q, P) > 17); expect(hides.length).toBeGreaterThan(20); let gone = 0;
