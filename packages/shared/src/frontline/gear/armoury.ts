@@ -1,6 +1,7 @@
 import { PLACE_SHARE } from '../../items/budget.ts';
 import type { GearSlot, ItemInstance } from '../../items/types.ts';
 import { isCrude } from './crude.ts';
+import { stepOfStrength } from './pace.ts';
 import { BASE_LEVEL, TOP_STRENGTH } from './scale.ts';
 import { GRADES, gradeOf, type Grade } from './strength.ts';
 import { lastsMs, leftOf } from './wear.ts';
@@ -22,11 +23,13 @@ const STRENGTH_OF = Object.fromEntries(GRADES.map(([from, g]) => [g, from])) as 
 
 /** A soldier stands in his more than he runs about in it. */
 const ON_A_SOLDIER = 2;
+/** Of the plainest stuff a thing costs a third of what it did (pace.ts, 2 January), and is worth no more than that to them: nobody is to dress an army out of two trees. */
+const PLAIN = 1 / 3;
 /** Hours one man can fight in it, if it were all he had: a chest is more of an outfit than a ring. */
 export function hoursIn(i: ItemInstance): number {
   if (isCrude(i)) return 0;
   const share = i.slot === 'finger' ? PLACE_SHARE.finger1 : i.slot === 'trinket' ? PLACE_SHARE.trinket1 : i.slot === 'twohand' ? PLACE_SHARE.mainhand + PLACE_SHARE.offhand : PLACE_SHARE[i.slot as GearSlot];
-  return (share * leftOf(i) * ON_A_SOLDIER * lastsMs(i)) / 3_600_000;
+  return (share * leftOf(i) * ON_A_SOLDIER * lastsMs(i) * (i.made && stepOfStrength(i.ilvl) === 0 ? PLAIN : 1)) / 3_600_000;
 }
 /** Handed in. */
 export function lay(a: Armoury, i: ItemInstance): Armoury {

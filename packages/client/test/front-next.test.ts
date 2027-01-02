@@ -24,6 +24,12 @@ describe('whom the arrow leads to on the Far Shore', () => {
     const { nextAfter } = await import('../src/ui/logic/tales.ts'), rise = { id: 'rise', ready: false, first: true, goals: [{ x: 0, z: 460, r: 14 }] }, lesson = { id: 'lesson', ready: false, first: false, goals: [{ x: 0, z: 60, r: 3 }] };
     expect(nextAfter([lesson, rise], 0, 0)?.id).toBe('rise'); expect(nextAfter([lesson, { ...rise, first: false }], 0, 0)?.id).toBe('lesson');
   });
+  it('and under the name of a quest stands all of it from the first moment, what comes later too', async () => {
+    const { taleLines } = await import('../src/ui/logic/trackerLines.ts'), d = m.s.TALES['tale:shore:first']!, at = (parts: number[], status: 'active' | 'ready' = 'active') => taleLines({ id: d.id, status, parts, goals: [] }, d, 'mage').map((l) => [l.text, l.count, l.state]);
+    expect(at([2, 0, 0, 0])).toEqual([['Beech', '2/4', 'open'], ['Iron ore', '0/2', 'open'], ['Craft a weapon at the bench', '', 'later'], ['Equip your new weapon', '', 'later']]);
+    expect(at([4, 2, 0, 0]).map((l) => l[2])).toEqual(['done', 'done', 'open', 'later']); expect(at([4, 2, 1, 1], 'ready')).toEqual([['Return to Berrit Holt', '', 'back']]);
+    const muster = m.s.TALES['tale:shore:muster']!; expect(taleLines({ id: muster.id, status: 'ready', parts: [1, 0], goals: [] }, muster, 'mage').map((l) => [l.text, l.state])).toEqual([['Talk to Ansel Pike, the quartermaster', 'done'], ['Talk to Berrit Holt, the blacksmith', 'open']]);
+  });
   it('and the bench opens on the thing one has been told to make', async () => {
     const { wantsMade } = await import('../src/ui/logic/tales.ts'), inv = (made: string[] = []) => ({ gear: {}, bag: made.map((slot) => ({ slot, made: { by: '' } })), goods: {} }) as never, log = (id: string) => [{ id, status: 'active' as const, parts: m.s.TALES[id]!.goals.map((g) => (g.t === 'gather' ? m.s.goalCountOf(g) : 0)), goals: [] }];
     expect(wantsMade(log('tale:shore:first'), 'mage', inv())?.id).toBe('woodwright:staff'); expect(wantsMade(log('tale:shore:three'), 'warrior', inv())?.id).toBe('smith:plate'); expect(wantsMade(log('tale:shore:three'), 'warrior', inv(['chest']))?.id).toBe('smith:mail_legs');

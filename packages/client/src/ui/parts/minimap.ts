@@ -11,6 +11,7 @@ import { createLiveSheet, type LiveSheet } from '../map/land/sheet.ts';
 import { mapPaper } from '../map/paper.ts';
 import { frontNear, runsNow } from '../frontline/behind.ts';
 import { dotsNear } from '../frontline/post.ts';
+import { BENCH_ICON, benchesNow } from '../frontline/benches.ts';
 import { frontHouses, holderAt } from '../atlas/onRound.ts';
 import { HALL_K, hallSheet } from '../map/hallPaper.ts';
 import { hallPages, pageWith } from '../map/widePaper.ts';
@@ -126,6 +127,8 @@ export function createMinimap(ui: Ui, parent: HTMLElement, tracking: Tracking, o
       const at = s.to(e.x, e.z), pin = pins[p++]!;
       pin.look(look); pin.at(at.x * K, at.y * K); pin.shown(true);
     }
+    // Where one can make things: a sign of its own, larger than what people trade in.
+    if (!AT_HOME && zone === 'continent') for (const b of benchesNow(state)) { if (p >= PINS || Math.hypot(b.x - me.x, b.z - me.z) > HALF / K + 6) continue; const at = s.to(b.x, b.z), pin = pins[p++]!; pin.look(`mini__pin is-bench ${BENCH_ICON}`); pin.at(at.x * K, at.y * K); pin.shown(true); }
     // Whoever runs for help, and whoever is out for us: at the rim, where he is too far away for this map.
     const out = (x: number, z: number, look: string): void => { if (p >= PINS) return; const at = atRim(x, z), pin = pins[p++]!; pin.look(`mini__pin ${look}`); pin.at(at.x, at.y); pin.shown(true); };
     for (const r of state.deep.runs) { const e = state.entities.get(r.id); if (e && e.state !== 'dead') out(e.x, e.z, `is-runner ${iconClass('mk', 'runner')}`); }

@@ -2,7 +2,7 @@
 .win--craft { left: 50%; top: 50%; translate: -50% -50%; width: 968px; max-width: calc(100% - 24px); max-height: calc(100% - 60px); display: flex; flex-direction: column; }
 .win--craft .win__body { min-height: 0; display: flex; flex-direction: column; gap: 9px; padding: 11px; }
 .win--craft [hidden] { display: none; }
-.hud:has(.win--craft:not([hidden])) :is(.guide, .chat, .tracker) { visibility: hidden; }
+.hud:has(.win--craft:not([hidden])) :is(.guide, .chat, .mount--quests, .benches) { visibility: hidden; }
 .craft__tabs { margin: 0; }
 .hud .craft__tabs .pick { flex: none; width: auto; white-space: nowrap; padding: 4px 12px; font-size: 14.5px; }
 .craft { min-height: 0; display: grid; grid-template-columns: 236px 1fr 300px; gap: 12px; }
@@ -146,3 +146,26 @@
 .tip__gain .is-dim { font-size: 13px; line-height: 1.3; }
 .tip__stats--small { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 13px; font-weight: 400; }
 .loot__play { font-weight: 400; color: var(--on-parch-dim); }
+
+/* The bench as it opens in the second world (frontline/workbench.ts): on the left what can be made, on the right the one thing and its button. */
+.craft__tabs:has(.craft__tabRow) { display: grid; gap: 6px; } .craft__tabRow { display: flex; gap: 6px; }
+.hud .craft__tabRow.is-small .pick { padding: 2px 10px; font-size: 13px; }
+.wb { min-height: 0; display: grid; grid-template-columns: 1fr 400px; gap: 14px; height: 540px; }
+.wb__left { min-height: 0; display: flex; } .wb__list { flex: 1; min-width: 0; overflow-y: auto; scrollbar-width: thin; padding-right: 6px; display: flex; flex-direction: column; gap: 5px; }
+.wb__h { margin: 2px 0 3px; font: 700 16px/1.2 var(--serif); color: #a9ec74; } .wb__h.is-dim { margin-top: 10px; color: var(--bone-dim); } .wb__right .wb__h { align-self: stretch; margin-top: 12px; color: #ffe08a; }
+.hud .wb__row { position: relative; display: flex; align-items: center; gap: 11px; flex: none; width: 100%; padding: 6px 12px 6px 7px; text-align: left; cursor: pointer; color: var(--bone); background: rgb(255 255 255 / .05); border: 2px solid transparent; border-radius: 8px; }
+.hud .wb__row:not(.is-ready) { opacity: .62; } .hud .wb__row:hover, .hud .wb__row.is-chosen { opacity: 1; }
+.hud .wb__row.is-ready { background: rgb(120 190 80 / .17); border-color: rgb(150 220 100 / .5); } .hud .wb__row.is-chosen { border-color: #ffdc7e; background: rgb(255 214 110 / .17); }
+.wb__pic, .wb__big, .wb__stuff, .wb__needPic { background-size: contain; background-repeat: no-repeat; background-position: center; }
+.wb__pic { flex: none; width: 50px; height: 50px; } .wb__rowText { flex: 1; min-width: 0; } .wb__rowName { font: 700 16px/1.2 var(--serif); } .wb__rowSub { font: 500 12.5px/1.3 var(--sans); color: var(--bone-dim); }
+.wb__bill { flex: none; display: flex; gap: 10px; } .wb__mini { display: grid; justify-items: center; gap: 1px; font: 700 13px/1 var(--sans); color: #a9ec74; } .wb__mini.is-short { color: #ff8f78; } .wb__stuff { width: 30px; height: 30px; }
+.wb__asked { position: absolute; left: -2px; top: -4px; width: 22px; height: 22px; }
+.wb__right { min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 14px 16px; text-align: center; background: rgb(0 0 0 / .28); border: 1px solid var(--line); border-radius: 10px; overflow-y: auto; scrollbar-width: thin; }
+.wb__big { flex: none; width: 104px; height: 104px; margin-bottom: 6px; } .wb__big.is-made { width: 140px; height: 140px; filter: drop-shadow(0 0 16px rgb(255 205 90 / .85)); }
+.wb__name { font: 700 20px/1.2 var(--serif); color: var(--title); } .wb__sub { font: 500 13px/1.4 var(--sans); color: var(--bone-dim); } .wb__gain { margin-top: 3px; font: 700 14px/1.35 var(--sans); color: #a9ec74; }
+.wb__doneHead { margin-bottom: 8px; font: 700 22px/1.2 var(--serif); color: #a9ec74; }
+.wb__needs { align-self: stretch; display: grid; gap: 6px; text-align: left; } .wb__need { display: flex; align-items: center; gap: 11px; padding: 6px 12px 6px 7px; background: rgb(255 255 255 / .05); border-radius: 8px; border-left: 4px solid #7cc24a; } .wb__need.is-short { border-left-color: #e2543b; }
+.wb__needPic { flex: none; width: 42px; height: 42px; } .wb__needText { flex: 1; min-width: 0; } .wb__needName { font: 700 15px/1.2 var(--sans); } .wb__where { font: 500 12.5px/1.3 var(--sans); color: #ffd9a0; }
+.wb__needN { flex: none; font: 700 19px/1 var(--serif); color: #a9ec74; } .wb__need.is-short .wb__needN { color: #ff8f78; }
+.wb__foot { align-self: stretch; margin-top: auto; padding-top: 12px; display: grid; gap: 7px; } .wb__foot .btn { width: 100%; } .hud .wb__foot .btn--big { min-height: 48px; font-size: 20px; }
+.wb__why { font: 500 13.5px/1.35 var(--sans); color: #ffb48a; }

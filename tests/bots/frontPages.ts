@@ -27,7 +27,7 @@ function errands(times: string[]): { errand(by: Errand): boolean; done(): boolea
     errand({ a, f, lead, go, byRoad, mark }) {
       const { p } = lead, { zone } = a, far = (o: { x: number; z: number }): number => Math.hypot(o.x - p.move.x, o.z - p.move.z), has = (id: string): boolean => p.tales.done.includes(id);
       if (a.now < busy) { lead.halt(); return true; }
-      if (node !== '1' && !has('tale:shore:first')) p.tales = { ...p.tales, done: ['tale:shore:first'] };
+      if (node !== '1' && !has('tale:shore:felling')) p.tales = { ...p.tales, done: ['tale:shore:felling'] };
       const page = PAGES.find((t) => !has(t.id));
       if (!page) { over = true; return true; }
       const mine = findTale(p, page.id), c = p.classId;

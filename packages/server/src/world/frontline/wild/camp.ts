@@ -44,7 +44,7 @@ export function pitchCamp(zone: Zone, p: PlayerEntity): void {
   const bed = createNpc(zone.nextId(), 'thing', `${p.name}'s Camp`, null, at.bed.x, at.bed.z, at.bed.yaw, zone.collision, { body: 'own_camp' });
   bed.kind = 'object'; bed.wire.k = 'object'; addEntity(zone, bed);
   // Good for what the bench at the portal is good for: whoever has filled his bag out here need not go back for it.
-  const station: Station = { id: `camp:${bed.id}`, zone: 'continent', trade: 'smith', name: 'Camp Bench', verb: 'Work at the bench', ...at.bench, plain: true };
+  const station: Station = { id: `camp:${bed.id}`, zone: 'continent', trade: 'smith', name: 'Crafting Bench', verb: 'Craft weapons and armor', ...at.bench, plain: true };
   const bench = createNpc(zone.nextId(), 'station', station.name, null, at.bench.x, at.bench.z, at.bench.yaw, zone.collision, { craft: { station } }); addEntity(zone, bench);
   const c: Camp = { owner: mine, name: p.name, x: at.fire.x, z: at.fire.z, wake: at.wake, fire: 0, bed: bed.id, bench: bench.id, until: zone.now + OWN_CAMP.lastsMs, lit: true, seenAt: null, night: false, guest: null };
   all.push(c); light(zone, c, true); told(zone, p);
