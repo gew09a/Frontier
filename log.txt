@@ -1,40 +1,9 @@
-ranger seed 1: all nine after 27.9 min, 0 deaths, power 104.2, lowest 34%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.9 A Proper Weapon: yes
-   1.9 A Proper Weapon: done, power 101.7
-   2.3 Food for the Camp: yes
-   5.6 Food for the Camp: done, power 101.7
-   5.8 Clear the Sawmill: yes
-   11.3 Clear the Sawmill: done, power 101.7
-   11.5 Guard the Shore Lamp: yes
-   14.9 Guard the Shore Lamp: done, power 101.7
-   15.2 Scout the Coast: yes
-   17.3 Scout the Coast: done, power 101.7
-   17.7 Set Up Camp: yes
-   18.8 Set Up Camp: done, power 101.7
-   19.0 Armor Up: yes
-   20.9 Armor Up: done, power 104.2
-   21.1 Vhar Lookouts: yes
-   27.7 Vhar Lookouts: done, power 104.2
-ranger seed 2: all nine after 29.0 min, 0 deaths, power 104.2, lowest 42%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.9 A Proper Weapon: yes
-   1.9 A Proper Weapon: done, power 101.7
-   2.3 Food for the Camp: yes
-   6.4 Food for the Camp: done, power 101.7
-   6.7 Clear the Sawmill: yes
-   12.7 Clear the Sawmill: done, power 101.7
-   12.9 Guard the Shore Lamp: yes
-   16.4 Guard the Shore Lamp: done, power 101.7
-   16.7 Scout the Coast: yes
-   18.8 Scout the Coast: done, power 101.7
-   19.1 Set Up Camp: yes
-   20.2 Set Up Camp: done, power 101.7
-   20.5 Armor Up: yes
-   21.7 Armor Up: done, power 104.2
-   21.9 Vhar Lookouts: yes
-   28.9 Vhar Lookouts: done, power 104.2
+packages/client/src/net/land.ts(5,20): error TS2307: Cannot find module '../../../shared/assets/continent/land.bin?url' or its corresponding type declarations.
+packages/client/src/net/land.ts(6,21): error TS2307: Cannot find module '../../../shared/assets/continent/land.json?url' or its corresponding type declarations.
+packages/client/src/net/land.ts(7,22): error TS2307: Cannot find module '../../../shared/assets/frontline/land.bin?url' or its corresponding type declarations.
+packages/client/src/net/land.ts(9,23): error TS2307: Cannot find module '../../../shared/assets/frontline/land.json?url' or its corresponding type declarations.
+packages/client/src/net/land.ts(27,32): error TS2339: Property 'glob' does not exist on type 'ImportMeta'.
+packages/client/src/net/realm.ts(4,27): error TS2339: Property 'glob' does not exist on type 'ImportMeta'.
+packages/client/src/net/realm.ts(10,29): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'URL | RequestInfo'.
