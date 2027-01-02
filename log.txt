@@ -1,13 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-gates.test.ts (5 tests) 30736ms
-   ✓ leads home through a gate from every side, and out again 412ms
-   ✓ does not lead in circles round the camp, whatever the road says 792ms
-   ✓ nor from one trunk to the next with the camp between them 29500ms
+ ✓ packages/client/test/feel.test.ts (4 tests) 28150ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 27501ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 27779ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 27931ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 28147ms
 
  Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  14:02:38
-   Duration  37.35s (tests 83%, transform 14%, import 3%)
+      Tests  4 passed (4)
+   Start at  14:02:45
+   Duration  35.01s (tests 81%, transform 16%, import 3%)
 
