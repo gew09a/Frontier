@@ -1,2 +1,2 @@
-on  60 people, 3 min: a step takes 6.5 ms on average, 4.8 median, 14.2 of 95, 29.1 of 99, longest 44.0; awake at most 580; runners at once 2, parties out 3 with 27 men, alarms and runs 5; fell 12
-runFront 3.08, runEnemyMotion 0.98, runEnemyAi 0.59, publish 0.57, runPlayerCommands 0.55, runLife 0.29, wakeNeighbourhoods 0.12, runAuras 0.06
+on  60 people, 3 min: a step takes 7.7 ms on average, 6.1 median, 16.6 of 95, 31.9 of 99, longest 60.8; awake at most 563; runners at once 2, parties out 3 with 27 men, alarms and runs 5; fell 12
+runFront 3.53, runEnemyMotion 1.12, runEnemyAi 0.78, publish 0.75, runPlayerCommands 0.58, runLife 0.32, wakeNeighbourhoods 0.15, runAuras 0.09
