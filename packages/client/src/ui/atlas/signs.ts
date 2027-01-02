@@ -1,5 +1,5 @@
-import { ENEMIES, PEOPLE, meantFor, trueX, type PersonId } from '@frontier/shared';
-import { FRONT_PLAN, NEAR_LANDS, HALLS, HAUNTS, PLACES, PLACE_SIZE, FOR_SO_MANY, EXITS, greatId, lifeNow, nodeOf, picketName, placeOf, siegeSpot, theDelves, troubleBoard, troubleSpot, type NodeDef } from '@frontier/shared/frontline';
+import { ENEMIES, PEOPLE, PERSON_IDS, meantFor, trueX, type PersonId } from '@frontier/shared';
+import { FRONT_PLAN, NEAR_LANDS, HALLS, HAUNTS, PLACES, PLACE_SIZE, FOR_SO_MANY, EXITS, frontNow, greatId, homeOfPerson, isThere, lifeNow, nodeOf, picketName, placeOf, siegeSpot, theDelves, troubleBoard, troubleSpot, type NodeDef } from '@frontier/shared/frontline';
 import type { ClientState, FrontView } from '../../contracts.ts';
 import { div } from '../dom.ts';
 import { iconClass } from '../icons/index.ts';
@@ -44,6 +44,8 @@ export function peopleSigns(state: ClientState, met: ReadonlySet<PersonId>, /** 
     const d = FRONT_PLAN.nodes.reduce((a, b) => (Math.hypot(b.x - x, b.z - q.z) < Math.hypot(a.x - x, a.z - q.z) ? b : a)), had = best.get(d.id), mark = p.mark as 'ready' | 'offer'; if (!had) best.set(d.id, { mark, who: [q.name], d }); else { had.who.push(q.name); if (mark === 'ready') had.mark = mark; }
   }
   out.sort((a, b) => (b.rank ?? 0) - (a.rank ?? 0));
+  // And from afar one bag of coins at every place where somebody trades: that is where one can sell.
+  for (const d of FRONT_PLAN.nodes) { const who = PERSON_IDS.map((id) => PEOPLE[id]).filter((q) => q.vendor && homeOfPerson(q.id) === d.id && isThere(q.id, frontNow())); if (!who.length) continue; const r = SIZE[kindOf(d)] / 2; out.push({ key: `shops ${d.id}`, x: d.x, z: d.z, dx: r + 2, dy: -r - 1, look: 'is-trade', icon: iconClass('sv', 'trade'), size: 18, from: 0, to: 1, tip: said('Vendors', [...new Set(who.map((q) => q.title))].join(', '), `At ${d.name}`) }); }
   for (const [id, b] of best) { if (aim && Math.hypot(aim.x - b.d.x, aim.z - b.d.z) < b.d.r) continue; const r = SIZE[kindOf(b.d)] / 2; out.push({ key: `at ${id}`, x: b.d.x, z: b.d.z, dx: -r - 1, dy: -r - 1, look: 'is-asks', icon: iconClass('mk', b.mark), size: 19, from: 0, to: 1, tip: said(b.mark === 'ready' ? 'Quest complete' : 'Quests', b.who.slice(0, 4).join(', '), `At ${b.d.name}`) }); }
   return out;
 }

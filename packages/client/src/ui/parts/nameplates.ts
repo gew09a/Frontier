@@ -120,7 +120,7 @@ export function createNameplates(ui: Ui, interrupt: InterruptWatch, tracking: Tr
     div('np__loot ic ic-gl-loot', el);
     const sign = div('np__sign ic', el);
     let signed = '';
-    const board = div('np__trade', el), wares = div('ic', board), coins = div(`np__buys ${iconClass('sv', 'trade')}`, board), buys = shownOf(coins), boardShown = shownOf(board);
+    const board = div(`np__trade ${AT_HOME ? '' : 'is-large'}`, el), wares = div('ic', board), coins = div(`np__buys ${iconClass('sv', 'trade')}`, board), buys = shownOf(coins), boardShown = shownOf(board);
     boardShown(false); buys(false);
     let traded = '';
     const cast = createEnemyCast(el, 'ec--plate');

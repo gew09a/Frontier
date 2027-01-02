@@ -160,7 +160,7 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
           if (!win.open && (now > quiet || !was || was.npc !== s.npc)) {
             const e = state.entities.get(s.npc), who = e?.meta.town || e?.meta.war ? { name: e.name, title: String(e.meta.title ?? '') } : PEOPLE[state.entities.get(s.npc)?.meta.who as PersonId] ?? Object.values(PEOPLE).find((p) => p.vendor === s.vendor);
             win.setTitle(VENDORS[s.vendor].title);
-            by(who ? `${who.name}, ${who.title}${s.rate < 1 ? `. ${Math.round((1 - s.rate) * 100)} in a hundred off, now that the wagons come through` : ''}${VENDORS[s.vendor].note ? `. ${VENDORS[s.vendor].note}` : ''}` : '');
+            by(who ? `${who.name}${AT_HOME ? `, ${who.title}` : ''}${s.rate < 1 ? `. ${Math.round((1 - s.rate) * 100)} in a hundred off, now that the wagons come through` : ''}${VENDORS[s.vendor].note ? `. ${VENDORS[s.vendor].note}` : ''}` : '');
             chosen = -1; mark();
             mine = !ui.windows.isOpen('bag');
             // The counter last, so that Esc closes it first and takes the bag along.
