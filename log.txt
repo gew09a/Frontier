@@ -1,19 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontCampFight.test.ts (8 tests) 17193ms
-   ✓ a camp of theirs that is attacked (8)
-     ✓ with tents only: one is hit, he shouts, and within a few seconds all of them come 6415ms
-     ✓ a small node is still taken man by man: whoever sits at the fire does not hear it 615ms
-     ✓ behind earthworks: about half of them come out, the others man the works and the lookouts, and nobody sits on; with half of those outside down the rest falls back 724ms
-     ✓ a fort: whoever is up there sees one from afar, the gate is shut, a squad comes out at whoever stands off, and the gate stays open behind it until it is over 1617ms
-     ✓ has one who commands it, as tough as the group it is made for, who stays inside until hardly anybody is left; once he has fallen it has none until men come from a town 738ms
-     ✓ a small node has nobody who commands 419ms
- ✓ packages/server/test/frontRefuge.test.ts (9 tests) 373ms
- ✓ packages/client/test/ui-feedback.test.ts (6 tests) 6ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 218456ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3260ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1463ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 862ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 574ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1644ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1373ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1976ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 620ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2656ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1540ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2690ms
+     ✓ give at least nine tenths of the country a reason within 100 m 362ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1438ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3300ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1145ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 4982ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4363ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1781ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1015ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2089ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 889ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1033ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 844ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 5089ms
+     ✓ give at least nine tenths of the country a reason within 100 m 469ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 572ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2170ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 917ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2213ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 700ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1599ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 433ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3705ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 952ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 1204ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 5650ms
+     ✓ finds and settles everything there is in hollowdown 12537ms
+     ✓ finds and settles everything there is in sallowfen 4687ms
+     ✓ finds and settles everything there is in elderwood 7934ms
+     ✓ finds and settles everything there is in skerrow 5389ms
+     ✓ finds and settles everything there is in dawnreach 14320ms
+     ✓ finds and settles everything there is in highmarch 11074ms
+     ✓ finds and settles everything there is in amberveldt 12725ms
+     ✓ finds and settles everything there is in jadewater 23228ms
+     ✓ finds and settles everything there is in sunscar 9775ms
+     ✓ finds and settles everything there is in frostmere 8317ms
+     ✓ finds and settles everything there is in gloamwood 5582ms
+     ✓ finds and settles everything there is in palewaste 5887ms
+     ✓ finds and settles everything there is in cinderlands 9081ms
+     ✓ finds and settles everything there is in stormcrown 5531ms
+     ✓ finds and settles everything there is in wyrmspine 3794ms
+     ✓ finds and settles everything there is in riven 7273ms
+     ✓ is told by whoever knew the name on a stone, once 960ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1230ms
 
- Test Files  3 passed (3)
-      Tests  23 passed (23)
-   Start at  13:48:40
-   Duration  19.42s (tests 92%, import 7%, transform 1%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  13:45:45
+   Duration  224.89s (tests 97%, transform 2%)
 
