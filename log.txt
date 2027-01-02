@@ -1,15 +1,52 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-way.test.ts (4 tests) 10128ms
-   ✓ the way the arrow leads (4)
-     ✓ leads from the camp to everything a newcomer is sent for 1868ms
-     ✓ and from each heap to the next ones, from whichever side he comes 690ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1933ms
-     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 891ms
+ ✓ packages/server/test/frontMesh.test.ts (16 tests) 35628ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2645ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 16657ms
+   ✓ what is cut off (5)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 664ms
+     ✓ shuts a town in when the ring round it is closed, and not a moment before 727ms
+     ✓ lives on what it has in store: Longbridge for a night and a day, whoever is on, and no less than an evening; a town further in for days, the longer the fewer of us are about 715ms
+     ✓ wears a town down that is shut in: it strikes out, somebody from outside does, and what it has in store goes down step by step 6562ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 355ms
+     ✓ leaves us alone with nobody on but for a few 6207ms
+   ✓ a place of ours behind our line (3)
+     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 498ms
+ ✓ packages/server/test/land.test.ts (16 tests) 9887ms
+   ✓ the real Aldermark (16)
+     ✓ keeps what every land has to keep 1128ms
+     ✓ is the same land every time 498ms
+     ✓ lays every line once, and on the ground 923ms
+     ✓ leads no road through deep water where there is no bridge 760ms
+     ✓ can be reached on foot from the gate: every place, and most of the ground 2577ms
+     ✓ has no pit one falls into and never leaves, but where a dungeon lies in it 2584ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3787ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1637ms
+     ✓ lets a wagon through on every way in every state 537ms
+   ✓ how it wakes (3)
+     ✓ forgets again when nobody comes 359ms
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1151ms
+ ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1662ms
+   ✓ the first land (5)
+     ✓ keeps what stands for good off the roads, and there is something by every road 517ms
+     ✓ lets nobody out over the mountains, on whichever side 933ms
+ ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 6159ms
+   ✓ what stands at a node (7)
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1678ms
+     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 4331ms
+ ✓ packages/client/test/used-land.test.ts (4 tests) 2959ms
+   ✓ a land that is used (4)
+     ✓ is never in the first world, and can be switched off 1581ms
+     ✓ goes further with the second strength, and stays gentle on people 696ms
+     ✓ leaves what one looks for its own colours, and lifts beasts only where the ground is dark 447ms
+ ✓ packages/client/test/open-land.test.ts (2 tests) 3ms
 
- Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  13:51:07
-   Duration  10.30s (tests 99%, transform 1%)
+ Test Files  7 passed (7)
+      Tests  58 passed (58)
+   Start at  13:50:06
+   Duration  76.66s (tests 79%, import 15%, transform 6%)
 
