@@ -160,7 +160,7 @@ export function placeOfWar(g: War, v: FrontNow, from: { x: number; z: number }, 
     case 'trouble': { const w = FRONT_PLAN.wilds.find((o) => o.id === g.wild); return w && v.trouble.some((o) => o.place === w.id) ? at(w, w.r) : null; }
     // Its door. Once it has been gone through, whatever is behind it knows the way.
     case 'hall': { const h = hallById(g.hall!); return h ? at(h.at, 5) : null; }
-    case 'mark': case 'made': {
+    case 'mark': case 'made': case 'wear': {
       if (d && g.plot) return at(forgeSpot(d.plots.find((p) => p.kind === g.plot)!), 3);
       const all = [...NODES.flatMap((n) => (isHeld(v, n.id) ? benchSpot(n) ?? [] : [])), ...IDS.filter((o) => isHeld(v, o) && (v.nodes[o].plots.workshop ?? 0) >= 1).map((o) => forgeSpot(nodeDef(o).plots.find((p) => p.kind === 'workshop')!))]; return at(all.reduce((a, b) => (far(b) < far(a) ? b : a)), 3); }
   }

@@ -11,14 +11,14 @@ import { firstWeapon, hourOf, income, upkeep, walked } from '../../../tests/bots
 
 /** The owner's hours (DESIGN-3, section 2), reckoned as tests/bots/frontPace.ts says. Red after a new land? Lay the materials again, look at the numbers there, and set gear/pace.ts by them. */
 describe('how long it takes to be dressed', () => {
-  it('a first weapon within the first evening, before anything else', () => {
-    for (const w of ['axe', 'wand', 'staff', 'bow', 'crossbow']) { const { minutes } = firstWeapon(w); expect([w, minutes > 20 && minutes < 45, minutes]).toEqual([w, true, minutes]); }
+  it('a first weapon after a few minutes, before anything else', () => {
+    for (const w of ['axe', 'wand', 'staff', 'bow', 'crossbow']) { const { minutes } = firstWeapon(w); expect([w, minutes < 9, minutes]).toEqual([w, true, minutes]); }
   });
-  it('a plain outfit in some evenings, and each step after it takes longer than the one before', () => {
+  it('a plain outfit in an evening or two, and each step after it takes longer than the one before', () => {
     for (const c of CLASS_IDS) {
       const h = [118, 130, 150].map((p) => hourOf(c, p));
-      expect([c, h[0]! > 4 && h[0]! < 8, h[1]! > 12 && h[1]! < 18, h[2]! > 33 && h[2]! < 48, h]).toEqual([c, true, true, true, h]);
-      for (const s of [0, 1, 2] as const) { const u = upkeep(c, s); expect([c, s, u > 0.05 && u < 0.3, u]).toEqual([c, s, true, u]); }
+      expect([c, h[0]! > 2 && h[0]! < 4, h[1]! > 12 && h[1]! < 18, h[2]! > 33 && h[2]! < 48, h]).toEqual([c, true, true, true, h]);
+      for (const s of [0, 1, 2] as const) { const u = upkeep(c, s); expect([c, s, u > (s ? 0.05 : 0.01) && u < 0.3, u]).toEqual([c, s, true, u]); }
     }
   }, 60_000);
   it('made, not found: what theirs have on them is a tenth of it at most, and nobody runs out of veins', () => {

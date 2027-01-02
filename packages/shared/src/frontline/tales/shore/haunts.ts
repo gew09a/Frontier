@@ -16,7 +16,7 @@ const beyond = (before: string): string[] => [FRONT_ON ? 'counted' : before], pa
 const YARD = foe('feller', 'hauler', 'barker'), HIDE = frontHides(COUNTRY[THRESHOLD])[0]![1], WOOD = 'wreck_oak';
 export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'felling', {
-    page: 3, name: 'Clear the Sawmill', giver: 'shore:sorrel', after: ['pot'], open: ALWAYS, deeds: 60, goods: { potion: 2, [WOOD]: 4 },
+    page: 4, name: 'Clear the Sawmill', giver: 'shore:sorrel', after: ['pot'], open: ALWAYS, deeds: 60, goods: { potion: 2, [WOOD]: 4 },
     text: 'I built a sawmill in the woods east of here. The Vhar took it over and are cutting timber for their siege works.\n\nWe need that timber ourselves. Kill twelve of the Vhar working there.',
     wait: 'The sawmill is east of the camp, across the brook. Take them on one at a time.',
     done: 'That gives us a chance to haul some timber back. Take a share of it.',
@@ -96,7 +96,7 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── The Kennels ──
   quest(THRESHOLD, 'kennels', {
-    aside: true, name: 'The Vhar Kennels', giver: 'front:scout', after: beyond('first'), open: ALWAYS, deeds: 70, goods: { potion: 3, [HIDE]: 5 },
+    aside: true, name: 'The Vhar Kennels', giver: 'front:scout', after: beyond('felling'), open: ALWAYS, deeds: 70, goods: { potion: 3, [HIDE]: 5 },
     text: `The Vhar breed war hounds past the sawmill, and they use them to hunt our scouts. Two of mine didn't come back.\n\nKill eight hounds and four of their keepers.${past(' Their posts stand all around us, so pass between two of them where nobody sees you.')}`,
     wait: `The kennels are southeast of the sawmill.${past(' Stay well away from the Vhar campfires on the way.')}`,
     done: 'That gives my scouts some room. Well done.',

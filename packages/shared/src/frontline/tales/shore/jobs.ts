@@ -45,7 +45,7 @@ export const jobs = ({ quest }: Pen): readonly TaleDef[] => [
     goals: [job('horse', 'Follow the tracks', 4), kill('hill_bear', THRESHOLD, 'horse', 'Hill Bear')],
   }),
   quest(THRESHOLD, 'refugees', {
-    aside: true, name: 'Refugees on the North Road', giver: 'shore:hollis', after: ['first'], open: ALWAYS, group: FEW, deeds: 80, goods: { potion: 3, stew: 3 },
+    aside: true, name: 'Refugees on the North Road', giver: 'shore:hollis', after: ['felling'], open: ALWAYS, group: FEW, deeds: 80, goods: { potion: 3, stew: 3 },
     text: 'A family has fled from the Vhar and is hiding by the north road. They don\'t dare to walk the last part alone.\n\nFind Marta Hale and bring her family to the camp.',
     wait: 'Follow the road toward Northwatch. If they are attacked, stay close and protect Marta.',
     done: 'I\'ve written down their names. They can stay as long as they want.',

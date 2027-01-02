@@ -3,29 +3,44 @@ import type { TaleDef } from '../../../realm/tale.ts';
 import { frontHides } from '../../gear/materials.ts';
 import { costAt } from '../../gear/pace.ts';
 import { COUNTER } from '../outlaws.ts';
-import { ALWAYS, place, war, who, type Pen } from '../write.ts';
+import { ALWAYS, own, place, war, who, type Pen } from '../write.ts';
 import { COUNTRY, HILL, LAMP, THRESHOLD } from './nodes.ts';
 
 /**
- * The first evening: nine pages, one after the other. Whoever has come through has nothing, and so has everybody else: supper first, and then straight in among
- * those of theirs who are at work in the wood (haunts.ts, the third page), where nothing is won but beams; with those a weapon that was meant to be one, a lamp that
- * must not go out, how much country there is, a second bed, three more things to wear. And then those who count us. About an hour; and then the captain has three roads
+ * The first evening: nine pages, one after the other. Whoever has come through has nothing, and so has everybody else: a weapon of his own first, made at the bench of what lies before
+ * the gate (the owner, 2 January: everybody is to learn at once that one makes what one wears); then supper, those of theirs who are at work in the wood (haunts.ts, the fourth page),
+ * a lamp that must not go out, how much country there is, a second bed, three more things to wear. And then those who count us. About an hour; and then the captain has three roads
  * to choose from (chain.ts).
  */
 const HIDES = frontHides(COUNTRY[THRESHOLD]).map(([, id]) => id), WOOD = ['wreck_oak'], IRON = ['strand_iron'], ROUND = place(THRESHOLD, '_round');
+/** What the first weapon takes, whichever it is: two trees and a lump of ore (server/test/frontPace.test.ts looks that it is enough for any). */
+const FIRST_WOOD = costAt(8, 0, true), FIRST_IRON = costAt(4, 0, true);
+/** And what gloves take, whoever one is: of mail, cloth or leather. So the second thing one makes comes right after the first. */
+const GLOVES = { [IRON[0]!]: costAt(5, 0), red_flax: costAt(4, 0), [HIDES[0]!]: costAt(4, 0) };
 export const pages = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'muster', {
-    page: 1, name: 'Report for Duty', giver: 'front:captain', ender: 'shore:hanna', open: ALWAYS, deeds: 40,
-    text: 'You\'re awake. Good, I need everyone who can work. The Vhar hold this whole country and they know we came through the portal.\n\nSee Ansel Pike for a weapon, then talk to Hanna Cobb at the cook fire.',
-    wait: 'Pike is by the carts. Hanna is at the cook fire.',
-    done: 'Pike gave you a weapon? Good. I could use someone who can hunt.',
+    page: 1, name: 'Report for Duty', giver: 'front:captain', ender: 'front:smith', open: ALWAYS, deeds: 40,
+    text: 'You\'re awake. Good, I need everyone who can work. The Vhar hold this whole country and they know we came through the portal.\n\nSee Ansel Pike for a weapon, then talk to Berrit Holt at the crafting bench.',
+    wait: 'Pike is by the carts. Berrit Holt is at the crafting bench, under the smithy roof.',
+    done: 'Is that what Pike gave you? It will break on the first Vhar shield. We can do better than that.',
     goals: [
       { t: 'talk', who: who('front:quartermaster'), label: 'Talk to Ansel Pike, the quartermaster', says: 'We have little to spare, but everyone gets a weapon. There are two in your bag. Try both and keep the one that suits you.' },
-      { t: 'talk', label: 'Talk to Hanna Cobb, the cook' },
+      { t: 'talk', label: 'Talk to Berrit Holt, the blacksmith' },
+    ],
+  }),
+  quest(THRESHOLD, 'first', {
+    page: 2, name: 'A Proper Weapon', giver: 'front:smith', after: ['muster'], open: ALWAYS, deeds: 60, goods: { potion: 2, ...GLOVES },
+    text: 'The weapon you were given won\'t last, so let\'s make you a better one. It doesn\'t take much.\n\nCut some beech and pick up iron ore right outside the camp, then craft a weapon at the crafting bench here.',
+    wait: 'Trees you can cut have a pale ring around the trunk. Iron shows as gray lumps in the rock. The crafting bench is right here, under the roof.',
+    done: 'Now that\'s a proper weapon. Here is enough for a pair of gloves too. Craft them at the bench whenever you like.\n\nHanna Cobb at the cook fire is looking for hunters.',
+    goals: [
+      { t: 'gather', of: WOOD, count: FIRST_WOOD, label: 'Beech', area: ROUND }, { t: 'gather', of: IRON, count: FIRST_IRON, label: 'Iron ore', area: ROUND },
+      war('made', THRESHOLD, 'Craft a weapon at the crafting bench', 1, { stage: 1, only: 'weapon' }),
+      own('wear', THRESHOLD, 'Equip your new weapon', 1, { stage: 2 }),
     ],
   }),
   quest(THRESHOLD, 'pot', {
-    page: 2, name: 'Food for the Camp', giver: 'shore:hanna', after: ['muster'], open: ALWAYS, deeds: 50, goods: { stew: 3, potion: 1 }, takes: { of: ['game_meat'], n: 10, good: 'grain' },
+    page: 3, name: 'Food for the Camp', giver: 'shore:hanna', after: ['first'], open: ALWAYS, deeds: 50, goods: { stew: 3, potion: 1 }, takes: { of: ['game_meat'], n: 10, good: 'grain' },
     text: 'We brought very little food through the portal, and it will be gone by tomorrow. There are goats and deer all around the camp.\n\nHunt them and bring me ten pieces of meat.',
     wait: 'Look for goats along the shore and deer in the forest. Any game will do.',
     done: 'This will feed the camp tonight. Take some stew with you, it helps between fights.',
@@ -38,18 +53,8 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
     done: 'Thank you. This will keep them warm tonight.',
     goals: [{ t: 'gather', of: HIDES, count: 10, label: 'Animal hides', area: ROUND }],
   }),
-  quest(THRESHOLD, 'first', {
-    page: 4, name: 'A Proper Weapon', giver: 'front:smith', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 2, [IRON[0]!]: 8, [WOOD[0]!]: 4 },
-    text: 'The weapon you were given won\'t last, and it won\'t get through Vhar armor.\n\nCut beech in the woods, mine iron from the rocks, and craft a better one at my bench.',
-    wait: 'Trees you can cut have a pale ring around the trunk. Iron shows as gray lumps in the rock. Then use the bench here.',
-    done: 'Good work. It will wear down with use, so come back to the bench to repair it.',
-    goals: [
-      { t: 'gather', of: WOOD, count: costAt(8, 0), label: 'Beech', area: ROUND }, { t: 'gather', of: IRON, count: costAt(4, 0), label: 'Iron ore', area: ROUND },
-      war('made', THRESHOLD, 'Craft a weapon at the bench', 1, { stage: 1, only: 'weapon' }),
-    ],
-  }),
   quest(THRESHOLD, 'lamp', {
-    page: 5, name: 'Guard the Shore Lamp', giver: 'shore:rufus', after: ['first'], open: ALWAYS, deeds: 70, goods: { potion: 3 },
+    page: 5, name: 'Guard the Shore Lamp', giver: 'shore:rufus', after: ['felling'], open: ALWAYS, deeds: 70, goods: { potion: 3 },
     text: 'Something comes out of the water at night and puts out the lamp on the shore. Without it we can\'t see an attack from that side.\n\nStand by the lamp and kill whatever comes for it.',
     wait: 'The lamp is past the last tent, down by the water. Stay close to it.',
     done: 'The lamp is still burning. We\'ll keep a guard on it from now on.',

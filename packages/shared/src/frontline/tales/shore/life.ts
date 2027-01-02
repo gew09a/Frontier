@@ -173,7 +173,7 @@ export const life = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   // ── Somebody is keeping him a place: from the portal to the bridge, as far as the land is ours ──
   quest(STAIR, 'harbin', {
-    name: 'Looking for Ilse', giver: 'front:widower', ender: 'shore:sparr', after: ['first'], open: OURS, aside: true, deeds: 30,
+    name: 'Looking for Ilse', giver: 'front:widower', ender: 'shore:sparr', after: ['felling'], open: OURS, aside: true, deeds: 30,
     text: 'My wife Ilse went through the portal before me, and I can\'t find her in the camp. Somebody told me she went north.\n\nPlease ask for her at Northwatch.',
     wait: 'Talk to Mary Sparr at Northwatch.',
     done: 'Yes, Ilse Harbin was here. She left with the first wagon to Greenfield.',
