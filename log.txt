@@ -1,102 +1,78 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTales.test.ts (25 tests) 112429ms
-   ✓ every quest there is (11)
-     ✓ leads to nothing that lies under a wall 18010ms
-     ✓ leads whoever wants something rare to the camps before a captain, and to him when they are gone 315ms
-     ✓ can be had, done and handed in, as written and as made for every node 33884ms
-     ✓ hangs on no board that cannot be done, and what hangs there can 26960ms
-     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 8247ms
-     ✓ puts the thief where the arrow goes, for as long as somebody is after him 5213ms
-     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 7520ms
-   ✓ the first evening (4)
-     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 545ms
-   ✓ what one really does (5)
-     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 538ms
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 5724 m round
-nine_oaks: 4206 m round
-longest: 3414 m round
-offering: 4535 m round
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 1792ms
+   ✓ beasts (3)
+     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 466ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
 
- ✓ packages/server/test/frontWild.test.ts (17 tests) 31399ms
-   ✓ the country (8)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 9759ms
-     ✓ has others about by night, and nobody close by is seen to change 2266ms
-     ✓ turns over a few cells at a time when night falls, and all of them within seconds 866ms
-     ✓ sits at the edge of the firelight after dark, and looks in 1011ms
-     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 698ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 566ms
-     ✓ tells whoever wants hides where the next herd is, and that herd is there 311ms
-   ✓ the great ones (3)
-     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 548ms
-     ✓ none of them stands anywhere for good 5881ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 1092ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 797ms
-     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 809ms
-     ✓ by night draws something large, and says so 680ms
-   ✓ the caves (1)
-     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4715ms
- ✓ packages/server/test/frontSiege.test.ts (14 tests) 40787ms
-   ✓ a place that is shut in (4)
-     ✓ goes hungry and strikes out while people of ours stand on the ring: that alone is no assault 7958ms
-     ✓ with nothing left to eat shows nobody who is not counted 1172ms
-     ✓ with half its stores gone is not full again as soon as somebody attacks it: whoever lies ready inside takes the place of the fallen, and no more 4908ms
-     ✓ once one of them has fallen in there it is an assault, as long as somebody is about: nobody spreads out again and nobody sets out 3391ms
-   ✓ a town that is open (3)
-     ✓ gets no more help than finds room in what is still theirs: nobody waits in it whom one never sees 1226ms
-     ✓ is what it was when our banner in it falls: nobody is there again who had gone hungry, or had gone out of it 1980ms
-   ✓ whoever holds a post (1)
-     ✓ holds it as long as he stands there, without touching a key for six minutes 10655ms
-   ✓ whoever stands between two posts (1)
-     ✓ is at both of them, and counts once where they add up how many of us there are 824ms
-   ✓ a quarter that is being stormed (1)
-     ✓ gets its new men running, out of a door or through the gate: nobody stands beside one of us all of a sudden 1302ms
-   ✓ a fort (1)
-     ✓ has one way in: with the gate shut nobody walks in beside it, wherever it lies 5959ms
- ✓ packages/server/test/frontAudit.test.ts (10 tests) 12097ms
-   ✓ nothing twice, nothing lost (6)
-     ✓ what somebody gives to a place, or has of it, is stored together with it 4933ms
-     ✓ a mark somebody walked away from is not put on when he makes something else 525ms
-   ✓ trust nothing (4)
-     ✓ whoever goes and comes back cannot blow the horn sooner for it 4739ms
-     ✓ a maul has its eight blows in a hall as well, and not one more 317ms
- ✓ packages/server/test/frontOurGround.test.ts (6 tests) 20981ms
-   ✓ whose ground a place of theirs lies on (6)
-     ✓ on the first morning nobody of theirs lives, works or watches on our ground, or within 90 m of our line and our men 8737ms
-     ✓ the outpost at the crossroads southeast of the portal, where a Skinner stood at our fire: nobody of theirs in sight of it 849ms
-     ✓ a soldier of ours does not stand beside one of them: whoever of theirs turns up at our fire is fought, whatever he is at 1899ms
-     ✓ once our line has come to them they are gone for good: whoever is there leaves, the tents go, and nobody comes back 6698ms
-     ✓ whoever has a quest for somebody there gets it paid and it leaves his log; whoever has not is not asked; and whoever begins on the third day comes through the nine pages 934ms
-     ✓ on the way home nobody is set upon any more who has come to our gate, and no war gate of theirs opens on our ground 512ms
- ✓ packages/server/test/frontLearning.test.ts (12 tests) 1114ms
-   ✓ what there is to learn (4)
-     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 1051ms
- ✓ packages/server/test/frontPlaces.test.ts (8 tests) 5005ms
-   ✓ a place of theirs (4)
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 2052ms
-     ✓ lets a wagon through on every way in every state 667ms
-   ✓ how it wakes (3)
-     ✓ forgets again when nobody comes 496ms
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1647ms
- ✓ packages/server/test/frontDoor.test.ts (6 tests) 670ms
-   ✓ the door to the second world (6)
-     ✓ does not wait for ever for one that is there and says nothing 320ms
- ✓ packages/server/test/frontCache.test.ts (2 tests) 8207ms
-   ✓ an ancient cache (2)
-     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 5097ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1737ms
- ✓ packages/server/test/frontReign.test.ts (5 tests) 2529ms
-   ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 2003ms
-   ✓ a mountain of steps (3)
-     ✓ has a stair that feet get up, to the fire on top 332ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 84 at this stretch of 139 m 22 all living 321 ms a step 3.75
+moved 30 hammers 11
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 166 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
+
+ ✓ packages/server/test/frontOurLine.test.ts (10 tests) 37320ms
+   ✓ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 4178ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 2289ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1820ms
+     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 6720ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 7581ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 11376ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1869ms
+ ✓ packages/server/test/frontRing.test.ts (13 tests) 147945ms
+   ✓ a ring that is closed (7)
+     ✓ gets one blow in eight to ten minutes, a real one that is heard of before, mostly out of the town, where they are missing afterwards 12719ms
+     ✓ with five of us about gets about fifteen at a time 4007ms
+     ✓ holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand 15149ms
+     ✓ is not tried again at the post that has just been weakened while nobody of us is there 22012ms
+     ✓ with five men in each post that has been dug in lasts a night and a day with nobody there 65293ms
+     ✓ keeps half of its men for its own walls: beyond that only those go who would go hungry otherwise 9490ms
+     ✓ a large party that finds them gone home sets out as a small one 2385ms
+   ✓ the ground of a place that is being surrounded (1)
+     ✓ gets one of the larger attacks in eight to ten minutes, however many of them the whole zone is good for 5967ms
+   ✓ a ring that has been broken open (1)
+     ✓ loses nothing for ten minutes; after that the stores fill slowly, and whoever has starved does not come back with the first man who gets through 5962ms
+   ✓ a camp that wins back a post which is only held (1)
+     ✓ is missing those men for a while, as after any other blow: nobody is sent there, and it has fewer for the next time 493ms
+   ✓ those who come to help a town that is being stormed (1)
+     ✓ come for whoever is in it, not for those who hold the roads round it, and whoever is stopped on the road is not replaced at once 4452ms
+ ✓ packages/server/test/frontCampFight.test.ts (8 tests) 17565ms
+   ✓ a camp of theirs that is attacked (8)
+     ✓ with tents only: one is hit, he shouts, and within a few seconds all of them come 10045ms
+     ✓ a small node is still taken man by man: whoever sits at the fire does not hear it 880ms
+     ✓ behind earthworks: about half of them come out, the others man the works and the lookouts, and nobody sits on; with half of those outside down the rest falls back 987ms
+     ✓ a fort: whoever is up there sees one from afar, the gate is shut, a squad comes out at whoever stands off, and the gate stays open behind it until it is over 2338ms
+     ✓ a fort can be entered by its gate once that is open, wherever it lies 323ms
+     ✓ has one who commands it, as tough as the group it is made for, who stays inside until hardly anybody is left; once he has fallen it has none until men come from a town 1132ms
+     ✓ a small node has nobody who commands 507ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46511ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 596ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9639ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 959ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35157ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 1540ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 1027ms
+ ✓ packages/server/test/frontPower.test.ts (8 tests) 5211ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 2450ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 2729ms
+ ✓ packages/server/test/frontSlaves.test.ts (5 tests) 60ms
+ ✓ packages/server/test/frontAway.test.ts (6 tests) 10ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 578ms
+   ✓ trees that are felled where they stand (3)
+     ✓ stand in the wood round the portal, enough for everybody, at the very trunk that is drawn and bumped into 304ms
 
  Test Files  10 passed (10)
-      Tests  105 passed (105)
-   Start at  13:51:10
-   Duration  240.27s (tests 98%, import 1%)
+      Tests  99 passed (99)
+   Start at  13:51:06
+   Duration  278.28s (tests 93%, import 3%, transform 3%)
 
