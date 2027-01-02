@@ -118,10 +118,11 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
     diffuseColor = vec4( m.col, 1.0 ); waterShine = m.glow * uHeat * ( 0.92 + 0.08 * sin( uTime * 0.6 ) );
   } else {
     // ── The surface: long waves and short ones, sliding over one another; in a river they travel with it. ──
-    vec3 w1, w2;
-    if ( speed > 0.15 ) { w1 = carried( p, vRun.xy, 0.075 ); w2 = carried( p + 3.7, vRun.xy * 1.15, 0.21 ); }
-    else { w1 = waveAt( p * ( sea ? 0.021 : 0.045 ) + vec2( uTime * 0.0115, uTime * 0.0074 ) ); w2 = waveAt( p * 0.13 + vec2( - uTime * 0.021, uTime * 0.016 ) ); }
-    vec3 w0 = waveAt( p * 0.0034 + vec2( uTime * 0.0021, - uTime * 0.0013 ) );
+    vec3 w1, w2, w0 = waveAt( p * 0.0034 + vec2( uTime * 0.0021, - uTime * 0.0013 ) );
+    // The long waves push the picture of the short ones about: from the air its tiles lay side by side on the sea in rows, like a weave.
+    vec2 bent = p + w0.xy * ( sea ? 34.0 : 9.0 );
+    if ( speed > 0.15 ) { w1 = carried( bent, vRun.xy, 0.075 ); w2 = carried( bent + w1.xy * 2.4 + 3.7, vRun.xy * 1.15, 0.21 ); }
+    else { w1 = waveAt( bent * ( sea ? 0.021 : 0.045 ) + vec2( uTime * 0.0115, uTime * 0.0074 ) ); w2 = waveAt( ( bent.yx * vec2( 1.0, - 1.0 ) + w1.xy * 6.0 ) * 0.13 + vec2( - uTime * 0.021, uTime * 0.016 ) ); w2.xy = vec2( - w2.y, w2.x ); }
     float gust = smoothstep( 0.25, 0.8, w0.z ), rough = swamp ? 0.018 : mix( 0.045 + 0.05 * min( speed, 3.0 ), 0.115, salt );
     vec2 lean = w1.xy * 1.0 + w2.xy * 0.75 * close + w0.xy * mix( 0.2, 0.8, salt );
     lean *= rough * mix( 0.55, 1.25, gust ) * mix( 0.55, 1.0, mid_ );
@@ -195,7 +196,7 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
       float steps = murk * 3.5; murk = mix( murk, ( floor( steps ) + smoothstep( 0.30, 0.70, fract( steps ) ) ) / 3.5, 0.65 );
       body = mix( mix( shoal * vec3( 1.15, 1.45, 1.30 ), abyss * vec3( 0.95, 1.15, 1.15 ), murk ) * ( 0.92 + 0.16 * w1.z ), vec3( 0.135, 0.245, 0.250 ) * ( 0.62 + 0.75 * strand ), fall );
       // Light on the small waves, in long dabs.
-      body += uSkyLow * mix( 0.16, 0.075, salt ) * smoothstep( 0.60, 0.66, w2.z * 0.62 + w1.z * 0.46 + ( gust - 0.5 ) * 0.22 ) * close * ( 1.0 - foam );
+      body += uSkyLow * mix( 0.16, 0.075, salt ) * smoothstep( 0.60, 0.66, w2.z * 0.62 + w1.z * 0.46 + ( gust - 0.5 ) * 0.34 ) * ( 1.0 - smoothstep( 30.0, 190.0, dist ) ) * ( 1.0 - foam );
     }` : ''}
     foam = clamp( foam, 0.0, 1.0 );
 
