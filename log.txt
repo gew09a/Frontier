@@ -1,10 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/giants.test.ts (8 tests) 1312ms
+ ✓ packages/shared/test/growth.test.ts (7 tests) 3441ms
+   ✓ what grows on the continent (7)
+     ✓ plants about as many as the table says, and the same ones every time 1456ms
+     ✓ keeps its distance across the borders of cells 1713ms
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  07:27:30
-   Duration  7.32s (transform 66%, tests 18%, import 16%)
+      Tests  7 passed (7)
+   Start at  07:27:35
+   Duration  8.53s (transform 49%, tests 41%, import 10%)
 
