@@ -1,76 +1,75 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutposts.test.ts (35 tests) 146806ms
-   ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 4336ms
-     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 431ms
-     ✓ is the same every time, and another one on another land 4523ms
-   ✓ what an outpost blocks (1)
-     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 2464ms
-   ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1611ms
-   ✓ taking an outpost (5)
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 753ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1637ms
-   ✓ the front (15)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 7548ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 4370ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1921ms
-     ✓ goes back where theirs would only wait to be cut off: they take the camp down and are gone 388ms
-     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 2360ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 791ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 1179ms
-     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 1216ms
-     ✓ never comes back to the portal 9711ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 27368ms
-     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 6658ms
-   ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 8242ms
-     ✓ closes where we have broken in: within minutes there are men behind the gap, or a camp is next to it 309ms
-   ✓ how long it takes (4)
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 58139ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46536ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 610ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9652ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 958ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35157ms
- ✓ packages/server/test/frontHolds.test.ts (7 tests) 27156ms
-   ✓ what has been dug in (2)
-     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 5186ms
-     ✓ falls to a few where nobody has dug in yet 755ms
-   ✓ the towns (4)
-     ✓ have men lying ready round them for the front, and keep those who stand in their streets 19157ms
-     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 2042ms
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 12141ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 422ms
-     ✓ dens, ruins, war gates, caches and caves: one gets there, dry and level, off the roads and lines, each nearest to the place it belongs to 345ms
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 716ms
-     ✓ by every road stands the one thing one remembers it by 387ms
- ✓ packages/server/test/frontCache.test.ts (2 tests) 13853ms
-   ✓ an ancient cache (2)
-     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 8154ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 2725ms
- ✓ packages/server/test/frontReign.test.ts (5 tests) 4095ms
-   ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1970ms
-   ✓ a mountain of steps (3)
-     ✓ has a stair that feet get up, to the fire on top 365ms
- ✓ packages/client/test/front-feed.test.ts (6 tests) 2481ms
-   ✓ nodes in the picture (6)
-     ✓ lays out the land we have a foot in, and of the others only what somebody comes near to 2129ms
- ✓ packages/shared/test/frontTales.test.ts (3 tests) 47ms
- ✓ packages/client/test/near-way.test.ts (2 tests) 6063ms
-   ✓ Eastgate (2)
-     ✓ is led through in both directions, also by an arrow that was there before 2696ms
- ✓ packages/client/test/front-wagon.test.ts (2 tests) 290ms
+ ✓ packages/server/test/frontSiege.test.ts (14 tests) 41218ms
+   ✓ a place that is shut in (4)
+     ✓ goes hungry and strikes out while people of ours stand on the ring: that alone is no assault 6539ms
+     ✓ with nothing left to eat shows nobody who is not counted 895ms
+     ✓ with half its stores gone is not full again as soon as somebody attacks it: whoever lies ready inside takes the place of the fallen, and no more 3789ms
+     ✓ once one of them has fallen in there it is an assault, as long as somebody is about: nobody spreads out again and nobody sets out 2636ms
+   ✓ a town that is open (3)
+     ✓ gets no more help than finds room in what is still theirs: nobody waits in it whom one never sees 962ms
+     ✓ is what it was when our banner in it falls: nobody is there again who had gone hungry, or had gone out of it 1516ms
+   ✓ whoever holds a post (1)
+     ✓ holds it as long as he stands there, without touching a key for six minutes 9964ms
+   ✓ whoever stands between two posts (1)
+     ✓ is at both of them, and counts once where they add up how many of us there are 750ms
+   ✓ a quarter that is being stormed (1)
+     ✓ gets its new men running, out of a door or through the gate: nobody stands beside one of us all of a sudden 1090ms
+   ✓ a fort (1)
+     ✓ has one way in: with the gate shut nobody walks in beside it, wherever it lies 4899ms
+ ✓ packages/server/test/frontPush.test.ts (13 tests) 65415ms
+   ✓ a push is seen (4)
+     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 5254ms
+     ✓ not where one or two take one now and then, and not where five take a few in an evening 6620ms
+     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 7941ms
+   ✓ more of them show up there (3)
+     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 1095ms
+     ✓ so a second group elsewhere finds fewer of them than without the first 2101ms
+   ✓ they dig in ahead (1)
+     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 18014ms
+   ✓ they push back (4)
+     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 2014ms
+     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 2707ms
+     ✓ whoever has gathered in a camp does not march off while that camp is being attacked, and goes once it is quiet there 1252ms
+     ✓ nothing of it while nobody is on 12980ms
+   ✓ goes on with a front that was written down before any of this, and with its own 5390ms
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 17417ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 6950ms
+     ✓ shows sums and places, and nobody's name 522ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 1069ms
+   ✓ a night attack (3)
+     ✓ can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 1428ms
+     ✓ without an order nobody loses anything while he sleeps 3413ms
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 14523ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 9729ms
+     ✓ whoever lets go of a post has his breath back before it mends 1395ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 608ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 529ms
+ ✓ packages/server/test/frontDoor.test.ts (6 tests) 640ms
+   ✓ the door to the second world (6)
+     ✓ does not wait for ever for one that is there and says nothing 317ms
+ ✓ packages/client/test/front-next.test.ts (9 tests) 822ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 69272ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 7854ms
+     ✓ never disagrees with the server about a town that grows around a running player 21331ms
+     ✓ slides out from under a house that goes up right where I stand 6448ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2245ms
+     ✓ never disagrees with the server about a town that grows around a running player 23258ms
+     ✓ slides out from under a house that goes up right where I stand 8134ms
+ ✓ packages/server/test/frontBell.test.ts (2 tests) 11487ms
+   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 8395ms
+   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 823ms
+ ✓ packages/server/test/nearLands.test.ts (8 tests) 497ms
+ ✓ packages/client/test/deep-hide.test.ts (1 test) 4ms
 
  Test Files  10 passed (10)
-      Tests  73 passed (73)
-   Start at  11:45:16
-   Duration  280.70s (tests 93%, transform 4%, import 3%)
+      Tests  78 passed (78)
+   Start at  11:46:17
+   Duration  227.05s (tests 98%, import 2%, transform 1%)
 
