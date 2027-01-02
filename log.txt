@@ -1,2 +1,175 @@
-on  60 people, 3 min: a step takes 8.7 ms on average, 6.6 median, 17.7 of 95, 34.0 of 99, longest 573.9; awake at most 1388; runners at once 2, parties out 4 with 27 men, alarms and runs 7; fell 10
-runFront 4.18, runEnemyMotion 1.20, publish 0.88, runEnemyAi 0.80, runPlayerCommands 0.62, runLife 0.36, wakeNeighbourhoods 0.17, runAuras 0.10
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/ui-vale.test.ts (51 tests) 15445ms
+   ✓ a conversation (17)
+     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 6594ms
+     ✓ sends nobody over the border while his own country has work for him, and goes by who stands there and not by whose book it is in 5541ms
+     ✓ leads somebody alone past a camp of the Host while there is other work, and there at once when he has company 3159ms
+ ✓ packages/server/test/frontStreets.test.ts (12 tests) 10435ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 489ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 337ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 2410ms
+   ✓ the way through while somebody is there (1)
+     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 4586ms
+ ✓ packages/server/test/party.test.ts (24 tests) 1014ms
+   ✓ parties (13)
+     ✓ hear where somebody is together with the news that they are in another land, not a moment later 357ms
+stdout | packages/server/test/sieges.test.ts > a week of siege > an empty server loses nothing asleep, an idle crowd does, and effort turns it
+0 players, intensity 1    stalemate on day 7.2, lowest -8, end -8
+1 idle, intensity 1       defeat on day 7.2, lowest -41, end -41
+1 busy, intensity 1       victory on day 7.2, lowest 0, end 13
+5 idle, intensity 1       defeat on day 7.2, lowest -72, end -72
+5 busy, intensity 1       victory on day 7.2, lowest 0, end 22
+25 idle, intensity 1      defeat on day 6, lowest -100, end -100
+25 busy, intensity 1      victory on day 7.2, lowest 0, end 46
+0 players, intensity 2    stalemate on day 7.2, lowest -10, end -10
+1 idle, intensity 2       defeat on day 7.2, lowest -54, end -54
+1 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+5 idle, intensity 2       defeat on day 7.2, lowest -94, end -94
+5 busy, intensity 2       victory on day 7.2, lowest 0, end 0
+25 idle, intensity 2      defeat on day 6, lowest -100, end -100
+25 busy, intensity 2      victory on day 7.2, lowest 0, end 0
+0 players, intensity 3    stalemate on day 7.2, lowest -12, end -12
+1 idle, intensity 3       defeat on day 7.2, lowest -66, end -66
+1 busy, intensity 3       victory on day 7.2, lowest -12, end -12
+5 idle, intensity 3       defeat on day 6.5, lowest -100, end -100
+5 busy, intensity 3       victory on day 7.2, lowest -22, end -22
+25 idle, intensity 3      defeat on day 6, lowest -100, end -100
+25 busy, intensity 3      defeat on day 7.2, lowest -46, end -46
+
+ ✓ packages/server/test/sieges.test.ts (14 tests) 403ms
+ ✓ packages/client/test/ui-frontier.test.ts (31 tests) 14ms
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 6710ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 3183ms
+     ✓ shows sums and places, and nobody's name 388ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 697ms
+ ✓ packages/server/test/rewards.test.ts (17 tests) 63ms
+ ✓ packages/server/test/casting.test.ts (20 tests) 79ms
+ ✓ packages/server/test/dungeonShare.test.ts (11 tests) 795ms
+   ✓ a fight is measured when it begins (5)
+     ✓ for one to five, and once more when it is lost 417ms
+ ✓ packages/client/test/art-people.test.ts (8 tests) 1595ms
+   ✓ people are put together out of words (6)
+     ✓ from what somebody has on, each piece in its own colour, and nothing that is not there 731ms
+     ✓ a name decides which way somebody dresses, his hair, his skin and how tall he is, and it is the same tomorrow 354ms
+ ✓ packages/client/test/beasts-bodies.test.ts (116 tests) 3444ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 4492ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1067ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3108ms
+ ✓ packages/server/test/proving-mode.test.ts (11 tests) 568ms
+   ✓ the match in the pit (11)
+     ✓ lets somebody who lost his line fight on from the next round, in the place a bot has or nobody 317ms
+ ✓ tests/integration/settlements.test.ts (3 tests) 42049ms
+   ✓ settlements in the database (3)
+     ✓ kill -9 right after a claim: the town, its book and the purse agree, and the home is still a home 21309ms
+     ✓ two who claim in the same moment: one has it, and only that one has paid 7144ms
+     ✓ a charter and what it cost are one thing, and a damaged row does not stop the world 12858ms
+ ✓ tests/integration/feedback.test.ts (6 tests) 8184ms
+   ✓ writing to the developer (4)
+     ✓ stores it with who and where that is, and writes one line without any account 548ms
+     ✓ refuses strangers, other people's characters, wrong forms and long bodies, and keeps nothing of them 395ms
+     ✓ takes five in ten minutes and thirty in a day from one account, also all at once and after a new start 502ms
+   ✓ reading it on the desk (1)
+     ✓ lists the newest first, page by page, and keeps a state that nothing else looks at 388ms
+   ✓ a server of its own, as it runs for everybody (1)
+     ✓ writes the line from its first column in production, where the names of all other lines stand 5985ms
+ ✓ packages/server/test/frontRefuge.test.ts (9 tests) 356ms
+ ✓ packages/shared/test/caves.test.ts (8 tests) 410ms
+ ✓ packages/client/test/localplayer.test.ts (17 tests) 19ms
+ ✓ tests/integration/morning.test.ts (5 tests) 5611ms
+   ✓ somebody from this morning (5)
+     ✓ three quests under way, half of them for higher levels by now (warrior, level 4) 3356ms
+     ✓ on the old walk round, with a letter to Northwatch (warrior, level 5) 541ms
+     ✓ half round the bounds, asleep among the barrows (warrior, level 6) 500ms
+     ✓ at the lake, with the Barrowfield in the log (warrior, level 7) 543ms
+     ✓ as far as one got that morning (warrior, level 8) 587ms
+ ✓ packages/client/test/front-way.test.ts (4 tests) 4993ms
+   ✓ the way the arrow leads (4)
+     ✓ leads from the camp to everything a newcomer is sent for 1631ms
+     ✓ and from each heap to the next ones, from whichever side he comes 606ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1390ms
+     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 703ms
+ ✓ packages/client/test/sense.test.ts (9 tests) 11870ms
+   ✓ Briarvale makes sense (2)
+     ✓ in every rule there is 11858ms
+ ✓ packages/client/test/steering.test.ts (15 tests) 7ms
+ ✓ tests/integration/realm.test.ts (3 tests) 4877ms
+   ✓ the regions are saved (3)
+     ✓ brings back a quest under way, work that rests, and the places one has found 2906ms
+     ✓ takes a database from before the regions as it is, and loses nothing of Briarvale 834ms
+     ✓ refuses rows that make no sense 831ms
+ ✓ tests/integration/front-moving.test.ts (1 test) 30920ms
+   ✓ the front that moves (1)
+     ✓ kill -9: whose every outpost is, what stands there and who is on the road are as they were; and with another net it begins anew 30873ms
+ ✓ packages/shared/test/thread.test.ts (23 tests) 75ms
+ ✓ packages/client/test/front-feed.test.ts (6 tests) 1380ms
+   ✓ nodes in the picture (6)
+     ✓ lays out the land we have a foot in, and of the others only what somebody comes near to 1175ms
+ ✓ tests/integration/aldermark.test.ts (3 tests) 9815ms
+   ✓ a character on the continent (3)
+     ✓ is back where they were after a restart, at the far end of the land, and knows the same stones 6448ms
+     ✓ who leaves in the middle of a flight stands on the ground below when they come back 2418ms
+     ✓ a character from before there was a continent knows no stones, and wakes up by the nearest fire if they die there 789ms
+ ✓ packages/client/test/proving-field-scenery.test.ts (6 tests) 1927ms
+   ✓ how the field looks (6)
+     ✓ draws a wall, as high as it is, along every metre of every collider 1717ms
+ ✓ packages/client/test/host.test.ts (4 tests) 486ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 461ms
+ ✓ packages/shared/test/proving-meter.test.ts (8 tests) 5ms
+ ✓ packages/server/test/frameLog.test.ts (3 tests) 155ms
+ ✓ packages/server/test/abbeyGaps.test.ts (3 tests) 2896ms
+   ✓ nobody is left standing in a gap (3)
+     ✓ whoever comes down in one stands again where he last stood well, if he does not get out by himself 417ms
+     ✓ there is no other place under open sky that holds anybody 2431ms
+ ✓ packages/shared/test/frontTales.test.ts (3 tests) 26ms
+ ✓ packages/client/test/arenaBack.test.ts (5 tests) 5ms
+ ✓ packages/shared/test/layout.test.ts (80 tests) 273ms
+ ✓ packages/server/test/nooks.test.ts (4 tests) 1382ms
+   ✓ ways in and ways up (4)
+     ✓ counts once, pays a little, and is still known tomorrow 1363ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 3912ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 477ms
+     ✓ the first enemy forgives everything, an elite does not 933ms
+ ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 1251ms
+   ✓ the second world (4)
+     ✓ clears the ground the portal stands on, the same for whoever asks 567ms
+ ✓ packages/server/test/whence.test.ts (3 tests) 52ms
+ ✓ packages/client/test/farLight.test.ts (4 tests) 20ms
+ ✓ packages/client/test/order.test.ts (5 tests) 7ms
+ ✓ packages/server/test/dawnPieces.test.ts (11 tests) 9904ms
+   ✓ what one can lend a hand with in Dawnreach (11)
+     ✓ bag comes to a good end for one alone who does what the board says, and leaves nobody behind 2295ms
+     ✓ dress comes to a good end for one alone who does what the board says, and leaves nobody behind 674ms
+     ✓ level comes to a good end for one alone who does what the board says, and leaves nobody behind 874ms
+     ✓ wicks comes to a good end for one alone who does what the board says, and leaves nobody behind 1189ms
+     ✓ onlywind comes to a good end for one alone who does what the board says, and leaves nobody behind 994ms
+     ✓ bag ends by itself, and badly, when nobody lifts a finger 366ms
+     ✓ dress ends by itself, and badly, when nobody lifts a finger 557ms
+     ✓ level ends by itself, and badly, when nobody lifts a finger 678ms
+     ✓ wicks ends by itself, and badly, when nobody lifts a finger 865ms
+     ✓ onlywind ends by itself, and badly, when nobody lifts a finger 905ms
+     ✓ level: whoever runs all the way with the pot brings little of it 503ms
+ ✓ packages/client/test/clocksync.test.ts (4 tests) 6ms
+ ✓ packages/client/test/dev-accounts.test.ts (5 tests) 11ms
+ ✓ packages/client/test/wall-clock.test.ts (1 test) 5304ms
+   ✓ a player whose own clock is wrong (1)
+     ✓ sees the hour and the weather the server goes by 978ms
+ ✓ packages/server/test/leveling.test.ts (3 tests) 3950ms
+   ✓ the road to level 50 (3)
+     ✓ takes a warrior who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1601ms
+     ✓ takes a mage who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1120ms
+     ✓ takes a ranger who only kills, alone, eight to thirteen hours to 20 and two working weeks at most to 50 1227ms
+
+ Test Files  46 passed (46)
+      Tests  633 passed (633)
+   Start at  03:14:07
+   Duration  239.49s (tests 84%, import 13%, transform 4%)
+
