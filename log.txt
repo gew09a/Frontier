@@ -1,12 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/front-moving.test.ts (1 test) 33022ms
+ ✓ tests/integration/front-moving.test.ts (1 test) 34598ms
    ✓ the front that moves (1)
-     ✓ kill -9: whose every outpost is, what stands there and who is on the road are as they were; and with another net it begins anew 32895ms
+     ✓ kill -9: whose every outpost is, what stands there and who is on the road are as they were; and with another net it begins anew 34465ms
 
  Test Files  1 passed (1)
       Tests  1 passed (1)
-   Start at  12:10:41
-   Duration  39.11s (tests 85%, transform 13%, import 3%)
+   Start at  12:10:47
+   Duration  40.94s (tests 85%, transform 13%, import 3%)
 
