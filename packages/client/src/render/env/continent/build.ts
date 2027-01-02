@@ -241,9 +241,10 @@ export function createBuilder(land: BuildLand): Builder {
           sum++; y += L[u]!; x += V[u * 2]!; z += V[u * 2 + 1]!; k = K[u]!;
         }
         // Where the ground drops away behind a bank it does not go on through the air, but lays itself down on it.
+        // Beside a stream that comes down steeply the height of its neighbours lies over ground that is dry: a hand's breadth is enough, or scraps of water hang on the hillside.
         // (Lava ends there instead: what goes on down is a stream's, and those have their own ribbon.)
         const deep = ponds.height[o]!, dry = K[o] === 0; y /= sum || 1;
-        if (sum && !(dry && k === 5 && deep < y - 1.2)) { L[o] = dry && k === 5 ? Math.min(y, deep + 0.25) : dry && k === 3 && deep < y - 0.3 ? deep - 1.2 : y; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
+        if (sum && !(dry && k === 5 && deep < y - 1.2)) { L[o] = dry && k === 5 ? Math.min(y, deep + 0.25) : dry && k === 3 && deep < y - 0.02 ? deep - 1.2 : y; V[o * 2] = x / sum; V[o * 2 + 1] = z / sum; K[o] = k; T[o] = pass; }
       }
       out.wet = any ? pool(out, cell) : 0;
       // What is white in a river is for the sea how open it lies.
