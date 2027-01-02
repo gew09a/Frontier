@@ -291,7 +291,7 @@ describe('the first evening', () => {
 
   it('from the bare rise one sees the smoke of all three places, and from where they count us, our line or the camp behind it', () => {
     // Gates and outposts of ours, as the front has them on the first morning (docs/FRONTLINE.md, "Our own line").
-    const OURS_AT = [{ x: -477, z: -924 }, { x: -485, z: -767 }, { x: -385, z: -1086 }, { x: -214, z: -1063 }, { x: 254, z: -937 }, { x: 149, z: -1146 }, { x: -29, z: -505 }, { x: -127, z: -586 }];
+    const OURS_AT = [{ x: -477, z: -924 }, { x: -485, z: -767 }, { x: -385, z: -1086 }, { x: -214, z: -1063 }, { x: 254, z: -937 }, { x: 149, z: -1146 }, { x: -357, z: -971 }, { x: 79.6, z: -517.7 }];
     const { plan } = game().f, home = m.f.FRONT_HOME, h = (x: number, z: number) => m.s.contHeight(x, z), hill = m.s.PLACES['front:shore.0_hill' as keyof typeof m.s.PLACES]!, lamp = m.s.PLACES['front:shore.0_lamp' as keyof typeof m.s.PLACES]!;
     const sees = (a: { x: number; z: number }, b: { x: number; z: number }, up: number): boolean => { const d = Math.hypot(b.x - a.x, b.z - a.z), from = h(a.x, a.z) + 1.8, to = h(b.x, b.z) + up; for (let k = 12; k < d - 25; k += 8) if (h(a.x + ((b.x - a.x) * k) / d, a.z + ((b.z - a.z) * k) / d) > from + ((to - from) * k) / d) return false; return true; };
     expect(m.f.linksOf(plan, home.id).map((l) => m.f.nodeOf(plan, l.to)).filter((n) => sees(hill, n.landmark, 18)).length).toBe(3);
