@@ -1,29 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/reach.test.ts (18 tests) 440746ms
-   ✓ where nobody climbs any more (18)
-     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 22702ms
-     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 12610ms
-     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 18120ms
-     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 21287ms
-     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 26867ms
-     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 17368ms
-     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 24498ms
-     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 18818ms
-     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 18392ms
-     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 33018ms
-     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 32659ms
-     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 30542ms
-     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 23236ms
-     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 22228ms
-     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 13656ms
-     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 18884ms
-     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 29891ms
-     ✓ the arrow on the map knows a good way to every place from the settlements round it 55964ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 5993ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1215ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 562ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1484ms
 
  Test Files  1 passed (1)
-      Tests  18 passed (18)
-   Start at  14:50:50
-   Duration  446.03s (tests 99%, transform 1%)
+      Tests  7 passed (7)
+   Start at  14:58:23
+   Duration  13.22s (tests 46%, transform 45%, import 9%)
 
