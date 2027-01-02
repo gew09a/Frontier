@@ -1,21 +1,20 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
-
- ✓ packages/client/test/continent.test.ts (19 tests) 41440ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11114ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 10680ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 17133ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1661ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 7444ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 834ms
+     ✓ mage against one of its own level: wins, and notices 448ms
+     ✓ ranger against one of its own level: wins, and notices 419ms
+     ✓ the first enemy forgives everything, an elite does not 1790ms
+     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 344ms
+     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 363ms
+     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 331ms
+     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 343ms
+     ✓ the Hollow King falls to two who know what they are doing 357ms
 
  Test Files  1 passed (1)
-      Tests  19 passed (19)
-   Start at  07:27:32
-   Duration  50.46s (tests 82%, transform 15%, import 3%)
+      Tests  20 passed (20)
+   Start at  07:47:35
+   Duration  17.04s (transform 47%, tests 44%, import 9%)
 
