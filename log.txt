@@ -1,9 +1,39 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-reed {"calls":73,"triangles":355944,"programs":19,"geometries":131,"x":-215,"y":-11,"z":-50,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":12,"built":0,"updateMs":0.04,"slots":109,"kinds":70,"items":730,"vertices":133892,"near":50,"far":42,"cards":18238,"portraits":35,"home":null}
-salt {"calls":67,"triangles":329940,"spent":{"land":1181,"rivers":14,"bridges":25,"things":4,"woods":14,"air":1},"drawn":{"land":43,"woods":2,"things":1,"air":1,"rivers":5,"puffs":1,"drift":1},"x":120,"y":-6,"z":1420,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":1429,"built":68,"updateMs":0
-camp {"calls":69,"triangles":355330,"spent":{"land":1267,"rivers":14,"bridges":31,"things":4,"woods":18,"air":1},"drawn":{"land":47,"woods":2,"air":1,"rivers":5,"puffs":1,"drift":1},"x":235,"y":-10,"z":1930,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":497,"built":36,"updateMs":0.017,"slots
-north {"calls":64,"triangles":309460,"spent":{"land":1208,"rivers":6,"bridges":36,"things":4,"woods":14,"air":1},"drawn":{"land":43,"woods":2,"air":1,"rivers":4,"puffs":1,"drift":1},"x":-1125,"y":-9,"z":-775,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":919,"built":80,"updateMs":0.02,"slots
-mill {"calls":63,"triangles":330004,"spent":{"land":1180,"rivers":11,"bridges":28,"things":4,"woods":14,"air":1},"drawn":{"land":40,"woods":2,"bridges":1,"things":1,"air":1,"rivers":2,"puffs":1,"drift":1},"x":-2335,"y":-13,"z":-1795,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":910,"built":
-salt300 {"calls":76,"triangles":345182,"spent":{"land":986,"rivers":14,"bridges":25,"things":8,"woods":14,"air":1},"drawn":{"land":44,"woods":2,"bridges":1,"things":7,"air":1,"rivers":7,"puffs":1,"drift":1},"x":-60,"y":-21,"z":1560,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":730,"built":6
-reed300 {"calls":82,"triangles":387749,"spent":{"land":894,"rivers":21,"bridges":15,"things":16,"woods":20,"air":1},"drawn":{"land":44,"woods":2,"bridges":3,"things":12,"air":1,"rivers":6,"puffs":1,"drift":1},"x":-400,"y":-21,"z":60,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":248,"built":
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/front-lands.test.ts (1 test) 4184ms
+   ✓ a war from before there were several lands (1)
+     ✓ is read under the new names and begins anew, with its clock and its book, and from then on it is kept 4062ms
+ ✓ tests/integration/front-master.test.ts (1 test) 19931ms
+   ✓ the game master of the second world (1)
+     ✓ does nothing before the owner has said yes, and remembers both 19653ms
+ ✓ tests/integration/front-war.test.ts (1 test) 18573ms
+   ✓ the war for the Far Shore (1)
+     ✓ is as it was when the server comes back 18409ms
+ ✓ tests/integration/front-moving.test.ts (1 test) 41152ms
+   ✓ the front that moves (1)
+     ✓ kill -9: whose every outpost is, what stands there and who is on the road are as they were; and with another net it begins anew 41061ms
+ ✓ tests/integration/front-marks.test.ts (1 test) 2076ms
+   ✓ marks in the database (1)
+     ✓ stay on the thing, come off it, and what is known of them is known the next day 1902ms
+ ✓ tests/integration/front-halls.test.ts (1 test) 17904ms
+   ✓ the halls (1)
+     ✓ are as they were when the server comes back 17739ms
+ ✓ tests/integration/front-learning.test.ts (1 test) 1704ms
+   ✓ somebody from before one learned things one by one (1)
+     ✓ keeps what he knows of weapons and marks, has no deeds any more, and is still to be told how it goes 1655ms
+ ✓ tests/integration/front-power.test.ts (1 test) 1972ms
+   ✓ power in the database (1)
+     ✓ is kept to the tenth, for the start screen and for whoever sends feedback 1857ms
+ ✓ tests/integration/front-leaving.test.ts (1 test) 7779ms
+   ✓ leaving the Far Shore (1)
+     ✓ writes down what a fight has taken from his gear, and what his hands have learned 7726ms
+ ✓ tests/integration/front-cache.test.ts (1 test) 1693ms
+   ✓ an ancient cache in the database (1)
+     ✓ an emptied cache is written down for whoever has emptied it, once a week, and one who is gone holds nothing up 1642ms
+
+ Test Files  10 passed (10)
+      Tests  10 passed (10)
+   Start at  14:22:34
+   Duration  136.06s (tests 87%, import 8%, transform 5%)
+
