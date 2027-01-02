@@ -1,86 +1,23 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/realm.test.ts (52 tests) 178178ms
-   ✓ briarvale, played by a warrior (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 4631ms
-   ✓ briarvale, played by a mage (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1856ms
-   ✓ briarvale, played by a ranger (1)
-     ✓ can be told from the first quest to the last, out to the people of the next country 1810ms
-   ✓ hollowdown, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 12809ms
-     ✓ has something for the other two classes as well 1073ms
-   ✓ sallowfen, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9365ms
-     ✓ has something for the other two classes as well 1484ms
-   ✓ elderwood, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8136ms
-     ✓ has something for the other two classes as well 830ms
-   ✓ skerrow, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6469ms
-     ✓ has something for the other two classes as well 1096ms
-   ✓ dawnreach, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 10800ms
-     ✓ has something for the other two classes as well 1465ms
-   ✓ highmarch, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 8350ms
-     ✓ has something for the other two classes as well 1157ms
-   ✓ amberveldt, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9822ms
-     ✓ has something for the other two classes as well 1644ms
-   ✓ jadewater, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 15503ms
-     ✓ has something for the other two classes as well 1062ms
-   ✓ sunscar, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 7373ms
-     ✓ has something for the other two classes as well 1130ms
-   ✓ frostmere, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9772ms
-     ✓ has something for the other two classes as well 1047ms
-   ✓ gloamwood, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6501ms
-     ✓ has something for the other two classes as well 1078ms
-   ✓ palewaste, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6823ms
-     ✓ has something for the other two classes as well 927ms
-   ✓ cinderlands, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 9702ms
-     ✓ has something for the other two classes as well 1203ms
-   ✓ stormcrown, played by a mage (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6577ms
-     ✓ has something for the other two classes as well 918ms
-   ✓ wyrmspine, played by a ranger (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 4767ms
-     ✓ has something for the other two classes as well 735ms
-   ✓ riven, played by a warrior (2)
-     ✓ can be told from the first quest to the last, and all its boards worked off 6536ms
-     ✓ has something for the other two classes as well 1098ms
-   ✓ work from a board (2)
-     ✓ is posted again after a while, not at once, and never counts as done for good 1852ms
-     ✓ a board neither turns round nor is a place where quests of the log get lost 480ms
-   ✓ stages (1)
-     ✓ what comes later does not count before its turn, and the arrow knows 515ms
-   ✓ a thing to use on somebody (1)
-     ✓ is only for whom it is meant, only when they are ready for it, and once 505ms
-   ✓ a place to hold and somebody to walk with (6)
-     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 827ms
-     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1617ms
-     ✓ whoever gives up on the way comes to where they are now, and not to where they were 979ms
-     ✓ nobody is set upon among the houses, where nothing hostile can follow 1413ms
-     ✓ a wave has somebody for each of those who are there 560ms
-     ✓ whoever is walked with waits for company, and is at home again when it fails 972ms
-   ✓ the log (4)
-     ✓ has room for so many and no more 499ms
-     ✓ always has room for the next page of the thread, and for nothing beside it 398ms
-     ✓ gives nobody the quest of another class 437ms
-   ✓ on the land (3)
-     ✓ a place is found once, with a little experience for it 393ms
-     ✓ a stable takes one to every stone one has touched, its own included 527ms
-     ✓ tells whoever counts how busy a place is about every quest and every piece of work 504ms
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
+20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
+4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
+
+stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
+7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+
+ ✓ packages/client/test/aldermark.test.ts (8 tests) 218871ms
+   ✓ prediction on the continent (5)
+     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 208466ms
+     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 9539ms
+     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 829ms
 
  Test Files  1 passed (1)
-      Tests  52 passed (52)
-   Start at  14:50:50
-   Duration  183.33s (tests 97%, transform 2%)
+      Tests  8 passed (8)
+   Start at  14:50:56
+   Duration  226.71s (tests 97%, transform 2%, import 1%)
 
