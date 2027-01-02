@@ -1,64 +1,9 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 21839ms
-   ✓ the front, where somebody stands before it (12)
-     ✓ has taken the place of the line and of the checkpoints 4533ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2085ms
-     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 535ms
-     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 962ms
-     ✓ comes back to them if nobody stays 1094ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 597ms
-     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 1915ms
-     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 2802ms
-     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 427ms
-     ✓ is told in small pieces while nothing happens 561ms
- ✓ packages/server/test/frontMaster.test.ts (14 tests) 7092ms
-   ✓ the desk (4)
-     ✓ a proposal changes nothing, whatever it is; neither does a no 3395ms
-     ✓ shows sums and places, and nobody's name 409ms
-   ✓ what an order may do (4)
-     ✓ men come from where they are and are missing there; nobody sends more than he has 722ms
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 4717ms
-   ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1137ms
-   ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3247ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 6647ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 4446ms
-     ✓ whoever lets go of a post has his breath back before it mends 525ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 423ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 408ms
- ✓ packages/server/test/frontQuarters.test.ts (7 tests) 4914ms
-   ✓ a place of theirs, quarter by quarter (7)
-     ✓ has as many houses as so many people need 1132ms
-     ✓ is laid out in small pieces to the same end, and is not laid out twice 640ms
-     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 867ms
-     ✓ lets one walk from a gate to every one of them, asleep and besieged 1589ms
- ✓ packages/server/test/frontHolds.test.ts (7 tests) 16051ms
-   ✓ what has been dug in (2)
-     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 3150ms
-     ✓ falls to a few where nobody has dug in yet 472ms
-   ✓ the towns (4)
-     ✓ have men lying ready round them for the front, and keep those who stand in their streets 11101ms
-     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1315ms
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1163ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 388ms
-     ✓ lets nobody out over the mountains, on whichever side 652ms
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 5179ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 367ms
- ✓ packages/server/test/frontRunner.test.ts (5 tests) 13464ms
-   ✓ somebody runs for help (2)
-     ✓ whoever goes after him at once has him, and no alarm is raised 5064ms
-     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 3085ms
-   ✓ the answer (2)
-     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 4876ms
-
- Test Files  9 passed (9)
-      Tests  77 passed (77)
-   Start at  14:22:32
-   Duration  89.83s (tests 91%, import 9%)
-
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+[warning] THREE.WARNING: Multiple instances of Three.js being imported.
+reed {"calls":73,"triangles":355944,"programs":19,"geometries":131,"x":-215,"y":-11,"z":-50,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":12,"built":0,"updateMs":0.04,"slots":109,"kinds":70,"items":730,"vertices":133892,"near":50,"far":42,"cards":18238,"portraits":35,"home":null}
+salt {"calls":67,"triangles":329940,"spent":{"land":1181,"rivers":14,"bridges":25,"things":4,"woods":14,"air":1},"drawn":{"land":43,"woods":2,"things":1,"air":1,"rivers":5,"puffs":1,"drift":1},"x":120,"y":-6,"z":1420,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":1429,"built":68,"updateMs":0
+camp {"calls":69,"triangles":355330,"spent":{"land":1267,"rivers":14,"bridges":31,"things":4,"woods":18,"air":1},"drawn":{"land":47,"woods":2,"air":1,"rivers":5,"puffs":1,"drift":1},"x":235,"y":-10,"z":1930,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":497,"built":36,"updateMs":0.017,"slots
+north {"calls":64,"triangles":309460,"spent":{"land":1208,"rivers":6,"bridges":36,"things":4,"woods":14,"air":1},"drawn":{"land":43,"woods":2,"air":1,"rivers":4,"puffs":1,"drift":1},"x":-1125,"y":-9,"z":-775,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":919,"built":80,"updateMs":0.02,"slots
+mill {"calls":63,"triangles":330004,"spent":{"land":1180,"rivers":11,"bridges":28,"things":4,"woods":14,"air":1},"drawn":{"land":40,"woods":2,"bridges":1,"things":1,"air":1,"rivers":2,"puffs":1,"drift":1},"x":-2335,"y":-13,"z":-1795,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":910,"built":
+salt300 {"calls":76,"triangles":345182,"spent":{"land":986,"rivers":14,"bridges":25,"things":8,"woods":14,"air":1},"drawn":{"land":44,"woods":2,"bridges":1,"things":7,"air":1,"rivers":7,"puffs":1,"drift":1},"x":-60,"y":-21,"z":1560,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":730,"built":6
+reed300 {"calls":82,"triangles":387749,"spent":{"land":894,"rivers":21,"bridges":15,"things":16,"woods":20,"air":1},"drawn":{"land":44,"woods":2,"bridges":3,"things":12,"air":1,"rivers":6,"puffs":1,"drift":1},"x":-400,"y":-21,"z":60,"fetchMs":695,"createMs":4729,"helped":true,"settleMs":248,"built":
