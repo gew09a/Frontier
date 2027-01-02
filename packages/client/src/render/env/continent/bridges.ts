@@ -17,7 +17,7 @@ import { PAL } from '../kit/palette.ts';
 const SEEN_M = 1500, SPAN_M = 9;
 const masonry: Paint = { surf: 'brick', v: 0.05, top: 0.12, c: (f) => (f.g % 5 === 0 ? PAL.stoneShade : PAL.stone), fade: [-9, -1, 0.5] };
 /** What closes an arch in the back. Under a low bridge over a brook it is simply dark. A high one over a gorge stands on ground as well (the land is raised under the road), so nobody can see through: there it is a wall with blind arches, darker towards the crown. Black sheets of fifty metres are not (the owner, 2 January). */
-const HIGH_M = 6, /** So far above the bed the lower arches of a high one end. */ LOW_M = 13, blind: Paint = { surf: 'brick', v: 0.05, top: 0, c: (f) => (f.g % 4 === 0 ? '#3f3a32' : '#494339') }, black: Paint = { c: '#0b0c0e', surf: 'none', v: 0, top: 0 };
+const HIGH_M = 6, /** So far above the bed the lower arches of a high one end. */ LOW_M = 13, blind: Paint = { surf: 'brick', v: 0.05, top: 0, c: (f) => (f.g % 4 === 0 ? '#3f3a32' : '#494339') }, shade: Paint = { surf: 'brick', v: 0.04, top: 0, c: () => '#1b1917' }, black: Paint = { c: '#0b0c0e', surf: 'none', v: 0, top: 0 };
 const ashlar: Paint = { surf: 'stone', v: 0.07, top: 0.16, c: (f) => (f.g % 4 === 0 ? PAL.stoneShade : '#857d6b') };
 
 /** `half`: from the middle of the road to the outer face; the deck is at 0, the arches go down to `deep`. */
@@ -33,17 +33,16 @@ export function bridgeProp(length: number, half: number, road: number, deep: num
       for (let k = 0; k < steps; k++) { const [z0, y0] = at(k), [z1, y1] = at(k + 1); quad([face, y0, z0], [face, 0, z0], [face, 0, z1], [face, y1, z1], k); quad([face, y0, z0], [face, y1, z1], [back, y1, z1], [back, y0, z0], 20 + k); }
       quad([face, -deep, z - span / 2], [face, 0, z - span / 2], [face, 0, z - R], [face, -deep, z - R], 40); quad([face, -deep, z + R], [face, 0, z + R], [face, 0, z + span / 2], [face, -deep, z + span / 2], 41);
       quad([face, -deep, z - R], [face, spring, z - R], [back, spring, z - R], [back, -deep, z - R], 42); quad([back, -deep, z + R], [back, spring, z + R], [face, spring, z + R], [face, -deep, z + R], 43);
+      // A high one has a lower row of arches, level with the piers, and the river comes out of their shade.
+      if (deep > HIGH_M * 3) {
+        const foot = LOW_M - R - deep, cap = LOW_M + 1.3 - deep, inner = side * (half - 0.7), low = (k: number): [number, number] => { const b = Math.PI * (1 - k / steps); return [z + Math.cos(b) * R, foot + Math.sin(b) * R]; };
+        for (let k = 0; k < steps; k++) { const [z0, y0] = low(k), [z1, y1] = low(k + 1); quad([face, y0, z0], [face, cap, z0], [face, cap, z1], [face, y1, z1], 50 + k); quad([face, y0, z0], [face, y1, z1], [inner, y1, z1], [inner, y0, z0], 70 + k); }
+        under.push(xf(block(0.06, LOW_M + 0.1, R * 2 + 0.1, { bev: 0, y0: 0 }), { p: [inner, -deep, z] })); ring.push(xf(block(1.9, 0.4, R * 2 + 0.3, { bev: 0.08, y0: 0 }), { p: [side * (half - 0.8), cap - 0.1, z] }));
+        for (let k = 0; k <= 8; k++) { const b = (Math.PI * k) / 8; ring.push(xf(block(0.34, 0.62, 0.72 * (R / 3), { bev: 0.05, y0: -0.31 }), { p: [face, foot + Math.sin(b) * (R + 0.22), z - Math.cos(b) * (R + 0.22)], r: [b - Math.PI / 2, 0, 0] })); }
+      }
       wall.push({ p, f, g });
       // It is dark in there.
       dark.push(xf(block(0.06, deep + crown + 0.2, R * 2 + 0.2, { bev: 0, y0: 0 }), { p: [back, -deep, z] }));
-      // Under a high one the river comes out of a lower row of arches, and those are dark.
-      if (deep > HIGH_M * 3) {
-        const foot = LOW_M - R - deep, x = back + side * 0.1, q: number[] = [x, foot, z, x, -deep, z - R, x, -deep, z + R], t: number[] = side > 0 ? [0, 2, 1] : [0, 1, 2];
-        for (let k = 0; k <= steps; k++) { const b = Math.PI * (1 - k / steps); q.push(x, foot + Math.sin(b) * R, z + Math.cos(b) * R); if (k > 0) t.push(...(side > 0 ? [0, k + 3, k + 2] : [0, k + 2, k + 3])); }
-        t.push(...(side > 0 ? [0, 3, 1, 0, 2, steps + 3] : [0, 1, 3, 0, steps + 3, 2]));
-        under.push({ p: q, f: t, g: t.map(() => 0).slice(0, t.length / 3) });
-        for (let k = 0; k <= 8; k++) { const b = (Math.PI * k) / 8; ring.push(xf(block(0.3, 0.55, 0.72 * (R / 3), { bev: 0.05, y0: -0.27 }), { p: [x, foot + Math.sin(b) * (R - 0.1), z - Math.cos(b) * (R - 0.1)], r: [b - Math.PI / 2, 0, 0] })); }
-      }
       // Wedge stones round the arch, each a little out of line.
       for (let k = 0; k <= 8; k++) { const a = (Math.PI * k) / 8; ring.push(xf(block(0.34, 0.62, 0.72 * (R / 3), { bev: 0.05, y0: -0.31 }), { p: [face, spring + Math.sin(a) * (R + 0.22), z - Math.cos(a) * (R + 0.22)], r: [a - Math.PI / 2, 0, 0] })); }
       // Breakwaters up- and downstream of every pier.
@@ -67,7 +66,7 @@ export function bridgeProp(length: number, half: number, road: number, deep: num
     });
   }
   for (const e of [-1, 1]) for (let q = 0; q < 6; q++) { const t = (q * 0.37 + (e > 0 ? 0.13 : 0.5)) % 1; top.push(xf(block(0.42 + 0.4 * t, 0.2, 0.36 + 0.3 * ((q * 0.61) % 1), { bev: 0.07, y0: -0.2 }), { p: [(((q * 0.618 + (e > 0 ? 0.2 : 0)) % 1) - 0.5) * road, 0.012 - 0.004 * q, e * (length / 2 - 0.4 + q * 0.7)], r: [0, t * 1.2 - 0.6, 0] })); }
-  return [part(join(...wall), masonry), part(join(...ring, ...top), ashlar), part(join(...dark), deep > HIGH_M ? blind : black), ...(under.length ? [part(join(...under), black)] : [])];
+  return [part(join(...wall), masonry), part(join(...ring, ...top), ashlar), part(join(...dark), deep > HIGH_M ? blind : black), ...(under.length ? [part(join(...under), shade)] : [])];
 }
 
 export interface Bridges { readonly object: THREE.Group; look(eye: THREE.Vector3): void; work(until: number): boolean; dispose(): void }
