@@ -52,16 +52,16 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'scratchings', node: 'shore.0' as NodeId, name: 'The Iron Diggings', blurb: 'The Vhar are digging for iron here.', x: -396, z: -1262, yaw: 1.2, r: 56, power: 98,
+    id: 'scratchings', node: 'shore.0' as NodeId, name: 'The Iron Diggings', blurb: 'The Vhar are digging for iron here.', x: -38, z: -340, yaw: 2.36, r: 56, power: 98,
     clears: [[0, 0, 30], [-26, -12, 22], [27, -10, 22], [3, -34, 22], [-4, 32, 20], [24, 22, 17]],
     things: [
-      ['host_pit', 0, -6, 0, 1.3], ['host_crane', -9, -14, 0.5], ['host_slag', -20, -4, 0.3, 1.4], ['host_slag', 23.5, -13, 1, 1.5], ['host_slag', 14, 12, 0.6, 1.2], ['host_slag', -28, -20, 2, 1.5], ['ore_cart', 8, 4, 0.9], ['ore_cart', -12, 10, 2.2], ['ore_cart', 26, 2, 0.2],
+      ['host_pit', 0, -6, 0, 1.3], ['host_crane', -9, -14, 0.5], ['host_slag', -20, -4, 0.3, 1.4], ['host_slag', 22, -14, 1, 1.5], ['host_slag', 14, 12, 0.6, 1.2], ['host_slag', -28, -20, 2, 1.5], ['ore_cart', 8, 4, 0.9], ['ore_cart', -12, 10, 2.2], ['ore_cart', 26, 2, 0.2],
       ['host_scaffold', 12, -20, 0.2], ['war_tent', -8, -40, 0.3], ['war_tent', 7, -42, -0.2], ['war_tent', 20, -36, -0.6], ['campfire', 3, -32], ['host_rack', -14, -32, 0.5], ['crates', 14, -30, 0.3], ['barrels', -4, 20, 0.2], ['host_wagon', 6, 24, 0.5], ['vhar_mast', 0, -26], ['vhar_banner', 3.8, -26.6, 0, 1.5], ['vhar_torch', -2.8, -23.8], ['spike_wall', -14, 40, 0.2], ['spike_wall', 12, 40, -0.2], ['vhar_post', 0, 44],
     ],
     foes: [
       { enemy: 'digger', doing: 'dig', at: [[-19, 2], [20, -8], [-31, -14], [30, -16], [6, 12], [-26, -28]] },
       { enemy: 'hauler', roam: 8, at: [[-8, 24], [18, 30], [24, 2]] },
-      { enemy: 'sifter', roam: 2, at: [[-34, 2], [36, -6], [0, 36], [-16, -18]] },
+      { enemy: 'sifter', roam: 2, at: [[-33.5, 1.5], [34.5, -6], [0, 36], [-16, -18]] },
       { enemy: 'digger', pair: true, doing: 'dig', at: [[-3, -12.5], [4, -12.5]] },
       { enemy: 'hauler', pair: true, more: 2, doing: 'sit', by: [[3, -32]], at: [[-1, -33.5], [0.5, -35.5]] },
       { enemy: 'old_seam', more: 4, doing: 'watch', by: [[0, -6]], at: [[9, -36]], backMs: 240_000 },

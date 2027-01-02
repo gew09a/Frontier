@@ -53,8 +53,8 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   // ── The Scratchings ──
   quest(THRESHOLD, 'scratchings', {
     aside: true, name: 'The Iron Diggings', giver: 'front:smith', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 2, [IRON]: 5 },
-    text: 'The Vhar are digging for iron on the hill north of our line. Every load becomes weapons they\'ll use against us.\n\nKill ten of the workers there.',
-    wait: 'Go out through the north gate and take the path up the hill.',
+    text: 'The Vhar are digging for iron in the valley south of our line. Every load becomes weapons they\'ll use against us.\n\nKill ten of the workers there.',
+    wait: 'Go out through our line in the south. The diggings are in the valley behind the hill, by the stream.',
     done: 'That will slow them down. Here, take some of the ore.',
     goals: [{ t: 'kill', enemies: foe('digger', 'hauler', 'sifter'), count: 10, label: 'Vhar at the diggings', area: DIG }],
   }),

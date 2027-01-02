@@ -62,7 +62,7 @@ export const jobs = ({ quest }: Pen): readonly TaleDef[] => [
   quest(THRESHOLD, 'miners', {
     aside: true, name: 'Free the Miners', giver: 'front:smith', after: ['scratchings'], open: ALWAYS, deeds: 70, goods: { potion: 2, [stuff('metal', 0, THRESHOLD)]: 6 },
     text: 'Not everyone at the iron diggings is a Vhar. They bring in miners from the villages and tie them to posts when they rest.\n\nCut five of them loose.',
-    wait: 'The prisoners are tied to posts around the diggings, on the hill north of our line.',
+    wait: 'The prisoners are tied to posts around the diggings, in the valley south of our line.',
     done: 'Two of them asked for work at my forge. I can use the help.',
     goals: [job('miners', 'Miners freed', 5)],
   }),

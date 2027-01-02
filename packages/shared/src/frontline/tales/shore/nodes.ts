@@ -21,7 +21,7 @@ export const SPOTS: readonly SpotRow[] = [
 ];
 /** Where three of theirs sit and look down at us, west, north and east, on high ground outside our line (../../haunts/theirs.ts says how far). Everybody gets there on foot (client/test/front-way.test.ts), and nobody else sits beside them. */
 export const COUNTERS: readonly { readonly x: number; readonly z: number }[] = [{ x: -598, z: -988 }, { x: 150, z: -1250 }, { x: 402, z: -980 }];
-// None of the front's fires sits beside these as long as nobody fights there (outposts/first.ts): nor at the sawmill and along the road to it, nor on the way to the iron diggings.
-HUSHED.push(LAMP, ...SPOTS.filter((s) => s.part === HILL), ...COUNTERS, { x: 428, z: -790, r: 115 }, { x: 310, z: -712 }, { x: -396, z: -1262, r: 85 });
+// None of the front's fires sits beside these as long as nobody fights there (outposts/first.ts): nor at the sawmill and along the road to it, nor at the iron diggings.
+HUSHED.push(LAMP, ...SPOTS.filter((s) => s.part === HILL), ...COUNTERS, { x: 428, z: -790, r: 115 }, { x: 310, z: -712 }, { x: -38, z: -340, r: 92 });
 // Whoever is there on his first evening is not behind anybody's line, whatever the net says of that ground.
-EARLY.push({ x: 428, z: -790, r: 110 }, { x: -396, z: -1262, r: 100 }, ...COUNTERS.map((c) => ({ ...c, r: 60 })));
+EARLY.push({ x: 428, z: -790, r: 110 }, { x: -38, z: -340, r: 100 }, ...COUNTERS.map((c) => ({ ...c, r: 60 })));
