@@ -1,12 +1,29 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/sameEverywhere.test.ts (1 test) 446955ms
-   ✓ what both sides work out (1)
-     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 446953ms
+ ✓ tests/integration/reach.test.ts (18 tests) 458058ms
+   ✓ where nobody climbs any more (18)
+     ✓ everything there is to do in hollowdown can be reached from its town on foot, and one gets back 23599ms
+     ✓ everything there is to do in sallowfen can be reached from its town on foot, and one gets back 13229ms
+     ✓ everything there is to do in elderwood can be reached from its town on foot, and one gets back 18708ms
+     ✓ everything there is to do in dawnreach can be reached from its town on foot, and one gets back 22549ms
+     ✓ everything there is to do in cinderlands can be reached from its town on foot, and one gets back 26996ms
+     ✓ everything there is to do in wyrmspine can be reached from its town on foot, and one gets back 18063ms
+     ✓ everything there is to do in stormcrown can be reached from its town on foot, and one gets back 24987ms
+     ✓ everything there is to do in riven can be reached from its town on foot, and one gets back 19307ms
+     ✓ everything there is to do in skerrow can be reached from its town on foot, and one gets back 19440ms
+     ✓ everything there is to do in highmarch can be reached from its town on foot, and one gets back 34416ms
+     ✓ everything there is to do in amberveldt can be reached from its town on foot, and one gets back 34539ms
+     ✓ everything there is to do in jadewater can be reached from its town on foot, and one gets back 31852ms
+     ✓ everything there is to do in sunscar can be reached from its town on foot, and one gets back 24280ms
+     ✓ everything there is to do in frostmere can be reached from its town on foot, and one gets back 22835ms
+     ✓ everything there is to do in gloamwood can be reached from its town on foot, and one gets back 13702ms
+     ✓ everything there is to do in palewaste can be reached from its town on foot, and one gets back 19925ms
+     ✓ nobody stands or walks his round where feet do not get to, on land that was made for it 30831ms
+     ✓ the arrow on the map knows a good way to every place from the settlements round it 58795ms
 
  Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  12:26:11
-   Duration  447.13s (tests 100%)
+      Tests  18 passed (18)
+   Start at  12:26:30
+   Duration  463.10s (tests 99%, transform 1%)
 
