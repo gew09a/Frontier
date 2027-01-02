@@ -1,21 +1,44 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTales.test.ts (25 tests) 102969ms
-   ✓ every quest there is (11)
-     ✓ leads to nothing that lies under a wall 16426ms
-     ✓ can be had, done and handed in, as written and as made for every node 31150ms
-     ✓ hangs on no board that cannot be done, and what hangs there can 24080ms
-     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 7645ms
-     ✓ puts the thief where the arrow goes, for as long as somebody is after him 4949ms
-     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 7126ms
-   ✓ the first evening (4)
-     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 521ms
-   ✓ what one really does (5)
-     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 525ms
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 9000 m round
+slow_thunder: 5724 m round
+nine_oaks: 4206 m round
+longest: 3414 m round
+offering: 4535 m round
 
- Test Files  1 passed (1)
-      Tests  25 passed (25)
-   Start at  13:48:45
-   Duration  103.28s (tests 100%)
+ ✓ packages/server/test/frontWild.test.ts (17 tests) 37032ms
+   ✓ the country (8)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 9476ms
+     ✓ has others about by night, and nobody close by is seen to change 2148ms
+     ✓ turns over a few cells at a time when night falls, and all of them within seconds 831ms
+     ✓ sits at the edge of the firelight after dark, and looks in 973ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 598ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 544ms
+     ✓ tells whoever wants hides where the next herd is, and that herd is there 309ms
+   ✓ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 579ms
+     ✓ none of them stands anywhere for good 4783ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 1088ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 780ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 586ms
+     ✓ by night draws something large, and says so 696ms
+   ✓ the caves (1)
+     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4792ms
+ ✓ packages/server/test/frontSpots.test.ts (6 tests) 8666ms
+   ✓ what has a spot of its own on this land (6)
+     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 379ms
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 602ms
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 13654ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 3437ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 4996ms
+     ✓ where there is no gap it leads through the weakest one, and says so 843ms
+
+ Test Files  3 passed (3)
+      Tests  26 passed (26)
+   Start at  13:49:33
+   Duration  60.93s (tests 98%, import 2%)
 
