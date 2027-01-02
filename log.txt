@@ -1,25 +1,36 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/nearBorder.test.ts (11 tests) 34529ms
-   ✓ without the switch (1)
-     ✓ there is the coast alone, in the frame it always had 750ms
-   ✓ Eastwood Vale behind Eastgate (10)
-     ✓ leaves the coast as it is to the bit, before its ground is there and after 3020ms
-     ✓ has no step along its whole border, nor have the others 9509ms
-     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 955ms
-     ✓ has trees where they are drawn, none on the road, and beasts of its own 5254ms
-     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1146ms
-     ✓ leaves the net of the outposts as it is, so that a saved front goes on; and no outpost of the coast lies on its ground 3685ms
-     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 3781ms
- ✓ packages/server/test/nearSights.test.ts (4 tests) 2055ms
- ✓ packages/client/test/near-way.test.ts (2 tests) 3971ms
-   ✓ Eastgate (2)
-     ✓ is led through in both directions, also by an arrow that was there before 1805ms
- ✓ packages/server/test/nearLands.test.ts (7 tests) 335ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 5313ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 2180ms
+     ✓ lets a wagon through on every way in every state 711ms
+   ✓ how it wakes (3)
+     ✓ forgets again when nobody comes 561ms
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1716ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46534ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 613ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9646ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 959ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35157ms
+ ✓ packages/client/test/front-wear.test.ts (8 tests) 8809ms
+   ✓ the Vhar (4)
+     ✓ are told apart by their outline alone, rank by rank 930ms
+     ✓ have more on the graver it is, and other colours in another land 544ms
+   ✓ our soldiers (2)
+     ✓ are known from every Vhar by his outline, and cold against warm 1396ms
+   ✓ everybody in his clothes (2)
+     ✓ stays within what a body may cost, and says how tall he is 830ms
+     ✓ fights, falls and lies on the ground without a broken bone 439ms
+ ✓ packages/server/test/frontBell.test.ts (2 tests) 9002ms
+   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 6859ms
+   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 749ms
 
  Test Files  4 passed (4)
-      Tests  24 passed (24)
-   Start at  13:49:31
-   Duration  42.10s (tests 98%, import 2%)
+      Tests  23 passed (23)
+   Start at  13:48:55
+   Duration  81.95s (tests 85%, transform 11%, import 4%)
 
