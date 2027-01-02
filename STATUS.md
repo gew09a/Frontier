@@ -1,3 +1,8 @@
+# The zones round the coast, to look at (2027-01-01, evening)
+- **Eastwood Vale, the Fall Moor, the Western Cape and the Southwest Cape** lie behind the four gates of the coast, and one walks over the border. Behind `NEAR=1`: on in development (`scripts/tried.mjs`), off in `npm start`. Nobody lives there, nothing is to do there yet.
+- The front's net is the same with and without them (`onCoast`), so a saved war goes on.
+- Not done: the first time somebody comes near a cape the server works for 0.1 to 0.2 s in one go; the sheet for the arrow is some fifty megabytes on the page with them, sixteen without.
+
 # The Proving Ground: rooms (2027-01-01, night)
 - **Up to eight groups play at the same time**, each in a room with a pit and a field of its own. One chooses it at the door, opens a new one, or follows `?room=name`. Whoever has been there longest decides what is fought (docs/guests/proving_ground.md, "rooms").
 - **After the server is renewed everybody is back in his room by himself**, as what he was, and the match begins anew.
