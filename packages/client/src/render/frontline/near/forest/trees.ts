@@ -20,8 +20,8 @@ import { sawn } from './stump.ts';
 type Fine = 'near' | 'lean' | 'far';
 /** Metres from her middle up to which she is that fine; so much earlier it is made, and so much later given up. */
 const UP_TO: Readonly<Record<Fine, number>> = PLAIN ? { near: 0, lean: 110, far: 260 } : { near: 165, lean: 420, far: 760 }, EARLY_M = 70, LATE_M = 260, ORDER: readonly Fine[] = ['near', 'lean', 'far'];
-const HULL: Grade = { round: [5, 5, 3], step: [18, 60, 64], ribs: 0.3, braids: false }, HULL_LEAVES: Foliage = { roof: 1, least: 1, puffs: 1.5, cards: 3, size: 1.12, tuft: 1.6, hanging: false };
-const WOOD: Readonly<Record<Fine, Grade>> = { near: { ...GRADES.near, round: [36, 34, 11] }, lean: { ...GRADES.lean, round: [24, 24, 7] }, far: { ...GRADES.far, round: [12, 12, 5], step: [7, 18, 24] } };
+const HULL: Grade = { round: [5, 5, 3], step: [18, 60, 64], ribs: 0.3, braids: false }, HULL_LEAVES: Foliage = { roof: 0.5, least: 1, puffs: 1.5, cards: 3, size: 1.12, tuft: 1.6, hanging: false };
+const WOOD: Readonly<Record<Fine, Grade>> = { near: { ...GRADES.near, round: [32, 30, 10] }, lean: { ...GRADES.lean, round: [24, 24, 7] }, far: { ...GRADES.far, round: [12, 12, 5], step: [7, 18, 24] } };
 const LEAVES: Readonly<Record<Fine, Foliage>> = { near: { ...FOLIAGE.near, cards: 7, size: 0.66 }, lean: FOLIAGE.lean, far: { ...FOLIAGE.far, puffs: 8, cards: 4, size: 0.86 } };
 
 // ── Colours ──

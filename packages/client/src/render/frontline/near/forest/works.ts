@@ -47,6 +47,11 @@ function scaffold(ground: number, l: Level): Prop {
 }
 const mixed = (a: number, b: number, t: number): number => a + (b - a) * t;
 
+/** Two posts and a board on which every evening is a notch, in rows of ten; what is owed hangs beside it on cords, and a red rag says whose board it is. */
+function tally(l: Level): Prop {
+  const out: Prop = [part(join(pole([-1.15, -0.5, 0], [-1.1, 2.9, 0], 0.13, 0.1, l ? 4 : 6), pole([1.15, -0.5, 0], [1.12, 2.6, 0], 0.13, 0.1, l ? 4 : 6), box(2.6, 0.16, 0.2, [0, 2.5, 0.02])), TARRED), part(join(box(2.1, 0.52, 0.09, [0, 1.95, 0.05]), box(2.1, 0.5, 0.09, [0.03, 1.4, 0.05]), box(2.05, 0.46, 0.09, [-0.02, 0.88, 0.05])), ROUGH), part(leaf([-1.2, 2.85, 0.06], [-0.62, 2.8, 0.08], [-0.7, 1.75, 0.12], [-1.15, 1.6, 0.12]), { c: '#82150f', surf: 'cloth' })]; if (l) return out;
+  const cuts: Poly[] = []; for (const y of [1.95, 1.4, 0.88]) for (let i = 0; i < (y < 1 ? 13 : 24); i++) cuts.push(xf(block(0.022, 0.3, 0.03), { p: [-0.9 + i * 0.066 + Math.floor(i / 10) * 0.1, y, 0.1], r: [0, 0, (dice(i + y * 9) - 0.5) * 0.25] })); out.push(part(join(...cuts), { c: '#1e1714', surf: 'none' }), part(join(...many(5, (i) => pole([0.35 + i * 0.16, 2.45, 0.1], [0.35 + i * 0.16, 2.15 - 0.35 * dice(i * 3), 0.12], 0.045, 0.06, 4))), ROPE)); return out;
+}
 function pieces(): Piece[] {
   const out: Piece[] = [], g = GALLERY, put = (id: string, x: number, y: number, z: number, reach: number, near: number, mid: number, bits: (l: Level) => readonly Bit[]): void => { out.push({ id, x, y, z, reach, near, mid, bits }); };
   // The road round the eldest, with what stands on it: three stretches, each with its terrace.
@@ -56,6 +61,7 @@ function pieces(): Piece[] {
   const groups = new Map<string, { x: number; z: number; h: number[]; l: number[] }>(), into = (x: number, z: number): { h: number[]; l: number[] } => { const key = `${Math.round(x / 55)} ${Math.round(z / 55)}`; let q = groups.get(key); if (!q) groups.set(key, q = { x: Math.round(x / 55) * 55, z: Math.round(z / 55) * 55, h: [], l: [] }); return q; };
   held.HOUSES.forEach((h, i) => { if (!hung.includes(h)) into(h[0], h[2]).h.push(i); }); held.LAMPS.forEach((h, i) => { if (!lampsOn.includes(h)) into(h[0], h[2]).l.push(i); });
   for (const [key, q] of groups) put(`elf yard ${key}`, q.x, 0, q.z, 38, 90, 330, (l) => [...q.h.map((i) => { const [x, y, z, yaw, kind, colour, s] = held.HOUSES[i]!; return bit(() => elfHouse(kind, colour, i, l), x - q.x, y, z - q.z, yaw * RAD, s); }), ...q.l.map((i) => { const [x, y, z, yaw] = held.LAMPS[i]!; return bit(() => stalkLamp(l), x - q.x, y, z - q.z, yaw * RAD); })]);
+  held.TALLIES.forEach(([x, z, yaw], i) => put(`tally ${i}`, x, contHeight(x, z), z, 2, 45, 140, (l) => [bit(() => tally(l), 0, 0, 0, yaw * RAD)]));
   held.STACKS.forEach(([x, y, z, yaw, s], i) => put(`planks ${i}`, x, y - 0.3, z, 6, 60, 260, (l) => [bit(() => planks(i, l), 0, 0, 0, yaw * RAD, s)]));
   held.CLOTHS.forEach(([x, y, z, yaw, w, len], i) => put(`cloth ${i}`, x, y, z, w, 150, 520, (l) => [bit(() => redCloth(w, len, l), 0, 0, 0, yaw * RAD)]));
   PIERS.forEach((p, k) => { const s = Math.sin(p.yaw), c = Math.cos(p.yaw); put(`pier ${k}`, p.x + s * p.long * 0.5, 0, p.z + c * p.long * 0.5, p.long * 0.5, 90, 380, (l) => [bit(() => pier(k, l), -s * p.long * 0.5, 0, -c * p.long * 0.5, p.yaw)]); });
