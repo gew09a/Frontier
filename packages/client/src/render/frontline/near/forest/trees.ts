@@ -19,7 +19,7 @@ import { sawn } from './stump.ts';
  */
 type Fine = 'near' | 'lean' | 'far';
 /** Metres from her middle up to which she is that fine; so much earlier it is made, and so much later given up. */
-const UP_TO: Readonly<Record<Fine, number>> = PLAIN ? { near: 0, lean: 110, far: 260 } : { near: 165, lean: 420, far: 760 }, EARLY_M = 70, LATE_M = 260, ORDER: readonly Fine[] = ['near', 'lean', 'far'];
+const UP_TO: Readonly<Record<Fine, number>> = PLAIN ? { near: 0, lean: 110, far: 260 } : { near: 120, lean: 350, far: 700 }, EARLY_M = 70, LATE_M = 260, ORDER: readonly Fine[] = ['near', 'lean', 'far'];
 const HULL: Grade = { round: [5, 5, 3], step: [18, 60, 64], ribs: 0.3, braids: false }, HULL_LEAVES: Foliage = { roof: 0.5, least: 1, puffs: 1.5, cards: 3, size: 1.12, tuft: 1.6, hanging: false };
 const WOOD: Readonly<Record<Fine, Grade>> = { near: { ...GRADES.near, round: [32, 30, 10] }, lean: { ...GRADES.lean, round: [24, 24, 7] }, far: { ...GRADES.far, round: [12, 12, 5], step: [7, 18, 24] } };
 const LEAVES: Readonly<Record<Fine, Foliage>> = { near: { ...FOLIAGE.near, cards: 7, size: 0.66 }, lean: FOLIAGE.lean, far: { ...FOLIAGE.far, puffs: 8, cards: 4, size: 0.86 } };
@@ -63,12 +63,12 @@ export function createGrove(): Grove {
   interface One { t: Tree; d: number; has: Partial<Record<Fine, { meshes: THREE.Mesh[]; free(): void }>>; hull: ((on: boolean) => void) | null; shown: Fine | null }
   const all: One[] = FOREST_TREES.map((t) => ({ t, d: Infinity, has: {}, hull: null, shown: null })); let busy = false, eyeX = Infinity, eyeZ = Infinity;
   const hullsMade = (async () => {
-    // By quarters, so that what is behind one is not drawn.
-    const mx = FOREST_TREES.reduce((s, t) => s + t.x, 0) / FOREST_TREES.length, mz = FOREST_TREES.reduce((s, t) => s + t.z, 0) / FOREST_TREES.length;
-    for (let q = 0; q < 4; q++) {
-      const list = all.filter(({ t }) => (t.x < mx ? 0 : 1) + (t.z < mz ? 0 : 2) === q), made: Made[] = []; for (const o of list) { made.push(await runSteps(make(farForm(o.t), 'hull', () => o.t.y), () => 3, () => {})); if (gone) return; }
-      const wood = gathered(made.map((m) => m.wood), barkMaterial(false, true), `great trees far ${q}`), leafy = list.filter((_, i) => made[i]!.leaves), leaves = gathered(made.flatMap((m) => m.leaves ?? []), leafMaterial(), `great crowns far ${q}`); object.add(wood.mesh, leaves.mesh);
-      list.forEach((o, i) => { const j = leafy.indexOf(o); o.hull = (on) => { wood.show(i, on); if (j >= 0) leaves.show(j, on); }; if (o.shown) o.hull(false); });
+    // By squares of a thousand metres, so that what is behind one is not drawn.
+    const X0 = Math.min(...FOREST_TREES.map((t) => t.x)), Z0 = Math.min(...FOREST_TREES.map((t) => t.z)), SQUARE = 1000, of = (t: Tree): number => Math.floor((t.x - X0) / SQUARE) + 8 * Math.floor((t.z - Z0) / SQUARE);
+    for (const q of new Set(FOREST_TREES.map(of))) {
+      const list = all.filter(({ t }) => of(t) === q), made: Made[] = []; for (const o of list) { made.push(await runSteps(make(farForm(o.t), 'hull', () => o.t.y), () => 3, () => {})); if (gone) return; }
+      const wood = gathered(made.map((m) => m.wood), barkMaterial(false, true), `great trees far ${q}`), leafy = list.filter((_, i) => made[i]!.leaves), leaves = leafy.length ? gathered(made.flatMap((m) => m.leaves ?? []), leafMaterial(), `great crowns far ${q}`) : null; object.add(wood.mesh); if (leaves) object.add(leaves.mesh);
+      list.forEach((o, i) => { const j = leafy.indexOf(o); o.hull = (on) => { wood.show(i, on); if (j >= 0) leaves?.show(j, on); }; if (o.shown) o.hull(false); });
     }
   })().catch((e: unknown) => { console.warn('the great trees could not be made:', e); });
   const want = (o: One): Fine | null => ORDER.find((g) => o.d < UP_TO[g] + EARLY_M && !o.has[g] && UP_TO[g] > 0) ?? null;
