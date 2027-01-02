@@ -1,14 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/hubDay.test.ts (7 tests) 5212ms
-   ✓ Wethercross (5)
-     ✓ is up and about at noon, in the streets and not in the walls 1063ms
-     ✓ goes home after dark, all but a few, and comes out again in the morning 521ms
-     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1339ms
+ ✓ packages/client/test/feel.test.ts (4 tests) 27342ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 26711ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 26923ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 27187ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 27340ms
 
  Test Files  1 passed (1)
-      Tests  7 passed (7)
-   Start at  00:40:18
-   Duration  11.24s (tests 47%, transform 44%, import 9%)
+      Tests  4 passed (4)
+   Start at  00:40:14
+   Duration  33.48s (tests 82%, transform 15%, import 3%)
 
