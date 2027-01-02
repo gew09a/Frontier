@@ -1,5 +1,6 @@
 import type { GoodDef } from '../data/goods.ts';
 import { FRONT_MATERIALS } from '../frontline/gear/materials.ts';
+import { stuffWorth } from '../frontline/trade.ts';
 import { AT_HOME } from '../which.ts';
 import { FAR_MATERIALS } from './materialsFar.ts';
 import type { Family, MaterialDef } from './types.ts';
@@ -34,7 +35,7 @@ export const materialOf = (id: string): MaterialDef | undefined => (Object.hasOw
 
 /** A merchant gives next to nothing for it: it is worth something to whoever knows what to do with it. Beyond item level 12 it grows as things do,
  *  or the anvil would print money there: the thing brings at most four times what the stuff does. */
-const worth = (m: MaterialDef): number => Math.max(1, Math.round(Math.max(m.ilvl * 0.45, m.ilvl * m.ilvl * 0.019 + m.ilvl * 0.18)));
+const worth = (m: MaterialDef): number => (!AT_HOME ? stuffWorth(m.needs) : Math.max(1, Math.round(Math.max(m.ilvl * 0.45, m.ilvl * m.ilvl * 0.019 + m.ilvl * 0.18))));
 export const MATERIAL_GOODS: readonly GoodDef[] = list.map((m) => ({ id: m.id, name: m.name, kind: 'material', desc: m.desc, price: 0, worth: worth(m), minLevel: 1 }));
 /** How many of one kind go into the stores. */
 export const MATERIAL_STACK = 999;

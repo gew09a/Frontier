@@ -16,7 +16,7 @@ export type ValePersonId =
 /** Everybody with a name, the people of the regions included (see realm/tables.ts). */
 export type PersonId = ValePersonId | RealmId;
 
-export type Service = 'trade' | 'train' | 'rest' | /** The coach. */ 'travel' | /** Straight to a dungeon: only on servers that take dev commands. */ 'delve' | /** Somebody who has to be taken somewhere: go now. */ 'lead' | /** His anvil, her bench. */ 'craft';
+export type Service = 'trade' | /** What he keeps for people. */ 'bank' | 'train' | 'rest' | /** The coach. */ 'travel' | /** Straight to a dungeon: only on servers that take dev commands. */ 'delve' | /** Somebody who has to be taken somewhere: go now. */ 'lead' | /** His anvil, her bench. */ 'craft';
 /** Body to draw. The client knows these ids; see render/characters. `_f` or `_m` behind it, where somebody is not what most of that trade are: folk_warden_m. */
 export type Look =
   | 'folk_reeve' | 'folk_captain' | 'folk_sergeant' | 'folk_knight' | 'folk_magister' | 'folk_huntress' | 'folk_smith' | 'folk_armorer' | 'folk_innkeeper' | 'folk_grocer' | 'folk_priestess' | 'folk_child'
@@ -33,6 +33,8 @@ export interface PersonDef {
   /** Worked out from the land when it is first asked for, outside Briarvale. Whoever lives in a cave has his x on its sheet (caves/under.ts): `trueX` says where that is. */
   readonly x: number; readonly z: number; readonly yaw: number;
   vendor?: VendorId;
+  /** Keeps things for people: the same bank behind everybody who does (the second world). */
+  bank?: true;
   /** Whose workshop is this: one can work there, and ask to be taught. */
   craft?: TradeId;
   trainer?: ClassId | 'all';

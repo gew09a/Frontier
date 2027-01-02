@@ -8,7 +8,7 @@ import { outposts } from '../../game/outpostGround.ts';
 import { bandSigns, gatherSigns, postSigns, tiesOf } from '../frontline/post.ts';
 import { boardNow } from '../frontline/halls.ts';
 import { convoyAt, convoyLine, convoyName, isOurs, picketBoard } from '../frontline/words.ts';
-import { markClass, peopleOnMap, worthAMark } from '../logic/people.ts';
+import { markClass, peopleOnMap, tradersAt, worthAMark } from '../logic/people.ts';
 import type { Ui } from '../ui.ts';
 import { glyph } from './glyphs.ts';
 import type { Sign } from './marks.ts';
@@ -39,11 +39,13 @@ export function peopleSigns(state: ClientState, met: ReadonlySet<PersonId>, /** 
   const all = peopleOnMap({ seen: state.seen, met, tales: state.tales, level: state.me?.level ?? 1, classId: state.classId ?? 'warrior' }, 'continent').filter(worthAMark), out: Sign[] = [], best = new Map<string, { mark: 'ready' | 'offer'; who: string[]; d: NodeDef }>();
   for (const p of all) {
     const q = PEOPLE[p.id], urgent = p.mark === 'ready' || p.mark === 'offer', x = trueX(q.x), [fam, id] = markClass(p);
-    out.push({ key: p.id, x, z: q.z, look: urgent ? 'is-asks' : 'is-trade', icon: iconClass(fam, id), size: urgent ? 20 : 16, from: 2, shy: true, rank: p.mark === 'ready' ? 3 : urgent ? 2 : 1, tip: said(q.name, p.mark === 'ready' ? 'Your quest is complete.' : p.mark === 'offer' ? 'Has a quest for you.' : '') });
+    out.push({ key: p.id, x, z: q.z, look: urgent ? 'is-asks' : 'is-trade', icon: iconClass(fam, id), size: urgent ? 20 : 18, from: 2, shy: true, rank: p.mark === 'ready' ? 3 : urgent ? 2 : 1, ...(urgent ? {} : { name: q.title, named: 2 as const }), tip: said(q.name, p.mark === 'ready' ? 'Your quest is complete.' : p.mark === 'offer' ? 'Has a quest for you.' : q.title, q.vendor ? 'Buys everything you don\'t need.' : q.bank ? 'Keeps your things safe.' : '') });
     if (!urgent) continue;
     const d = FRONT_PLAN.nodes.reduce((a, b) => (Math.hypot(b.x - x, b.z - q.z) < Math.hypot(a.x - x, a.z - q.z) ? b : a)), had = best.get(d.id), mark = p.mark as 'ready' | 'offer'; if (!had) best.set(d.id, { mark, who: [q.name], d }); else { had.who.push(q.name); if (mark === 'ready') had.mark = mark; }
   }
   out.sort((a, b) => (b.rank ?? 0) - (a.rank ?? 0));
+  // And one bag of coins at every place where somebody trades: that is where one can sell. Close by stand the signs of everybody there.
+  for (const d of FRONT_PLAN.nodes) { const who = tradersAt(d.id); if (!who.length) continue; const r = SIZE[kindOf(d)] / 2; out.push({ key: `shops ${d.id}`, x: d.x, z: d.z, dx: r + 2, dy: -r - 1, look: 'is-trade', icon: iconClass('sv', 'trade'), size: 18, from: 0, tip: said('Vendors', [...new Set(who.map((q) => q.title))].join(', '), `At ${d.name}`) }); }
   for (const [id, b] of best) { if (aim && Math.hypot(aim.x - b.d.x, aim.z - b.d.z) < b.d.r) continue; const r = SIZE[kindOf(b.d)] / 2; out.push({ key: `at ${id}`, x: b.d.x, z: b.d.z, dx: -r - 1, dy: -r - 1, look: 'is-asks', icon: iconClass('mk', b.mark), size: 19, from: 0, to: 1, tip: said(b.mark === 'ready' ? 'Quest complete' : 'Quests', b.who.slice(0, 4).join(', '), `At ${b.d.name}`) }); }
   return out;
 }

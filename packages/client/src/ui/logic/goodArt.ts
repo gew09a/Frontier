@@ -34,6 +34,7 @@ const shops = new Map<VendorId, string>();
 /** What hangs over a shop: its own sign, or one that says what is sold there. */
 export function signOfShop(v: VendorId, has: (id: string) => boolean): string {
   if (has(v)) return v;
+  if (VENDORS[v]?.sign) return VENDORS[v].sign;
   let sign = shops.get(v);
   if (!sign) {
     const d = VENDORS[v], slots = new Set((d?.racks ?? []).map((r) => r.slot as string)), eats = d?.goods.some((g) => /bread|stew|trout/.test(g)), drinks = d?.goods.some((g) => /potion|swift|bark|might/.test(g));

@@ -89,7 +89,7 @@ export function createTalkWindow(ui: Ui, tracking: Tracking): Part & Dialog {
   const serviceNote = (what: Service): string => {
     if (what === 'travel' && who()?.stable) return 'To every stable and every waystone you have been to';
     const cls = state.classId, inv = state.inv;
-    if (what === 'trade' && junkOf(inv?.goods ?? {}).n > 0) return 'Your odds and ends are worth coin here';
+    if (what === 'trade' && junkOf(inv?.goods ?? {}).n > 0) return AT_HOME ? 'Your odds and ends are worth coin here' : 'You have things to sell';
     if (what === 'train' && cls && state.self) {
       const { now, later } = lessonRows(cls, state.self.known, state.me?.level ?? 1, inv?.coins ?? 0), can = now.filter((r) => r.state === 'open').length;
       return can > 0 ? `${can === 1 ? 'One lesson is' : `${can} lessons are`} open to you` : now.length > 0 ? 'You are ready, but your purse is not' : later[0] ? `Something new at level ${later[0].lesson.level}` : 'You know all they can teach';

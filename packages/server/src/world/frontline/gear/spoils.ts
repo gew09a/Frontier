@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { basesFor, regionAt, rollItem, type ItemInstance, type Rng } from '@frontier/shared';
 import { hideOf, type Family } from '@frontier/shared/crafts';
-import { FAMILY_OF, FRONT_PLAN, PACE, TOP_STRENGTH, frontMaterial, isWild, nodeOf, rarityAt, stepFor } from '@frontier/shared/frontline';
+import { FAMILY_OF, FRONT_PLAN, PACE, TOP_STRENGTH, frontMaterial, isWild, madeOf, nodeOf, purseOf, rarityAt, stepFor } from '@frontier/shared/frontline';
 import type { EnemyEntity, PlayerEntity } from '../../../sim/entities.ts';
 import { frontSpawn } from '../war/people.ts';
 import { delveSpoils } from '../wild/delves.ts';
@@ -28,6 +28,11 @@ const WEARS: Readonly<Record<PlayerEntity['classId'], Family>> = { warrior: 'met
 /** Everybody who had a part in it looks for himself, and all of them together find what one alone would have found. How often anybody finds something is said in gear/pace.ts. */
 const forOne = (e: EnemyEntity): number => (e.def.rank === 'normal' || e.def.rank === 'elite' ? 1 / Math.max(1, e.credit.size) : 1);
 
+/** Beasts have a hide on them already, and no pockets. */
+const isBeast = (e: EnemyEntity): boolean => isWild(e.def.id) || hideOf(e.def, e.level) !== null || e.def.still === true;
+/** Coins: everybody who had a part in it finds his own, as in the first world. Whoever is no person has none. */
+export const frontPurse = (e: EnemyEntity, rng: Rng): number => (isBeast(e) || madeOf(e.def.body ?? '') !== null ? 0 : purseOf(e.def.rank, e.level, rng));
+
 export function frontSpoils(e: EnemyEntity, p: PlayerEntity, rng: Rng): { items: ItemInstance[]; goods: Record<string, number> } {
   const own = greatSpoils(e, p, rng) ?? delveSpoils(e, p, rng); if (own) return own;
   const f = FINDS[e.def.rank], items: ItemInstance[] = [], goods: Record<string, number> = {}, give = (id: string, n: number): void => { if (n > 0) goods[id] = (goods[id] ?? 0) + n; };
@@ -36,7 +41,6 @@ export function frontSpoils(e: EnemyEntity, p: PlayerEntity, rng: Rng): { items:
   const family = (): Family => AT_WORK[e.def.id] ?? (here && rng() < OF_THE_PLACE ? here : rng() < 0.45 ? WEARS[p.classId] : HAVE[Math.floor(rng() * HAVE.length)]!);
   for (const [id, n] of Object.entries(rareSpoils(e, rng))) give(id, n);
   for (const [id, n] of Object.entries(wildSpoils(e, rng))) give(id, n);
-  // Beasts have a hide on them already, and no pockets.
   const beast = isWild(e.def.id) || hideOf(e.def, e.level) !== null;
   const k = forOne(e), often = PACE.spoils[f.how];
   if (!beast && rng() < often.stuff * k) give(frontMaterial(family(), stepFor(e.level), country).id, between(f.stuff));

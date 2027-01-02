@@ -2,7 +2,7 @@
  * What stands under somebody's name: his job in plain words, or nothing. Older tables carry little sentences there; the owner wants none of them (30 December).
  * A title that already is a plain job stays; for all others it follows from what the person does, and else from what he is dressed as.
  */
-interface Somebody { readonly id?: string; readonly name?: string; readonly title: string; readonly look: string; readonly vendor?: unknown; readonly trainer?: string; readonly inn?: boolean }
+interface Somebody { readonly id?: string; readonly name?: string; readonly title: string; readonly look: string; readonly vendor?: unknown; readonly bank?: boolean; readonly trainer?: string; readonly inn?: boolean }
 const JOBS = 'Trainer|Innkeeper|Weaponsmith|Blacksmith|Smith|Armou?rer|Merchant|Goods|Grocer|Quartermaster|Captain|Sergeant|Corporal|Commander|Scout|Healer|Priest|Priestess|Baker|Miller|Farmer|Fisher|Fisherman|Fishmonger|Hunter|Huntress|Trapper|Carter|Coachman|Groom|Stables|Steward|Reeve|Mayor|Elder|Guard|Warden|Watchman|Tanner|Tailor|Weaver|Cook|Butcher|Brewer|Carpenter|Mason|Miner|Forester|Woodcutter|Herbalist|Alchemist|Apothecary|Jeweler|Scribe|Librarian|Monk|Abbot|Pilgrim|Peddler|Pedlar|Postmaster|Harbor Master|Harbour Master|Ferryman|Shepherd|Drover|Beekeeper|Gardener|Potter|Cobbler|Roofer|Sexton|Crier|Mage|Ranger|Warrior|Novice|Apprentice|Storekeeper|Wayfarer';
 const PLAIN = new RegExp(`^(?:(?:General|Town|Master|Warrior|Mage|Ranger|Village|Head|Royal) )?(?:${JOBS})(?: of the Watch)?$`);
 const LOOKS: Readonly<Record<string, string>> = {
@@ -17,6 +17,8 @@ const BY_HAND: Readonly<Record<string, string>> = {
 const cap = (s: string): string => s[0]!.toUpperCase() + s.slice(1);
 export function plainTitle(d: Somebody): string {
   if (d.look === 'quest_board') return '';
+  // Whoever has to do with money over there is called after what one goes to him for (frontline/trade.ts).
+  if (d.bank || String(d.vendor ?? '').startsWith('front:')) return d.title;
   const own = d.id ? BY_HAND[d.id] : undefined;
   if (own) return own;
   if (d.trainer) return d.trainer === 'all' ? 'Class Trainer' : `${cap(d.trainer)} Trainer`;

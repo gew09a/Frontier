@@ -1,4 +1,4 @@
-import { PEOPLE, TALES, armorBase, enderOf, goalOpen, isLastWord, isNext, type ClassId, type TaleDef, type TaleGoal } from '@frontier/shared';
+import { GOODS, PEOPLE, TALES, armorBase, coinText, itemWorth, enderOf, goalOpen, isLastWord, isNext, type ClassId, type TaleDef, type TaleGoal } from '@frontier/shared';
 import { CRAFT_NODES, nodesNear, billOf, cutsFor, isGrown, materialOf, nextToMake, patternOf, type Family } from '@frontier/shared/crafts';
 import { COUNTER, COUNTERS, FRONT_PLAN, FRONT_TALES, OWN_CAMP, finePowerOf, frontMaterial } from '@frontier/shared/frontline';
 import type { EnemyEntity } from '../../packages/server/src/sim/entities.ts';
@@ -13,6 +13,9 @@ import { canSee } from '../../packages/server/src/sim/combat/rules.ts';
 import { taleAction, talkTo } from '../../packages/server/src/world/vale/talk.ts';
 import { takeNode, type Errand } from './front.ts';
 import { EVERYDAY, playGreedy } from './greedy.ts';
+
+/** What no quest wants and no bench needs. */
+const junk = (goods: Readonly<Record<string, number>>): number => Object.entries(goods).reduce((n, [id, k]) => n + (GOODS[id]!.kind === 'junk' ? GOODS[id]!.worth * k : 0), 0);
 
 /**
  * The first evening of somebody new, alone and on foot, on the real Far Shore: he goes where the arrow goes, shoots goats, skins them, digs, makes a weapon and
@@ -88,5 +91,5 @@ function evening(times: string[]): { errand(by: Errand): boolean; done(): boolea
 }
 for (const cls of classes.split(',')) for (let seed = Number(process.env.SEED ?? 1); seed <= Number(process.env.SEED ?? seeds); seed++) {
   runs++; gone = 0; const times: string[] = [], e = evening(times), t = takeNode('1', { classes: [cls as ClassId], horns: 0 }, seed, { trace: !!process.env.TRACE, longestMin: Number(process.env.MOST ?? 240), ...e, every: Number(process.env.EVERY ?? 30_000) }), p = t.arena.players[0]!.p;
-  console.log(`${cls} seed ${seed}: ${e.done() ? 'all nine' : `stuck at "${PAGES[times.length]?.name}"`} after ${t.minutes.toFixed(1)} min, ${t.deaths} deaths, power ${finePowerOf(p.inv.gear)}, lowest ${Math.round(t.lowest * 100)}%\n   ${t.marks.join('\n   ')}`);
+  console.log(`${cls} seed ${seed}: ${e.done() ? 'all nine' : `stuck at "${PAGES[times.length]?.name}"`} after ${t.minutes.toFixed(1)} min, ${t.deaths} deaths, power ${finePowerOf(p.inv.gear)}, ${coinText(p.inv.coins)} in the purse and ${coinText([...p.inv.bag].reduce((n, i) => n + itemWorth(i), 0) + junk(p.inv.goods))} to sell, lowest ${Math.round(t.lowest * 100)}%\n   ${t.marks.join('\n   ')}`);
 }

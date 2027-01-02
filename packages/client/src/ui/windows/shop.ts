@@ -1,4 +1,5 @@
-import { BUYBACK_SIZE, itemWorth, PEOPLE, VENDORS, type ClassId, type ItemInstance, type PersonId, type VendorId } from '@frontier/shared';
+import { repairCost } from '@frontier/shared/frontline';
+import { AT_HOME, BUYBACK_SIZE, emptyGear, itemWorth, PEOPLE, VENDORS, type ClassId, type ItemInstance, type PersonId, type VendorId } from '@frontier/shared';
 import type { ShopView } from '../../contracts.ts';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodLine } from '../logic/goods.ts';
@@ -36,6 +37,11 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
   keepFocusOut(junk);
   const junkText = textOf(h('span', '', junk)), junkCoins = coinRow(junk);
   junk.addEventListener('click', () => { asked = performance.now(); intents.sellJunk(); });
+  // A smith mends what I wear. There when something is worn, so that nobody asks himself what it is for.
+  const mend = h('button', 'btn btn--plain wares__junk', foot, { type: 'button', tabindex: '-1' });
+  keepFocusOut(mend);
+  const mendText = textOf(h('span', '', mend)), mendCoins = coinRow(mend);
+  mend.addEventListener('click', () => { asked = performance.now(); intents.repair(); });
   div('wares__hint', foot, 'Click something in your bag to sell it.');
 
   // Dropped on the counter: the same question as a click in the bag.
@@ -103,7 +109,7 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
     tabs.hidden = pages.length < 2;
     if (pages.length > 1) pages.forEach((p, i) => { const b = h('button', 'pick', tabs, { type: 'button', tabindex: '-1', text: p.name }); keepFocusOut(b); b.addEventListener('click', () => { ui.tips.hide(); show(i); }); });
     const level = state.me?.level ?? 1, wearable = pages.map((p) => p.wares.some((w) => w.t === 'gear' && w.item.req <= level && w.item.rarity === 'common'));
-    show(Math.max(0, wearable.lastIndexOf(true)));
+    show(AT_HOME ? Math.max(0, wearable.lastIndexOf(true)) : 0);
   };
 
   const cells: ItemCell[] = Array.from({ length: BUYBACK_SIZE }, () => {
@@ -127,8 +133,12 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
     cells.forEach((c, i) => { const it = seen!.buyback[i] ?? null; c.set(it); c.el.hidden = !it; });
     const j = junkOf(state.inv?.goods ?? {});
     junk.hidden = j.n === 0;
-    junkText(`Sell ${j.n} odds and ends for `);
+    junkText(AT_HOME ? `Sell ${j.n} odds and ends for ` : `Sell all junk (${j.n}) for `);
     junkCoins.set(j.coins);
+    const cost = VENDORS[seen.vendor].repairs ? repairCost(state.inv?.gear ?? emptyGear()) : 0;
+    mend.hidden = cost === 0;
+    mendText('Repair all your gear for ');
+    mendCoins.set(cost);
   };
   ui.on('local:inventory', () => { dirty = true; });
 
@@ -150,7 +160,7 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
           if (!win.open && (now > quiet || !was || was.npc !== s.npc)) {
             const e = state.entities.get(s.npc), who = e?.meta.town || e?.meta.war ? { name: e.name, title: String(e.meta.title ?? '') } : PEOPLE[state.entities.get(s.npc)?.meta.who as PersonId] ?? Object.values(PEOPLE).find((p) => p.vendor === s.vendor);
             win.setTitle(VENDORS[s.vendor].title);
-            by(who ? `${who.name}, ${who.title}${s.rate < 1 ? `. ${Math.round((1 - s.rate) * 100)} in a hundred off, now that the wagons come through` : ''}` : '');
+            by(who ? `${who.name}${AT_HOME ? `, ${who.title}` : ''}${s.rate < 1 ? `. ${Math.round((1 - s.rate) * 100)} in a hundred off, now that the wagons come through` : ''}${VENDORS[s.vendor].note ? `. ${VENDORS[s.vendor].note}` : ''}` : '');
             chosen = -1; mark();
             mine = !ui.windows.isOpen('bag');
             // The counter last, so that Esc closes it first and takes the bag along.

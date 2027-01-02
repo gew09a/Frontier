@@ -280,6 +280,7 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
     sell(id, n) { send({ t: 'trade', action: 'sell', id, ...(n ? { n } : {}) }); },
     buyBack(uid) { send({ t: 'trade', action: 'buyback', id: uid }); },
     sellJunk() { send({ t: 'sellJunk' }); },
+    repair() { send({ t: 'trade', action: 'repair', id: 'gear' }); },
     train(abil) { send({ t: 'train', abil }); },
     useGood(id) {
       const use = (): void => send({ t: 'useGood', id });
