@@ -61,6 +61,14 @@ describe('the country', () => {
     let met = 0; for (const s of spots().slice(3, 9)) { g.to(s.x, s.z); g.step(5000); met += g.wild().filter((e) => byNight.has(e.def.id)).length; } expect(met).toBeGreaterThan(6);
     m.night.wallClock.now = () => Date.now();
   }, 120_000);
+  it('turns over a few cells at a time when night falls, and all of them within seconds', () => {
+    m.night.wallClock.now = () => NOON; const g = game(), at = spots()[2]!; g.step(100); g.to(at.x, at.z); g.step(6000);
+    const looks = () => new Map([...g.zone.life!.cells].map(([k, c]) => [k, [...c.slots.keys()].filter((s) => s.startsWith('front-wild/')).sort().join()] as const));
+    m.night.wallClock.now = () => MIDNIGHT; let was = looks(), most = 0, all = 0, last = 0;
+    for (let t = 0; t < 30_000; t += 50) { g.step(50); const now = looks(); let n = 0; for (const [k, v] of now) if (was.has(k) && was.get(k) !== v) n++; most = Math.max(most, n); all += n; if (n > 0) last = t; was = now; }
+    expect(all).toBeGreaterThan(6); expect(most).toBeLessThanOrEqual(m.life.TURN_PER_TICK); expect(last).toBeLessThan(15_000);
+    m.night.wallClock.now = () => Date.now();
+  }, 120_000);
   it('sits at the edge of the firelight after dark, and looks in', () => {
     m.night.wallClock.now = () => MIDNIGHT; const g = game(), h = m.f.FRONT_PLAN.nodes.find((n) => n.ring === 0)!; g.step(6000);
     const eyes = g.wild(260).filter((e) => { const d = Math.hypot(e.home.x - h.x, e.home.z - h.z); return d > h.r + 10 && d < h.r + 34 && e.slot?.spawn.habit?.doing === 'watch'; }); expect(eyes.length).toBeGreaterThanOrEqual(3); g.step(20_000); for (const e of eyes) expect(e.state, e.def.name).toBe('idle');

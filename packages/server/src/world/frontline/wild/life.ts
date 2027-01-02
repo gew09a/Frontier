@@ -67,7 +67,9 @@ function atTheEdge(): readonly CellSpawn[] {
 /** Ours and behind our line (line/whose.ts): it belongs to beasts and monsters again, and there are more of them. */
 export function securedAt(zone: Zone, x: number, z: number): boolean { const f = warIn(zone); return f !== undefined && whose(f.plan, f.war, x, z) === 'ours'; }
 /** What each cell that is alive looks like. It keeps that look until there is nobody close enough to see it change. */
-const shown = new WeakMap<Zone, { lookAt: number; cells: Map<string, Look> }>();
+const shown = new WeakMap<Zone, { lookAt: number; cells: Map<string, Look>; due: string[] }>();
+/** At nightfall hundreds of cells change over at once where many people are about. So many in one step and no more, or everybody feels the sun go down. */
+export const TURN_PER_TICK = 2;
 const lookOf = (zone: Zone, cx: number, cz: number): Look => ({ dark: isDark(), ours: securedAt(zone, (cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M) });
 const watchedCell = (zone: Zone, cx: number, cz: number): boolean => {
   for (const p of zone.players.values()) { const dx = Math.max(cx * CELL_M - p.move.x, 0, p.move.x - (cx + 1) * CELL_M), dz = Math.max(cz * CELL_M - p.move.z, 0, p.move.z - (cz + 1) * CELL_M); if (Math.hypot(dx, dz) < SEES_M) return true; }
@@ -78,7 +80,7 @@ const HERDS_OFF_M = 85;
 export function settleLife(zone: Zone): void {
   if (!zone.life) return;
   const cells = new Map<string, Look>();
-  shown.set(zone, { lookAt: 0, cells });
+  shown.set(zone, { lookAt: 0, cells, due: [] });
   addLife(zone, { id: 'front-wild', cell(cx, cz) {
     const key = `${cx},${cz}`, look = cells.get(key) ?? lookOf(zone, cx, cz), f = warIn(zone), all = groupsIn(cx, cz, look).filter((g) => !f || !atOurLine(f, g.x, g.z, HERDS_OFF_M));
     if (zone.players.size > 0) cells.set(key, look);
@@ -89,12 +91,23 @@ export function settleLife(zone: Zone): void {
 }
 export function runLife(zone: Zone): void {
   const h = shown.get(zone);
-  if (!h || zone.now < h.lookAt) return;
-  h.lookAt = zone.now + LOOK_MS;
-  for (const [key, was] of h.cells) {
+  if (!h) return;
+  /** What it should look like now, if that is something else than it does and nobody is close enough to see it change. */
+  const turned = (key: string): Look | null => {
+    const was = h.cells.get(key); if (!was) return null;
     const [cx, cz] = key.split(',').map(Number) as [number, number], now = lookOf(zone, cx, cz);
-    if ((was.dark === now.dark && was.ours === now.ours) || watchedCell(zone, cx, cz)) continue;
-    h.cells.set(key, now); stir(zone, (cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M, 0);
+    return (was.dark === now.dark && was.ours === now.ours) || watchedCell(zone, cx, cz) ? null : now;
+  };
+  if (h.due.length === 0) {
+    if (zone.now < h.lookAt) return;
+    h.lookAt = zone.now + LOOK_MS;
+    for (const key of h.cells.keys()) if (turned(key)) h.due.push(key);
+  }
+  for (let n = 0; n < TURN_PER_TICK && h.due.length > 0;) {
+    // Asked again: somebody may have come near meanwhile, or the cell may be gone.
+    const key = h.due.pop()!, now = turned(key); if (!now) continue;
+    const [cx, cz] = key.split(',').map(Number) as [number, number];
+    h.cells.set(key, now); stir(zone, (cx + 0.5) * CELL_M, (cz + 0.5) * CELL_M, 0); n++;
   }
 }
 
