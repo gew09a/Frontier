@@ -87,7 +87,7 @@ const HEAD_M = 3, KNEE_M = 0.7;
 export function treeWalls(f: TreeForm, ground: (x: number, z: number) => number): { x: number; z: number; r: number; h: number }[] {
   const out: { x: number; z: number; r: number; h: number }[] = [], p: Knot = { x: 0, y: 0, z: 0, r: 0 };
   for (const s of f.strands) for (let t = 0, step = 0.05; t <= s.closes; t += step) {
-    along(s, t, p); const up = p.y - ground(p.x, p.z); step = p.r > 4 ? 0.12 : 0.06; if (up - p.r > HEAD_M || up + p.r < KNEE_M) continue;
+    along(s, t, p); const up = p.y - ground(p.x, p.z); step = p.r > 4 ? 0.16 : 0.07; if (up - p.r > HEAD_M || up + p.r < KNEE_M) continue;
     const off = up < 0 ? -up : up > HEAD_M ? up - HEAD_M : 0, r = Math.sqrt(Math.max(0, p.r * p.r - off * off)) * 0.98; if (r >= 0.35) out.push({ x: p.x, z: p.z, r, h: Math.max(2, Math.min(40, up + p.r)) });
   }
   return out;

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { contHeight } from '@frontier/shared';
-import { farForm, FOREST_TREES, forestForms, type Tree, type TreeForm } from '@frontier/shared/frontline';
+import { farForm, FOREST_TREES, forestForm, type Tree, type TreeForm } from '@frontier/shared/frontline';
 import { runSteps, type Steps } from '../../../../steps.ts';
 import { PLAIN } from '../../../graphics.ts';
 import { boughSkin, FOLIAGE, leafSteps, type Foliage } from '../../../env/giants/crown.ts';
@@ -75,7 +75,7 @@ export function createGrove(): Grove {
       for (;;) {
         // The nearest first; and of her, first what is missing altogether.
         let o: One | null = null, g: Fine | null = null; for (const q of all) { const w = want(q); if (w && (!o || q.d < o.d)) { o = q; g = w; } } if (!o || !g || gone) break;
-        if (g === 'near' && !o.has.lean) g = 'lean'; const f = forestForms()[all.indexOf(o)]!, m = await runSteps(make(f, g, contHeight), () => 3, () => {}), meshes: THREE.Mesh[] = []; if (gone) return;
+        if (g === 'near' && !o.has.lean) g = 'lean'; const f = forestForm(o.t), m = await runSteps(make(f, g, contHeight), () => 3, () => {}), meshes: THREE.Mesh[] = []; if (gone) return;
         for (const [geo, mat, name] of [[m.wood, barkMaterial(), 'wood'], [m.leaves, leafMaterial(), 'leaves']] as const) if (geo) { const q = new THREE.Mesh(geo, mat); q.name = `great tree ${o.t.id} ${name} ${g}`; q.receiveShadow = true; q.matrixAutoUpdate = false; q.visible = false; object.add(q); meshes.push(q); }
         o.has[g] = { meshes, free() { for (const q of meshes) { q.removeFromParent(); q.geometry.dispose(); } } }; show(o);
       }
