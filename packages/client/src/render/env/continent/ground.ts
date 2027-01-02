@@ -6,7 +6,7 @@ import { WAY_GLSL } from '../frontier/way.ts';
 import { CAVE_PARS, caveHole, caveUniforms } from '../dungeon/material.ts';
 import { FEET_NEAR_GLSL, feetUniforms } from './feetNear.ts';
 import { GROUND_GLSL, groundUniforms } from './groundPictures.ts';
-import { BANKS_M } from './build.ts';
+import { BANKS_M, WITHIN_M } from './build.ts';
 import { CELL } from './grid.ts';
 import { lightUniforms } from './light.ts';
 import { BASALT_GLSL } from './melt.ts';
@@ -54,7 +54,7 @@ varying vec3 vUp, vFace;
 varying vec3 vTone, vRock, vCrown;
 varying vec4 vA, vB;
 varying vec4 vMore; // snow, heat, wet, beds
-varying vec4 vBank; // how near to lava, how near to running water (BANKS_M in build.ts)
+varying vec4 vBank; // how near to lava, how near to running water (BANKS_M in build.ts), under a wall, how flat the river lies
 varying float vWood, vTorn;
 const vec3 aFx = vec3( 0.0 );
 ${SLIDE}
@@ -336,17 +336,22 @@ const FRAG = /* glsl */`
 
   // The same gravel lies at the water and under a wall. Down a bank it takes six looks into the pictures, so it is read once, and only where some of it shows.
   Surf gravel = s; bool read_ = false;
-  // ── Beside running water: shingle where it lies flat, wet earth above that, and the grass greener than anywhere else. ──
+  // ── Beside running water. No two stretches of a bank are alike: shingle on the inside of a bend and here and there on a straight one, bare wet earth where the water eats into it,
+  // and for the rest grass down to the water, greener than anywhere else. What lies under the water is shingle everywhere. ──
   if ( vBank.y > 0.004 ) {
-    float off = ( 1.0 - vBank.y ) * ${BANKS_M.river.toFixed(1)}, icy = smoothstep( 0.2, 0.7, vMore.x ), tuft = texture( uSurfTint, vec3( wp / 5.3 + 0.19, float( SURF_EARTH ) ) ).a, out_ = off + ( wide - 0.5 ) * 10.0 + ( n - 0.5 ) * 3.6 + ( tuft - 0.5 ) * 4.5;
-    col = mix( col, col * vec3( 0.78, 0.98, 0.70 ), turfy * smoothstep( 16.0, 5.0, off ) * ( 1.0 - icy ) * 0.65 );
-    float mud = ( 1.0 - smoothstep( 1.4, 4.6, out_ ) ) * ( 1.0 - icy ); col = mix( col, vTone * vec3( 0.56, 0.49, 0.42 ), mud * 0.72 ); turfy *= 1.0 - mud;
+    float off = ( 1.0 - vBank.y ) * ${(BANKS_M.river + WITHIN_M).toFixed(1)} - ${WITHIN_M.toFixed(1)}, icy = smoothstep( 0.2, 0.7, vMore.x ), tuft = texture( uSurfTint, vec3( wp / 5.3 + 0.19, float( SURF_EARTH ) ) ).a;
+    // Which of them it is changes over some tens of metres, and so does how wide it lies. From above its edge is soft, close by it is made of tufts.
+    float lies = ( vBank.w - 0.5 ) * 1.3 + ( vast - 0.5 ) * 2.2 + ( wide - 0.5 ) * 2.0, out_ = off + ( n - 0.5 ) * 5.0 + ( tuft - 0.5 ) * mix( 1.5, 4.5, near_ );
+    float under = smoothstep( 0.90, 1.0, vMore.z ) * smoothstep( 1.5, - 0.5, off ), broad = mix( - 6.0, 10.0, smoothstep( - 0.05, 0.75, lies ) ), bare = mix( - 5.0, 4.0, smoothstep( 0.05, 0.50, - lies + ( n - 0.5 ) * 0.8 ) );
+    col = mix( col, col * vec3( 0.78, 0.98, 0.70 ), turfy * smoothstep( 20.0, 4.0, off + ( wide - 0.5 ) * 14.0 ) * ( 1.0 - icy ) * 0.65 );
+    float mud = ( 1.0 - smoothstep( - 1.6, 2.4, out_ - max( bare, broad + 1.0 ) ) ) * ( 1.0 - icy ); col = mix( col, vTone * vec3( 0.56, 0.49, 0.42 ), mud * 0.66 ); turfy *= 1.0 - mud;
     // Its edge is no edge: grass comes up in it in tufts, and further on single stones lie in the grass.
-    float bar = ( 1.0 - smoothstep( - 0.8, 5.2, out_ - 2.4 * smoothstep( 0.90, 0.985, vUp.y ) ) ) * 0.98;
+    float bar = max( under, 1.0 - smoothstep( - 3.0, 3.0, out_ - broad ) ) * 0.98;
     if ( bar > 0.001 ) {
     if ( bank ) gravel = groundRound( GR_GRAVEL, vWorld, side ); else gravel = groundFlat( GR_GRAVEL, wp ); read_ = true;
     Surf peb = gravel; float k = surfEdge( s, peb, bar, 0.46 );
-    col = mix( col, mix( mix( vRock * 1.3, vec3( 0.230, 0.212, 0.184 ), 0.5 ) * ( 0.70 + 0.55 * peb.h ), vTone * 0.8, icy * 0.75 ), k ); s = surfOver( s, peb, bar, 0.46 ); gloss = mix( gloss, 0.5, k );
+    vec3 stones = mix( mix( vRock * 1.3, vec3( 0.230, 0.212, 0.184 ), 0.5 ), vTone * vec3( 1.05, 0.92, 0.76 ), 0.18 + 0.44 * smoothstep( 0.40, 0.62, wide * 0.6 + n * 0.4 ) );
+    col = mix( col, mix( stones * ( 0.70 + 0.55 * peb.h ), vTone * 0.8, icy * 0.75 ), k ); s = surfOver( s, peb, bar, 0.46 ); gloss = mix( gloss, 0.5, k );
     }
   }
 
@@ -511,7 +516,7 @@ const PLAIN_FRAG = /* glsl */`
   landGlow = vec3( 0.42, 0.055, 0.006 ) * max( smoothstep( 0.35, 0.8, vMore.y ) * smoothstep( 0.60, 0.72, n ), ( 1.0 - smoothstep( 0.0, 5.0, brink ) ) * step( 0.004, vBank.x ) * 0.6 ) * uHeat * 0.7;
   if ( vTorn > 0.02 ) { float beat = 0.62 + 0.38 * sin( uTime * 0.8 + wp.x * 0.05 ), rim = 1.0 - smoothstep( 0.0, 0.03, abs( n - 0.5 ) ); landGlow += smoothstep( 0.12, 0.55, vTorn ) * rim * beat * vec3( 0.40, 0.18, 0.70 ); }
   // Along running water the shingle.
-  if ( vBank.y > 0.004 ) { float bar = 1.0 - smoothstep( 0.0, 4.5, ( 1.0 - vBank.y ) * ${BANKS_M.river.toFixed(1)} + ( n - 0.5 ) * 4.0 ); col = mix( col, mix( vRock * 1.2, vTone * 0.8, 0.35 ), bar * 0.8 ); }
+  if ( vBank.y > 0.004 ) { float bar = 1.0 - smoothstep( 0.0, 4.5, ( 1.0 - vBank.y ) * ${(BANKS_M.river + WITHIN_M).toFixed(1)} - ${WITHIN_M.toFixed(1)} + ( n - 0.5 ) * 9.0 - mix( - 5.0, 7.0, vBank.w ) ); col = mix( col, mix( vRock * 1.2, vTone * 0.8, 0.35 ), bar * 0.8 ); }
   col = mix( col, vRock * ( 0.66 + 0.60 * n ), clamp( vBank.z * 0.9, 0.0, 0.8 ) );
   float steep = smoothstep( 0.815, 0.735, vUp.y + ( n - 0.5 ) * 0.075 );
   if ( steep > 0.0 ) {
