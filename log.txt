@@ -1,10 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTrees.test.ts (3 tests) 560ms
+ ✓ packages/client/test/front-workbench.test.ts (4 tests) 5237ms
 
  Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  13:42:37
-   Duration  6.82s (transform 76%, import 16%, tests 8%)
+      Tests  4 passed (4)
+   Start at  13:42:40
+   Duration  5.38s (tests 99%, transform 1%)
 
