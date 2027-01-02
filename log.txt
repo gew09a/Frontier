@@ -1,12 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/grown.test.ts (20 tests) 1311ms
-   ✓ a model made to fit (10)
-     ✓ those numbers are what our own trees have 879ms
+ ✓ packages/server/test/nearSights.test.ts (4 tests) 7495ms
+   ✓ what the neighbor zones have of their own (4)
+     ✓ leaves every road free 417ms
 
  Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  08:32:43
-   Duration  9.75s (transform 73%, import 14%, tests 14%)
+      Tests  4 passed (4)
+   Start at  08:32:44
+   Duration  7.65s (tests 99%, transform 1%)
 
