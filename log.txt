@@ -1,12 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/nearSights.test.ts (4 tests) 7495ms
-   ✓ what the neighbor zones have of their own (4)
-     ✓ leaves every road free 417ms
+ ✓ packages/client/test/ranges.test.ts (5 tests) 739ms
+   ✓ how far things are seen (5)
+     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 732ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  08:32:44
-   Duration  7.65s (tests 99%, transform 1%)
+      Tests  5 passed (5)
+   Start at  08:32:49
+   Duration  7.88s (transform 75%, import 16%, tests 10%)
 
