@@ -1,44 +1,41 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/crafts.test.ts (24 tests) 7649ms
-   ✓ at a vein (6)
-     ✓ two at once for whoever stands there, and it is still there for the next one 4790ms
-   ✓ the first order (1)
-     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 774ms
-   ✓ everything there is to make (2)
-     ✓ is no way to print money: the stuff is not for sale, and a merchant pays little more for the thing than for a few hands full of it 599ms
- ✓ packages/server/test/frontHalls.test.ts (19 tests) 11753ms
-   ✓ what they are inside (6)
-     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 325ms
-     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 5054ms
-   ✓ a shrine (1)
-     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1100ms
-   ✓ one of them in the land (6)
-     ✓ a door one goes through, a fight, and out again before it 355ms
-     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 648ms
-     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 708ms
-     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1691ms
- ✓ packages/server/test/frontRules.test.ts (15 tests) 5377ms
-   ✓ a place of theirs (5)
-     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 779ms
-     ✓ is manned again after a group has given up: by the road, column by column, and not by a road we hold 424ms
-     ✓ wants a siege camp and rams if ten are meant for it, and a town wants its feeders ours or besieged 404ms
-   ✓ a picket (2)
-     ✓ has the road: theirs keep our pioneers from it, ours their columns, and burnt it is manned again 418ms
-     ✓ of ours is lost when nobody comes, and held when somebody does; never while nobody is on 416ms
-   ✓ what we hold (5)
-     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 834ms
-     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 1047ms
- ✓ packages/client/test/front-way.test.ts (4 tests) 8810ms
-   ✓ the way the arrow leads (4)
-     ✓ leads from the camp to everything a newcomer is sent for 2711ms
-     ✓ and from each heap to the next ones, from whichever side he comes 1028ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2676ms
-     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 1255ms
+ ✓ packages/server/test/frontStreets.test.ts (12 tests) 20581ms
+   ✓ what stands in the streets (4)
+     ✓ is there in full, wherever it is: posts for everybody, and everything that decides something within reach 724ms
+     ✓ can be walked to from the gate, every post and every thing of it, behind the wall 456ms
+     ✓ whoever is called comes out of a door behind the wall, and there is a way from it to his post 3388ms
+   ✓ the way through while somebody is there (1)
+     ✓ they stand in what is there, run when it breaks, come back for it once, and with the last three the land falls 6955ms
+ ✓ packages/client/test/front-ears.test.ts (13 tests) 15886ms
+   ✓ the war by ear (13)
+     ✓ renders every sound clean: finite, centred, at its level, without a click in front or behind 13397ms
+     ✓ lets one hear a wagon before one sees it, going by, and gone 724ms
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 84 at this stretch of 139 m 22 all living 350 ms a step 3.56
+moved 26 hammers 8
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 168 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
+
+ ✓ packages/server/test/frontOurLine.test.ts (10 tests) 30796ms
+   ✓ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 3339ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1980ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1430ms
+     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 5489ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 6323ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 9278ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1700ms
+ ✓ packages/server/test/frontAway.test.ts (6 tests) 8ms
 
  Test Files  4 passed (4)
-      Tests  62 passed (62)
-   Start at  14:20:07
-   Duration  43.43s (tests 78%, transform 16%, import 6%)
+      Tests  41 passed (41)
+   Start at  14:19:47
+   Duration  68.59s (tests 99%, import 1%)
 
