@@ -1,6 +1,9 @@
 import { hypot } from '../../exact.ts';
 import { CELL_M, newBiomeMix, patches, type BiomeId, type Land } from '../../continent/index.ts';
 import type { ScatterProp } from '../../frontier/layout.ts';
+import { findCell } from '../../finds/index.ts';
+import { builtOver } from '../../realm/builtTown.ts';
+import { wornIn } from '../../realm/cell.ts';
 import { dressCell, edgeCell, hedgeCell, thicketCell, type DressKind, type DressProp } from '../../realm/undergrowth/index.ts';
 
 /**
@@ -37,7 +40,9 @@ export interface Bush { readonly x: number; readonly z: number; readonly r: numb
 export type TreesOf = (cx: number, cz: number) => readonly ScatterProp[];
 /** The bushes of one cell, those one can hide in. Some milliseconds: whoever asks keeps them. */
 export function bushesIn(land: Land, cx: number, cz: number, trees: TreesOf): Bush[] {
-  const all: DressProp[] = [...dressCell(land, cx, cz, trees(cx, cz)), ...thicketCell(land, cx, cz, trees), ...hedgeCell(land, cx, cz), ...edgeCell(land, cx, cz, trees)];
+  // The page leaves out what would stand in a house, in the street of a town, round a find or on a track (workshop.ts there).
+  const finds = findCell(cx, cz).clearings, worn = wornIn(cx, cz), within = (l: readonly { x: number; z: number; r: number }[], d: DressProp, k: number, more: number): boolean => l.some((c) => (c.x - d.x) ** 2 + (c.z - d.z) ** 2 < (c.r * k + more) ** 2);
+  const all: DressProp[] = [...dressCell(land, cx, cz, trees(cx, cz)).filter((d) => !within(finds, d, 1, 0.5) && !within(worn, d, 0.8, d.s * 0.6)), ...thicketCell(land, cx, cz, trees), ...hedgeCell(land, cx, cz), ...edgeCell(land, cx, cz, trees)].filter((d) => !builtOver(d.x, d.z));
   return all.flatMap((d) => { const b = BUSHES[d.kind]; return b ? [{ x: d.x, z: d.z, r: b[0] * d.s, hides: Math.min(1, b[1] * (0.45 + 0.6 * d.s)) }] : []; });
 }
 
@@ -45,18 +50,20 @@ const smooth = (a: number, b: number, v: number): number => { const t = Math.max
 const mix = newBiomeMix();
 const around = (x: number, z: number, m: number, look: (cx: number, cz: number) => void): void => { for (let j = Math.floor((z - m) / CELL_M); j <= Math.floor((z + m) / CELL_M); j++) for (let i = Math.floor((x - m) / CELL_M); i <= Math.floor((x + m) / CELL_M); i++) look(i, j); };
 /** How far in among trees a place lies: 0 in the open, 1 where a trunk stands every few paces. */
-function amongTrees(x: number, z: number, trees: TreesOf): number {
-  let w = 0; around(x, z, 16, (cx, cz) => { for (const p of trees(cx, cz)) { if (p.h < 4 || p.r > p.h * 0.3) continue; const r = Math.min(16, 8 + p.h * 0.3), d = ((p.x - x) ** 2 + (p.z - z) ** 2) / (r * r); if (d < 1) w += (1 - d) * (1 - d) * 0.8; } }); return w;
+function amongTrees(x: number, z: number, trees: TreesOf, gone: Gone): number {
+  let w = 0; around(x, z, 16, (cx, cz) => { for (const p of trees(cx, cz)) { if (p.h < 4 || p.r > p.h * 0.3) continue; const r = Math.min(16, 8 + p.h * 0.3), d = ((p.x - x) ** 2 + (p.z - z) ** 2) / (r * r); if (d < 1 && !gone(p.x, p.z, p.r)) w += (1 - d) * (1 - d) * 0.8; } }); return w;
 }
+/** Has what grew there had to make way for something somebody has built? */
+export type Gone = (x: number, z: number, r: number) => boolean;
 /** 0 in the open, 1 where nobody sees somebody who crouches before he stands over him. `bare`: metres to where feet or wheels keep everything short, a road, a yard. */
-export function coverAt(land: Pick<Land, 'biomes' | 'road'>, x: number, z: number, trees: TreesOf, bushes: (cx: number, cz: number) => readonly Bush[], bare = Infinity): number {
-  const open = Math.min(land.road(x, z), bare), wood = amongTrees(x, z, trees), inside = smooth(0.34, 1.15, wood), rim = smooth(0.004, 0.06, wood) * (1 - smooth(0.22, 0.66, wood));
+export function coverAt(land: Pick<Land, 'biomes' | 'road'>, x: number, z: number, trees: TreesOf, bushes: (cx: number, cz: number) => readonly Bush[], bare = Infinity, gone: Gone = () => false): number {
+  const open = Math.min(land.road(x, z), bare), wood = amongTrees(x, z, trees, gone), inside = smooth(0.34, 1.15, wood), rim = smooth(0.004, 0.06, wood) * (1 - smooth(0.22, 0.66, wood));
   let thick = 0; land.biomes(x, z, mix);
   for (let m = 0; m < 3; m++) {
     const weight = m === 0 ? mix.wa : m === 1 ? mix.wb : mix.wc; if (weight < 0.02) continue;
     for (const [kind, n, patch, patchM, salt] of TALL_GROWTH[m === 0 ? mix.a : m === 1 ? mix.b : mix.c] ?? []) { const [deep, more] = SHADED[kind], from = patch * 0.62 * (1 - 0.7 * rim); thick += (n / TILE_M2) * WORTH[kind] * weight * smooth(from - 0.14, from + 0.14, patches(x, z, patchM, salt) + (1 - patch) * 0.3) * (1 + (deep - 1) * inside + more * rim); }
   }
   const grass = (1 - Math.exp(-thick)) * smooth(0.2, 2.4, open), trunks = 0.3 * inside; let bush = 0;
-  around(x, z, 3, (cx, cz) => { for (const b of bushes(cx, cz)) { const d = hypot(b.x - x, b.z - z) - b.r; if (d < BESIDE_M) bush = Math.max(bush, b.hides * (d <= 0 ? 1 : 1 - d / BESIDE_M)); } });
+  around(x, z, 3, (cx, cz) => { for (const b of bushes(cx, cz)) { const d = hypot(b.x - x, b.z - z) - b.r; if (d < BESIDE_M && !gone(b.x, b.z, 0.3)) bush = Math.max(bush, b.hides * (d <= 0 ? 1 : 1 - d / BESIDE_M)); } });
   return 1 - (1 - grass) * (1 - trunks) * (1 - bush);
 }
