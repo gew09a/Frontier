@@ -1,4 +1,4 @@
-import { coinText, goodEntry, GOODS, INVENTORY_SIZE, itemWorth, wearProblem, type GoodDef, type ItemInstance } from '@frontier/shared';
+import { AT_HOME, coinText, goodEntry, GOODS, INVENTORY_SIZE, itemWorth, wearProblem, type GoodDef, type ItemInstance } from '@frontier/shared';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodIcon } from '../icons/index.ts';
 import { storesOf } from '../logic/crafts.ts';
@@ -107,7 +107,7 @@ export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boole
   yes.addEventListener('click', () => { const q = asked; ask(null); q?.act(); });
   no.addEventListener('click', () => ask(null));
 
-  let coins = -1, dealt = -1;
+  let coins = -1, dealt = -1, sells = false;
   ui.on('local:inventory', () => { dirty = true; });
   // Something for later may be for now.
   ui.on('level', () => { dirty = true; });
@@ -115,15 +115,17 @@ export function createBagWindow(ui: Ui, bank: Bank, shop: { readonly open: boole
     update() {
       // What lies on the table is marked in here, and somebody may want what is in my stores.
       if (dealt !== (barter.open ? barter.version : -1)) { dealt = barter.open ? barter.version : -1; dirty = true; }
+      // Over there a vendor takes iron and hides as well.
+      if (sells !== (!AT_HOME && shop.open)) { sells = !sells; dirty = true; }
       if (!dirty || !win.open) return;
       dirty = false;
       const bag = state.inv?.bag ?? [];
       for (let i = 0; i < cells.length; i++) { cells[i]!.set(bag[i] ?? null); cells[i]!.el.classList.toggle('is-offered', barter.open && !!bag[i] && barter.offers(bag[i]!.uid)); }
-      const kept = storesOf(state.inv?.goods ?? {}), kinds = [...carried(state.inv?.goods ?? {}), ...(barter.open ? kept.flatMap(({ m, n }) => (GOODS[m.id] ? [{ def: GOODS[m.id]!, n }] : [])) : [])];
+      const kept = storesOf(state.inv?.goods ?? {}), kinds = [...carried(state.inv?.goods ?? {}), ...(barter.open || sells ? kept.flatMap(({ m, n }) => (GOODS[m.id] ? [{ def: GOODS[m.id]!, n }] : [])) : [])];
       while (piles.length < kinds.length) piles.push(pile());
       piles.forEach((c, i) => { const k = kinds[i]; c.set(k?.def ?? null, k?.n ?? 0); c.el.hidden = !k; c.el.classList.toggle('is-offered', barter.open && !!k && barter.countOf(k.def.id) > 0); });
       goods.hidden = kinds.length === 0;
-      stores.hidden = kept.length === 0 || barter.open;
+      stores.hidden = kept.length === 0 || barter.open || sells;
       if (kept.length) { storesPic.className = `craft__pic ${goodIcon(kept.at(-1)!.m.id)}`; storesText(kept.length === 1 ? kept[0]!.m.name : `Stores: ${kept.length} materials`); storesN(String(kept.reduce((n, x) => n + x.n, 0))); }
       countText(bag.length === 0 ? 'No gear in here' : `${bag.length} of ${INVENTORY_SIZE} used`);
       sort.hidden = bag.length < 2;

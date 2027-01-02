@@ -55,6 +55,7 @@ export * from './outposts/index.ts';
 export * from './jobs/index.ts';
 export * from './refuge/index.ts';
 export * from './deep/index.ts';
+export * from './trade.ts';
 export { nearWalls } from './near/walls.ts';
 export * from './near/sights/index.ts';
 export * as capes from './near/capes/index.ts';

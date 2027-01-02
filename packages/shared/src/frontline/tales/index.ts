@@ -5,7 +5,8 @@ import type { PersonDef } from '../../vale/people.ts';
 import type { LandBook } from './book.ts';
 import { FRONT_PLAN } from '../plan.ts';
 import { castOf, chainOf } from './chain.ts';
-import { settleIn } from './people.ts';
+import { counterNote, tradeOf } from '../trade.ts';
+import { settleIn, type PersonRow } from './people.ts';
 export { folkAt } from './people.ts';
 import { SHORE_BOOK } from './shore/index.ts';
 import { boardsOf, workOf } from './work.ts';
@@ -22,7 +23,9 @@ const laid = LAND_BOOKS.map((b) => { const nodes = FRONT_PLAN.nodes.filter((n) =
 /** Of all lands: whoever sends one on may live in the one before. */
 const everybody = laid.flatMap((o) => o.people);
 const told = laid.map(({ b, nodes }) => { const pen = penOf(b.land, countryOfNode); return { b, tales: [...b.tales(pen), ...nodes.flatMap((d) => [...chainOf(b, FRONT_PLAN, d, everybody, pen), ...workOf(b, FRONT_PLAN, d, pen)])] }; });
-export const FRONT_PEOPLE: readonly PersonDef[] = settleIn(everybody);
+/** Who trades and who keeps things for people stands in trade.ts, and nobody has to be written down twice for it. */
+const trading = (p: PersonRow): PersonRow => { const t = tradeOf(p, FRONT_PLAN.nodes.find((n) => n.id === p.node)!.ring === 0), note = counterNote(t?.vendor); return t ? { ...p, ...t, ...(note ? { lines: p.lines.map((l) => `${l} ${note}`) } : {}) } : p; };
+export const FRONT_PEOPLE: readonly PersonDef[] = settleIn(everybody.map(trading));
 export const FRONT_TALES: readonly TaleDef[] = told.flatMap((o) => o.tales);
 /** What stands over a page. */
 export function frontPage(t: Pick<TaleDef, 'page'> & { id?: string }): string {

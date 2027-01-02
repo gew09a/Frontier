@@ -39,7 +39,7 @@ export function peopleSigns(state: ClientState, met: ReadonlySet<PersonId>, /** 
   const all = peopleOnMap({ seen: state.seen, met, tales: state.tales, level: state.me?.level ?? 1, classId: state.classId ?? 'warrior' }, 'continent').filter(worthAMark), out: Sign[] = [], best = new Map<string, { mark: 'ready' | 'offer'; who: string[]; d: NodeDef }>();
   for (const p of all) {
     const q = PEOPLE[p.id], urgent = p.mark === 'ready' || p.mark === 'offer', x = trueX(q.x), [fam, id] = markClass(p);
-    out.push({ key: p.id, x, z: q.z, look: urgent ? 'is-asks' : 'is-trade', icon: iconClass(fam, id), size: urgent ? 20 : 16, from: 2, shy: true, rank: p.mark === 'ready' ? 3 : urgent ? 2 : 1, tip: said(q.name, p.mark === 'ready' ? 'Your quest is complete.' : p.mark === 'offer' ? 'Has a quest for you.' : '') });
+    out.push({ key: p.id, x, z: q.z, look: urgent ? 'is-asks' : 'is-trade', icon: iconClass(fam, id), size: urgent ? 20 : 18, from: 2, shy: true, rank: p.mark === 'ready' ? 3 : urgent ? 2 : 1, ...(urgent ? {} : { name: q.title, named: 2 as const }), tip: said(q.name, p.mark === 'ready' ? 'Your quest is complete.' : p.mark === 'offer' ? 'Has a quest for you.' : q.title, q.vendor ? 'Buys everything you don\'t need.' : q.bank ? 'Keeps your things safe.' : '') });
     if (!urgent) continue;
     const d = FRONT_PLAN.nodes.reduce((a, b) => (Math.hypot(b.x - x, b.z - q.z) < Math.hypot(a.x - x, a.z - q.z) ? b : a)), had = best.get(d.id), mark = p.mark as 'ready' | 'offer'; if (!had) best.set(d.id, { mark, who: [q.name], d }); else { had.who.push(q.name); if (mark === 'ready') had.mark = mark; }
   }

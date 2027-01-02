@@ -1,8 +1,11 @@
 import { BOOKS } from '../realm/books.ts';
 import type { RealmId } from '../realm/ids.ts';
 import { gearFor, type GearPay } from '../realm/rewards.ts';
+import { plainly } from '../frontline/gear/plain.ts';
+import { FRONT_COUNTERS } from '../frontline/trade.ts';
 import { HORSES, STEEDS } from '../riding.ts';
 import { hashString, mulberry32 } from '../rng.ts';
+import { AT_HOME } from '../which.ts';
 import { GOODS } from './goods.ts';
 import { ARMOR_SLOTS, ITEM_BASES, armorBase, bandOf, familiesOf, madeFor, rollItem, type ArmorSlot, type ItemInstance, type Rarity } from '../items/index.ts';
 import type { ClassId } from './types.ts';
@@ -16,8 +19,10 @@ export interface VendorDef {
   gear: readonly Stock[];
   /** The same for merchants of the regions: only the part of the body, and what that means for a class is not their business. */
   racks?: readonly GearPay[];
+  /** What hangs over it, where that does not follow from its goods, and what is said at the counter: the second world. */
+  sign?: string; note?: string;
 }
-export type VendorId = RealmId | 'weapons' | 'armor' | 'general' | 'herbs' | 'inn' | 'fish' | 'peddler' | 'stables';
+export type VendorId = RealmId | `front:${string}` | 'weapons' | 'armor' | 'general' | 'herbs' | 'inn' | 'fish' | 'peddler' | 'stables';
 
 export interface Stock { base: string; ilvl: number; rarity: Rarity }
 type Tier = readonly [ilvl: number, rarity: Rarity];
@@ -46,6 +51,8 @@ export const VENDORS: Readonly<Record<VendorId, VendorDef>> = {
   peddler: { id: 'peddler', title: 'Whatever Fell Off the Cart', goods: ['bread', 'potion', 'swift', 'bark'], gear: rack(['ember'], [5, 'uncommon'], [8, 'rare']) },
   stables: { id: 'stables', title: 'Strang\'s Stables', goods: HORSES ? STEEDS.map((h) => h.good) : [], gear: [] },
   ...Object.assign({}, ...BOOKS.map((b) => b.vendors)) as Record<RealmId, VendorDef>,
+  // The second world: everything is as good as what the camp hands out, and a little (frontline/gear/plain.ts).
+  ...Object.fromEntries((AT_HOME ? [] : FRONT_COUNTERS).map((c): [VendorId, VendorDef] => [c.id, { id: c.id, title: c.title, goods: c.goods, sign: c.sign, ...(c.note ? { note: c.note } : {}), gear: rack([...c.gear, ...(c.suits ?? []).flatMap((a) => ARMOR_SLOTS.map((s) => armorBase(a, s)))], [13, 'common']) }])),
 };
 
 const stock = new Map<string, readonly ItemInstance[]>();
@@ -56,7 +63,7 @@ const stock = new Map<string, readonly ItemInstance[]>();
 export function vendorGear(v: VendorId, c: ClassId): readonly ItemInstance[] {
   const key = `${v}:${c}`;
   let list = stock.get(key);
-  if (!list) stock.set(key, list = VENDORS[v].racks ? VENDORS[v].racks.flatMap((g, i) => { const it = gearFor(g, c, `${v}:${i}`); return it ? [{ ...it, uid: `stock:${v}:${i}` }] : []; }) : VENDORS[v].gear.flatMap((g, i) => { const b = ITEM_BASES[g.base]; return b && madeFor(b, c) ? [rollItem(g.base, g.ilvl, g.rarity, mulberry32(hashString(`${key}:${i}`)), `stock:${v}:${i}`, { classId: c, ...(b.armor ? { palette: suitColour(b.armor, g.ilvl, key) } : {}) })] : []; }));
+  if (!list) stock.set(key, list = VENDORS[v].racks ? VENDORS[v].racks.flatMap((g, i) => { const it = gearFor(g, c, `${v}:${i}`); return it ? [{ ...it, uid: `stock:${v}:${i}` }] : []; }) : VENDORS[v].gear.flatMap((g, i) => { const b = ITEM_BASES[g.base]; return b && madeFor(b, c) ? [rollItem(g.base, g.ilvl, g.rarity, mulberry32(hashString(`${key}:${i}`)), `stock:${v}:${i}`, { classId: c, ...(b.armor ? { palette: suitColour(b.armor, g.ilvl, key) } : {}) })] : []; }).map((i) => (AT_HOME ? i : plainly(i))));
   return list;
 }
 function suitColour(armor: 'cloth' | 'leather' | 'mail', ilvl: number, key: string): string {

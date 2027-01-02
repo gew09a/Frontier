@@ -4,6 +4,7 @@ import { FIND_SPOILS } from '../finds/beasts.ts';
 import { FIND_GOODS } from '../finds/goods.ts';
 import { BOOKS } from '../realm/books.ts';
 import { RARES } from '../frontline/gear/marks/stuff.ts';
+import { FRONT_GOODS } from '../frontline/trade.ts';
 import { FIELD_GOODS } from '../frontline/wild/takings.ts';
 import { RIDE, STEEDS } from '../riding.ts';
 import type { Rng } from '../rng.ts';
@@ -60,7 +61,7 @@ const list: GoodDef[] = [
   ...(AT_HOME ? [] : FIELD_GOODS.map((g) => good(g.id, g.name, g.kind, g.desc, 0, 3, g.eat ? { t: 'eat', share: g.eat } : undefined))),
   ...(AT_HOME ? [] : [good('camp_kit', 'Camp Kit', 'camp', 'Pegs, a pot, a flint and somebody\'s old rope. With 6 hides and 4 pieces of timber it makes a camp wherever you stand, outside the places: a fire, a bed under a hide. You rest there, cook there, and wake up there if it goes wrong nearby.', 0, 0, { t: 'pitch' })]),
 ];
-export const GOODS: Readonly<Record<string, GoodDef>> = Object.fromEntries(list.map((g) => [g.id, g]));
+export const GOODS: Readonly<Record<string, GoodDef>> = Object.fromEntries(list.map((g) => [g.id, AT_HOME ? g : { ...g, ...FRONT_GOODS[g.id] }]));
 export const GOOD_IDS = list.map((g) => g.id);
 /** How many of one kind anybody carries. */
 export const GOOD_STACK = 99;

@@ -1,4 +1,4 @@
-import { GRADE_NAMES, KITS, powerOf, MASTER_MS, WARN_AT, gradeOf, MARKS, holdsFor, isAwake, kitFor, knackOf, leftOf } from '@frontier/shared/frontline';
+import { BASE_LEVEL, GRADE_NAMES, isCrude, KITS, powerOf, MASTER_MS, WARN_AT, gradeOf, MARKS, holdsFor, isAwake, kitFor, knackOf, leftOf } from '@frontier/shared/frontline';
 import { AT_HOME, emptyGear, itemWorth, RARITY, wearProblem, type ClassId, type GearSlot, type ItemInstance, type ItemStats } from '@frontier/shared';
 import { div, h, keepFocusOut } from '../dom.ts';
 import { iconClass, itemIcon } from '../icons/index.ts';
@@ -64,7 +64,7 @@ export function itemTip(into: HTMLElement, ui: Ui, item: ItemInstance, worn: boo
   const what = div('tip__pair', into);
   h('span', '', what, { text: slotName(item.slot) });
   h('span', why === 'class' ? 'is-warn' : '', what, { text: kindName(item) });
-  div('tip__ilvl', into, AT_HOME ? `${RARITY[item.rarity].name}, item level ${item.ilvl}` : `${GRADE_NAMES[gradeOf(item.ilvl)]}, power ${powerOf(item.ilvl)}`);
+  div('tip__ilvl', into, AT_HOME ? `${RARITY[item.rarity].name}, item level ${item.ilvl}` : `${item.ilvl <= BASE_LEVEL && !isCrude(item) ? 'Simple' : GRADE_NAMES[gradeOf(item.ilvl)]}, power ${powerOf(item.ilvl)}`);
   const compared = !AT_HOME && !worn && classId !== null && why !== 'class';
   if (compared) gainLines(into, ui, item, classId);
 

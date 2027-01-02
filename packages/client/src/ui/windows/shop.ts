@@ -1,4 +1,4 @@
-import { BUYBACK_SIZE, itemWorth, PEOPLE, VENDORS, type ClassId, type ItemInstance, type PersonId, type VendorId } from '@frontier/shared';
+import { AT_HOME, BUYBACK_SIZE, itemWorth, PEOPLE, VENDORS, type ClassId, type ItemInstance, type PersonId, type VendorId } from '@frontier/shared';
 import type { ShopView } from '../../contracts.ts';
 import { animate, div, h, keepFocusOut, textOf } from '../dom.ts';
 import { goodLine } from '../logic/goods.ts';
@@ -103,7 +103,7 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
     tabs.hidden = pages.length < 2;
     if (pages.length > 1) pages.forEach((p, i) => { const b = h('button', 'pick', tabs, { type: 'button', tabindex: '-1', text: p.name }); keepFocusOut(b); b.addEventListener('click', () => { ui.tips.hide(); show(i); }); });
     const level = state.me?.level ?? 1, wearable = pages.map((p) => p.wares.some((w) => w.t === 'gear' && w.item.req <= level && w.item.rarity === 'common'));
-    show(Math.max(0, wearable.lastIndexOf(true)));
+    show(AT_HOME ? Math.max(0, wearable.lastIndexOf(true)) : 0);
   };
 
   const cells: ItemCell[] = Array.from({ length: BUYBACK_SIZE }, () => {
@@ -127,7 +127,7 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
     cells.forEach((c, i) => { const it = seen!.buyback[i] ?? null; c.set(it); c.el.hidden = !it; });
     const j = junkOf(state.inv?.goods ?? {});
     junk.hidden = j.n === 0;
-    junkText(`Sell ${j.n} odds and ends for `);
+    junkText(AT_HOME ? `Sell ${j.n} odds and ends for ` : `Sell all junk (${j.n}) for `);
     junkCoins.set(j.coins);
   };
   ui.on('local:inventory', () => { dirty = true; });
@@ -150,7 +150,7 @@ export function createShopWindow(ui: Ui, drag: Drag): Shop {
           if (!win.open && (now > quiet || !was || was.npc !== s.npc)) {
             const e = state.entities.get(s.npc), who = e?.meta.town || e?.meta.war ? { name: e.name, title: String(e.meta.title ?? '') } : PEOPLE[state.entities.get(s.npc)?.meta.who as PersonId] ?? Object.values(PEOPLE).find((p) => p.vendor === s.vendor);
             win.setTitle(VENDORS[s.vendor].title);
-            by(who ? `${who.name}, ${who.title}${s.rate < 1 ? `. ${Math.round((1 - s.rate) * 100)} in a hundred off, now that the wagons come through` : ''}` : '');
+            by(who ? `${who.name}, ${who.title}${s.rate < 1 ? `. ${Math.round((1 - s.rate) * 100)} in a hundred off, now that the wagons come through` : ''}${VENDORS[s.vendor].note ? `. ${VENDORS[s.vendor].note}` : ''}` : '');
             chosen = -1; mark();
             mine = !ui.windows.isOpen('bag');
             // The counter last, so that Esc closes it first and takes the bag along.

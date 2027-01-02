@@ -1,4 +1,4 @@
-import { AURAS, type Service, type TaleAnswer, type TaleOffer } from '@frontier/shared';
+import { AT_HOME, AURAS, type Service, type TaleAnswer, type TaleOffer } from '@frontier/shared';
 import type { TaleStatus } from './tales.ts';
 
 /**
@@ -11,7 +11,9 @@ const ORDER: readonly TaleStatus[] = ['ready', 'available', 'active', 'full', 'p
 /** Most urgent first; otherwise in the order they were told. */
 export function talkRows(offers: readonly { offer: TaleOffer; status: TaleStatus | null }[], services: readonly Service[], answers: readonly TaleAnswer[] = []): TalkRow[] {
   const tales = offers.flatMap(({ offer, status }): Extract<TalkRow, { t: 'tale' }>[] => (status ? [{ t: 'tale', id: offer.id, status }] : []));
-  return [...answers.map((a): TalkRow => ({ t: 'answer', ...a })), ...tales.map((r, i) => ({ r, i })).sort((a, b) => ORDER.indexOf(a.r.status) - ORDER.indexOf(b.r.status) || a.i - b.i).map(({ r }) => r), ...services.map((what): TalkRow => ({ t: 'service', what }))];
+  // In the second world a counter comes first: whoever wants to buy or sell should not have to look for it below six quests.
+  const counter = (what: Service): boolean => !AT_HOME && (what === 'trade' || what === 'bank'), row = (what: Service): TalkRow => ({ t: 'service', what });
+  return [...answers.map((a): TalkRow => ({ t: 'answer', ...a })), ...services.filter(counter).map(row), ...tales.map((r, i) => ({ r, i })).sort((a, b) => ORDER.indexOf(a.r.status) - ORDER.indexOf(b.r.status) || a.i - b.i).map(({ r }) => r), ...services.filter((s) => !counter(s)).map(row)];
 }
 
 /** Beside the button, as long as it is so: a line that flashes by is not read by somebody who is looking at the page. The server says the same. */
@@ -46,7 +48,8 @@ export function goOn(rows: readonly TalkRow[]): { page: string | null } | 'bye' 
 const { xpMult = 1, durationMs } = AURAS.rested!;
 /** What the buttons say, and what comes of it. */
 export const SERVICE_TEXT: Readonly<Record<Service, { say: string; note: string }>> = {
-  trade: { say: 'Show me your wares', note: '' },
+  trade: AT_HOME ? { say: 'Show me your wares', note: '' } : { say: 'Trade', note: 'Buy things, and sell what you don\'t need' },
+  bank: { say: 'Storage', note: 'Leave things here, or take them out again' },
   train: { say: 'Teach me', note: '' },
   rest: { say: 'A room for the night', note: `${Math.round((xpMult - 1) * 100)}% more experience from kills for ${Math.round(durationMs / 60_000)} minutes. Free` },
   craft: { say: 'Let me work here', note: 'What can be made, of what, and to be taught how' },

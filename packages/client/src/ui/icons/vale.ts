@@ -1,5 +1,6 @@
 import { at, dot, INK, inked, line, p, poly } from './draw.ts';
 import { GOOD_ICONS } from './goods.ts';
+import { MARK_ICONS } from './nodes.ts';
 
 const WALL = '#f0dfb6', WALL_D = '#c9b283', ROOF = '#2f9d96', ROOF_D = '#1d6a70', WOOD = '#a06a3c', WOOD_D = '#6f4527', DOOR = '#6b4326', THATCH = '#d9a24a', THATCH_D = '#a8712e', GOLD = '#ffd15c', GOLD_D = '#d9861c', RED = '#d6463c', RED_D = '#96202c', STONE = '#a99c8a', STONE_D = '#7c7068', LEAF = '#7fae3f', LEAF_D = '#55802c', CREAM = '#fff3d2';
 const fit = (inner: string): string => at('translate(3.500 4) scale(.89)', inner);
@@ -18,6 +19,8 @@ const grave = (x: number, y: number, w: number, h: number): string => p(STONE, `
 export const SERVICE_ICONS: Readonly<Record<string, string>> = {
   /** Two hands' worth of coins: buying and selling in general. */
   trade: inked(p('#a9713c', 'M20 22C6 34 4 60 30 60C56 60 54 34 40 22z') + p('#7c4f28', 'M40 22C54 34 56 60 30 60C44 50 46 34 36 22z') + p('#c08a52', 'M16 8L25 12L30 7L35 12L44 8L40 22H20z'), 6) + line(GOLD, 4, 'M19 23H41') + inked(dot('#ffc93c', 47, 47, 13), 5) + p('#cf861a', 'M58 40A13 13 0 0 1 39 57C51 57 58 50 58 40z') + poly('#a8660f', '47 40L53 47L47 54L41 47'),
+  /** A chest: whoever keeps things for people. */
+  bank: MARK_ICONS.bank!,
   /** An open book with a blade for a bookmark. */
   train: inked(p('#a8313a', 'M2 16L32 22L62 16V56L32 61L2 56z') + p(CREAM, 'M7 12C16 10 26 12 32 18V56C26 50 16 48 7 50z') + p('#d9c79c', 'M57 12C48 10 38 12 32 18V56C38 50 48 48 57 50z'), 6) + line('#b79e6b', 3, 'M12 21C18 20 23 21 27 24M12 30C18 29 23 30 27 33M12 39C18 38 23 39 27 42') + inked(poly('#f1f3f4', '45 4L50 11V34H40V11') + p(GOLD, 'M36 34H54V39H36zM43 39H47V48H43z'), 4),
   /** A bed under the moon. */

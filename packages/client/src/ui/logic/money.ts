@@ -1,5 +1,5 @@
 import {
-  askedAt, coinText, GOODS, GOOD_IDS, GOOD_STACK, INVENTORY_SIZE, itemPrice, itemWorth, RARITIES, vendorGear, VENDORS,
+  AT_HOME, askedAt, coinText, GOODS, GOOD_IDS, GOOD_STACK, INVENTORY_SIZE, itemPrice, itemWorth, RARITIES, vendorGear, VENDORS,
   type ClassId, type GoodDef, type Goods, type InventoryState, type ItemInstance, type VendorId,
 } from '@frontier/shared';
 import type { Verdict } from './gear.ts';
@@ -27,12 +27,15 @@ export interface WarePage { readonly name: string; readonly wares: readonly Ware
  */
 export function pagesOf(wares: readonly Ware[]): WarePage[] {
   const shelves = new Map<string, Ware[]>();
-  for (const w of wares) { const k = w.t === 'good' ? 'goods' : `${w.item.ilvl}:${w.item.rarity}`, s = shelves.get(k); if (s) s.push(w); else shelves.set(k, [w]); }
+  for (const w of wares) { const k = w.t === 'good' ? 'goods' : AT_HOME ? `${w.item.ilvl}:${w.item.rarity}` : sortOf(w.item.slot), s = shelves.get(k); if (s) s.push(w); else shelves.set(k, [w]); }
   const pages: Ware[][] = [];
   for (const s of shelves.values()) for (let i = 0; i < s.length; i += PAGE) { const part = s.slice(i, i + PAGE), last = pages.at(-1); if (last && last.length + part.length <= PAGE) last.push(...part); else pages.push(part); }
   return pages.map((p) => ({ wares: p, name: nameOf(p) }));
 }
+/** The second world knows no levels: there a shelf goes by what one does with the things on it. */
+const sortOf = (slot: ItemInstance['slot']): string => (slot === 'mainhand' || slot === 'offhand' || slot === 'twohand' ? 'Weapons' : slot === 'finger' || slot === 'neck' || slot === 'trinket' ? 'Jewelry' : 'Armor');
 function nameOf(p: readonly Ware[]): string {
+  if (!AT_HOME) return [...new Set(p.map((w) => (w.t === 'good' ? 'Goods' : sortOf(w.item.slot))))].join(' and ');
   const levels = p.flatMap((w) => (w.t === 'gear' ? [w.item.req] : [])), lo = Math.min(...levels), hi = Math.max(...levels), fine = p.every((w) => w.t === 'gear' && w.item.rarity !== 'common');
   return levels.length === 0 ? 'Provisions' : `${fine ? 'Fine, level' : 'Level'} ${lo === hi ? lo : `${lo} to ${hi}`}`;
 }
@@ -59,6 +62,8 @@ export function sellQuestion(item: ItemInstance, verdict: Verdict): string | nul
 }
 /** The same for a handful of goods. Merchants do not sell goods back. */
 export function sellGoodQuestion(def: GoodDef, n: number): string | null {
+  if (!AT_HOME && def.kind === 'material') return `Sell ${n > 1 ? `${n} ` : ''}${def.name} for ${coinText(def.worth * n)}? You need it for crafting.`;
+  if (!AT_HOME && def.price === 0 && def.kind !== 'junk') return `Sell ${n > 1 ? `${n} ` : ''}${def.name} for ${coinText(def.worth * n)}?`;
   return def.kind === 'junk' ? null : `Sell ${n > 1 ? `${n} of your ${def.name}` : def.name} for ${coinText(def.worth * n)}? New ones cost ${coinText(def.price)} each.`;
 }
 
