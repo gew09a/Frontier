@@ -1,112 +1,121 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutposts.test.ts (35 tests) 105206ms
+ ✓ packages/server/test/frontOutposts.test.ts (35 tests) 152809ms
    ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 3217ms
-     ✓ is the same every time, and another one on another land 3206ms
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 4270ms
+     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 414ms
+     ✓ is the same every time, and another one on another land 4765ms
    ✓ what an outpost blocks (1)
-     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1640ms
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 2320ms
    ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1190ms
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1725ms
    ✓ taking an outpost (5)
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 609ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1300ms
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 884ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 2073ms
    ✓ the front (15)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 6491ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 3953ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1479ms
-     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1787ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 619ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 926ms
-     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 914ms
-     ✓ never comes back to the portal 7300ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 18473ms
-     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 4880ms
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 9789ms
+     ✓ builds nothing without timber 330ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 5822ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 2105ms
+     ✓ goes back where theirs would only wait to be cut off: they take the camp down and are gone 408ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 2636ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 892ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 1331ms
+     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 1321ms
+     ✓ never comes back to the portal 10499ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 26723ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 7071ms
    ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 5915ms
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 8487ms
+     ✓ closes where we have broken in: within minutes there are men behind the gap, or a camp is next to it 332ms
    ✓ how long it takes (4)
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 39837ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 13104ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 8155ms
-     ✓ whoever lets go of a post has his breath back before it mends 1338ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 542ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 493ms
- ✓ packages/server/test/frontLine.test.ts (9 tests) 1169ms
-   ✓ the line (5)
-     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 781ms
- ✓ packages/server/test/frontQuarters.test.ts (7 tests) 6059ms
-   ✓ a place of theirs, quarter by quarter (7)
-     ✓ has as many houses as so many people need 1384ms
-     ✓ is laid out in small pieces to the same end, and is not laid out twice 797ms
-     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1115ms
-     ✓ lets one walk from a gate to every one of them, asleep and besieged 1949ms
- ✓ packages/server/test/frontDoor.test.ts (6 tests) 634ms
-   ✓ the door to the second world (6)
-     ✓ does not wait for ever for one that is there and says nothing 317ms
- ✓ packages/server/test/frontBusy.test.ts (4 tests) 8923ms
-   ✓ the line, where somebody stands before it (2)
-     ✓ is manned, comes out when its guard is down, is open when those are down too, and can be burnt 5450ms
-     ✓ opens for a column of their own and shuts behind it 672ms
-   ✓ ground that is theirs, and ground that is ours (2)
-     ✓ has their people about, as numbers until somebody is near, and nobody sent after whoever fights there 1217ms
-     ✓ is left by all of them when the place is ours, and our own people are about instead 569ms
- ❯ packages/server/test/frontSpots.test.ts (6 tests | 1 failed) 6487ms
-   ❯ what has a spot of its own on this land (6)
-     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 303ms
-     ✓ dens, ruins, war gates, caches and caves: one gets there, dry and level, off the roads and lines, each nearest to the place it belongs to 202ms
-     ✓ and are spread over the land: something of the wild within 1300 m of every place, nowhere a heap, and somebody can do the ones near the portal alone 1ms
-     ✓ halls: level, dry ground before the door, and one gets there 1ms
-     × ore and plants: in their own country, dry, to be got at, and in nobody's camp 464ms
-     ✓ by every road stands the one thing one remembers it by 3ms
- ✓ packages/client/test/front-way-ring.test.ts (3 tests) 13791ms
-   ✓ the arrow and the ring round the portal (3)
-     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 3277ms
-     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 6496ms
-     ✓ where there is no gap it leads through the weakest one, and says so 669ms
- ✓ packages/server/test/frontRunner.test.ts (5 tests) 25840ms
-   ✓ somebody runs for help (2)
-     ✓ whoever goes after him at once has him, and no alarm is raised 7690ms
-     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 3349ms
-   ✓ the answer (2)
-     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 14291ms
-     ✓ off with the switch, and everybody is where he was 325ms
- ✓ packages/client/test/fronts.test.ts (7 tests) 124ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
- ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 1630ms
-   ✓ the second world (4)
-     ✓ clears the ground the portal stands on, the same for whoever asks 783ms
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 58000ms
+ ✓ packages/server/test/frontMarks.test.ts (21 tests) 25993ms
+   ✓ strength (3)
+     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 7835ms
+     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 8677ms
+     ✓ a lining is worth it where that harm is, and nowhere else 314ms
+   ✓ a share (2)
+     ✓ is put by only for whoever has done something for the place, within the week 4793ms
+     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 4163ms
+ ✓ packages/server/test/frontDeeds.test.ts (11 tests) 10949ms
+   ✓ the war horn (4)
+     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 5467ms
+     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 368ms
+   ✓ a wagon that is lost (2)
+     ✓ lies there with something in it, and those who have the rest run for home 638ms
+     ✓ does not stand there for ever because one of them has been drawn away and lain down 369ms
+   ✓ the ward in the gate of a main place (1)
+     ✓ keeps their lord inside until several voices have spoken it down 1119ms
+   ✓ a column on its way to a captain who has fallen (1)
+     ✓ turns round, is home again by the rules, and does not come on top of the waves 813ms
+   ✓ our siege camp before a place of theirs (1)
+     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 356ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 11490ms
+   ✓ what they are inside (6)
+     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 323ms
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 4857ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1077ms
+   ✓ one of them in the land (6)
+     ✓ a door one goes through, a fight, and out again before it 370ms
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 654ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 719ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1717ms
+ ✓ packages/server/test/frontPush.test.ts (13 tests) 88408ms
+   ✓ a push is seen (4)
+     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 6591ms
+     ✓ not where one or two take one now and then, and not where five take a few in an evening 9722ms
+     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 11382ms
+   ✓ more of them show up there (3)
+     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 1512ms
+     ✓ so a second group elsewhere finds fewer of them than without the first 2892ms
+   ✓ they dig in ahead (1)
+     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 22047ms
+   ✓ they push back (4)
+     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 4728ms
+     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 3845ms
+     ✓ whoever has gathered in a camp does not march off while that camp is being attacked, and goes once it is quiet there 1700ms
+     ✓ nothing of it while nobody is on 17632ms
+   ✓ goes on with a front that was written down before any of this, and with its own 6300ms
+ ✓ packages/server/test/frontRules.test.ts (15 tests) 4936ms
+   ✓ a place of theirs (5)
+     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 723ms
+     ✓ is manned again after a group has given up: by the road, column by column, and not by a road we hold 398ms
+     ✓ wants a siege camp and rams if ten are meant for it, and a town wants its feeders ours or besieged 383ms
+   ✓ a picket (2)
+     ✓ has the road: theirs keep our pioneers from it, ours their columns, and burnt it is manned again 404ms
+     ✓ of ours is lost when nobody comes, and held when somebody does; never while nobody is on 363ms
+   ✓ what we hold (5)
+     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 765ms
+     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 952ms
+ ✓ packages/server/test/frontTrouble.test.ts (11 tests) 958ms
+   ✓ a war gate (4)
+     ✓ makes a place at peace a place at the front, and gives it its peace back 747ms
+ ✓ packages/server/test/frontSneak.test.ts (11 tests | 1 skipped) 21036ms
+   ✓ not being seen (8)
+     ✓ past a small post: upright one is seen, crouched at night through what grows there one is not 12121ms
+     ✓ before his eyes in broad daylight one is seen all the same, behind his back not 1596ms
+     ✓ slower; over with the key, a jump, a blow of one's own; and no good in a fight 797ms
+     ✓ a fight carries: whoever has heard it looks round 783ms
+     ✓ says how much one is seen only while somebody is near who could 550ms
+     ✓ ends when one goes somewhere else: nobody creeps about in a hall for ever 448ms
+     ✓ is nothing at all with the switch off 378ms
+   ✓ what one loses out there (3)
+     ✓ a third of what was gathered on this trip, nothing else; told what it was; and one wakes up with ours 2404ms
+     ✓ nothing once it has been brought home, and nothing with the switch off 1338ms
+     ✓ a camp of one's own behind their line is no place to wake up 618ms
+ ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 7787ms
+   ✓ what stands at a node (7)
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 2161ms
+     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 5432ms
+ ✓ packages/server/test/frontBell.test.ts (2 tests) 8656ms
+   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 6507ms
+   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 798ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  10 passed (10)
+      Tests  144 passed | 1 skipped (145)
+   Start at  14:22:30
+   Duration  349.81s (tests 95%, transform 2%, import 2%)
 
- FAIL  packages/server/test/frontSpots.test.ts > what has a spot of its own on this land > ore and plants: in their own country, dry, to be got at, and in nobody's camp
-AssertionError: expected [ …(2) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "wreck_oak_99 at -143, -910.5: in something that stands there",
-+   "wreck_oak_101 at -140, -920: in something that stands there",
-+ ]
-
- ❯ packages/server/test/frontSpots.test.ts:62:17
-     60|       if (frontCell(Math.floor(x / 64), Math.floor(z / 64)).clears.som…
-     61|     }
-     62|     expect(bad).toEqual([]);
-       |                 ^
-     63|   });
-     64|   it('by every road stands the one thing one remembers it by', () => {
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed | 11 passed (12)
-      Tests  1 failed | 92 passed (93)
-   Start at  14:24:56
-   Duration  192.89s (tests 95%, import 2%, transform 2%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontSpots.test.ts,title=packages/server/test/frontSpots.test.ts > what has a spot of its own on this land > ore and plants%3A in their own country%2C dry%2C to be got at%2C and in nobody's camp,line=62,column=17::AssertionError: expected [ …(2) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "wreck_oak_99 at -143, -910.5: in something that stands there",%0A+   "wreck_oak_101 at -140, -920: in something that stands there",%0A+ ]%0A%0A ❯ packages/server/test/frontSpots.test.ts:62:17%0A%0A
