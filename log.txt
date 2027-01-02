@@ -1,25 +1,112 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-saltmouth6274 {"calls":83,"triangles":347546,"programs":21,"geometries":132,"x":1027,"y":1,"z":975,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":316,"built":0,"updateMs":0.04,"slots":105,"kinds":78,"items":3031,"vertices":281548,"near":50,"far":42,"cards":26584,"portraits":52,"home":"f_fen"
-saltmouth4594 {"calls":73,"triangles":346010,"spent":{"land":1070,"rivers":29,"bridges":91,"things":20,"woods":26,"air":1},"drawn":{"land":43,"woods":2,"things":3,"air":1,"rivers":5,"puffs":1,"drift":2},"x":2132,"y":13,"z":-56,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1879,"built":56,"u
-saltmouth2914 {"calls":82,"triangles":374290,"spent":{"land":1160,"rivers":25,"bridges":81,"things":19,"woods":26,"air":1},"drawn":{"land":46,"woods":2,"things":6,"air":1,"rivers":5,"puffs":1,"drift":2},"x":2449,"y":78,"z":-1567,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1311,"built":72,
-saltmouth1234 {"calls":73,"triangles":419274,"spent":{"land":1127,"rivers":25,"bridges":21,"things":39,"woods":14,"air":1},"drawn":{"land":43,"woods":2,"things":6,"air":1,"rivers":1,"puffs":1,"drift":2},"x":1515,"y":105,"z":-2667,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1062,"built":60
-camp3534 {"calls":66,"triangles":322070,"spent":{"land":1273,"rivers":14,"bridges":25,"things":23,"woods":17,"air":1},"drawn":{"land":37,"woods":2,"things":4,"air":1,"rivers":3,"puffs":1,"drift":2},"x":512,"y":11,"z":2394,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1307,"built":104,"updat
-camp1854 {"calls":79,"triangles":457284,"spent":{"land":1196,"rivers":15,"bridges":13,"things":52,"woods":17,"air":1},"drawn":{"land":48,"woods":2,"things":5,"air":1,"rivers":2,"puffs":1,"drift":2},"x":1907,"y":41,"z":2913,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1260,"built":80,"updat
-camp174 {"calls":77,"triangles":419456,"spent":{"land":1010,"rivers":12,"bridges":13,"things":54,"woods":10,"air":1},"drawn":{"land":42,"woods":2,"things":6,"air":1,"rivers":1,"puffs":1,"drift":2},"x":1458,"y":114,"z":3509,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":645,"built":34,"update
-north2778 {"calls":86,"triangles":377022,"spent":{"land":1202,"rivers":26,"bridges":33,"things":54,"woods":23,"air":1},"drawn":{"land":49,"woods":2,"things":7,"air":1,"rivers":2,"puffs":1,"drift":2},"x":-862,"y":49,"z":-1936,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1880,"built":104,"up
-north1098 {"calls":96,"triangles":424778,"spent":{"land":1218,"rivers":26,"things":19,"woods":26,"air":1,"caves":76},"drawn":{"land":39,"caves":9,"woods":2,"things":15,"air":1,"rivers":2,"falls":1,"puffs":1,"drift":2},"x":104,"y":95,"z":-2724,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":12
-mill1883 {"calls":79,"triangles":397608,"spent":{"land":1096,"rivers":14,"bridges":28,"things":58,"woods":21,"air":1},"drawn":{"land":42,"woods":2,"things":8,"air":1,"rivers":3,"puffs":1,"drift":2},"x":-2129,"y":7,"z":-2169,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":869,"built":65,"updat
-mill203 {"calls":71,"triangles":408080,"spent":{"land":1116,"rivers":11,"things":103,"woods":11,"air":1},"drawn":{"land":41,"woods":2,"things":6,"air":1,"rivers":1,"puffs":1,"drift":1},"x":-1187,"y":121,"z":-3273,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":873,"built":65,"updateMs":0.013,
-east1289 {"calls":113,"triangles":445222,"spent":{"land":1229,"rivers":25,"bridges":86,"things":82,"woods":25,"air":1},"drawn":{"land":47,"woods":2,"bridges":1,"things":20,"air":1,"rivers":5,"puffs":1,"drift":2},"x":1129,"y":58,"z":-1360,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1823,"b
-quarry809 {"calls":84,"triangles":438358,"spent":{"land":1223,"rivers":20,"bridges":35,"things":87,"woods":17,"air":1},"drawn":{"land":53,"woods":2,"things":6,"air":1,"rivers":1,"puffs":1,"drift":2},"x":2752,"y":97,"z":-1945,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1308,"built":80,"upd
-green706 {"calls":91,"triangles":397206,"spent":{"land":1194,"rivers":17,"bridges":56,"things":49,"woods":16,"air":1},"drawn":{"land":47,"woods":2,"things":12,"air":1,"rivers":3,"puffs":1,"drift":2},"x":1793,"y":35,"z":1161,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1575,"built":84,"upda
-moor1851 {"calls":72,"triangles":358788,"spent":{"land":1215,"rivers":29,"bridges":85,"things":30,"woods":18,"air":1},"drawn":{"land":42,"woods":2,"things":2,"air":1,"rivers":5,"puffs":1,"drift":2},"x":2202,"y":13,"z":-274,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":857,"built":56,"update
-moor171 {"calls":81,"triangles":479086,"spent":{"land":1143,"rivers":12,"bridges":30,"things":62,"woods":26,"air":1},"drawn":{"land":44,"woods":2,"things":10,"air":1,"rivers":3,"puffs":1,"drift":2},"x":2961,"y":102,"z":-1362,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":990,"built":80,"upda
-stony1363 {"calls":82,"triangles":329930,"spent":{"land":1227,"rivers":21,"bridges":36,"things":68,"woods":16,"air":1},"drawn":{"land":35,"woods":2,"things":11,"air":1,"rivers":4,"puffs":1,"drift":1},"x":1565,"y":78,"z":1882,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1054,"built":98,"upd
-reed2138 {"calls":86,"triangles":363868,"spent":{"land":1135,"rivers":21,"bridges":15,"things":69,"woods":15,"air":1},"drawn":{"land":56,"woods":2,"bridges":1,"things":3,"air":1,"rivers":5,"puffs":1,"drift":2},"x":-80,"y":1,"z":-208,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1177,"built"
-reed458 {"calls":80,"triangles":424520,"spent":{"land":1125,"rivers":26,"bridges":52,"things":69,"woods":22,"air":1},"drawn":{"land":53,"woods":2,"things":3,"air":1,"rivers":4,"puffs":1,"drift":2},"x":119,"y":82,"z":-1737,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1200,"built":80,"update
-long898 {"calls":89,"triangles":413676,"spent":{"land":1230,"rivers":12,"bridges":13,"things":42,"woods":19,"air":1},"drawn":{"land":42,"woods":2,"things":15,"air":1,"rivers":4,"puffs":1,"drift":2},"x":2382,"y":56,"z":3111,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1308,"built":100,"upda
-ridge1192 {"calls":84,"triangles":347492,"spent":{"land":1119,"rivers":21,"bridges":27,"things":28,"woods":14,"air":1},"drawn":{"land":49,"woods":2,"bridges":1,"things":8,"air":1,"rivers":5,"puffs":1,"drift":2},"x":-38,"y":2,"z":-144,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":490,"built"
-cold723 {"calls":78,"triangles":446186,"spent":{"land":1274,"rivers":21,"bridges":13,"things":65,"woods":21,"air":1},"drawn":{"land":44,"woods":2,"things":6,"air":1,"rivers":4,"puffs":1,"drift":2},"x":2319,"y":62,"z":2715,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":694,"built":66,"updateM
-marsh121 {"calls":74,"triangles":344582,"spent":{"land":1106,"rivers":16,"things":91,"woods":9,"air":1},"drawn":{"land":34,"woods":2,"things":9,"air":1,"rivers":2,"puffs":1,"drift":2},"x":-244,"y":142,"z":-3265,"fetchMs":135,"createMs":6352,"helped":true,"settleMs":1428,"built":89,"updateMs":0.01,"s
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ❯ packages/server/test/frontJobs.test.ts (17 tests | 1 failed) 32419ms
+   ✓ where they are (1)
+     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 6343ms
+   ✓ people let out of cages (2)
+     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 6960ms
+     ✓ once for both of a party, and not for somebody who is nobody's friend 711ms
+   ✓ things set on fire (2)
+     ✓ burn, count once, stay black for a while, and are there again 1862ms
+     ✓ and who owns the place is what it was 611ms
+   ✓ a spot that is held (5)
+     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 1054ms
+     ✓ more of them come for more people, and fewer for a group that is not all there 1ms
+     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1379ms
+     ✓ is over even if one of them hangs behind a rock where nobody gets to him 900ms
+     ✓ is lost when nobody stands by it any more, and nothing is lost by that 834ms
+   ❯ somebody walked along a road (4)
+     × goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 764ms
+     ✓ fights a little himself, and when he falls one asks him again 897ms
+     ✓ gets back onto the road even if something stands all round him 713ms
+     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 880ms
+   ✓ tracks (2)
+     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 710ms
+     ✓ end at a chest where nobody lives 577ms
+   ✓ the dev command leads to each of them, with a quest that asks for it 178ms
+ ✓ packages/server/test/frontRing.test.ts (13 tests) 122929ms
+   ✓ a ring that is closed (7)
+     ✓ gets one blow in eight to ten minutes, a real one that is heard of before, mostly out of the town, where they are missing afterwards 10234ms
+     ✓ with five of us about gets about fifteen at a time 3222ms
+     ✓ holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand 12422ms
+     ✓ is not tried again at the post that has just been weakened while nobody of us is there 18097ms
+     ✓ with five men in each post that has been dug in lasts a night and a day with nobody there 54285ms
+     ✓ keeps half of its men for its own walls: beyond that only those go who would go hungry otherwise 8084ms
+     ✓ a large party that finds them gone home sets out as a small one 2044ms
+   ✓ the ground of a place that is being surrounded (1)
+     ✓ gets one of the larger attacks in eight to ten minutes, however many of them the whole zone is good for 5091ms
+   ✓ a ring that has been broken open (1)
+     ✓ loses nothing for ten minutes; after that the stores fill slowly, and whoever has starved does not come back with the first man who gets through 5204ms
+   ✓ a camp that wins back a post which is only held (1)
+     ✓ is missing those men for a while, as after any other blow: nobody is sent there, and it has fewer for the next time 419ms
+   ✓ those who come to help a town that is being stormed (1)
+     ✓ come for whoever is in it, not for those who hold the roads round it, and whoever is stopped on the road is not replaced at once 3813ms
+ ❯ packages/server/test/frontOurGround.test.ts (7 tests | 1 failed) 16460ms
+   ❯ whose ground a place of theirs lies on (7)
+     ✓ on the first morning nobody of theirs lives, works or watches on our ground, or within 90 m of our line and our men 6740ms
+     ✓ the outpost at the crossroads southeast of the portal, where a Skinner stood at our fire: nobody of theirs in sight of it 773ms
+     ✓ a soldier of ours does not stand beside one of them: whoever of theirs turns up at our fire is fought, whatever he is at 1533ms
+     ✓ once our line has come to them they are gone for good: whoever is there leaves, the tents go, and nobody comes back 5427ms
+     × whoever has a quest for somebody there gets it paid and it leaves his log; whoever has not is not asked; and whoever begins on the third day comes through the nine pages 369ms
+     ✓ on the way home nobody is set upon any more who has come to our gate, and no war gate of theirs opens on our ground 488ms
+     ✓ the wall of the camp goes round the portal, where people come out, and round whoever lives there; with a gate for every road and one to the shore 3ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 5760ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1627ms
+     ✓ an even fight is the same fight 371ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3679ms
+ ✓ packages/server/test/frontPower.test.ts (8 tests) 3273ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1413ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1834ms
+ ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 6279ms
+   ✓ what stands at a node (7)
+     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1728ms
+     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 4393ms
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 27809ms
+   ✓ leads home through a gate from every side, and out again 393ms
+   ✓ does not lead in circles round the camp, whatever the road says 675ms
+   ✓ nor from one trunk to the next with the camp between them 26709ms
+ ✓ packages/server/test/frontSmithy.test.ts (3 tests) 303ms
+ ✓ packages/server/test/frontBell.test.ts (2 tests) 9195ms
+   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 7290ms
+   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 798ms
+ ✓ packages/client/test/front-workbench.test.ts (4 tests) 1230ms
+ ✓ packages/client/test/front-trade.test.ts (4 tests) 9ms
+ ✓ packages/server/test/frontTrees.test.ts (3 tests) 479ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/frontJobs.test.ts > somebody walked along a road > goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came
+AssertionError: expected 14.000000000000016 to be greater than 15
+ ❯ packages/server/test/frontJobs.test.ts:146:63
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/server/test/frontOurGround.test.ts > whose ground a place of theirs lies on > whoever has a quest for somebody there gets it paid and it leaves his log; whoever has not is not asked; and whoever begins on the third day comes through the nine pages
+AssertionError: expected 1 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 1
+
+ ❯ packages/server/test/frontOurGround.test.ts:79:450
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 10 passed (12)
+      Tests  2 failed | 87 passed (89)
+   Start at  14:36:30
+   Duration  234.95s (tests 97%, import 3%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontJobs.test.ts,title=packages/server/test/frontJobs.test.ts > somebody walked along a road > goes at a walk%2C waits for whoever falls behind%2C is set upon three times%2C and counts for both who came,line=146,column=63::AssertionError: expected 14.000000000000016 to be greater than 15%0A ❯ packages/server/test/frontJobs.test.ts:146:63%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontOurGround.test.ts,title=packages/server/test/frontOurGround.test.ts > whose ground a place of theirs lies on > whoever has a quest for somebody there gets it paid and it leaves his log; whoever has not is not asked; and whoever begins on the third day comes through the nine pages,line=79,column=450::AssertionError: expected 1 to be 2 // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- 2%0A+ 1%0A%0A ❯ packages/server/test/frontOurGround.test.ts:79:450%0A%0A
