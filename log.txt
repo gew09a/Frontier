@@ -1,9 +1,97 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-reed {"calls":73,"triangles":355944,"programs":19,"geometries":124,"x":-215,"y":-11,"z":-50,"fetchMs":156,"createMs":7323,"helped":true,"settleMs":262,"built":0,"updateMs":0.052,"slots":109,"kinds":70,"items":730,"vertices":133892,"near":50,"far":42,"cards":18238,"portraits":35,"home":null}
-salt {"calls":67,"triangles":329940,"spent":{"land":1181,"rivers":14,"bridges":25},"drawn":{"land":43,"woods":2,"things":1,"air":1,"rivers":5,"puffs":1,"drift":1},"x":120,"y":-6,"z":1420,"fetchMs":156,"createMs":7323,"helped":true,"settleMs":1366,"built":68,"updateMs":0.023,"slots":176,"kinds":87,"i
-camp {"calls":69,"triangles":355330,"spent":{"land":1267,"rivers":14,"bridges":31},"drawn":{"land":47,"woods":2,"air":1,"rivers":5,"puffs":1,"drift":1},"x":235,"y":-10,"z":1930,"fetchMs":156,"createMs":7323,"helped":true,"settleMs":617,"built":36,"updateMs":0.022,"slots":176,"kinds":93,"items":626,"
-north {"calls":64,"triangles":309460,"spent":{"land":1208,"rivers":6,"bridges":36},"drawn":{"land":43,"woods":2,"air":1,"rivers":4,"puffs":1,"drift":1},"x":-1125,"y":-9,"z":-775,"fetchMs":156,"createMs":7323,"helped":true,"settleMs":1183,"built":80,"updateMs":0.03,"slots":176,"kinds":96,"items":484,
-mill {"calls":63,"triangles":330004,"spent":{"land":1180,"rivers":11,"bridges":28},"drawn":{"land":40,"woods":2,"bridges":1,"things":1,"air":1,"rivers":2,"puffs":1,"drift":1},"x":-2335,"y":-13,"z":-1795,"fetchMs":156,"createMs":7323,"helped":true,"settleMs":1177,"built":72,"updateMs":0.017,"slots":1
-salt300 {"calls":76,"triangles":345182,"spent":{"land":986,"rivers":14,"bridges":25},"drawn":{"land":44,"woods":2,"bridges":1,"things":7,"air":1,"rivers":7,"puffs":1,"drift":1},"x":-60,"y":-21,"z":1560,"fetchMs":156,"createMs":7323,"helped":true,"settleMs":805,"built":68,"updateMs":0.01,"slots":176,
-reed300 {"calls":82,"triangles":387749,"spent":{"land":894,"rivers":21,"bridges":15},"drawn":{"land":44,"woods":2,"bridges":3,"things":12,"air":1,"rivers":6,"puffs":1,"drift":1},"x":-400,"y":-21,"z":60,"fetchMs":156,"createMs":7323,"helped":true,"settleMs":431,"built":36,"updateMs":0.01,"slots":176,
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
+moved 3 fresh 4 stood after 11 min, gone 1
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
+men within 150 m 84 at this stretch of 139 m 22 all living 312 ms a step 3.07
+moved 28 hammers 9
+
+stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
+attack: seconds 118 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.28
+
+ ✓ packages/server/test/frontOurLine.test.ts (10 tests) 25387ms
+   ✓ our own line, by the rules (7)
+     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 2484ms
+     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1344ms
+     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1029ms
+     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 4005ms
+   ✓ our own line, where somebody stands behind it (3)
+     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 4481ms
+     ✓ holds a small attack without us, from behind it, and helps up who has gone down 4594ms
+     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1208ms
+ ✓ packages/server/test/frontPush.test.ts (13 tests) 52672ms
+   ✓ a push is seen (4)
+     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 4335ms
+     ✓ not where one or two take one now and then, and not where five take a few in an evening 5910ms
+     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 7065ms
+   ✓ more of them show up there (3)
+     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 969ms
+     ✓ so a second group elsewhere finds fewer of them than without the first 1775ms
+   ✓ they dig in ahead (1)
+     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 11782ms
+   ✓ they push back (4)
+     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 2897ms
+     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 2314ms
+     ✓ whoever has gathered in a camp does not march off while that camp is being attacked, and goes once it is quiet there 1016ms
+     ✓ nothing of it while nobody is on 10623ms
+   ✓ goes on with a front that was written down before any of this, and with its own 3951ms
+ ✓ packages/server/test/frontRules.test.ts (15 tests) 2812ms
+   ✓ a place of theirs (5)
+     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 436ms
+   ✓ what we hold (5)
+     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 419ms
+     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 533ms
+ ✓ packages/server/test/frontLearning.test.ts (12 tests) 673ms
+   ✓ what there is to learn (4)
+     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 635ms
+ ✓ packages/server/test/frontTrouble.test.ts (11 tests) 520ms
+   ✓ a war gate (4)
+     ✓ makes a place at peace a place at the front, and gives it its peace back 403ms
+ ✓ packages/server/test/frontSneak.test.ts (11 tests) 17613ms
+   ✓ not being seen (8)
+     ✓ past a small post: upright one is seen, crouched at night through what grows there one is not 10297ms
+     ✓ before his eyes in broad daylight one is seen all the same, behind his back not 1150ms
+     ✓ slower; over with the key, a jump, a blow of one's own; and no good in a fight 583ms
+     ✓ a fight carries: whoever has heard it looks round 600ms
+     ✓ says how much one is seen only while somebody is near who could 433ms
+     ✓ ends when one goes somewhere else: nobody creeps about in a hall for ever 445ms
+     ✓ is nothing at all with the switch off 398ms
+   ✓ what one loses out there (3)
+     ✓ a third of what was gathered on this trip, nothing else; told what it was; and one wakes up with ours 1965ms
+     ✓ nothing once it has been brought home, and nothing with the switch off 1178ms
+     ✓ a camp of one's own behind their line is no place to wake up 495ms
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 70 ms
+
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 10263ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 1302ms
+     ✓ moves the war on a server for building the game 3272ms
+ ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1171ms
+   ✓ the first land (5)
+     ✓ keeps what stands for good off the roads, and there is something by every road 401ms
+     ✓ lets nobody out over the mountains, on whichever side 653ms
+ ✓ packages/client/test/frontier-live.test.ts (6 tests) 68004ms
+   ✓ the frontier at 0 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 6754ms
+     ✓ never disagrees with the server about a town that grows around a running player 21426ms
+     ✓ slides out from under a house that goes up right where I stand 6497ms
+   ✓ the frontier at 120 ms round trip (3)
+     ✓ shows the map, the townsfolk and where I am 2109ms
+     ✓ never disagrees with the server about a town that grows around a running player 23158ms
+     ✓ slides out from under a house that goes up right where I stand 8056ms
+ ✓ packages/server/test/frontBench.test.ts (1 test) 8570ms
+   ✓ the workshop of every place (1)
+     ✓ has a bench one gets near enough to, on foot, from the road side of the house 7713ms
+ ✓ packages/client/test/front-wagon.test.ts (2 tests) 188ms
+ ✓ packages/client/test/front-ground.test.ts (1 test) 1405ms
+   ✓ places of theirs as ground to walk about in (1)
+     ✓ lays the next one out piece by piece while somebody plays, and the picture gets it when it is done 1403ms
+
+ Test Files  12 passed (12)
+      Tests  91 passed (91)
+   Start at  14:24:43
+   Duration  203.73s (tests 93%, import 5%, transform 1%)
+
