@@ -1,12 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/giants.test.ts (4 tests) 2454ms
-   ✓ a giant, drawn (4)
-     ✓ weighs what she may, near and far, and every corner of her is somewhere 1848ms
+ ✓ packages/shared/test/giants.test.ts (8 tests) 1081ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  08:32:45
-   Duration  7.87s (transform 55%, tests 32%, import 14%)
+      Tests  8 passed (8)
+   Start at  08:32:56
+   Duration  5.72s (transform 64%, tests 19%, import 17%)
 
