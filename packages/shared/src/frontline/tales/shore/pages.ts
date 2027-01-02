@@ -81,7 +81,7 @@ export const pages = ({ quest }: Pen): readonly TaleDef[] => [
   }),
   quest(THRESHOLD, 'counted', {
     page: 9, name: 'Vhar Lookouts', giver: 'front:scout', ender: 'front:captain', after: ['three'], open: ALWAYS, deeds: 100, goods: { potion: 4 }, gear: { slot: 'hands', ilvl: 13, rarity: 'uncommon' },
-    text: 'Vhar lookouts are watching us from outside our line, in the west, the north and the east. They report every patrol we send out.\n\nKill all three.',
+    text: 'Vhar lookouts are watching us from outside our line, in the west, the south and the east. They report every patrol we send out.\n\nKill all three.',
     wait: 'Each one sits alone on a rise, not far outside our line.',
     done: 'Good, they can\'t see us coming now.\n\nThere are three Vhar camps blocking the roads out of here. Choose which one we attack first.',
     goals: [{ t: 'kill', enemies: [COUNTER as EnemyId], count: 3, label: 'Vhar Lookouts', area: ROUND }],

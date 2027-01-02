@@ -8,6 +8,7 @@ import { inside } from '../../war/layoutGround.ts';
 import { QUARTERS, outline, type GroundKind, type SquadMan } from '../places/grounds.ts';
 import { placeOf, type Ready } from '../places/types.ts';
 import { STEPPED, stairOf } from '../stepped.ts';
+import { LAMP } from '../tales/shore/nodes.ts';
 import type { NodeDef, PlotKind, Spot } from '../types.ts';
 import type { HomeStage } from '../refuge/homes.ts';
 import type { FrontExtra, FrontFoe, FrontPerson, FrontPost, FrontThing } from './types.ts';
@@ -119,10 +120,14 @@ function squared(line: readonly Pt[]): Pt[] {
   });
   const out: Pt[] = []; line.forEach((p, edge) => { const room = 'fixed' in p ? 6 : CLEAR; if (!at.some((k) => far(k.a, p) < room || far(k.b, p) < room)) out.push(p); for (const k of at.filter((q) => q.edge === edge).sort((q, r) => q.t - r.t)) out.push(k.a, k.b); }); return out;
 }
+/** What the wall at the portal takes in besides: metres to the right of whoever comes out of it and goes to the banner, and ahead of him. Not the same on both sides: on the one the sea slopes away, on the other the road comes in. */
+const AROUND: readonly (readonly [right: number, ahead: number])[] = [[-22, -17], [-40, -5], [-44, 12], [-41, 33], [20, -19], [38, -13]];
 /** Round its level ground where the map has drawn some, else round everything that has a fixed place, a few steps outside of it, with a gate where a road comes through. `half`: of a piece; `gate`: of the gate. */
-export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
+export function ringOf(n: NodeDef, half = 2.5, gate = 3.7, /** At the portal: without what the wall takes in round it. The camp in the middle is laid out within that. */ inner = false): Ring {
   const pts: Pt[] = [], add = (o: Pt & { yaw?: number }, hx: number, hz: number): void => { for (const a of [-1, 1]) for (const b of [-1, 1]) pts.push(by(o, a * (hx + 4.5), b * (hz + 4.5))); };
   add(n.yard, 12, 8); add(n.banner, 9, 9); add({ ...by(n.captain, 0, -2), yaw: n.captain.yaw }, 8, 9); if (isTown(n)) add(keepAt(n), TEMPLE.foot[0], -TEMPLE.back + TEMPLE.foot[1]); for (const p of n.plots) add(p, p.w / 2, p.d / 2);
+  // Where our people come out the wall goes round the portal as well, and round the houses and tents they put up on both sides of the way from there to the banner (the owner, 2 January; refuge.ts).
+  if (n.landmark.kind === 'portal' && !inner) { const p = n.landmark; add({ x: p.x, z: p.z, yaw: atan2(n.banner.x - p.x, n.banner.z - p.z) }, 9, 9); for (const [right, ahead] of AROUND) add({ ...by({ x: p.x, z: p.z, yaw: atan2(n.banner.x - p.x, n.banner.z - p.z) }, right, ahead) }, 0, 0); }
   const drawn = outline(n); if (drawn.length && isTown(n)) { const [m] = keepBoxes(n); for (const a of [-1, 1]) for (const b of [-1, 1]) drawn.push({ ...by(m!, a * (m!.hx + 5), b * (m!.hz + 5)), fixed: true }); }
   const mid = drawn.length ? { x: n.x, z: n.z } : { x: pts.reduce((s, p) => s + p.x, 0) / pts.length, z: pts.reduce((s, p) => s + p.z, 0) / pts.length };
   // What of it lies in water, or far down a slope, comes in.
@@ -134,8 +139,8 @@ export function ringOf(n: NodeDef, half = 2.5, gate = 3.7): Ring {
   for (let i = 0; i < line.length && line.length > 4;) { const a = line[i]!, b = line[(i + 1) % line.length]!; if (far(a, b) < 13) { const m = { x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 }; line = line.filter((_, k) => k !== (i + 1) % line.length).map((p) => (p === a ? m : p)); i = 0; } else i++; }
   if (drawn.length) line = squared(line);
   // A road that comes at a slant lies along the wall for a while: there the wall stands in its verge, and one goes through the gate. Only where a road has no gate of its own does it stay open.
-  // Where our people come out no road goes, but thousands walk from there to the banner every day: the wall has a gate where that way crosses it. It is the last of them all, so that those on the roads keep their numbers.
-  const gates: Crossing[] = [], pieces: (Spot & { s: number; rank: number })[] = [], from_ = n.landmark.kind === 'portal' ? n.landmark : null; let way: Crossing | null = null;
+  // At the portal one goes down to the shore every day, where no road leads: the wall has a gate where the way to the lamp there crosses it. It is the last of them all, so that those on the roads keep their numbers.
+  const gates: Crossing[] = [], pieces: (Spot & { s: number; rank: number })[] = [], from_ = n.landmark.kind === 'portal' ? LAMP : null; let way: Crossing | null = null;
   line.forEach((a, edge) => {
     const b = line[(edge + 1) % line.length]!, L = far(a, b), dx = (b.x - a.x) / L, dz = (b.z - a.z) / L; let nx = dz, nz = -dx; if (nx * ((a.x + b.x) / 2 - mid.x) + nz * ((a.z + b.z) / 2 - mid.z) < 0) { nx = -nx; nz = -nz; }
     const yaw = atan2(nx, nz), on: [number, number][] = [];

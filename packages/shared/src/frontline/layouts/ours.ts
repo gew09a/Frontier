@@ -1,3 +1,5 @@
+import { reserveSpots } from '../outposts/ours/reserve.ts';
+import { FRONT_ON } from '../outposts/switch.ts';
 import { folkAt } from '../tales/people.ts';
 import { atan2 } from '../../exact.ts';
 import { contRoadDistance } from '../../continent/index.ts';
@@ -5,7 +7,7 @@ import type { StructureKind } from '../../frontier/layout.ts';
 import type { FrontPerson } from './types.ts';
 import type { Good, PlotDef } from '../types.ts';
 import type { Box } from '../../realm/boxes.ts';
-import { by, desk, far, isTown, keepAt, round, spot, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
+import { by, desk, far, isTown, keepAt, ringOf, round, spot, type Desk, type Pt, type Ring, type View, type When } from './desk.ts';
 import { refuge } from './refuge.ts';
 import { settled } from './settled.ts';
 
@@ -114,7 +116,7 @@ export function* ours(node: Desk['node'], ring: Ring, stands: readonly Box[] = [
   const s = desk(node, 'ours'), first = node.ring === 0, b = node.banner, to = (o: Pt): Pt & { yaw: number } => ({ ...o, yaw: atan2(b.x - o.x, b.z - o.z) });
   s.keep(b.x, b.z, 7.5); s.keep(node.yard.x, node.yard.z, 12, 8.5, node.yard.yaw); for (const p of node.plots) s.keep(p.x, p.z, Math.max(p.w / 2, 4), Math.max(p.d / 2, 4), p.yaw); if (node.landmark.kind === 'portal') { s.keep(node.landmark.x, node.landmark.z, 12); const m = { x: (node.landmark.x + b.x) / 2, z: (node.landmark.z + b.z) / 2 }; s.keep(m.x, m.z, 3.2, far(node.landmark, b) / 2, atan2(b.x - node.landmark.x, b.z - node.landmark.z)); }
   for (const g of ring.gates) s.keep(g.x, g.z, 5, 6, g.yaw); s.boxes.push(...stands, ...ring.pieces.map((q): Box => ({ x: q.x, z: q.z, hx: 2.6 * q.s, hz: 0.8, yaw: q.yaw }))); if (isTown(node)) { const k = keepAt(node); s.keep(k.x, k.z, 9, 9, k.yaw); }
-  for (const p of folkAt(node.id)) s.keep(p.x, p.z, 1);
+  for (const p of folkAt(node.id)) s.keep(p.x, p.z, 1); if (first && FRONT_ON) for (const q of reserveSpots()) s.keep(q.x, q.z, 11);
   if (node.landmark.kind === 'portal') { const p = node.landmark, on: When = () => true; s.part('portal'); s.set('front_portal', p, p.yaw, on); s.things.push({ it: { key: 'portal', kind: 'portal', of: 'us', ...spot(by(p, 0, 5), p.yaw) }, when: on }); s.clears.push({ it: { x: p.x, z: p.z, r: 21 }, when: on }); s.yards.push({ it: { ...by(p, 0, 3), r: 11, grade: 0.4 }, when: on }); }
   s.part('banner'); s.set('banner', b, b.yaw, (v) => v.flag === 'us', 1.35).seed = 2; s.things.push({ it: { key: 'banner', kind: 'banner', of: 'us', ...b }, when: (v) => v.flag === 'us' }); s.yards.push({ it: { x: b.x, z: b.z, r: first ? 9 : 5, grade: 0.38 }, when: () => true }); s.clears.push({ it: { x: b.x, z: b.z, r: 11 }, when: () => true });
   // Thrown up in the first hour, on the sides from which they will come: carts on their side, stakes.
@@ -125,9 +127,11 @@ export function* ours(node: Desk['node'], ring: Ring, stands: readonly Box[] = [
   for (const [i, g] of ring.gates.entries()) { const on: When = (v) => v.ours && v.wall > 0 && (v.growth < 3 || 'stone_gate'); s.set('palisade_gate', g, g.yaw, on); s.things.push({ it: { key: `gate.${i}`, kind: 'gate', of: 'us', ...spot(g, g.yaw) }, when: on }); }
   const stood: Pt[] = []; for (const q of ring.line) { if (stood.some((o) => far(o, q) < 30) || ring.gates.some((g) => far(g, q) < 7)) continue; const d = far(ring.mid, q), t = { x: q.x + ((ring.mid.x - q.x) / d) * 3, z: q.z + ((ring.mid.z - q.z) / d) * 3 }; if (s.put('watchtower', t, atan2(q.x - ring.mid.x, q.z - ring.mid.z), (v) => v.ours && v.growth >= 1 && v.wall >= 6 && (v.growth < 3 || 'round_tower'))) stood.push(q); }
   yield;
+  // Of the camp at the portal what an army needs stands in the middle, and round that, still behind the wall, is room for those who have fled (refuge.ts).
+  const core = first ? ringOf(node, 2.5, 3.7, true).line : ring.line;
   // Fires first, so that everybody has a place to sleep; then what an army of the homeless needs.
-  const scene = (name: string, [r, lay]: Scene, on: When, o: { near?: Pt; out?: boolean } = {}): boolean => { s.part(name); const at = s.room(o.near ?? ring.mid, r, o.out ? { from: 6, within: node.r + 26, out: ring.line } : { in: ring.line, within: node.r * 1.1 }) ?? s.room(o.near ?? ring.mid, r, { from: 6, within: node.r + 34 }); if (!at) return false; lay(s, to(at), on); s.clears.push({ it: { ...at, r: r + 1 }, when: on }); s.yards.push({ it: { ...at, r: r * 0.85, grade: 0.35 }, when: on }); return true; };
-  const fires = first ? [1, 1, 1, 1, 1, 1, 2, 2] : [1, 2, 2]; for (const [i, g] of fires.entries()) { s.part(`hearth:${i}`); const at = s.room(ring.mid, 7.4, { in: ring.line, within: node.r * 1.1 }) ?? s.room(ring.mid, 7.4, { from: 8, within: node.r + 34 }); if (at) hearth(s, i, at, first ? (i % 2 ? 5 : 6) : 4, g);  yield; }
+  const scene = (name: string, [r, lay]: Scene, on: When, o: { near?: Pt; out?: boolean } = {}): boolean => { s.part(name); const at = s.room(o.near ?? ring.mid, r, o.out ? { from: 6, within: node.r + 26, out: ring.line } : { in: core, within: node.r * 1.1 }) ?? s.room(o.near ?? ring.mid, r, { from: 6, within: node.r + 34 }); if (!at) return false; lay(s, to(at), on); s.clears.push({ it: { ...at, r: r + 1 }, when: on }); s.yards.push({ it: { ...at, r: r * 0.85, grade: 0.35 }, when: on }); return true; };
+  const fires = first ? [1, 1, 1, 1, 1, 1, 2, 2] : [1, 2, 2]; for (const [i, g] of fires.entries()) { s.part(`hearth:${i}`); const at = (/* At the portal the ground behind the wall is for those who have fled (refuge.ts). */ first ? null : s.room(ring.mid, 7.4, { in: ring.line, within: node.r * 1.1 })) ?? s.room(ring.mid, 7.4, { from: 8, within: node.r + (first ? 46 : 34), ...(first ? { out: ring.line } : {}) }); if (at) hearth(s, i, at, first ? (i % 2 ? 5 : 6) : 4, g);  yield; }
   scene('stores', STORES, from(1), { near: node.yard }); yield; scene('kitchen', KITCHEN, from(1)); yield; if (first) for (const k of [0, 1, 2]) scene(`arrived.${k}`, ARRIVED, (v) => v.ours && v.growth === 1, k ? { near: node.landmark } : {}); yield; scene('wounded', WOUNDED, first ? from(1) : (v) => v.ours && v.growth >= 1 && !v.peace); yield; scene('line', LINE, from(first ? 1 : 2), { near: node.yard }); yield; scene('saw', SAWYERS, (v) => v.ours && v.growth >= 1 && v.growth < 3); yield; scene('works', WORKS[node.good], from(first ? 2 : 1), { out: true }); yield; scene('washing', WASHING, from(first ? 1 : 2)); if (first) scene('graves', GRAVES, from(1), { out: true }); yield; scene('stalls', STALLS, (v) => v.ours && v.peace && v.growth >= 2); yield; scene('garden', GARDEN, (v) => v.ours && v.peace && v.growth >= 1, { out: true });
   yield;
   s.part('posts');

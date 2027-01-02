@@ -75,8 +75,8 @@ export const haunts = ({ quest }: Pen): readonly TaleDef[] => [
   // ── The Low Graves ──
   quest(THRESHOLD, 'graves', {
     aside: true, name: 'The Restless Dead', giver: 'front:healer', after: ['felling'], open: ALWAYS, deeds: 60, goods: { potion: 3 },
-    text: 'There is an old burial ground to the west, just outside our line. The dead there have been rising since the portal opened.\n\nPut ten of them to rest before they reach the camp.',
-    wait: 'The burial ground is west of here. Go out through our line and keep north of the shore.',
+    text: 'There is an old burial ground on the shore to the west, outside our line. The dead there have been rising since the portal opened.\n\nPut ten of them to rest before they reach the camp.',
+    wait: 'Go out through our line in the west. The burial ground is further along the shore.',
     done: 'Thank you. May they stay at rest this time.',
     goals: [{ t: 'kill', enemies: foe('well_dressed', 'hired_mourner'), count: 10, label: 'Restless dead', area: GRAVES }],
   }),

@@ -52,9 +52,11 @@ export function wellBehind(f: Front, x: number, z: number, l: Lay = layNow(f)): 
 export const givenUp = (f: Front, q: TheirPlace, l?: Lay): boolean => wellBehind(f, q.x, q.z, l) || toOurs(f, q.x, q.z) < q.r + CLEAR_M;
 /** Of all places of theirs those that are given up by now, with those that have been before. The same list if nothing is new. */
 export function goneBy(f: Front, l: Lay = layNow(f)): readonly string[] {
-  const had = f.o.gone ?? NONE, more = [...theirPlaces().filter((q) => !had.includes(q.id) && givenUp(f, q, l)), ...theirJobs().filter((q) => !had.includes(q.id) && wellBehind(f, q.x, q.z, l))]; return more.length ? [...had, ...more.map((q) => q.id)] : had;
+  // Who has what, and where our line runs, seldom changes: as long as it does not there is nothing new.
+  const had = f.o.gone ?? NONE, word = `${Object.keys(f.o.line ?? {}).join()}|${had.length}|${had.join()}`; if (looked.get(l.side) === word) return had;
+  const more = [...theirPlaces().filter((q) => !had.includes(q.id) && givenUp(f, q, l)), ...theirJobs().filter((q) => !had.includes(q.id) && wellBehind(f, q.x, q.z, l))]; if (!more.length) { looked.set(l.side, word); return had; } return [...had, ...more.map((q) => q.id)];
 }
-const NONE: readonly string[] = [];
+const NONE: readonly string[] = [], looked = new WeakMap<object, string>();
 
 /** Of somebody who walks home along a road: after so many metres he is at our line, and nobody sets upon him any more. 0: he waits behind it already; all of the way: no line of ours crosses it. */
 export function metresOutside(f: Front, j: WalkJob): number {
