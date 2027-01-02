@@ -24,7 +24,7 @@ const ashlar: Paint = { surf: 'stone', v: 0.07, top: 0.16, c: (f) => (f.g % 4 ==
 export function bridgeProp(length: number, half: number, road: number, deep: number): Prop {
   const n = Math.max(1, Math.round(length / SPAN_M)), span = length / n, wall: Poly[] = [], ring: Poly[] = [], dark: Poly[] = [], under: Poly[] = [], top: Poly[] = [], R = Math.min(span * 0.38, 3.6), crown = -1.0, spring = crown - R, steps = 10;
   for (const side of [-1, 1]) {
-    const face = side * half, back = side * (half - 1.5);
+    const face = side * half, back = side * (half - (deep > HIGH_M ? /* The steep ground beside the road comes out as far as this. */ 0.45 : 1.5));
     for (let i = 0; i < n; i++) {
       const z = (i + 0.5) * span - length / 2, p: number[] = [], f: number[] = [], g: number[] = [];
       // The wall around one arch: from the curve up to the deck, and the piers beside it.
@@ -35,7 +35,7 @@ export function bridgeProp(length: number, half: number, road: number, deep: num
       quad([face, -deep, z - R], [face, spring, z - R], [back, spring, z - R], [back, -deep, z - R], 42); quad([back, -deep, z + R], [back, spring, z + R], [face, spring, z + R], [face, -deep, z + R], 43);
       // A high one has a lower row of arches, level with the piers, and the river comes out of their shade.
       if (deep > HIGH_M * 3) {
-        const foot = LOW_M - R - deep, cap = LOW_M + 1.3 - deep, inner = side * (half - 0.7), low = (k: number): [number, number] => { const b = Math.PI * (1 - k / steps); return [z + Math.cos(b) * R, foot + Math.sin(b) * R]; };
+        const foot = LOW_M - R - deep, cap = LOW_M + 1.3 - deep, inner = side * (half - 0.5), low = (k: number): [number, number] => { const b = Math.PI * (1 - k / steps); return [z + Math.cos(b) * R, foot + Math.sin(b) * R]; };
         for (let k = 0; k < steps; k++) { const [z0, y0] = low(k), [z1, y1] = low(k + 1); quad([face, y0, z0], [face, cap, z0], [face, cap, z1], [face, y1, z1], 50 + k); quad([face, y0, z0], [face, y1, z1], [inner, y1, z1], [inner, y0, z0], 70 + k); }
         under.push(xf(block(0.06, LOW_M + 0.1, R * 2 + 0.1, { bev: 0, y0: 0 }), { p: [inner, -deep, z] })); ring.push(xf(block(1.9, 0.4, R * 2 + 0.3, { bev: 0.08, y0: 0 }), { p: [side * (half - 0.8), cap - 0.1, z] }));
         for (let k = 0; k <= 8; k++) { const b = (Math.PI * k) / 8; ring.push(xf(block(0.34, 0.62, 0.72 * (R / 3), { bev: 0.05, y0: -0.31 }), { p: [face, foot + Math.sin(b) * (R + 0.22), z - Math.cos(b) * (R + 0.22)], r: [b - Math.PI / 2, 0, 0] })); }
