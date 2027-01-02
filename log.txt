@@ -1,44 +1,6 @@
-warrior seed 1: all nine after 49.9 min, 1 deaths, power 104.2, lowest 11%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.8 Food for the Camp: yes
-   8.9 Food for the Camp: done, power 100
-   9.2 Clear the Sawmill: yes
-   14.5 warrior falls
-   14.5 nobody left
-   14.8 Clear the Sawmill: done, power 100
-   15.0 A Proper Weapon: yes
-   18.3 A Proper Weapon: done, power 101.7
-   18.5 Guard the Shore Lamp: yes
-   22.4 Guard the Shore Lamp: done, power 101.7
-   22.8 Scout the Coast: yes
-   24.7 Scout the Coast: done, power 101.7
-   25.1 Set Up Camp: yes
-   26.3 Set Up Camp: done, power 101.7
-   26.6 Armor Up: yes
-   43.8 Armor Up: done, power 104.2
-   44.0 Vhar Lookouts: yes
-   49.7 Vhar Lookouts: done, power 104.2
-warrior seed 2: all nine after 45.6 min, 1 deaths, power 104.2, lowest 2%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.8 Food for the Camp: yes
-   4.3 Food for the Camp: done, power 100
-   4.6 Clear the Sawmill: yes
-   10.5 warrior falls
-   10.5 nobody left
-   10.7 Clear the Sawmill: done, power 100
-   10.9 A Proper Weapon: yes
-   14.5 A Proper Weapon: done, power 101.7
-   14.7 Guard the Shore Lamp: yes
-   18.4 Guard the Shore Lamp: done, power 101.7
-   18.8 Scout the Coast: yes
-   21.0 Scout the Coast: done, power 101.7
-   21.4 Set Up Camp: yes
-   22.2 Set Up Camp: done, power 101.7
-   22.5 Armor Up: yes
-   39.8 Armor Up: done, power 104.2
-   40.0 Vhar Lookouts: yes
-   45.4 Vhar Lookouts: done, power 104.2
+sight crouched 0.62, covered 0.42, night 0.7
+upright, day              8 m off: noticed 20 of 20, at 14.3 m; cover 49.6 %; nearest 14.3 m
+crouched, day, open       8 m off: noticed 3 of 20, at 5.5 m; cover 22.6 %; nearest 5.9 m
+crouched, day, cover      8 m off: noticed 2 of 20, at 6.0 m; cover 64.8 %; nearest 5.9 m
+crouched, night, open     8 m off: noticed 0 of 20, at - m; cover 22.6 %; nearest 6.0 m
+crouched, night, cover    8 m off: noticed 0 of 20, at - m; cover 64.8 %; nearest 6.0 m
