@@ -1,15 +1,57 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 5418ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 680ms
-     ✓ mage against one of its own level: wins, and notices 377ms
-     ✓ ranger against one of its own level: wins, and notices 325ms
-     ✓ the first enemy forgives everything, an elite does not 1312ms
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 9000 m round
+slow_thunder: 5724 m round
+nine_oaks: 4206 m round
+longest: 3414 m round
+offering: 4535 m round
 
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  14:01:06
-   Duration  12.54s (transform 47%, tests 44%, import 9%)
+ ✓ packages/server/test/frontWild.test.ts (17 tests) 38290ms
+   ✓ the country (8)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 9598ms
+     ✓ has others about by night, and nobody close by is seen to change 2201ms
+     ✓ turns over a few cells at a time when night falls, and all of them within seconds 833ms
+     ✓ sits at the edge of the firelight after dark, and looks in 1006ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 664ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 568ms
+     ✓ tells whoever wants hides where the next herd is, and that herd is there 320ms
+   ✓ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 550ms
+     ✓ none of them stands anywhere for good 5483ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 1095ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 828ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 849ms
+     ✓ by night draws something large, and says so 696ms
+   ✓ the caves (1)
+     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4761ms
+ ✓ packages/server/test/nearBorder.test.ts (11 tests) 42885ms
+   ✓ without the switch (1)
+     ✓ there is the coast alone, in the frame it always had 1097ms
+   ✓ Eastwood Vale behind Eastgate (10)
+     ✓ leaves the coast as it is to the bit, before its ground is there and after 4421ms
+     ✓ has no step along its whole border, nor have the others 14598ms
+     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 1399ms
+     ✓ has trees where they are drawn, none on the road, and beasts of its own 5943ms
+     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1691ms
+     ✓ leaves the net of the outposts as it is, so that a saved front goes on; and no outpost of the coast lies on its ground 5421ms
+     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 5047ms
+ ✓ packages/server/test/frontSpots.test.ts (6 tests) 8803ms
+   ✓ what has a spot of its own on this land (6)
+     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 391ms
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 639ms
+ ✓ packages/server/test/nearSights.test.ts (4 tests) 3041ms
+   ✓ what the neighbor zones have of their own (4)
+     ✓ leaves every road free 454ms
+ ✓ packages/client/test/near-way.test.ts (2 tests) 5678ms
+   ✓ Eastgate (2)
+     ✓ is led through in both directions, also by an arrow that was there before 2605ms
+ ✓ packages/server/test/nearLands.test.ts (7 tests) 383ms
+
+ Test Files  6 passed (6)
+      Tests  47 passed (47)
+   Start at  13:59:51
+   Duration  102.04s (tests 98%, import 2%)
 
