@@ -1,13 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/front-gates.test.ts (5 tests) 24261ms
-   ✓ leads home through a gate from every side, and out again 302ms
-   ✓ does not lead in circles round the camp, whatever the road says 621ms
-   ✓ nor from one trunk to the next with the camp between them 23313ms
+ ✓ packages/shared/test/crafts.test.ts (25 tests) 8276ms
+   ✓ what comes out (6)
+     ✓ is worth what a rare find of its level is worth, never more 5190ms
+     ✓ is the same thing every time, and looks like something the wardrobe knows 1833ms
+     ✓ does not pay for itself at a merchant's 497ms
+   ✓ a recipe somebody has found (5)
+     ✓ makes a slightly better thing than the usual pattern, always, and one that is worn from the same level 566ms
 
  Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  13:42:41
-   Duration  29.54s (tests 82%, transform 14%, import 3%)
+      Tests  25 passed (25)
+   Start at  13:42:45
+   Duration  13.41s (tests 62%, transform 29%, import 8%)
 
