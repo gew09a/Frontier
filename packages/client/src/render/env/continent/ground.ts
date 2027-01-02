@@ -351,6 +351,8 @@ const FRAG = /* glsl */`
     if ( bank ) gravel = groundRound( GR_GRAVEL, vWorld, side ); else gravel = groundFlat( GR_GRAVEL, wp ); read_ = true;
     Surf peb = gravel; float k = surfEdge( s, peb, bar, 0.46 );
     vec3 stones = mix( mix( vRock * 1.3, vec3( 0.230, 0.212, 0.184 ), 0.5 ), vTone * vec3( 1.05, 0.92, 0.76 ), 0.18 + 0.44 * smoothstep( 0.40, 0.62, wide * 0.6 + n * 0.4 ) );
+    // Under a bank of grass the shallows are dark with earth and roots: pale stones all along the edge would draw a line round the river.
+    stones = mix( stones, vTone * vec3( 0.50, 0.46, 0.38 ), 0.80 * under * ( 1.0 - smoothstep( - 0.10, 0.45, lies + ( n - 0.5 ) * 0.8 ) ) );
     col = mix( col, mix( stones * ( 0.70 + 0.55 * peb.h ), vTone * 0.8, icy * 0.75 ), k ); s = surfOver( s, peb, bar, 0.46 ); gloss = mix( gloss, 0.5, k );
     }
   }
