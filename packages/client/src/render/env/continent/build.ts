@@ -127,16 +127,17 @@ export function createBuilder(land: BuildLand): Builder {
     }
     return (x, z) => { const u = Math.max(0, Math.min(n - 1.001, x / OPEN_M - c0)), v = Math.max(0, Math.min(n - 1.001, z / OPEN_M - r0)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, o = j * n + i; return (open[o]! * (1 - a) + open[o + 1]! * a) * (1 - b) + (open[o + n]! * (1 - a) + open[o + n + 1]! * a) * b; };
   }
-  /** How near every vertex lies to the brink of what runs there. */
+  /** How near every vertex lies to the brink of what runs there. Where a river opens into the sea it has none any more, and its water says by then how much of it is the sea's (`flow`). */
   function brinks(out: ChunkArrays, x0: number, z0: number, cell: number): void {
-    const size = QUADS * cell, seen = new Set<Piece>(), { bank } = out, most = Math.max(BANKS_M.lava, BANKS_M.river) + 24;
+    const size = QUADS * cell, seen = new Set<Piece>(), { bank, flow } = out, most = Math.max(BANKS_M.lava, BANKS_M.river) + 24;
     for (let j = Math.floor((z0 - most) / PIECE_M); j <= Math.floor((z0 + size + most) / PIECE_M); j++) for (let i = Math.floor((x0 - most) / PIECE_M); i <= Math.floor((x0 + size + most) / PIECE_M); i++) for (const p of pieces.get(i * 4096 + j) ?? []) {
       if (seen.has(p)) continue;
       seen.add(p);
       const far = p.lava ? BANKS_M.lava : BANKS_M.river, at = p.lava ? 0 : 1, wide = Math.max(p.ha, p.hb) + far, dx = p.bx - p.ax, dz = p.bz - p.az, len = dx * dx + dz * dz || 1;
       const i0 = Math.max(0, Math.ceil((Math.min(p.ax, p.bx) - wide - x0) / cell)), i1 = Math.min(QUADS, Math.floor((Math.max(p.ax, p.bx) + wide - x0) / cell)), j0 = Math.max(0, Math.ceil((Math.min(p.az, p.bz) - wide - z0) / cell)), j1 = Math.min(QUADS, Math.floor((Math.max(p.az, p.bz) + wide - z0) / cell));
       for (let jj = j0; jj <= j1; jj++) for (let ii = i0; ii <= i1; ii++) {
-        const x = x0 + ii * cell - p.ax, z = z0 + jj * cell - p.az, t = Math.max(0, Math.min(1, (x * dx + z * dz) / len)), ex = x - dx * t, ez = z - dz * t, near = 255 * (1 - (Math.sqrt(ex * ex + ez * ez) - p.ha - (p.hb - p.ha) * t) / far), o = (jj * SIDE + ii) * 4 + at;
+        const x = x0 + ii * cell - p.ax, z = z0 + jj * cell - p.az, t = Math.max(0, Math.min(1, (x * dx + z * dz) / len)), ex = x - dx * t, ez = z - dz * t, open = p.oa + (p.ob - p.oa) * t, near = 255 * (1 - (Math.sqrt(ex * ex + ez * ez) - p.ha - (p.hb - p.ha) * t) / far) * (1 - open), v = (jj * SIDE + ii) * 4, o = v + at;
+        if (open > 0 && flow[v + 2]! >= RIVER && flow[v + 2]! <= RIVER + SALT) flow[v + 2] = Math.max(flow[v + 2]!, RIVER + Math.round(SALT * open * open));
         if (near > bank[o]!) bank[o] = near > 255 ? 255 : near;
       }
     }
@@ -317,13 +318,15 @@ export function createBuilder(land: BuildLand): Builder {
   }
 }
 
-interface Piece { lava: boolean; /** Here the river goes down a face of rock and has a skin of its own (falls.ts). */ fall: boolean; ax: number; az: number; bx: number; bz: number; la: number; lb: number; ha: number; hb: number }
+interface Piece { lava: boolean; /** Here the river goes down a face of rock and has a skin of its own (falls.ts). */ fall: boolean; ax: number; az: number; bx: number; bz: number; la: number; lb: number; ha: number; hb: number; /** How far it has opened into the sea at both ends (RiverPoint.open). */ oa: number; ob: number }
 const PIECE_M = 256;
+/** What `flow` says of a river; with so much more on top it is one that is all sea already, and only its water still runs. */
+export const RIVER = 40, SALT = 9;
 /** Stretches of river by the square they run through. */
 function riverPieces(rivers: readonly RiverLine[]): Map<number, Piece[]> {
   const out = new Map<number, Piece[]>();
   for (const r of rivers) for (let i = 0; i + 1 < r.points.length; i++) {
-    const a = r.points[i]!, b = r.points[i + 1]!, p: Piece = { lava: r.kind === 'lava', fall: r.kind === 'river' && falling(a, b), ax: a.x, az: a.z, bx: b.x, bz: b.z, la: a.level, lb: b.level, ha: a.half, hb: b.half }, w = Math.max(a.half, b.half) + 4;
+    const a = r.points[i]!, b = r.points[i + 1]!, p: Piece = { lava: r.kind === 'lava', fall: r.kind === 'river' && falling(a, b), ax: a.x, az: a.z, bx: b.x, bz: b.z, la: a.level, lb: b.level, ha: a.half, hb: b.half, oa: a.open ?? 0, ob: b.open ?? 0 }, w = Math.max(a.half, b.half) + 4;
     for (let j = Math.floor((Math.min(a.z, b.z) - w) / PIECE_M); j <= Math.floor((Math.max(a.z, b.z) + w) / PIECE_M); j++) for (let k = Math.floor((Math.min(a.x, b.x) - w) / PIECE_M); k <= Math.floor((Math.max(a.x, b.x) + w) / PIECE_M); k++) { const key = k * 4096 + j, l = out.get(key); if (l) l.push(p); else out.set(key, [p]); }
   }
   return out;

@@ -42,6 +42,7 @@ const vec3 aFx = vec3( 0.0 );
 varying vec3 vWater;
 varying vec3 vRun; // which way it runs in m/s, how white
 varying float vDeep;
+varying float vSalt; // 1: a river that has become sea
 flat varying float vKind;
 ${SLIDE}
 uniform float uSwell;
@@ -55,6 +56,7 @@ const VERT = /* glsl */`
   vDeep = w.y - mix( aH.x, aH.y, k );
   vRun = vec3( aFlow.xy * ( 8.0 / 127.0 ), max( 0.0, aFlow.w - 1.0 ) / 126.0 );
   vKind = floor( aFlow.z / 20.0 + 0.5 );
+  vSalt = vKind < 0.5 ? 1.0 : ( aFlow.z - vKind * 20.0 ) * ( 1.0 / 9.0 );
   // The open sea breathes. Not where it touches land, or the shore would swim.
   if ( vKind < 0.5 ) w.y += uSwell * smoothstep( 1.0, 9.0, vDeep ) * ( 1.0 - smoothstep( 120.0, 420.0, distance( w, uEye ) ) ) * ( sin( uTime * 0.62 + w.x * 0.071 + w.z * 0.031 ) * 0.6 + sin( uTime * 0.83 - w.x * 0.043 + w.z * 0.096 ) * 0.4 );
   transformed = vec3( position.x, w.y, position.z );
@@ -66,6 +68,7 @@ const FRAG_PARS = /* glsl */`
 varying vec3 vWater;
 varying vec3 vRun;
 varying float vDeep;
+varying float vSalt;
 flat varying float vKind;
 uniform float uTime;
 uniform sampler2D uRipples;
@@ -104,6 +107,8 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
   vec3 hang = normalize( cross( dFdx( vWater ), dFdy( vWater ) ) ); hang *= hang.y < 0.0 ? - 1.0 : 1.0;
   float fall = smoothstep( 0.90, 0.62, hang.y );
   bool sea = vKind < 0.5, lava = vKind > 3.5, swamp = vKind > 2.5 && ! lava;
+  // How much of it is the sea's: where a river opens into it nobody sees a line between the two.
+  float salt = sea ? 1.0 : swamp ? 0.0 : clamp( vSalt, 0.0, 1.0 );
   float close = 1.0 - smoothstep( 40.0, 260.0, dist ), mid_ = 1.0 - smoothstep( 300.0, 2200.0, dist );
 
   if ( lava ) {
@@ -117,8 +122,8 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
     if ( speed > 0.15 ) { w1 = carried( p, vRun.xy, 0.075 ); w2 = carried( p + 3.7, vRun.xy * 1.15, 0.21 ); }
     else { w1 = waveAt( p * ( sea ? 0.021 : 0.045 ) + vec2( uTime * 0.0115, uTime * 0.0074 ) ); w2 = waveAt( p * 0.13 + vec2( - uTime * 0.021, uTime * 0.016 ) ); }
     vec3 w0 = waveAt( p * 0.0034 + vec2( uTime * 0.0021, - uTime * 0.0013 ) );
-    float gust = smoothstep( 0.25, 0.8, w0.z ), rough = sea ? 0.115 : swamp ? 0.018 : 0.045 + 0.05 * min( speed, 3.0 );
-    vec2 lean = w1.xy * 1.0 + w2.xy * 0.75 * close + w0.xy * ( sea ? 0.8 : 0.2 );
+    float gust = smoothstep( 0.25, 0.8, w0.z ), rough = swamp ? 0.018 : mix( 0.045 + 0.05 * min( speed, 3.0 ), 0.115, salt );
+    vec2 lean = w1.xy * 1.0 + w2.xy * 0.75 * close + w0.xy * mix( 0.2, 0.8, salt );
     lean *= rough * mix( 0.55, 1.25, gust ) * mix( 0.55, 1.0, mid_ );
     vec3 nor = normalize( hang + vec3( - lean.x, 0.0, - lean.y ) );
 
@@ -126,12 +131,12 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
     float south = smoothstep( 1500.0, 4200.0, p.y ), cold = smoothstep( -1800.0, -3800.0, p.y );
     vec3 shoal = mix( vec3( 0.070, 0.150, 0.135 ), vec3( 0.085, 0.265, 0.235 ), south ), abyss = mix( vec3( 0.012, 0.044, 0.066 ), vec3( 0.010, 0.070, 0.098 ), south );
     shoal = mix( shoal, vec3( 0.095, 0.150, 0.160 ), cold ); abyss = mix( abyss, vec3( 0.022, 0.048, 0.066 ), cold );
-    if ( ! sea ) { shoal = mix( shoal, vec3( 0.075, 0.105, 0.080 ), 0.7 ); abyss = mix( abyss, vec3( 0.020, 0.042, 0.042 ), 0.7 ); }
+    shoal = mix( shoal, vec3( 0.075, 0.105, 0.080 ), 0.7 * ( 1.0 - salt ) ); abyss = mix( abyss, vec3( 0.020, 0.042, 0.042 ), 0.7 * ( 1.0 - salt ) );
     // Where the river gives up, in the Sallowfen, it carries the mud of four countries.
     float silt = sea || swamp ? 0.0 : 0.85 * ( 1.0 - smoothstep( 950.0, 1300.0, length( p - vec2( -3050.0, 3700.0 ) ) ) );
     shoal = mix( shoal, vec3( 0.098, 0.092, 0.050 ), silt ); abyss = mix( abyss, vec3( 0.038, 0.044, 0.026 ), silt );
     if ( swamp ) { shoal = vec3( 0.062, 0.066, 0.030 ); abyss = vec3( 0.026, 0.030, 0.016 ); }
-    float d = max( 0.0, vDeep ), murk = 1.0 - exp( - d * ( sea ? 0.24 : swamp ? 2.2 : speed > 0.1 ? 1.30 : 0.75 ) );
+    float d = max( 0.0, vDeep ), murk = 1.0 - exp( - d * ( swamp ? 2.2 : mix( speed > 0.1 ? 1.30 : 0.75, 0.24, salt ) ) );
     vec3 body = mix( shoal, abyss, murk ) * ( 0.86 + 0.28 * w1.z );
 
     // ── What it mirrors: sky, sun, and the dark of the land where one looks along it. ──
@@ -190,13 +195,13 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
       float steps = murk * 3.5; murk = mix( murk, ( floor( steps ) + smoothstep( 0.30, 0.70, fract( steps ) ) ) / 3.5, 0.65 );
       body = mix( mix( shoal * vec3( 1.15, 1.45, 1.30 ), abyss * vec3( 0.95, 1.15, 1.15 ), murk ) * ( 0.92 + 0.16 * w1.z ), vec3( 0.135, 0.245, 0.250 ) * ( 0.62 + 0.75 * strand ), fall );
       // Light on the small waves, in long dabs.
-      body += uSkyLow * ( sea ? 0.075 : 0.16 ) * smoothstep( 0.60, 0.66, w2.z * 0.62 + w1.z * 0.46 + ( gust - 0.5 ) * 0.22 ) * close * ( 1.0 - foam );
+      body += uSkyLow * mix( 0.16, 0.075, salt ) * smoothstep( 0.60, 0.66, w2.z * 0.62 + w1.z * 0.46 + ( gust - 0.5 ) * 0.22 ) * close * ( 1.0 - foam );
     }` : ''}
     foam = clamp( foam, 0.0, 1.0 );
 
     diffuseColor.rgb = mix( body, ${PAINTED ? 'vec3( 0.80, 0.84, 0.82 )' : 'vec3( 0.62, 0.66, 0.66 )'}, foam );
     float mirror = graze * ( 1.0 - foam * 0.85 ) * ( 1.0 - fall * 0.7 );
-    waterShine = sky * mirror + uSunCol * ( glint * ( sea ? 1.1 : 0.7 ) + spark * 0.35 * close ) * ( 1.0 - foam ) * ( 1.0 - fall );
+    waterShine = sky * mirror + uSunCol * ( glint * mix( 0.7, 1.1, salt ) + spark * 0.35 * close ) * ( 1.0 - foam ) * ( 1.0 - fall );
     waterFlat = mirror;
     float edge = smoothstep( 0.0, 0.12, d );
     diffuseColor.a = max( max( mix( 0.30, 1.0, smoothstep( 0.05, 0.96, murk ) ), mirror ), max( foam, fall * 0.75 ) ) * mix( edge, 1.0, foam * step( 0.02, d ) );
@@ -217,7 +222,7 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
 #endif
 {
   vec2 p = vWater.xz; float speed = length( vRun.xy ), d = max( 0.0, vDeep );
-  bool sea = vKind < 0.5, lava = vKind > 3.5, swamp = vKind > 2.5 && ! lava;
+  bool sea = vKind < 0.5, lava = vKind > 3.5, swamp = vKind > 2.5 && ! lava; float salt = sea ? 1.0 : swamp ? 0.0 : clamp( vSalt, 0.0, 1.0 );
   if ( lava ) {
     float crack = smoothstep( 0.42, 0.72, waveAt( p * 0.022 + uTime * 0.003 ).b );
     diffuseColor = vec4( 0.050, 0.036, 0.036, 1.0 ); waterShine = mix( vec3( 0.20, 0.022, 0.002 ), vec3( 0.95, 0.30, 0.04 ), crack ) * uHeat;
@@ -226,9 +231,9 @@ if ( distance( vWater, uEye ) < uReach * ${(2 * CELL).toFixed(1)} * 0.985 ) disc
     float south = smoothstep( 1500.0, 4200.0, p.y ), cold = smoothstep( -1800.0, -3800.0, p.y );
     vec3 shoal = mix( vec3( 0.080, 0.215, 0.175 ), vec3( 0.098, 0.380, 0.305 ), south ), abyss = mix( vec3( 0.012, 0.050, 0.075 ), vec3( 0.010, 0.080, 0.112 ), south );
     shoal = mix( shoal, vec3( 0.095, 0.150, 0.160 ), cold ); abyss = mix( abyss, vec3( 0.022, 0.048, 0.066 ), cold );
-    if ( ! sea ) { shoal = mix( shoal, vec3( 0.075, 0.105, 0.080 ), 0.6 ); abyss = mix( abyss, vec3( 0.020, 0.042, 0.042 ), 0.6 ); }
+    shoal = mix( shoal, vec3( 0.075, 0.105, 0.080 ), 0.6 * ( 1.0 - salt ) ); abyss = mix( abyss, vec3( 0.020, 0.042, 0.042 ), 0.6 * ( 1.0 - salt ) );
     if ( swamp ) { shoal = vec3( 0.062, 0.066, 0.030 ); abyss = vec3( 0.026, 0.030, 0.016 ); }
-    float murk = 1.0 - exp( - d * ( sea ? 0.24 : swamp ? 2.2 : speed > 0.1 ? 1.30 : 0.75 ) );
+    float murk = 1.0 - exp( - d * ( swamp ? 2.2 : mix( speed > 0.1 ? 1.30 : 0.75, 0.24, salt ) ) );
     vec3 eye = normalize( ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz );
     float graze = 0.03 + 0.80 * pow( 1.0 - clamp( abs( eye.y ) + ( w.x + w.y ) * 0.10, 0.0, 1.0 ), 4.0 ), white = max( vRun.z * ( sea ? 0.0 : 1.0 ), smoothstep( 2.2, 5.0, speed ) * 0.75 );
     float foam = max( ( 1.0 - smoothstep( 0.05, sea ? 0.40 : 0.16, d + ( w.z - 0.5 ) * 0.25 ) ) * ( sea ? 0.7 * vRun.z : 0.3 ), white * smoothstep( 0.42, 0.66, w.z ) );

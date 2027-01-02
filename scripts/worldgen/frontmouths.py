@@ -19,10 +19,10 @@ from relief import smooth
 FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'packages', 'shared', 'assets', 'frontline')
 HALF_M, CELL, MAP, SEED, REACH, SEA = 5120, 5.0, 10.0, 90210, 250, 255
 # river: as in saltmouth.py. long: metres over which it opens. wide: metres it gains by then on its left and on its right, looking downstream. lower: between these two distances from the sea its water comes down to
-# the sea's height. fan: how far out its sand lies under water. drift: to which side the sea carries it (-1 left, 1 right). flat: rise of the shore on its left and right.
+# the sea's height. fan: how far out its sand lies under water. drift: to which side the sea carries it (-1 left, 1 right). flat: rise of the shore on its left and right. path: so far from a path or road the ground is no water (9).
 MOUTHS = [
     dict(river='Saltmouth River', long=150, wide=(22, 44), lower=(60, 5), fan=125, drift=-0.5, flat=(0.09, 0.05)),
-    dict(river='Camp Brook', long=62, wide=(24, 12), lower=(46, 8), fan=80, drift=0.4, flat=(0.05, 0.10)),
+    dict(river='Camp Brook', long=62, wide=(34, 0), lower=(46, 8), fan=80, drift=0.4, flat=(0.05, 0.10), path=22),
     dict(river='North Brook', long=56, wide=(13, 22), lower=(30, 5), fan=85, drift=0.3, flat=(0.10, 0.07)),
     dict(river='Mill Stream', long=42, wide=(26, 17), lower=(30, 5), fan=70, drift=-0.4, flat=(0.06, 0.08)),
     # These two come together on the strand: the smaller one ends in the greater, and they have one mouth.
@@ -103,6 +103,8 @@ def opened(folder=FOLDER, say=print):
         lab, _n = nd.label(~sea)
         rock = (np.bincount(lab.ravel()) < 900)[lab] & ~sea
         noise = lambda seed, wave, octaves=3: fbm(X.astype(np.float32), Z.astype(np.float32), SEED + 7100 + 40 * q + seed, wave, octaves)
+        near = (np.abs(rx - mx) < REACH + 20) & (np.abs(rz - mz) < REACH + 20) & (roads[3] < 10000)
+        road = np.min([np.hypot(X - u, Z - w) - h for u, w, h in zip(rx[near], rz[near], rh[near])], 0) if near.any() else np.full(X.shape, 1e3)
         # Straight out to sea from the shore on: where the open water lies.
         gz, gx = np.gradient(nd.gaussian_filter(inland, 8))
         j, i = int(round((mz + HALF_M) / CELL)) - r0, int(round((mx + HALF_M) / CELL)) - c0
@@ -122,7 +124,9 @@ def opened(folder=FOLDER, say=print):
             gain = np.where(side > 0, m['wide'][0], m['wide'][1]) * np.minimum(t, 1) ** 1.9 + np.maximum(-s, 0) * 1.1
             e = d - np.minimum(own('half'), least + 2) - gain - ((4.5 + 0.16 * sum(m['wide'])) * noise(1, 52) + 2.6 * noise(2, 17, 2)) * np.clip(1.4 * t, 0, 1)
             wide = np.minimum(own('half'), least + 2) + gain
-            return dict(e=e, s=s, t=np.minimum(t, 1), side=side, level=own('level'), deep=own('deep'), wide=wide)
+            # How far beside it its own water reaches (the line's half width, as it is written below).
+            reach = np.minimum(own('half'), least + 2) + max(m['wide']) * np.minimum(t, 1) ** 1.9 + 5 * smooth(0.12, 0.6, t)
+            return dict(past=d - reach, e=e, s=s, t=np.minimum(t, 1), side=side, level=own('level'), deep=own('deep'), wide=wide)
 
         # Its water comes down to the sea before it gets there.
         s0 = along(r['x'], r['z'])
@@ -148,6 +152,8 @@ def opened(folder=FOLDER, say=print):
             nearer = b['e'] < a['e']
             a = {f: np.where(nearer & (b['s'] > -6), b[f], a[f]) for f in a}
         e, t, side = a['e'], a['t'], a['side']
+        # A road beside it keeps its bank; where one wades through there is none to keep.
+        e = np.maximum(e, np.where(e > -m.get('path', 9) - 5, m.get('path', 9) - road, e))
 
         # ── On land: the floor of the mouth, and its shores ──
         v = np.clip(-e / np.maximum(0.8 * a['wide'], 1), 0, 1)
@@ -160,10 +166,7 @@ def opened(folder=FOLDER, say=print):
         bank = a['level'] + 0.02 + rise * np.maximum(e, 0) + 0.06 * over ** 2
         much = smooth(0, 0.22, t)
         much = much * smooth(74, 46, e) * smooth(1, 0.72, np.hypot(X - mx, Z - mz) / (m['long'] + 75)) * smooth(12, 5, N - a['level']) * ~rock
-        near = (np.abs(rx - mx) < REACH + 20) & (np.abs(rz - mz) < REACH + 20)
-        if near.any():
-            road = np.min([np.hypot(X - u, Z - w) - h for u, w, h in zip(rx[near], rz[near], rh[near])], 0)
-            much = much * np.where(t < 0.98, smooth(1, 9, road), 1)
+        much = much * smooth(1, 9, road)
         land = np.where(e < 0, np.minimum(N, floor), np.minimum(N, bank))
         land = N + (land - N) * much
 
@@ -190,14 +193,17 @@ def opened(folder=FOLDER, say=print):
         M0 = np.s_[(r0 + 1) // 2:r1 // 2 + 1, (c0 + 1) // 2:c1 // 2 + 1]
         on = np.s_[((r0 + 1) // 2) * 2 - r0::2, ((c0 + 1) // 2) * 2 - c0::2]
         cut = lambda f: f[on][:maps['lake'][M0].shape[0], :maps['lake'][M0].shape[1]]
-        sandy = cut(smooth(1.0, 0, e / (6 + 24 * t * (1 + 0.8 * noise(8, 55)))) * smooth(0.12, 0.5, t) * smooth(2.4, 1.3, new) * (inland > -40))
+        sandy = cut(smooth(1.0, 0, e / (6 + 24 * t * (1 + 0.8 * noise(8, 55)))) * smooth(0.12, 0.5, t) * smooth(2.4, 1.3, new) * (inland > -40) * ((much > 0) | (inland <= 0)) * ~rock * (np.hypot(X - mx, Z - mz) < 130))
         A, B, W = maps['biomeA'][M0], maps['biomeB'][M0], maps['biomeW'][M0]
         most, some = (sandy > 0.5) & (A != beach), (sandy > 0.06) & (sandy <= 0.5) & (A != beach)
         B[most], W[most] = A[most], np.clip(255 * sandy[most], 128, 255)
         A[most] = beach
         B[some], W[some] = beach, np.minimum(W[some], np.clip(255 * (1 - sandy[some]), 128, 255))
         maps['crag'][M0] = np.round(maps['crag'][M0] * (1 - sandy)).astype(np.uint8)
-        maps['lake'][M0][cut((new < 0.15) & (t > 0.55) & (e < 8)) & (maps['lake'][M0] == 0)] = SEA
+        # Upstream of where it is as open as the sea the water is the river's, from there on the sea's.
+        lake, by = maps['lake'][M0], cut((e < 16) & (inland > 0) & (much > 0))
+        lake[by & cut(t >= 0.6) & (lake == 0)], lake[by & cut((t < 0.6) & (t > 0) & (a['past'] < -4)) & (lake == SEA)] = SEA, 0
+        lake[by & cut((t > 0) & (a['past'] > -8) & (new < 0.1)) & (lake == 0)] = SEA
 
         # ── The lines: they end at the shore, and the map has their bed from there up ──
         for name, last, mm, into in ends:
@@ -205,7 +211,7 @@ def opened(folder=FOLDER, say=print):
             s0 = along(o['x'], o['z'])
             up = s0[last] - s0[:last + 1]
             t_ = np.clip(1 - up / mm['long'], 0, 1)
-            opens = smooth(0.12, 0.62, t_)
+            opens = smooth(0.12, 0.6, t_)
             half = np.minimum(o['half'][:last + 1], np.interp(-mm['long'], -up, o['half'][:last + 1]) + 2) * (t_ > 0) + o['half'][:last + 1] * (t_ <= 0)
             more = max(mm['wide']) * t_ ** 1.9 + 5 * opens
             for f in o:
