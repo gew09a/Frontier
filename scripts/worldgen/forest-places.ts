@@ -90,8 +90,8 @@ roads.forEach((l, k) => { for (let i = 24; i < l.length - 24; i += 34) {
 
 // ── Cloths on the trunks: towards the road, above whoever goes by ──
 let hung = 0; for (const t of FOREST_TREES) {
-  if (t.shape === 'stump' || ['west', 'violet', 'red'].includes(t.id)) continue; const n = points.reduce((m, p) => { const d = Math.hypot(p.x - t.x, p.z - t.z); return d < m.d ? { d, p } : m; }, { d: 1e9, p: points[0]! }); if (n.d > 190 || t.road !== undefined || dice() < 0.3) continue; hung++;
-  const f = forestForm(t), a0 = Math.atan2(n.p.x - t.x, n.p.z - t.z); for (const q of hung % 3 ? [0.24] : [-0.3, 0.3]) { const long = mix(40, 62, dice()), low = t.y + mix(44, 58, dice()), a = a0 + q + (dice() - 0.5) * 0.3; let out = 0; for (let y = low; y <= low + long; y += 4) for (const w of [-0.14, 0, 0.14]) out = Math.max(out, giants.barkOut(f, a + w, y)); cloths.push([t.x + Math.sin(a) * (out + 1.5), low + long, t.z + Math.cos(a) * (out + 1.5), a / RAD, long * 0.27, long]); }
+  if (t.shape === 'stump' || ['west', 'violet', 'red'].includes(t.id)) continue; const n = points.reduce((m, p) => { const d = Math.hypot(p.x - t.x, p.z - t.z); return d < m.d ? { d, p } : m; }, { d: 1e9, p: points[0]! }); const first = t.id === 'pass'; if (!first && (n.d > 190 || t.road !== undefined || dice() < 0.3)) continue; hung++;
+  const f = forestForm(t), /** Whoever comes out of the pass has her before him, and is to see at once whose forest this is. */ a0 = first ? Math.atan2(4930 - t.x, 3138 - t.z) : Math.atan2(n.p.x - t.x, n.p.z - t.z); for (const q of first ? [-0.42, 0.42] : hung % 3 ? [0.24] : [-0.3, 0.3]) { const long = first ? 78 : mix(40, 62, dice()), low = t.y + (first ? 52 : mix(44, 58, dice())), a = a0 + q + (first ? 0 : (dice() - 0.5) * 0.3); let out = 0; for (let y = low; y <= low + long; y += 4) for (const w of [-0.14, 0, 0.14]) out = Math.max(out, giants.barkOut(f, a + w, y)); cloths.push([t.x + Math.sin(a) * (out + 1.5), low + long, t.z + Math.cos(a) * (out + 1.5), a / RAD, long * 0.27, long]); }
 }
 
 /** The easiest way over the ground from one place to another, for feet: no steps, no water, round the roots. */
