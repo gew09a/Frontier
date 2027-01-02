@@ -1,68 +1,68 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontJobs.test.ts (17 tests | 1 failed) 25646ms
+ ❯ packages/server/test/frontJobs.test.ts (17 tests | 1 failed) 30414ms
    ✓ where they are (1)
-     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 4517ms
+     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 6089ms
    ✓ people let out of cages (2)
-     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 5556ms
-     ✓ once for both of a party, and not for somebody who is nobody's friend 648ms
+     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 6546ms
+     ✓ once for both of a party, and not for somebody who is nobody's friend 686ms
    ✓ things set on fire (2)
-     ✓ burn, count once, stay black for a while, and are there again 1454ms
-     ✓ and who owns the place is what it was 542ms
+     ✓ burn, count once, stay black for a while, and are there again 1700ms
+     ✓ and who owns the place is what it was 587ms
    ✓ a spot that is held (5)
-     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 812ms
+     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 922ms
      ✓ more of them come for more people, and fewer for a group that is not all there 1ms
-     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1082ms
-     ✓ is over even if one of them hangs behind a rock where nobody gets to him 686ms
-     ✓ is lost when nobody stands by it any more, and nothing is lost by that 712ms
+     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1243ms
+     ✓ is over even if one of them hangs behind a rock where nobody gets to him 806ms
+     ✓ is lost when nobody stands by it any more, and nothing is lost by that 798ms
    ❯ somebody walked along a road (4)
-     × goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 537ms
-     ✓ fights a little himself, and when he falls one asks him again 649ms
-     ✓ gets back onto the road even if something stands all round him 571ms
-     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 679ms
+     × goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 684ms
+     ✓ fights a little himself, and when he falls one asks him again 831ms
+     ✓ gets back onto the road even if something stands all round him 680ms
+     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 864ms
    ✓ tracks (2)
-     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 525ms
-     ✓ end at a chest where nobody lives 497ms
-   ✓ the dev command leads to each of them, with a quest that asks for it 146ms
- ❯ packages/server/test/frontDeeds.test.ts (11 tests | 1 failed) 10860ms
+     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 670ms
+     ✓ end at a chest where nobody lives 536ms
+   ✓ the dev command leads to each of them, with a quest that asks for it 178ms
+ ❯ packages/server/test/frontDeeds.test.ts (11 tests | 1 failed) 12555ms
    ✓ the war horn (4)
-     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 5513ms
-     ✓ leave a fight when they are sent home, however long he stays in it 176ms
-     ✓ is answered by nobody where nobody can be spared, or nobody is near enough 45ms
-     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 405ms
+     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 6541ms
+     ✓ leave a fight when they are sent home, however long he stays in it 213ms
+     ✓ is answered by nobody where nobody can be spared, or nobody is near enough 42ms
+     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 443ms
    ✓ a hand lent (2)
-     ✓ takes goods and spare gear, and the soldiers are the better for it 58ms
-     ✓ builds for as long as he stands there 192ms
+     ✓ takes goods and spare gear, and the soldiers are the better for it 63ms
+     ✓ builds for as long as he stands there 218ms
    ❯ a wagon that is lost (2)
-     × lies there with something in it, and those who have the rest run for home 1081ms
-     ✓ does not stand there for ever because one of them has been drawn away and lain down 626ms
+     × lies there with something in it, and those who have the rest run for home 1153ms
+     ✓ does not stand there for ever because one of them has been drawn away and lain down 764ms
    ✓ the ward in the gate of a main place (1)
-     ✓ keeps their lord inside until several voices have spoken it down 895ms
+     ✓ keeps their lord inside until several voices have spoken it down 970ms
    ✓ a column on its way to a captain who has fallen (1)
-     ✓ turns round, is home again by the rules, and does not come on top of the waves 709ms
+     ✓ turns round, is home again by the rules, and does not come on top of the waves 805ms
    ✓ our siege camp before a place of theirs (1)
-     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 278ms
- ❯ packages/server/test/frontAudit.test.ts (10 tests | 1 failed) 11138ms
+     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 330ms
+ ❯ packages/server/test/frontAudit.test.ts (10 tests | 1 failed) 13337ms
    ❯ nothing twice, nothing lost (6)
-     × what somebody gives to a place, or has of it, is stored together with it 4414ms
-     ✓ people seen on two days, while the database is busy, are both written down 22ms
-     ✓ one part that breaks takes neither the others along nor what is saved 55ms
-     ✓ a mark somebody walked away from is not put on when he makes something else 512ms
+     × what somebody gives to a place, or has of it, is stored together with it 5325ms
+     ✓ people seen on two days, while the database is busy, are both written down 23ms
+     ✓ one part that breaks takes neither the others along nor what is saved 69ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 545ms
      ✓ a thing whose mark has come off is another thing on the trading table 1ms
-     ✓ who has made a thing is still looked at when it is read, and what a thing nobody made has been through 5ms
+     ✓ who has made a thing is still looked at when it is read, and what a thing nobody made has been through 6ms
    ✓ trust nothing (4)
-     ✓ whoever goes and comes back cannot blow the horn sooner for it 4949ms
-     ✓ a maul has its eight blows in a hall as well, and not one more 231ms
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 5989ms
+     ✓ a maul has its eight blows in a hall as well, and not one more 276ms
      ✓ nobody who comes back after a start waits while places are laid out: it has been done 21ms
      ✓ a dev command with half of it left out changes nothing 19ms
- ❯ packages/server/test/frontWar.test.ts (5 tests | 1 failed) 12154ms
+ ❯ packages/server/test/frontWar.test.ts (5 tests | 1 failed) 13935ms
    ❯ node 1, with flesh on it (5)
-     × falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 9184ms
-     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 831ms
-     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 476ms
-     ✓ is fought over again as soon as the first of a warband stands before the banner 780ms
-     ✓ goes on in the next land: by a word of whoever tries it out one stands before it, and what is far away is nobody's work 20ms
+     × falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 10683ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 920ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 521ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 798ms
+     ✓ goes on in the next land: by a word of whoever tries it out one stands before it, and what is far away is nobody's work 19ms
 
 ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
 
@@ -122,8 +122,8 @@ AssertionError: expected false to be true // Object.is equality
 
  Test Files  4 failed (4)
       Tests  4 failed | 39 passed (43)
-   Start at  14:41:53
-   Duration  60.35s (tests 100%)
+   Start at  14:42:16
+   Duration  70.81s (tests 100%)
 
 
 ::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontAudit.test.ts,title=packages/server/test/frontAudit.test.ts > nothing twice%2C nothing lost > what somebody gives to a place%2C or has of it%2C is stored together with it,line=35,column=136::AssertionError: expected 0 to be greater than 0%0A ❯ boundIn packages/server/test/frontAudit.test.ts:35:136%0A ❯ packages/server/test/frontAudit.test.ts:49:49%0A%0A
