@@ -1,81 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontJobs.test.ts (17 tests) 36019ms
-   ✓ where they are (1)
-     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 6353ms
-   ✓ people let out of cages (2)
-     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 7328ms
-     ✓ once for both of a party, and not for somebody who is nobody's friend 747ms
-   ✓ things set on fire (2)
-     ✓ burn, count once, stay black for a while, and are there again 1988ms
-     ✓ and who owns the place is what it was 644ms
-   ✓ a spot that is held (5)
-     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 1070ms
-     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1447ms
-     ✓ is over even if one of them hangs behind a rock where nobody gets to him 961ms
-     ✓ is lost when nobody stands by it any more, and nothing is lost by that 934ms
-   ✓ somebody walked along a road (4)
-     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 2998ms
-     ✓ fights a little himself, and when he falls one asks him again 867ms
-     ✓ gets back onto the road even if something stands all round him 728ms
-     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 909ms
-   ✓ tracks (2)
-     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 726ms
-     ✓ end at a chest where nobody lives 570ms
- ✓ packages/server/test/frontRing.test.ts (13 tests) 129352ms
-   ✓ a ring that is closed (7)
-     ✓ gets one blow in eight to ten minutes, a real one that is heard of before, mostly out of the town, where they are missing afterwards 10149ms
-     ✓ with five of us about gets about fifteen at a time 3185ms
-     ✓ holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand 12642ms
-     ✓ is not tried again at the post that has just been weakened while nobody of us is there 19445ms
-     ✓ with five men in each post that has been dug in lasts a night and a day with nobody there 57892ms
-     ✓ keeps half of its men for its own walls: beyond that only those go who would go hungry otherwise 8665ms
-     ✓ a large party that finds them gone home sets out as a small one 2097ms
-   ✓ the ground of a place that is being surrounded (1)
-     ✓ gets one of the larger attacks in eight to ten minutes, however many of them the whole zone is good for 5386ms
-   ✓ a ring that has been broken open (1)
-     ✓ loses nothing for ten minutes; after that the stores fill slowly, and whoever has starved does not come back with the first man who gets through 5498ms
-   ✓ a camp that wins back a post which is only held (1)
-     ✓ is missing those men for a while, as after any other blow: nobody is sent there, and it has fewer for the next time 459ms
-   ✓ those who come to help a town that is being stormed (1)
-     ✓ come for whoever is in it, not for those who hold the roads round it, and whoever is stopped on the road is not replaced at once 3921ms
- ✓ packages/server/test/frontOurGround.test.ts (7 tests) 17035ms
-   ✓ whose ground a place of theirs lies on (7)
-     ✓ on the first morning nobody of theirs lives, works or watches on our ground, or within 90 m of our line and our men 6867ms
-     ✓ the outpost at the crossroads southeast of the portal, where a Skinner stood at our fire: nobody of theirs in sight of it 743ms
-     ✓ a soldier of ours does not stand beside one of them: whoever of theirs turns up at our fire is fought, whatever he is at 1601ms
-     ✓ once our line has come to them they are gone for good: whoever is there leaves, the tents go, and nobody comes back 5334ms
-     ✓ whoever has a quest for somebody there gets it paid and it leaves his log; whoever has not is not asked; and whoever begins on the third day comes through the nine pages 845ms
-     ✓ on the way home nobody is set upon any more who has come to our gate, and no war gate of theirs opens on our ground 478ms
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 5795ms
-   ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1660ms
-     ✓ an even fight is the same fight 379ms
-   ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3665ms
- ✓ packages/server/test/frontPower.test.ts (8 tests) 3436ms
-   ✓ what gear can do and what it cannot (2)
-     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1490ms
-     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1920ms
- ✓ packages/server/test/frontline-layouts.test.ts (7 tests) 6318ms
-   ✓ what stands at a node (7)
-     ✓ has walls round everybody at every real node, with no way in but gates, water, and roads that have no gate near 1781ms
-     ✓ lets a wagon and its oxen through on every way there is, whoever has built what 4383ms
- ✓ packages/client/test/front-gates.test.ts (5 tests) 28317ms
-   ✓ leads home through a gate from every side, and out again 392ms
-   ✓ does not lead in circles round the camp, whatever the road says 690ms
-   ✓ nor from one trunk to the next with the camp between them 27201ms
- ✓ packages/server/test/frontSmithy.test.ts (3 tests) 307ms
- ✓ packages/server/test/frontBell.test.ts (2 tests) 9431ms
-   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 7492ms
-   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 803ms
- ✓ packages/client/test/front-workbench.test.ts (4 tests) 1267ms
- ✓ packages/client/test/front-trade.test.ts (4 tests) 8ms
- ✓ packages/server/test/frontTrees.test.ts (3 tests) 456ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 194586ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3000ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1184ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 819ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 484ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1489ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1217ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1846ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 528ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2469ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1322ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2459ms
+     ✓ give at least nine tenths of the country a reason within 100 m 342ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1269ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2976ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 964ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 4510ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 3732ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1646ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 851ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1860ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 748ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 949ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 748ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 4703ms
+     ✓ give at least nine tenths of the country a reason within 100 m 433ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 483ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2042ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 767ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2057ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 588ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1502ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 372ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3444ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 815ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 1136ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 5117ms
+     ✓ finds and settles everything there is in hollowdown 11451ms
+     ✓ finds and settles everything there is in sallowfen 4167ms
+     ✓ finds and settles everything there is in elderwood 6885ms
+     ✓ finds and settles everything there is in skerrow 4774ms
+     ✓ finds and settles everything there is in dawnreach 12655ms
+     ✓ finds and settles everything there is in highmarch 9918ms
+     ✓ finds and settles everything there is in amberveldt 11415ms
+     ✓ finds and settles everything there is in jadewater 20127ms
+     ✓ finds and settles everything there is in sunscar 8988ms
+     ✓ finds and settles everything there is in frostmere 7505ms
+     ✓ finds and settles everything there is in gloamwood 4929ms
+     ✓ finds and settles everything there is in palewaste 5084ms
+     ✓ finds and settles everything there is in cinderlands 7669ms
+     ✓ finds and settles everything there is in stormcrown 4735ms
+     ✓ finds and settles everything there is in wyrmspine 3687ms
+     ✓ finds and settles everything there is in riven 6424ms
+     ✓ is told by whoever knew the name on a stone, once 817ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 981ms
 
- Test Files  12 passed (12)
-      Tests  89 passed (89)
-   Start at  14:56:57
-   Duration  246.66s (tests 97%, import 3%)
+ Test Files  1 passed (1)
+      Tests  93 passed (93)
+   Start at  14:57:51
+   Duration  200.57s (tests 97%, transform 2%, import 1%)
 
