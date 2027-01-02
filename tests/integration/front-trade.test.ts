@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { InventoryState, ItemInstance, PersonId } from '@frontier/shared';
 import { createBot } from '../bots/client.ts';
 import { cleanup, createDatabase, ready, spawnServer, sql, until } from './support.ts';
@@ -6,6 +6,8 @@ import { cleanup, createDatabase, ready, spawnServer, sql, until } from './suppo
 /** Money and storage of the second world outlive the process, also one that is shot: what has been sold, bought and left with the carter is as it was. */
 vi.hoisted(() => { process.env.WORLD = 'frontline'; });
 const ENV = { WORLD: '', SECOND_WORLD: '1', START_ZONE: 'sandbox', DEV_COMMANDS: '1' };
+// The one who walks here has the land under his feet, as a page has.
+beforeAll(async () => { (await import('../../packages/server/src/world/land.ts')).installRealLand(); (await import('@frontier/shared/frontline')).settleFrontline(); });
 describe('coins and storage at the portal', () => {
   it('kill -9: purse, goods, bag and storage are as they were', async () => {
     const { PEOPLE, GOODS, itemWorth } = await import('@frontier/shared'), db = await createDatabase('fronttrade'); let token = '', hero = '';
