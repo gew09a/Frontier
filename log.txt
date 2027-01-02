@@ -1,18 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/front-trade.test.ts (1 test) 26536ms
-   ✓ coins and storage at the portal (1)
-     ✓ kill -9: purse, goods, bag and storage are as they were 26219ms
- ✓ tests/integration/front-marks.test.ts (1 test) 1920ms
-   ✓ marks in the database (1)
-     ✓ stay on the thing, come off it, and what is known of them is known the next day 1868ms
- ✓ tests/integration/front-leaving.test.ts (1 test) 8737ms
-   ✓ leaving the Far Shore (1)
-     ✓ writes down what a fight has taken from his gear, and what his hands have learned 8681ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 7626ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1589ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 784ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 2004ms
 
- Test Files  3 passed (3)
-      Tests  3 passed (3)
-   Start at  14:00:01
-   Duration  49.74s (tests 75%, transform 16%, import 9%)
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  14:00:41
+   Duration  16.51s (tests 47%, transform 45%, import 9%)
 
