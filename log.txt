@@ -1,6 +1,6 @@
-on  60 people, 3 min: a step takes 6.8 ms on average, 5.1 median, 15.1 of 95, 29.4 of 99, longest 45.2; awake at most 547; runners at once 2, parties out 4 with 36 men, alarms and runs 7; fell 6
-runFront 3.14, runEnemyMotion 1.03, publish 0.65, runEnemyAi 0.63, runPlayerCommands 0.57, runLife 0.31, wakeNeighbourhoods 0.13, runAuras 0.07
-on  60 people, 3 min: a step takes 7.5 ms on average, 6.0 median, 16.3 of 95, 31.9 of 99, longest 45.0; awake at most 575; runners at once 2, parties out 4 with 27 men, alarms and runs 7; fell 8
-runFront 3.34, runEnemyMotion 1.12, runEnemyAi 0.77, publish 0.76, runPlayerCommands 0.62, runLife 0.33, wakeNeighbourhoods 0.16, runAuras 0.09
-on  60 people, 3 min: a step takes 7.8 ms on average, 6.2 median, 16.6 of 95, 32.3 of 99, longest 54.4; awake at most 535; runners at once 2, parties out 3 with 27 men, alarms and runs 4; fell 9
-runFront 3.56, runEnemyMotion 1.09, publish 0.80, runEnemyAi 0.76, runPlayerCommands 0.62, runLife 0.33, wakeNeighbourhoods 0.17, runAuras 0.10
+on  60 people, 3 min: a step takes 7.9 ms on average, 5.7 median, 17.7 of 95, 35.1 of 99, longest 84.7; awake at most 569; runners at once 2, parties out 3 with 27 men, alarms and runs 5; fell 8
+runFront 3.83, runEnemyMotion 1.22, runEnemyAi 0.69, runPlayerCommands 0.68, publish 0.66, runLife 0.36, wakeNeighbourhoods 0.12, runAuras 0.07
+on  60 people, 3 min: a step takes 8.0 ms on average, 6.0 median, 17.6 of 95, 35.1 of 99, longest 61.8; awake at most 531; runners at once 2, parties out 3 with 27 men, alarms and runs 5; fell 9
+runFront 3.66, runEnemyMotion 1.32, runEnemyAi 0.82, runPlayerCommands 0.70, publish 0.66, runLife 0.35, wakeNeighbourhoods 0.13, runAuras 0.07
+on  60 people, 3 min: a step takes 7.9 ms on average, 5.6 median, 18.6 of 95, 36.8 of 99, longest 60.4; awake at most 558; runners at once 2, parties out 5 with 40 men, alarms and runs 7; fell 10
+runFront 3.74, runEnemyMotion 1.22, runEnemyAi 0.76, runPlayerCommands 0.69, publish 0.66, runLife 0.35, wakeNeighbourhoods 0.12, runAuras 0.07
