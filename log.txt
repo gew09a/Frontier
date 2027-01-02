@@ -1,23 +1,82 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
-
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
-
- ✓ packages/client/test/aldermark.test.ts (8 tests) 218871ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 208466ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 9539ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 829ms
+ ✓ packages/server/test/finds.test.ts (93 tests) 238423ms
+   ✓ the finds of hollowdown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3347ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1514ms
+   ✓ the finds of sallowfen (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 944ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 568ms
+   ✓ the finds of elderwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1692ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1399ms
+   ✓ the finds of skerrow (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2014ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 620ms
+   ✓ the finds of dawnreach (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2782ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1609ms
+   ✓ the finds of highmarch (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2697ms
+     ✓ give at least nine tenths of the country a reason within 100 m 364ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1455ms
+   ✓ the finds of amberveldt (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3326ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 1149ms
+   ✓ the finds of jadewater (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 4995ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 4284ms
+   ✓ the finds of sunscar (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1851ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 999ms
+   ✓ the finds of frostmere (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2041ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 866ms
+   ✓ the finds of gloamwood (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1128ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 849ms
+   ✓ the finds of palewaste (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 5087ms
+     ✓ give at least nine tenths of the country a reason within 100 m 471ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 574ms
+   ✓ the finds of cinderlands (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2221ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 900ms
+   ✓ the finds of stormcrown (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 2200ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 695ms
+   ✓ the finds of wyrmspine (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 1638ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 443ms
+   ✓ the finds of riven (4)
+     ✓ lie on dry ground one can walk to, and keep away from everybody else 3816ms
+     ✓ stand free: one can get to the spot, and no tree grows through them 953ms
+   ✓ both sides (2)
+     ✓ put the same pieces in the same places 1249ms
+   ✓ somebody who goes to see (19)
+     ✓ gets to the other end of the line in a basket, and back again 5844ms
+     ✓ finds and settles everything there is in hollowdown 13041ms
+     ✓ finds and settles everything there is in sallowfen 4985ms
+     ✓ finds and settles everything there is in elderwood 8909ms
+     ✓ finds and settles everything there is in skerrow 6136ms
+     ✓ finds and settles everything there is in dawnreach 15724ms
+     ✓ finds and settles everything there is in highmarch 12722ms
+     ✓ finds and settles everything there is in amberveldt 14868ms
+     ✓ finds and settles everything there is in jadewater 25665ms
+     ✓ finds and settles everything there is in sunscar 11658ms
+     ✓ finds and settles everything there is in frostmere 9571ms
+     ✓ finds and settles everything there is in gloamwood 6169ms
+     ✓ finds and settles everything there is in palewaste 6768ms
+     ✓ finds and settles everything there is in cinderlands 10035ms
+     ✓ finds and settles everything there is in stormcrown 6144ms
+     ✓ finds and settles everything there is in wyrmspine 4740ms
+     ✓ finds and settles everything there is in riven 8571ms
+     ✓ is told by whoever knew the name on a stone, once 1154ms
+     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1372ms
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  14:50:56
-   Duration  226.71s (tests 97%, transform 2%, import 1%)
+      Tests  93 passed (93)
+   Start at  14:50:54
+   Duration  245.12s (tests 97%, transform 2%)
 
