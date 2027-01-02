@@ -9,8 +9,6 @@ import { emitAt, type Zone } from '../../../sim/zone.ts';
  * somewhat freely. Those start nothing with anybody, and whoever stops beside one of them hears a plain word.
  */
 const BACK_MS = 6 * 60_000, EAR_M = 10, POWER = 171, OFFICERS: ReadonlySet<string> = new Set(['caller', 'breaker', 'shield']);
-/** So near to a camp or a house no beast stands. */
-const QUIET_M = 24;
 const cellOf = (v: number): number => Math.floor(v / CELL_M), keyOf = (cx: number, cz: number): number => (cx + 4096) * 8192 + cz + 4096;
 let cells: Map<number, CellSpawn[]> | null = null;
 function laid(): Map<number, CellSpawn[]> {
@@ -20,10 +18,8 @@ function laid(): Map<number, CellSpawn[]> {
   held.ELVES.forEach(([x, z, doing, tx, tz], i) => put({ key: `forest.elf.${i}`, enemy: FOREST_ELF as EnemyId, x, z, roam: 1, level: strengthFor(POWER - 8), respawnMs: BACK_MS, mild: true, habit: { doing: doing as Doing, x: tx, z: tz } }));
   return cells;
 }
-const near = (list: readonly (readonly [number, number, ...unknown[]])[], x: number, z: number, more: number): boolean => list.some(([a, b, r]) => Math.abs(a - x) < 90 && Math.hypot(a - x, b - z) < (r as number) + more);
 export const forestFolk: LifeSource = {
   id: 'forest folk', cell: (cx, cz) => { const spawns = laid().get(keyOf(cx, cz)); return spawns ? { spawns } : null; },
-  owns: (x, z) => nearAt(x, z)?.id === 'forest' && (near(held.CLEARS, x, z, QUIET_M) || held.HOUSES.some((h) => Math.hypot(h[0] - x, h[2] - z) < QUIET_M)),
 };
 
 // ── A plain word ──

@@ -27,6 +27,9 @@ describe('who lives in the Giant Forest', () => {
     for (const r of s.contRoads()) for (const p of r.points) if (f.nearAt(p.x, p.z)?.id === 'forest') for (const c of solids) { const reach = c.k === 'circle' ? c.r : Math.hypot(c.hx, c.hz); if (Math.hypot(c.x - p.x, c.z - p.z) < reach + 2.5) { bad.push(`${Math.round(p.x)},${Math.round(p.z)} ${c.tag}`); break; } }
     expect(bad).toEqual([]);
   });
+  it('keeps beasts out of camps and villages', () => {
+    for (const [x, , z] of f.held.HOUSES) expect(f.THE_GROUND.free(x + 9, z, false), `${x}, ${z}`).toBe(false); for (const [x, z, r] of f.held.CLEARS) expect(f.THE_GROUND.free(x + r + 10, z, false)).toBe(false);
+  });
   it('puts nobody into a wall, and knows all whom it names', () => {
     const world = s.collisionForZone(s.ZONES.continent), inWall: string[] = []; let n = 0, mild = 0; const names = new Set<string>();
     for (let cx = 66; cx < 126; cx++) for (let cz = 18; cz < 92; cz++) for (const q of life.forestFolk.cell(cx, cz, null as never)?.spawns ?? []) { n++; if (q.mild) mild++; names.add(q.enemy); const at = s.resolveCollisions(world, q.x, q.z, 0.45); if (Math.hypot(at.x - q.x, at.z - q.z) > 2) inWall.push(`${q.enemy} ${Math.round(q.x)},${Math.round(q.z)}`); }

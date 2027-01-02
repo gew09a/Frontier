@@ -30,3 +30,9 @@ export const NOTCH_AT = { x: 6702, z: 3749 } as const;
 export const forestYards = (): { x: number; z: number; r: number }[] => YARDS.map(([x, z, r]) => ({ x, z, r }));
 /** What one walks on over the ground in this zone: the road round the eldest tree, and the piers. Asked for every step of everybody. */
 export function forestFloor(x: number, z: number): number { if (x < 6150 || x > 6440) return -Infinity; if (z > 2550 && z < 2740) return neighborHere('forest') ? galleryFloor(x, z) : -Infinity; if (z > 4540 && z < 4650 && x < 6300) return neighborHere('forest') ? pierFloor(x, z, contHeight) : -Infinity; return -Infinity; }
+/** Where somebody lives or works, and nothing wild comes: camps, forts, the port, the villages, each and so many metres round it. By squares, for it is asked for every spot a beast might stand on. */
+const SQ = 64; let held_: Map<number, (readonly [number, number, number])[]> | null = null;
+export function forestTaken(x: number, z: number, by: number): boolean {
+  if (!held_) { held_ = new Map(); for (const [a, b, r] of [...CLEARS, ...HOUSES.map(([a, , b]) => [a, b, 8] as const)]) for (let i = Math.floor((a - r - 40) / SQ); i <= Math.floor((a + r + 40) / SQ); i++) for (let j = Math.floor((b - r - 40) / SQ); j <= Math.floor((b + r + 40) / SQ); j++) { const k = i * 4096 + j, l = held_.get(k); if (l) l.push([a, b, r]); else held_.set(k, [[a, b, r]]); } }
+  return held_.get(Math.floor(x / SQ) * 4096 + Math.floor(z / SQ))?.some(([a, b, r]) => (a - x) * (a - x) + (b - z) * (b - z) < (r + by) * (r + by)) ?? false;
+}

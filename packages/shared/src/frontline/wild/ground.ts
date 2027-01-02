@@ -4,6 +4,7 @@ import { FRONT_PLAN } from '../plan.ts';
 import { COUNTERS } from '../tales/shore/nodes.ts';
 import { capeTaken } from '../near/capes/cells.ts';
 import { nearAt } from '../near/lands.ts';
+import { forestTaken } from '../near/sights/forestHeld.ts';
 import { NEAR_ON } from '../near/switch.ts';
 import { isTaken } from '../taken.ts';
 import type { Ground } from './country.ts';
@@ -21,6 +22,7 @@ const clear = (x: number, z: number, o: { x: number; z: number; r?: number }, by
 export const THE_GROUND: Ground = {
   free(x, z, mild) {
     if (NEAR_ON && capeTaken(nearAt(x, z)?.id, x, z, mild ? 3 : 10)) return false;
+    if (NEAR_ON && nearAt(x, z)?.id === 'forest' && forestTaken(x, z, mild ? 2 : 28)) return false;
     if (!wildGround(x, z) || contRoadDistance(x, z) < (mild ? KEEP.mild : KEEP.road) || !clear(x, z, FRONT_PLAN.portal, KEEP.portal) || (!mild && !COUNTERS.every((c) => clear(x, z, c, KEEP.watcher)))) return false;
     return FRONT_PLAN.nodes.every((n) => clear(x, z, n, KEEP.node) && n.camps.every((c) => clear(x, z, c, KEEP.camp))) && !isTaken(FRONT_PLAN, x, z, KEEP.spot);
   },
