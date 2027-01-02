@@ -1,20 +1,64 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
-kill -9: 9 nodes, day 2.130 (was 2.084, 3 s down), quest at 3/6, turned-in quest on cooldown for 297 s
+ ✓ packages/server/test/frontGear.test.ts (32 tests) 2719ms
+   ✓ beasts (3)
+     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 1152ms
+     ✓ and an old one that has come home to a den is not in its lair as well, nor there again as soon as it has fallen 923ms
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 8995 m round
+slow_thunder: 5724 m round
+nine_oaks: 4206 m round
+longest: 3414 m round
+offering: 4535 m round
 
-stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
-kill -9 while turning in a quest, 6 times: 3 stored completely, 3 not at all, 0 in between
+ ✓ packages/server/test/frontWild.test.ts (16 tests) 29726ms
+   ✓ the country (7)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 9574ms
+     ✓ has others about by night, and nobody close by is seen to change 1733ms
+     ✓ sits at the edge of the firelight after dark, and looks in 1060ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 722ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 1174ms
+     ✓ tells whoever wants hides where the next herd is, and that herd is there 317ms
+   ✓ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 382ms
+     ✓ none of them stands anywhere for good 4899ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 1071ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 768ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 822ms
+     ✓ by night draws something large, and says so 810ms
+   ✓ the caves (1)
+     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4644ms
+ ✓ packages/server/test/frontMesh.test.ts (16 tests) 30931ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2298ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 14329ms
+   ✓ what is cut off (5)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 580ms
+     ✓ shuts a town in when the ring round it is closed, and not a moment before 604ms
+     ✓ lives on what it has in store: Longbridge for a night and a day, whoever is on, and no less than an evening; a town further in for days, the longer the fewer of us are about 666ms
+     ✓ wears a town down that is shut in: it strikes out, somebody from outside does, and what it has in store goes down step by step 5742ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 315ms
+     ✓ leaves us alone with nobody on but for a few 5408ms
+   ✓ a place of ours behind our line (3)
+     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 461ms
+ ✓ packages/client/test/front-outposts.test.ts (9 tests) 4488ms
+ ✓ packages/server/test/frontQuarters.test.ts (7 tests) 8827ms
+   ✓ a place of theirs, quarter by quarter (7)
+     ✓ has as many houses as so many people need 1334ms
+     ✓ is laid out in small pieces to the same end, and is not laid out twice 2931ms
+     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1040ms
+     ✓ lets one walk from a gate to every one of them, asleep and besieged 1976ms
+ ✓ packages/server/test/frontSlaves.test.ts (5 tests) 37ms
+ ✓ packages/client/test/fronts.test.ts (7 tests) 114ms
+ ✓ packages/server/test/frontBench.test.ts (1 test) 12126ms
+   ✓ the workshop of every place (1)
+     ✓ has a bench one gets near enough to, on foot, from the road side of the house 10413ms
 
- ✓ tests/integration/restart-world.test.ts (3 tests) 82647ms
-   ✓ restart: the living world (3)
-     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 21924ms
-     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 49925ms
-     ✓ graceful: the map is stored to the last point of experience 10638ms
-
- Test Files  1 passed (1)
-      Tests  3 passed (3)
-   Start at  01:03:36
-   Duration  89.06s (tests 93%, transform 6%, import 1%)
+ Test Files  8 passed (8)
+      Tests  93 passed (93)
+   Start at  01:05:13
+   Duration  97.98s (tests 91%, transform 5%, import 3%)
 
