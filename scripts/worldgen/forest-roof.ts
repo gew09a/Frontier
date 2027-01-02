@@ -11,7 +11,7 @@ installRealLand(); settleFrontline(); for (const n of NEAR_LANDS) nearArrives(n.
 const land = NEAR_LANDS.find((n) => n.id === 'forest')!, living = FOREST_TREES.filter((t) => t.shape !== 'stump'), cut = FOREST_TREES.filter((t) => t.shape === 'stump');
 const dice = (n: number): number => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }, ease = (a: number, b: number, v: number): number => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** Open country: middle, and how far round it nothing closes. The bay, the giant that was felled, the pass and the two clearings with houses. */
-const OPEN: readonly (readonly [x: number, z: number, r: number])[] = [[6270, 4180, 300], [7000, 3720, 190], [4620, 3560, 330], [5170, 4600, 90], ...cut.map((t) => [t.x, t.z, 210] as const), ...FOREST_SPOTS.filter((s) => s[3] > 70).map(([x, z, , r]) => [x, z, 0.34 * r] as const)];
+const OPEN: readonly (readonly [x: number, z: number, r: number])[] = [[6270, 4480, 420], [7000, 3720, 190], [6790, 3860, 80], [4620, 3560, 330], [5170, 4600, 90], ...cut.map((t) => [t.x, t.z, 210] as const), ...FOREST_SPOTS.filter((s) => s[3] > 70).map(([x, z, , r]) => [x, z, 0.34 * r] as const)];
 const heart = (x: number, z: number): number => OPEN.reduce((m, [a, b, r]) => m * ease(r * 0.8, r * 1.25 + 30, Math.hypot(x - a, z - b)), ease(60, 330, withinArea(land.area, x, z)));
 
 interface Heap { x: number; y: number; z: number; r: number }
@@ -29,7 +29,7 @@ STOREYS.forEach(([share, step, wide], k) => {
   }
 });
 // Shafts: out of the lowest leaves over a spot, where nothing stands in their way before noon or after it, beside the roads, and far from each other.
-const all = [...had, ...added], beams: (readonly [number, number, number, number])[] = [], roads = contRoads().flatMap((r) => r.points).filter((p) => nearAt(p.x, p.z)?.id === 'forest'), low = all.filter((h) => h.r > 21 && h.y - contHeight(h.x, h.z) < 250 && heart(h.x, h.z) > 0.55).sort((a, b) => dice(a.x) - dice(b.x));
+const all = [...had, ...added], beams: (readonly [number, number, number, number])[] = [], roads = contRoads().flatMap((r) => r.points).filter((p) => nearAt(p.x, p.z)?.id === 'forest'), low = all.filter((h) => h.r > 21 && h.y - contHeight(h.x, h.z) < 250 && heart(h.x, h.z) > 0.9 && OPEN.every(([x, z, r]) => r < 80 || Math.hypot(h.x - x, h.z - z) > r + 400) && all.filter((o) => Math.hypot(o.x - h.x, o.z - h.z) < 95).length > 11).sort((a, b) => dice(a.x) - dice(b.x));
 for (const h of low) {
   const d = roads.reduce((m, p) => Math.min(m, Math.hypot(p.x - h.x, p.z - h.z)), 1e9); if (d > 210 || d < 24 || beams.some((b) => Math.hypot(b[0] - h.x, b[2] - h.z) < 175)) continue;
   const g = contHeight(h.x, h.z); if (living.some((t) => Math.hypot(t.x - h.x, t.z - h.z) < 0.5 * t.thick + 42)) continue; if (all.some((o) => o !== h && o.y < h.y - 12 && o.y > g && Math.hypot(o.x - h.x, o.z - h.z) < 0.5 * o.r + 14)) continue;

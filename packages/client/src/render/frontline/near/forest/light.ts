@@ -16,7 +16,7 @@ const ROOF_M = 170, ROUND_M = 950;
 interface Spot { readonly x: number; readonly z: number; readonly y: number; readonly r: number }
 const spot = ([x, z, y, r]: readonly [number, number, number, number]): Spot => ({ x, z, y, r }), CLEAR: readonly Spot[] = FOREST_SPOTS.map(spot), /** Here `y` is the height of the leaves it comes out of (scripts/worldgen/forest-roof.ts). */ OUT_OF: readonly Spot[] = BEAMS.map(([x, y, z, r]) => ({ x, y, z, r }));
 /** So many shafts are there at a time, and so far off the last of them fades. */
-const SHAFTS = 6, SHAFT_M = 560;
+const SHAFTS = 4, SHAFT_M = 480;
 const SQUEEZE = /* glsl */`
 // Beyond 300 m depth is squeezed as everywhere in the world (toon.ts).
 void squeeze( float d ) { if ( d > 300.0 ) { float z0 = ( - projectionMatrix[2][2] * 300.0 + projectionMatrix[3][2] ) / 300.0; gl_Position.z = gl_Position.w * ( z0 + ( 0.99999 - z0 ) * min( 1.0, log( d / 300.0 ) / 4.1 ) ); } }
