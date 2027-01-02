@@ -27,9 +27,9 @@ const AT_CAMP: Readonly<Record<string, Trade>> = {
   'front:smith': { vendor: 'front:forge', title: 'Blacksmith' }, 'shore:lettice': { vendor: 'front:tailor', title: 'Clothing' }, 'shore:kit': { vendor: 'front:stables', title: 'Horses' }, 'front:carter': { bank: true, title: 'Storage' },
 };
 /** What somebody has to do with money, if anything. In every place that has been taken whoever has the say there trades, and looks after what people leave with him. */
-export function tradeOf(p: { id: string; title: string; leads?: true }, atPortal: boolean): Trade | null {
+export function tradeOf(p: { id: string; leads?: true }, atPortal: boolean): Trade | null {
   if (Object.hasOwn(AT_CAMP, p.id)) return AT_CAMP[p.id]!;
-  return p.leads && !atPortal ? { vendor: 'front:depot', bank: true, title: `${p.title}, General Goods` } : null;
+  return p.leads && !atPortal ? { vendor: 'front:depot', bank: true, title: 'General Goods' } : null;
 }
 /** What he adds to whatever he says. */
 export const counterNote = (vendor: string | undefined): string | undefined => FRONT_COUNTERS.find((c) => c.id === vendor)?.note;
