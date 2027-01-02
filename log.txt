@@ -1,15 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontAudit.test.ts (10 tests) 11136ms
-   ✓ nothing twice, nothing lost (6)
-     ✓ what somebody gives to a place, or has of it, is stored together with it 2759ms
-     ✓ a mark somebody walked away from is not put on when he makes something else 404ms
-   ✓ trust nothing (4)
-     ✓ whoever goes and comes back cannot blow the horn sooner for it 2460ms
+ ✓ packages/client/test/front-next.test.ts (10 tests) 5874ms
 
  Test Files  1 passed (1)
       Tests  10 passed (10)
-   Start at  14:00:55
-   Duration  11.28s (tests 99%, transform 1%)
+   Start at  14:01:05
+   Duration  6.07s (tests 99%, transform 1%)
 
