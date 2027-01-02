@@ -1,19 +1,44 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/ui-vale.test.ts (51 tests) 24972ms
-   ✓ a conversation (17)
-     ✓ knows whom to see next when nobody has asked for anything: from the last page to the coach, and off it 10716ms
-     ✓ sends nobody over the border while his own country has work for him, and goes by who stands there and not by whose book it is in 8889ms
-     ✓ leads somebody alone past a camp of the Host while there is other work, and there at once when he has company 5131ms
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 71ms
- ✓ packages/client/test/barter.test.ts (5 tests) 10ms
- ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
- ✓ packages/client/test/front-trade.test.ts (4 tests) 10ms
- ✓ packages/client/test/dev-accounts.test.ts (5 tests) 18ms
-
- Test Files  6 passed (6)
-      Tests  79 passed (79)
-   Start at  13:59:59
-   Duration  36.71s (tests 69%, transform 17%, import 14%)
-
+warrior seed 1: all nine after 33.5 min, 1 deaths, power 104.2, lowest 3%
+   0.1 enemy
+   0.2 Report for Duty: yes
+   0.7 Report for Duty: done, power 100
+   0.9 A Proper Weapon: yes
+   1.9 A Proper Weapon: done, power 101.7
+   2.3 Food for the Camp: yes
+   6.6 Food for the Camp: done, power 101.7
+   6.9 Clear the Sawmill: yes
+   11.1 warrior falls
+   11.1 nobody left
+   15.1 Clear the Sawmill: done, power 101.7
+   15.2 Guard the Shore Lamp: yes
+   18.8 Guard the Shore Lamp: done, power 101.7
+   19.1 Scout the Coast: yes
+   21.1 Scout the Coast: done, power 101.7
+   21.5 Set Up Camp: yes
+   22.9 Set Up Camp: done, power 101.7
+   23.2 Armor Up: yes
+   26.0 Armor Up: done, power 104.2
+   26.2 Vhar Lookouts: yes
+   33.3 Vhar Lookouts: done, power 104.2
+warrior seed 2: all nine after 35.5 min, 1 deaths, power 104.2, lowest 1%
+   0.1 enemy
+   0.2 Report for Duty: yes
+   0.7 Report for Duty: done, power 100
+   0.9 A Proper Weapon: yes
+   1.9 A Proper Weapon: done, power 101.7
+   2.3 Food for the Camp: yes
+   9.5 Food for the Camp: done, power 101.7
+   9.8 Clear the Sawmill: yes
+   13.9 warrior falls
+   13.9 nobody left
+   16.9 Clear the Sawmill: done, power 101.7
+   17.0 Guard the Shore Lamp: yes
+   21.1 Guard the Shore Lamp: done, power 101.7
+   21.4 Scout the Coast: yes
+   23.4 Scout the Coast: done, power 101.7
+   23.8 Set Up Camp: yes
+   24.7 Set Up Camp: done, power 101.7
+   24.9 Armor Up: yes
+   27.6 Armor Up: done, power 104.2
+   27.8 Vhar Lookouts: yes
+   35.3 Vhar Lookouts: done, power 104.2
