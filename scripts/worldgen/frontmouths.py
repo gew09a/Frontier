@@ -19,10 +19,10 @@ from relief import smooth
 FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'packages', 'shared', 'assets', 'frontline')
 HALF_M, CELL, MAP, SEED, REACH, SEA = 5120, 5.0, 10.0, 90210, 250, 255
 # river: as in saltmouth.py. long: metres over which it opens. wide: metres it gains by then on its left and on its right, looking downstream. lower: between these two distances from the sea its water comes down to
-# the sea's height. fan: how far out its sand lies under water. drift: to which side the sea carries it (-1 left, 1 right). flat: rise of the shore on its left and right.
+# the sea's height. fan: how far out its sand lies under water. drift: to which side the sea carries it (-1 left, 1 right). flat: rise of the shore on its left and right. path: so far from a path or road the ground is no water (9).
 MOUTHS = [
     dict(river='Saltmouth River', long=150, wide=(22, 44), lower=(60, 5), fan=125, drift=-0.5, flat=(0.09, 0.05)),
-    dict(river='Camp Brook', long=62, wide=(34, 0), lower=(46, 8), fan=80, drift=0.4, flat=(0.05, 0.10)),
+    dict(river='Camp Brook', long=62, wide=(34, 0), lower=(46, 8), fan=80, drift=0.4, flat=(0.05, 0.10), path=22),
     dict(river='North Brook', long=56, wide=(13, 22), lower=(30, 5), fan=85, drift=0.3, flat=(0.10, 0.07)),
     dict(river='Mill Stream', long=42, wide=(26, 17), lower=(30, 5), fan=70, drift=-0.4, flat=(0.06, 0.08)),
     # These two come together on the strand: the smaller one ends in the greater, and they have one mouth.
@@ -153,7 +153,7 @@ def opened(folder=FOLDER, say=print):
             a = {f: np.where(nearer & (b['s'] > -6), b[f], a[f]) for f in a}
         e, t, side = a['e'], a['t'], a['side']
         # A road beside it keeps its bank; where one wades through there is none to keep.
-        e = np.maximum(e, np.where(e > -14, 9 - road, e))
+        e = np.maximum(e, np.where(e > -m.get('path', 9) - 5, m.get('path', 9) - road, e))
 
         # ── On land: the floor of the mouth, and its shores ──
         v = np.clip(-e / np.maximum(0.8 * a['wide'], 1), 0, 1)

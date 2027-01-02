@@ -137,7 +137,7 @@ export function createBuilder(land: BuildLand): Builder {
       const i0 = Math.max(0, Math.ceil((Math.min(p.ax, p.bx) - wide - x0) / cell)), i1 = Math.min(QUADS, Math.floor((Math.max(p.ax, p.bx) + wide - x0) / cell)), j0 = Math.max(0, Math.ceil((Math.min(p.az, p.bz) - wide - z0) / cell)), j1 = Math.min(QUADS, Math.floor((Math.max(p.az, p.bz) + wide - z0) / cell));
       for (let jj = j0; jj <= j1; jj++) for (let ii = i0; ii <= i1; ii++) {
         const x = x0 + ii * cell - p.ax, z = z0 + jj * cell - p.az, t = Math.max(0, Math.min(1, (x * dx + z * dz) / len)), ex = x - dx * t, ez = z - dz * t, open = p.oa + (p.ob - p.oa) * t, near = 255 * (1 - (Math.sqrt(ex * ex + ez * ez) - p.ha - (p.hb - p.ha) * t) / far) * (1 - open), v = (jj * SIDE + ii) * 4, o = v + at;
-        if (open > 0 && flow[v + 2]! >= RIVER && flow[v + 2]! <= RIVER + SALT) flow[v + 2] = Math.max(flow[v + 2]!, RIVER + Math.round(SALT * open));
+        if (open > 0 && flow[v + 2]! >= RIVER && flow[v + 2]! <= RIVER + SALT) flow[v + 2] = Math.max(flow[v + 2]!, RIVER + Math.round(SALT * open * open));
         if (near > bank[o]!) bank[o] = near > 255 ? 255 : near;
       }
     }

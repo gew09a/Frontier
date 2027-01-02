@@ -56,7 +56,7 @@ const VERT = /* glsl */`
   vDeep = w.y - mix( aH.x, aH.y, k );
   vRun = vec3( aFlow.xy * ( 8.0 / 127.0 ), max( 0.0, aFlow.w - 1.0 ) / 126.0 );
   vKind = floor( aFlow.z / 20.0 + 0.5 );
-  vSalt = ( aFlow.z - vKind * 20.0 ) * ( 1.0 / 9.0 );
+  vSalt = vKind < 0.5 ? 1.0 : ( aFlow.z - vKind * 20.0 ) * ( 1.0 / 9.0 );
   // The open sea breathes. Not where it touches land, or the shore would swim.
   if ( vKind < 0.5 ) w.y += uSwell * smoothstep( 1.0, 9.0, vDeep ) * ( 1.0 - smoothstep( 120.0, 420.0, distance( w, uEye ) ) ) * ( sin( uTime * 0.62 + w.x * 0.071 + w.z * 0.031 ) * 0.6 + sin( uTime * 0.83 - w.x * 0.043 + w.z * 0.096 ) * 0.4 );
   transformed = vec3( position.x, w.y, position.z );
