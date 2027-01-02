@@ -21,7 +21,7 @@ HALF_M, CELL, MAP, SEED, REACH, SEA = 5120, 5.0, 10.0, 90210, 250, 255
 # river: as in saltmouth.py. long: metres over which it opens. wide: metres it gains by then on its left and on its right, looking downstream. lower: between these two distances from the sea its water comes down to
 # the sea's height. fan: how far out its sand lies under water. drift: to which side the sea carries it (-1 left, 1 right). flat: rise of the shore on its left and right.
 MOUTHS = [
-    dict(river='Saltmouth River', long=150, wide=(42, 26), lower=(60, 5), fan=125, drift=-0.5, flat=(0.05, 0.09)),
+    dict(river='Saltmouth River', long=150, wide=(22, 44), lower=(60, 5), fan=125, drift=-0.5, flat=(0.09, 0.05)),
     dict(river='Camp Brook', long=62, wide=(24, 12), lower=(46, 8), fan=80, drift=0.4, flat=(0.05, 0.10)),
     dict(river='North Brook', long=56, wide=(13, 22), lower=(30, 5), fan=85, drift=0.3, flat=(0.10, 0.07)),
     dict(river='Mill Stream', long=42, wide=(26, 17), lower=(30, 5), fan=70, drift=-0.4, flat=(0.06, 0.08)),
