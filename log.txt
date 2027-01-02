@@ -1,44 +1,10 @@
-mage seed 1: all nine after 40.6 min, 1 deaths, power 105, 9s 79c in the purse and 1s 58c to sell, lowest 1%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.9 A Proper Weapon: yes
-   2.0 A Proper Weapon: done, power 102.6
-   2.3 Food for the Camp: yes
-   5.8 Food for the Camp: done, power 102.6
-   6.1 Clear the Sawmill: yes
-   9.4 mage falls
-   9.4 nobody left
-   15.9 Clear the Sawmill: done, power 102.6
-   16.1 Guard the Shore Lamp: yes
-   19.7 Guard the Shore Lamp: done, power 102.6
-   19.9 Scout the Coast: yes
-   22.3 Scout the Coast: done, power 102.6
-   22.7 Set Up Camp: yes
-   23.6 Set Up Camp: done, power 102.6
-   23.9 Armor Up: yes
-   27.2 Armor Up: done, power 105
-   27.4 Vhar Lookouts: yes
-   40.4 Vhar Lookouts: done, power 105
-mage seed 2: all nine after 40.0 min, 1 deaths, power 105, 9s 54c in the purse and 1s 49c to sell, lowest 6%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.9 A Proper Weapon: yes
-   2.0 A Proper Weapon: done, power 102.6
-   2.3 Food for the Camp: yes
-   5.8 Food for the Camp: done, power 102.6
-   6.1 Clear the Sawmill: yes
-   8.6 mage falls
-   8.6 nobody left
-   15.7 Clear the Sawmill: done, power 102.6
-   15.9 Guard the Shore Lamp: yes
-   19.6 Guard the Shore Lamp: done, power 102.6
-   19.9 Scout the Coast: yes
-   22.3 Scout the Coast: done, power 102.6
-   22.7 Set Up Camp: yes
-   23.5 Set Up Camp: done, power 102.6
-   23.8 Armor Up: yes
-   27.1 Armor Up: done, power 105
-   27.2 Vhar Lookouts: yes
-   39.9 Vhar Lookouts: done, power 105
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/client/test/front-workbench.test.ts (4 tests) 4855ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  14:27:16
+   Duration  4.99s (tests 99%, transform 1%)
+
