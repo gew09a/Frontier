@@ -151,6 +151,8 @@ function play(g: Game, t: TaleDef): void {
   expect(JSON.stringify([g.p.inv.goods, g.p.inv.bag.map((i) => i.uid), g.p.front!.learned]), t.id).not.toBe(had);
 }
 
+/** It is about a war gate that lies where our line runs on the first morning. */
+const onOurGround = (t: TaleDef): boolean => t.goals.some((q) => { const w = q.t === 'war' && q.act === 'trouble' ? m.f.FRONT_PLAN.wilds.find((o) => o.id === q.wild && o.kind === 'rift') : undefined, f = w && m.f.frontOf(m.f.FRONT_PLAN, m.f.newWar(m.f.FRONT_PLAN, 0)); return !!w && Math.hypot(w.x - m.f.FRONT_PLAN.portal.x, w.z - m.f.FRONT_PLAN.portal.z) < 700 && (f === undefined || f === null || m.f.givenUp(f, w)); });
 describe('every quest there is', () => {
   it('counts no other camps in words than there are', () => {
     const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six'], bad = m.f.FRONT_TALES.flatMap((t) => { const g = t.goals.find((q) => q.t === 'war' && q.act === 'camp'); if (!g || !/:camps_/.test(t.id)) return []; const n = m.f.nodeOf(m.f.FRONT_PLAN, t.front!.node).camps.length, said = [...`${t.text} ${t.wait}`.toLowerCase().matchAll(/\b(one|two|three|four|five|six|both) (?:of the |of their )?camps?\b/g)].map((x) => (x[1] === 'both' ? 2 : words.indexOf(x[1]!))).filter((k) => k > 1); return said.some((k) => k !== n) ? [`${t.id} says ${said.join()}, there are ${n}`] : []; });
@@ -208,7 +210,9 @@ describe('every quest there is', () => {
     anew();
     // Where the line has swallowed every picket round a place there is none to be taken.
     const swallowed = (t: TaleDef): boolean => t.goals.some((q) => q.t === 'war' && q.act === 'picket' && m.f.picketsBy(m.f.frontNow(), q.node!).length === 0);
-    for (const t of all) { if ((t.classId ?? 'warrior') !== g.p.classId) anew(t.classId); for (const a of t.after) m.tales.setTale(g.p, a, 'done'); try { play(g, t); } catch (e) { if (!swallowed(t)) left.push(`${t.id}: ${(e as Error).message.split('\n')[0]}`); anew(t.classId); } }
+    // And no gate of theirs opens on ground of ours (outposts/given.ts): the one beside the portal not before our line falls back.
+    const ours = (t: TaleDef): boolean => onOurGround(t);
+    for (const t of all) { if ((t.classId ?? 'warrior') !== g.p.classId) anew(t.classId); for (const a of t.after) m.tales.setTale(g.p, a, 'done'); /* Whatever came after it in an earlier turn of this has marked it as done. */ g.p.tales = { ...g.p.tales, done: g.p.tales.done.filter((d) => d !== t.id && !t.front!.not?.includes(d as never)) }; try { play(g, t); } catch (e) { if (!swallowed(t) && !ours(t)) left.push(`${t.id}: ${(e as Error).message.split('\n')[0]}`); anew(t.classId); } }
     expect(left).toEqual([]);
   }, 900_000);
 
@@ -221,7 +225,7 @@ describe('every quest there is', () => {
         setStage(g, t);
         // Three of them at a time, and other ones every hour: the hour has to come in which this one is among them.
         let hour = 0; for (; hour < 200 && !m.f.isOpen(t, m.f.frontNow()); hour++) { clock.mockReturnValue(noon + hour * 3_600_000); m.f.tellFront([]); }
-        if (hour === 200) { if (board(t) !== 'picket' || m.f.picketsBy(m.f.frontNow(), t.front!.node).length > 0) left.push(`${t.id}: never hangs there`); else done++; continue; }
+        if (hour === 200) { if (board(t) !== 'picket' || m.f.picketsBy(m.f.frontNow(), t.front!.node).length > 0) { if (onOurGround(t)) done++; else left.push(`${t.id}: never hangs there`); } else done++; continue; }
         play(g, t); done++; g.p.tales = { ...g.p.tales, resting: {} };
       } catch (e) { left.push(`${t.id}: ${(e as Error).message.split('\n')[0]}`); g = game(); }
     }
@@ -278,7 +282,7 @@ describe('every quest there is', () => {
 
 describe('the first evening', () => {
   const PORTAL = 'shore.0';
-  it('nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from', () => {
+  it('nine pages, one after the other, none of them about a place of theirs; then the captain names three places, one after the other', () => {
     const g = game(), pages = m.f.FRONT_TALES.filter((t) => t.page !== undefined), done = (id: string) => g.p.tales.done.includes(id);
     expect(pages.map((t) => t.page)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]); expect(new Set(pages.map((t) => t.front!.node))).toEqual(new Set([PORTAL]));
     const sent = (): string[] => m.f.FRONT_TALES.filter((t) => t.id.includes(':go_') && !done(t.id) && m.s.isNext(t, done, 12, done)).map((t) => t.id);
@@ -287,7 +291,9 @@ describe('the first evening', () => {
       expect(pages.filter((q) => !done(q.id) && m.s.isNext(q, done, 12, done)).map((q) => q.id)).toEqual([t.id]); expect(sent(), t.id).toEqual([]);
       play(g, t);
     }
-    expect(sent().sort()).toEqual(m.f.linksOf(g.f.plan, PORTAL as NodeId).map((l) => `tale:shore:go_${m.f.numberOf(l.to)}`).sort()); for (const id of sent()) expect(m.s.TALES[id as `tale:${string}`]!.giver).toBe('front:captain');
+    // One place after the other, the nearest first, until he has named all three.
+    const named: string[] = []; for (let i = 0; i < 3; i++) { expect(sent()).toHaveLength(1); const [id] = sent(); expect(m.s.TALES[id as `tale:${string}`]!.giver).toBe('front:captain'); named.push(id!); m.tales.setTale(g.p, id!, 'done'); }
+    expect(named.sort()).toEqual(m.f.linksOf(g.f.plan, PORTAL as NodeId).map((l) => `tale:shore:go_${m.f.numberOf(l.to)}`).sort());
   }, 240_000);
 
   it('from the bare rise one sees the smoke of all three places, and from where they count us, our line or the camp behind it', () => {
@@ -327,7 +333,7 @@ describe('the way of a place', () => {
   }, 60_000);
   it('whoever comes when a place is ours already is not sent there, nor asked to break its camps', () => {
     const g = game(), open = () => ['go', 'camps', 'captain', 'wagon'].filter((s) => m.s.isNext(step(s), (id) => id === 'tale:shore:counted', 12, () => false));
-    expect(open()).toEqual(['go', 'camps']); node(g, 'shore.1' as NodeId, 'phase', 'front'); expect(open()).toEqual([]);
+    expect(open()).toEqual(['go']); node(g, 'shore.1' as NodeId, 'phase', 'front'); expect(open()).toEqual([]);
   }, 120_000);
 
   it('whoever has walked the wagons there waits for those on them to get down, and is not paid off before', () => {

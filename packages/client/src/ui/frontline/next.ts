@@ -14,7 +14,8 @@ export function nextOnTheShore(me: TaleLog, c: ClassId, x: number, z: number, /*
   const has = (id: string): boolean => me.done.has(id) || me.log.some((t) => t.id === id), busy = me.log.some((t) => { const d = TALES[t.id], f = d?.front; return f && !f.board && !f.aside && (t.status === 'ready' || isForUs(d.group, us)); });
   const told = OURS.filter((t) => !has(t.id) && (!t.classId || t.classId === c) && isForUs(t.group, us) && isNext(t, (a) => me.done.has(a), t.level, has));
   // Where somebody still has a word to say about it, he is the one to see first; but whoever has gone on by himself is not led all the way back to be sent there.
-  const away = (t: TaleDef): number => Math.hypot(PEOPLE[t.giver].x - x, PEOPLE[t.giver].z - z), sentBy = (t: TaleDef): boolean => told.some((o) => o.front!.not?.includes(t.id) && away(o) < away(t));
+  const away = (t: TaleDef): number => Math.hypot(PEOPLE[t.giver].x - x, PEOPLE[t.giver].z - z), // He names one place at a time (chain.ts): whoever has a word to say about another place comes first as well.
+    sends = new Set(told.filter((t) => t.front!.not).map((t) => t.giver)), sentBy = (t: TaleDef): boolean => OURS.some((o) => !has(o.id) && o.front!.not?.includes(t.id) && sends.has(o.giver) && away(o) < away(t));
   let best: TaleDef | null = null, least = Infinity;
   for (const t of told) {
     if (sentBy(t)) continue;

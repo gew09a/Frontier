@@ -59,7 +59,7 @@ const REASON: Readonly<Record<Work, (t: TaleDef, on: NodeId, v: FrontNow) => boo
   quiet: (t, on, v) => hallIn(t, on, v)?.broken === true,
   rift: begun, den: begun, ruin: begun,
 };
-/** What cannot wait comes first. */
+/** What cannot wait comes first, and takes two of the three places at most. */
 const AT_ONCE: ReadonlySet<Work> = new Set<Work>(['load', 'bring', 'raid', 'column', 'feeds', 'arms', 'mends', 'rift', 'den', 'ruin']);
 /** So many notices hang on a board, whoever reads them. */
 const MOST = 3;
@@ -73,11 +73,11 @@ export function isPosted(t: TaleDef, v: FrontNow, standsOpen: (t: TaleDef) => bo
   if (hung.v !== v) hung = { v, ids: new Map() };
   let ids = hung.ids.get(t.giver);
   if (!ids) {
-    const all = (boards.get(t.giver) ?? []).filter((o) => standsOpen(o) && REASON[o.front!.board!.work](o, o.front!.board!.on, v)), now = all.filter((o) => AT_ONCE.has(o.front!.board!.work));
-    const rest = all.filter((o) => !now.includes(o)).sort((a, b) => hashString(`${v.hour} ${a.id}`) - hashString(`${v.hour} ${b.id}`)), kinds = new Set<Work>(), first: TaleDef[] = [];
+    const all = (boards.get(t.giver) ?? []).filter((o) => standsOpen(o) && REASON[o.front!.board!.work](o, o.front!.board!.on, v)), turn = (a: TaleDef, b: TaleDef): number => hashString(`${v.hour} ${a.id}`) - hashString(`${v.hour} ${b.id}`), now = all.filter((o) => AT_ONCE.has(o.front!.board!.work)).sort(turn);
+    const rest = all.filter((o) => !now.includes(o)).sort(turn), kinds = new Set<Work>(), first: TaleDef[] = [];
     // One of a kind before two of any.
     for (const o of rest) if (!kinds.has(o.front!.board!.work)) { kinds.add(o.front!.board!.work); first.push(o); }
-    hung.ids.set(t.giver, ids = new Set([...now, ...first, ...rest.filter((o) => !first.includes(o))].slice(0, MOST).map((o) => o.id)));
+    hung.ids.set(t.giver, ids = new Set([...now.slice(0, MOST - 1), ...first, ...rest.filter((o) => !first.includes(o)), ...now.slice(MOST - 1)].slice(0, MOST).map((o) => o.id)));
   }
   return ids.has(t.id);
 }

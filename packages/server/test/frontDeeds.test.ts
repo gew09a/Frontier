@@ -97,7 +97,7 @@ describe('a wagon that is lost', () => {
   it('lies there with something in it, and those who have the rest run for home', () => {
     const g = game(); g.ours('shore.1', { goods: {}, supplyAt: 1e15 }); g.ours('shore.0', { goods: { stone: 400 }, supplyAt: 0 }); const w = g.f.plan.ways.find((q) => q.a === 'shore.0' && q.b === 'shore.1')!, mid = w.points[Math.floor(w.points.length * 0.3)]!; g.to(mid[0], mid[1]);
     expect(g.until(() => g.f.war.convoys.some((c) => c.kind === 'supply'), 20_000)).toBe(true); const c = () => g.f.war.convoys.find((o) => o.kind === 'supply')!, id = c().id, good = Object.keys(c().load)[0] as 'stone';
-    expect(g.until(() => g.f.carts.has(id), 180_000)).toBe(true); m.run.act(g.f, { t: 'raid', convoy: id }); expect(g.until(() => c().ambush?.out === true, 40_000)).toBe(true); { const at = m.f.whereIs(g.f.plan, c()); g.to(at.x + 5, at.z); } g.step(1500);
+    expect(g.until(() => g.f.carts.has(id), 180_000)).toBe(true); m.run.act(g.f, { t: 'raid', convoy: id }); /* Not on ground of ours: they wait further on. */ expect(g.until(() => { const at = m.f.whereIs(g.f.plan, c()); g.to(at.x + 5, at.z); return c().ambush?.out === true; }, 400_000)).toBe(true); { const at = m.f.whereIs(g.f.plan, c()); g.to(at.x + 5, at.z); } g.step(1500);
     // Without its guard: a last blow of theirs, still in the air, would fell one of those who are to be counted.
     c().guard = 0; for (const [k, s] of [...g.f.soldiers]) if (s.convoy === id) { g.f.soldiers.delete(k); m.z.removeEntity(g.zone, k); } g.step(1500);
     // Somebody is fighting them, and they run all the same.

@@ -71,7 +71,7 @@ describe('node 1, with flesh on it', () => {
     const went = Math.hypot(wagon()!.move.x - from.x, wagon()!.move.z - from.z), at = m.f.whereIs(f.plan, c());
     expect(went).toBeGreaterThan(22); expect(went).toBeLessThan(45); expect(Math.hypot(wagon()!.move.x - at.x, wagon()!.move.z - at.z)).toBeLessThan(6); expect(wagon()!.spd).toBeGreaterThan(1);
     // A raid: they come out, and it stands.
-    m.run.act(f, { t: 'raid', convoy: c().id }); expect(g.until(() => c().ambush?.out === true, 20_000)).toBe(true); g.step(1500);
+    m.run.act(f, { t: 'raid', convoy: c().id }); /* Not on ground of ours: they wait further on. */ expect(g.until(() => { const q = m.f.whereIs(f.plan, c()); g.to(q.x + 5, q.z); return c().ambush?.out === true; }, 400_000)).toBe(true); g.step(1500);
     expect([...f.foes.values()].filter((r) => r.t === 'raid')).toHaveLength(m.f.WAR.ambush.men[0]); expect(wagon()!.spd).toBe(0);
     for (const [id, r] of [...f.foes]) if (r.t === 'raid') g.slay(g.zone.enemies.get(id)!);
     g.step(3000); expect(wagon()!.spd).toBeGreaterThan(1);

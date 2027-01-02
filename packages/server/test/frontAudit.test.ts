@@ -44,7 +44,7 @@ describe('nothing twice, nothing lost', () => {
     expect(boundIn(g, () => { m.hands.askedOf(zone, p, { t: 'front', do: 'spare', npc: yard.id, uid: 'spare1' }); })).toEqual(['id-Orla']);
     expect(boundIn(g, () => { f.saveAt = 0; })).toEqual([]);
     // Trouble that is over, and what he has for it.
-    const h = m.trouble.troubleIn(zone)!, spot = f.plan.wilds.find((w) => w.kind === 'rift')!; g.ours(spot.near); g.step(100);
+    const h = m.trouble.troubleIn(zone)!, spot = /* None of theirs opens on ground of ours. */ f.plan.wilds.filter((w) => w.kind === 'rift').sort((a, b) => Math.hypot(b.x - f.plan.portal.x, b.z - f.plan.portal.z) - Math.hypot(a.x - f.plan.portal.x, a.z - f.plan.portal.z))[0]!; g.ours(spot.near); g.step(100);
     m.doTrouble.doTrouble(h, { t: 'open', kind: 'rift', place: spot.id, stage: 0, by: 'master' }); const t = h.q.list.at(-1)!; m.doTrouble.liveOf(h, t.id).hands.set(p.id, zone.now);
     const shut = p.front!.did.gate ?? 0; expect(boundIn(g, () => { for (let i = 0; i < 40 && h.q.list.some((o) => o.id === t.id); i++) { const o = h.q.list.find((q) => q.id === t.id)!; if (o.parts.includes(1)) m.doTrouble.doTrouble(h, { t: 'part', id: t.id, i: o.parts.indexOf(1) }); else m.doTrouble.doTrouble(h, { t: 'keeper', id: t.id }); } })).toEqual(['id-Orla']);
     expect(p.front!.did.gate).toBe(shut + 1);
