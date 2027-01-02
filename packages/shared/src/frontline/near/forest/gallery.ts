@@ -8,12 +8,12 @@ import type { Collider } from '../../../world.ts';
 const RAD = Math.PI / 180;
 /** Her middle, how far out the middle of the road is, and half its width. */
 export const GALLERY = { x: 6330, z: 2640, out: 57, half: 4.2 } as const;
-/** How high the road lies, by direction (degrees; 0 is south, 90 east). At both ends it goes on into the hill. */
-const HIGH: readonly (readonly [deg: number, y: number])[] = [[-14, 90.4], [8, 90.6], [30, 93], [50, 93.2], [70, 96.6], [101, 97], [118, 95.6], [139, 95.2], [178, 94.6]];
+/** How high the road lies, by direction (degrees; 0 is south, 90 east). At both ends it goes on into the hill, and along a terrace it is as level as that. */
+const HIGH: readonly (readonly [deg: number, y: number])[] = [[-14, 90.4], [8, 90.6], [27, 93.1], [53, 93.1], [69, 96.9], [103, 96.9], [115.5, 95.4], [141, 95.4], [178, 94.6]];
 export const ENDS = { from: HIGH[0]![0], to: HIGH[HIGH.length - 1]![0] } as const;
 export function galleryHigh(deg: number): number { for (let i = 1; i < HIGH.length; i++) { const [a, p] = HIGH[i - 1]!, [b, q] = HIGH[i]!; if (deg <= b) { const t = Math.max(0, (deg - a) / (b - a)); return p + (q - p) * t; } } return HIGH[HIGH.length - 1]![1]; }
 export interface Terrace { readonly deg: number; readonly x: number; readonly z: number; readonly y: number; readonly r: number }
-const terrace = (deg: number, out: number, r: number): Terrace => ({ deg, x: GALLERY.x + sin(deg * RAD) * out, z: GALLERY.z + cos(deg * RAD) * out, y: galleryHigh(deg) + 0.02, r });
+const terrace = (deg: number, out: number, r: number): Terrace => ({ deg, x: GALLERY.x + sin(deg * RAD) * out, z: GALLERY.z + cos(deg * RAD) * out, y: galleryHigh(deg), r });
 export const TERRACES: readonly Terrace[] = [terrace(40, 68, 13), terrace(86, 71.5, 19), terrace(128.5, 67, 12.5)];
 /** The same turned round her, as degrees from -180 to 180. */
 export const roundHer = (x: number, z: number): number => atan2(x - GALLERY.x, z - GALLERY.z) / RAD;

@@ -16,7 +16,7 @@ export { FOREST_SPOTS } from './forestSpots.ts';
 /** Nothing of the wood grows where her own roots are. */
 const HALL = 0.86, /** Further than this from her middle nothing of a tree is in anybody's way. */ REACH_M = 168, ROOM = 32;
 /** Where houses stand, and what the Vhar have cleared: no small tree there. Middle and metres. */
-const KEPT_FREE: readonly (readonly [x: number, z: number, r: number])[] = [[6330, 2760, 90], [5170, 4600, 110]];
+const KEPT_FREE: readonly (readonly [x: number, z: number, r: number])[] = [[6330, 2640, 116], [5170, 4600, 110], [6750, 3815, 60]];
 interface Standing { readonly form: TreeForm; walls: Collider[] | null }
 const standing = new Map<string, Standing>(); let roads: Map<number, { x: number; z: number }[]> | null = null;
 const square = (x: number, z: number): number => Math.floor(x / ROOM) * 4096 + Math.floor(z / ROOM);
