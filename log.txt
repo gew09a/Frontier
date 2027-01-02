@@ -1,40 +1,40 @@
-ranger seed 1: all nine after 38.8 min, 0 deaths, power 104.2, lowest 14%
+mage seed 1: all nine after 38.3 min, 0 deaths, power 105, lowest 20%
    0.1 enemy
    0.2 Report for Duty: yes
    0.7 Report for Duty: done, power 100
    0.8 Food for the Camp: yes
-   4.0 Food for the Camp: done, power 100
-   4.2 Clear the Sawmill: yes
-   9.8 Clear the Sawmill: done, power 100
-   10.0 A Proper Weapon: yes
-   13.7 A Proper Weapon: done, power 101.7
+   4.5 Food for the Camp: done, power 100
+   4.8 Clear the Sawmill: yes
+   11.6 Clear the Sawmill: done, power 100
+   11.8 A Proper Weapon: yes
+   15.2 A Proper Weapon: done, power 102.6
+   15.5 Guard the Shore Lamp: yes
+   18.9 Guard the Shore Lamp: done, power 102.6
+   19.2 Scout the Coast: yes
+   21.7 Scout the Coast: done, power 102.6
+   22.1 Set Up Camp: yes
+   22.9 Set Up Camp: done, power 102.6
+   23.2 Armor Up: yes
+   32.5 Armor Up: done, power 105
+   32.6 Vhar Lookouts: yes
+   38.1 Vhar Lookouts: done, power 105
+mage seed 2: all nine after 37.6 min, 0 deaths, power 105, lowest 22%
+   0.1 enemy
+   0.2 Report for Duty: yes
+   0.7 Report for Duty: done, power 100
+   0.8 Food for the Camp: yes
+   3.5 Food for the Camp: done, power 100
+   3.7 Clear the Sawmill: yes
+   10.1 Clear the Sawmill: done, power 100
+   10.3 A Proper Weapon: yes
+   13.7 A Proper Weapon: done, power 102.6
    13.9 Guard the Shore Lamp: yes
-   17.2 Guard the Shore Lamp: done, power 101.7
-   17.5 Scout the Coast: yes
-   19.5 Scout the Coast: done, power 101.7
-   19.9 Set Up Camp: yes
-   20.7 Set Up Camp: done, power 101.7
-   21.0 Armor Up: yes
-   32.8 Armor Up: done, power 104.2
-   33.0 Vhar Lookouts: yes
-   38.6 Vhar Lookouts: done, power 104.2
-ranger seed 2: all nine after 38.9 min, 0 deaths, power 104.2, lowest 13%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.8 Food for the Camp: yes
-   4.6 Food for the Camp: done, power 100
-   4.9 Clear the Sawmill: yes
-   11.0 Clear the Sawmill: done, power 100
-   11.2 A Proper Weapon: yes
-   14.6 A Proper Weapon: done, power 101.7
-   14.9 Guard the Shore Lamp: yes
-   18.3 Guard the Shore Lamp: done, power 101.7
-   18.5 Scout the Coast: yes
-   20.5 Scout the Coast: done, power 101.7
-   20.9 Set Up Camp: yes
-   21.7 Set Up Camp: done, power 101.7
-   22.0 Armor Up: yes
-   33.5 Armor Up: done, power 104.2
-   33.7 Vhar Lookouts: yes
-   38.7 Vhar Lookouts: done, power 104.2
+   17.3 Guard the Shore Lamp: done, power 102.6
+   17.6 Scout the Coast: yes
+   20.0 Scout the Coast: done, power 102.6
+   20.4 Set Up Camp: yes
+   21.2 Set Up Camp: done, power 102.6
+   21.5 Armor Up: yes
+   31.9 Armor Up: done, power 105
+   32.1 Vhar Lookouts: yes
+   37.5 Vhar Lookouts: done, power 105
