@@ -1,21 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
-the land is worked out without help from now on: gone
-
- ✓ packages/client/test/continent.test.ts (19 tests) 41113ms
-   ✓ a long flight (2)
-     ✓ keeps to a fixed number of buffers, and everything goes when it ends 10936ms
-   ✓ a helper (2)
-     ✓ gets what was ordered before it was ready, and only a few things at a time 10636ms
-   ✓ the whole scenery (1)
-     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 17065ms
-   ✓ woods as cards (3)
-     ✓ the same trees as up close, and groves only where there is a wood 1629ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 5760ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1170ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 584ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1490ms
 
  Test Files  1 passed (1)
-      Tests  19 passed (19)
-   Start at  08:32:46
-   Duration  50.05s (tests 82%, transform 15%, import 3%)
+      Tests  7 passed (7)
+   Start at  09:20:50
+   Duration  12.39s (tests 47%, transform 44%, import 9%)
 
