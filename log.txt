@@ -1,20 +1,40 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/front-way.test.ts (4 tests) 14484ms
-   ✓ the way the arrow leads (4)
-     ✓ leads from the camp to everything a newcomer is sent for 2684ms
-     ✓ and from each heap to the next ones, from whichever side he comes 1026ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2649ms
-     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 1277ms
- ✓ packages/client/test/front-way-ring.test.ts (3 tests) 14285ms
-   ✓ the arrow and the ring round the portal (3)
-     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 3604ms
-     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 5293ms
-     ✓ where there is no gap it leads through the weakest one, and says so 929ms
-
- Test Files  2 passed (2)
-      Tests  7 passed (7)
-   Start at  13:59:51
-   Duration  29.15s (tests 100%)
-
+ranger seed 1: all nine after 27.9 min, 0 deaths, power 104.2, lowest 34%
+   0.1 enemy
+   0.2 Report for Duty: yes
+   0.7 Report for Duty: done, power 100
+   0.9 A Proper Weapon: yes
+   1.9 A Proper Weapon: done, power 101.7
+   2.3 Food for the Camp: yes
+   5.6 Food for the Camp: done, power 101.7
+   5.8 Clear the Sawmill: yes
+   11.3 Clear the Sawmill: done, power 101.7
+   11.5 Guard the Shore Lamp: yes
+   14.9 Guard the Shore Lamp: done, power 101.7
+   15.2 Scout the Coast: yes
+   17.3 Scout the Coast: done, power 101.7
+   17.7 Set Up Camp: yes
+   18.8 Set Up Camp: done, power 101.7
+   19.0 Armor Up: yes
+   20.9 Armor Up: done, power 104.2
+   21.1 Vhar Lookouts: yes
+   27.7 Vhar Lookouts: done, power 104.2
+ranger seed 2: all nine after 29.0 min, 0 deaths, power 104.2, lowest 42%
+   0.1 enemy
+   0.2 Report for Duty: yes
+   0.7 Report for Duty: done, power 100
+   0.9 A Proper Weapon: yes
+   1.9 A Proper Weapon: done, power 101.7
+   2.3 Food for the Camp: yes
+   6.4 Food for the Camp: done, power 101.7
+   6.7 Clear the Sawmill: yes
+   12.7 Clear the Sawmill: done, power 101.7
+   12.9 Guard the Shore Lamp: yes
+   16.4 Guard the Shore Lamp: done, power 101.7
+   16.7 Scout the Coast: yes
+   18.8 Scout the Coast: done, power 101.7
+   19.1 Set Up Camp: yes
+   20.2 Set Up Camp: done, power 101.7
+   20.5 Armor Up: yes
+   21.7 Armor Up: done, power 104.2
+   21.9 Vhar Lookouts: yes
+   28.9 Vhar Lookouts: done, power 104.2
