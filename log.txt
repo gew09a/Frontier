@@ -1,2 +1,34 @@
-packages/shared/src/frontline/deep/hide.ts(2,70): error TS2459: Module '"../../continent/index.ts"' declares 'ScatterProp' locally, but it is not exported.
-packages/shared/src/frontline/deep/hide.ts(15,156): error TS2304: Cannot find name 'TABLE_HERE'.
+packages/server/src/world/frontline/war/hands.ts(105,31): error TS2339: Property 'npc' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; } | { t: "front"; do: "give"; npc: number; id: string; n: number; } | { t: "front"; do: "spare"; npc: number; uid: string; }'.
+  Property 'npc' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; }'.
+packages/server/src/world/frontline/war/hands.ts(119,25): error TS2339: Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; } | { t: "front"; do: "give"; npc: number; id: string; n: number; }'.
+  Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; }'.
+packages/server/src/world/frontline/war/hands.ts(119,43): error TS2339: Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; } | { t: "front"; do: "give"; npc: number; id: string; n: number; }'.
+  Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; }'.
+packages/server/src/world/frontline/war/hands.ts(119,72): error TS2339: Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; } | { t: "front"; do: "give"; npc: number; id: string; n: number; }'.
+  Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; }'.
+packages/server/src/world/frontline/war/hands.ts(119,329): error TS2339: Property 'n' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; } | { t: "front"; do: "give"; npc: number; id: string; n: number; }'.
+  Property 'n' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; }'.
+packages/server/src/world/frontline/war/hands.ts(122,40): error TS2339: Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; } | { t: "front"; do: "give"; npc: number; id: string; n: number; }'.
+  Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; }'.
+packages/client/src/net/land.ts(5,20): error TS2307: Cannot find module '../../../shared/assets/continent/land.bin?url' or its corresponding type declarations.
+packages/client/src/net/land.ts(6,21): error TS2307: Cannot find module '../../../shared/assets/continent/land.json?url' or its corresponding type declarations.
+packages/client/src/net/land.ts(7,22): error TS2307: Cannot find module '../../../shared/assets/frontline/land.bin?url' or its corresponding type declarations.
+packages/client/src/net/land.ts(9,23): error TS2307: Cannot find module '../../../shared/assets/frontline/land.json?url' or its corresponding type declarations.
+packages/client/src/net/land.ts(27,32): error TS2339: Property 'glob' does not exist on type 'ImportMeta'.
+packages/client/src/net/realm.ts(4,27): error TS2339: Property 'glob' does not exist on type 'ImportMeta'.
+packages/client/src/net/realm.ts(10,29): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type 'unknown' is not assignable to parameter of type 'URL | RequestInfo'.
+packages/server/src/world/frontline/war/hands.ts(105,31): error TS2339: Property 'npc' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; } | { t: "front"; do: "give"; npc: number; id: string; n: number; } | { t: "front"; do: "spare"; npc: number; uid: string; }'.
+  Property 'npc' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; }'.
+packages/server/src/world/frontline/war/hands.ts(119,25): error TS2339: Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; } | { t: "front"; do: "give"; npc: number; id: string; n: number; }'.
+  Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; }'.
+packages/server/src/world/frontline/war/hands.ts(119,43): error TS2339: Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; } | { t: "front"; do: "give"; npc: number; id: string; n: number; }'.
+  Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; }'.
+packages/server/src/world/frontline/war/hands.ts(119,72): error TS2339: Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; } | { t: "front"; do: "give"; npc: number; id: string; n: number; }'.
+  Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; }'.
+packages/server/src/world/frontline/war/hands.ts(119,329): error TS2339: Property 'n' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; } | { t: "front"; do: "give"; npc: number; id: string; n: number; }'.
+  Property 'n' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; }'.
+packages/server/src/world/frontline/war/hands.ts(122,40): error TS2339: Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; } | { t: "front"; do: "give"; npc: number; id: string; n: number; }'.
+  Property 'id' does not exist on type '{ t: "front"; do: "crouch"; on: boolean; }'.
+done
