@@ -16,7 +16,7 @@ export const FRONT_COUNTERS: readonly Counter[] = [
   { id: 'front:kitchen', title: 'Food', sign: 'inn', goods: ['bread', 'trout', 'stew'], gear: [] },
   { id: 'front:still', title: 'Potions', sign: 'herbs', goods: ['potion', 'swift', 'bark', 'might'], gear: [] },
   { id: 'front:forge', title: 'Blacksmith', sign: 'weapons', goods: [], gear: ['sword', 'shield', 'greataxe', 'staff', 'wand', 'orb', 'bow', 'quiver', 'crossbow'], suits: ['mail'], note: 'What you craft yourself is better than what I sell.' },
-  { id: 'front:tailor', title: 'Clothing', sign: 'armor', goods: [], gear: ['cloak'], suits: ['cloth', 'leather'], note: 'What you craft yourself is better than what I sell.' },
+  { id: 'front:tailor', title: 'Clothing', sign: 'clothes', goods: [], gear: ['cloak'], suits: ['cloth', 'leather'], note: 'What you craft yourself is better than what I sell.' },
   { id: 'front:stables', title: 'Horses', sign: 'stables', goods: ['horse_brown', 'horse_grey', 'horse_black'], gear: [] },
   { id: 'front:depot', title: 'General Goods', sign: 'general', goods: ['bread', 'stew', 'potion', 'swift'], gear: [] },
 ];
@@ -36,7 +36,7 @@ export const counterNote = (vendor: string | undefined): string | undefined => F
 
 // ── What things are worth ───────────────────────────────────────────────────────
 
-/** Copper for one piece of stuff, by its step: less than whatever can be made of it brings (server/test/frontTrade.test.ts). */
+/** Copper for one piece of stuff, by its step. What is made of it brings about as much again, and never more than four times (server/test/frontTrade.test.ts). */
 const STUFF = [1, 2, 4, 20] as const;
 /** `needs`: 1, 5, 9 or 13 (gear/materials.ts). */
 export const stuffWorth = (needs: number): number => STUFF[Math.round((needs - 1) / 4)] ?? 1;
@@ -44,11 +44,13 @@ export const stuffWorth = (needs: number): number => STUFF[Math.round((needs - 1
 const GEAR = 0.4;
 /** What the camp hands out, and what is for sale: no better, whatever its colour. */
 const PLAIN = 12;
+/** Of a thing somebody has made of the first step of stuff: that takes one short walk, and must not be how one earns his money. */
+const STARTER = { upTo: 14, share: 0.4 } as const;
 /** What a vendor pays for a piece of gear. `usual`: by the rule of the first world for a common thing, `rarity`: what its colour makes of it. */
 export function gearWorth(i: { ilvl: number; rarity: string; made?: unknown }, usual: number, rarity: number): number {
   // Handed out for nothing, again and again: nobody pays for that.
   if (i.ilvl <= PLAIN && i.rarity === 'common' && !i.made) return 1;
-  return Math.max(1, Math.round(usual * GEAR * (i.ilvl <= PLAIN ? 1 : rarity)));
+  return Math.max(1, Math.round(usual * GEAR * (i.made && i.ilvl <= STARTER.upTo ? STARTER.share : 1) * (i.ilvl <= PLAIN ? 1 : rarity)));
 }
 
 // ── Where coins come from ───────────────────────────────────────────────────────

@@ -12,5 +12,5 @@ export function plainly(i: ItemInstance): ItemInstance {
   for (const [k, v] of Object.entries(i.stats) as [keyof ItemStats, number][]) { const had = crude[k] ?? 0, more = Math.floor((v - had) / 2); if (more > 0) stats[k] = had + more; }
   // Small things gain less than one of anything. There is always a little.
   stats.hp = Math.max(stats.hp ?? 0, (crude.hp ?? 0) + 1);
-  return { ...i, ilvl: BASE_LEVEL, rarity: 'uncommon', stats };
+  return { ...i, name: `Plain ${ITEM_BASES[i.base]!.name}`, ilvl: BASE_LEVEL, rarity: 'uncommon', stats };
 }

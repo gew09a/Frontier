@@ -21,6 +21,8 @@ export const SERVICE_ICONS: Readonly<Record<string, string>> = {
   trade: inked(p('#a9713c', 'M20 22C6 34 4 60 30 60C56 60 54 34 40 22z') + p('#7c4f28', 'M40 22C54 34 56 60 30 60C44 50 46 34 36 22z') + p('#c08a52', 'M16 8L25 12L30 7L35 12L44 8L40 22H20z'), 6) + line(GOLD, 4, 'M19 23H41') + inked(dot('#ffc93c', 47, 47, 13), 5) + p('#cf861a', 'M58 40A13 13 0 0 1 39 57C51 57 58 50 58 40z') + poly('#a8660f', '47 40L53 47L47 54L41 47'),
   /** A chest: whoever keeps things for people. */
   bank: MARK_ICONS.bank!,
+  /** A shirt: cloth and leather to wear. */
+  clothes: inked(p('#c9b283', 'M20 6L8 13L2 31L13 36L17 29V60H47V29L51 36L62 31L56 13L44 6C40 14 24 14 20 6z') + p('#a5895a', 'M44 6L56 13L62 31L51 36L47 29V60H37V13C40 12 43 10 44 6z') + p('#8f5f33', 'M17 41H47V47H17z')),
   /** An open book with a blade for a bookmark. */
   train: inked(p('#a8313a', 'M2 16L32 22L62 16V56L32 61L2 56z') + p(CREAM, 'M7 12C16 10 26 12 32 18V56C26 50 16 48 7 50z') + p('#d9c79c', 'M57 12C48 10 38 12 32 18V56C38 50 48 48 57 50z'), 6) + line('#b79e6b', 3, 'M12 21C18 20 23 21 27 24M12 30C18 29 23 30 27 33M12 39C18 38 23 39 27 42') + inked(poly('#f1f3f4', '45 4L50 11V34H40V11') + p(GOLD, 'M36 34H54V39H36zM43 39H47V48H43z'), 4),
   /** A bed under the moon. */

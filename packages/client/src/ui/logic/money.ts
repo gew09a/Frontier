@@ -28,8 +28,8 @@ export interface WarePage { readonly name: string; readonly wares: readonly Ware
 export function pagesOf(wares: readonly Ware[]): WarePage[] {
   const shelves = new Map<string, Ware[]>();
   for (const w of wares) { const k = w.t === 'good' ? 'goods' : AT_HOME ? `${w.item.ilvl}:${w.item.rarity}` : sortOf(w.item.slot), s = shelves.get(k); if (s) s.push(w); else shelves.set(k, [w]); }
-  const pages: Ware[][] = [];
-  for (const s of shelves.values()) for (let i = 0; i < s.length; i += PAGE) { const part = s.slice(i, i + PAGE), last = pages.at(-1); if (last && last.length + part.length <= PAGE) last.push(...part); else pages.push(part); }
+  const pages: Ware[][] = [], row = AT_HOME ? [...shelves.values()] : ['goods', 'Weapons', 'Armor', 'Jewelry'].flatMap((k) => (shelves.has(k) ? [shelves.get(k)!] : []));
+  for (const s of row) for (let i = 0; i < s.length; i += PAGE) { const part = s.slice(i, i + PAGE), last = pages.at(-1); if (last && last.length + part.length <= PAGE) last.push(...part); else pages.push(part); }
   return pages.map((p) => ({ wares: p, name: nameOf(p) }));
 }
 /** The second world knows no levels: there a shelf goes by what one does with the things on it. */
