@@ -1,19 +1,19 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontDoor.test.ts (6 tests) 619ms
-   ✓ the door to the second world (6)
-     ✓ does not wait for ever for one that is there and says nothing 312ms
- ✓ packages/server/test/frontRunner.test.ts (5 tests) 11917ms
-   ✓ somebody runs for help (2)
-     ✓ whoever goes after him at once has him, and no alarm is raised 4316ms
-     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 2568ms
-   ✓ the answer (2)
-     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 4631ms
- ✓ packages/client/test/ui-layout.test.ts (10 tests) 9ms
+ ✓ packages/server/test/frontCampFight.test.ts (8 tests) 17193ms
+   ✓ a camp of theirs that is attacked (8)
+     ✓ with tents only: one is hit, he shouts, and within a few seconds all of them come 6415ms
+     ✓ a small node is still taken man by man: whoever sits at the fire does not hear it 615ms
+     ✓ behind earthworks: about half of them come out, the others man the works and the lookouts, and nobody sits on; with half of those outside down the rest falls back 724ms
+     ✓ a fort: whoever is up there sees one from afar, the gate is shut, a squad comes out at whoever stands off, and the gate stays open behind it until it is over 1617ms
+     ✓ has one who commands it, as tough as the group it is made for, who stays inside until hardly anybody is left; once he has fallen it has none until men come from a town 738ms
+     ✓ a small node has nobody who commands 419ms
+ ✓ packages/server/test/frontRefuge.test.ts (9 tests) 373ms
+ ✓ packages/client/test/ui-feedback.test.ts (6 tests) 6ms
 
  Test Files  3 passed (3)
-      Tests  21 passed (21)
-   Start at  13:48:39
-   Duration  18.05s (tests 70%, transform 24%, import 6%)
+      Tests  23 passed (23)
+   Start at  13:48:40
+   Duration  19.42s (tests 92%, import 7%, transform 1%)
 
