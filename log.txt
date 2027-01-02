@@ -1,6 +1,6 @@
-on  60 people, 3 min: a step takes 4.4 ms on average, 3.1 median, 10.0 of 95, 19.7 of 99, longest 37.1; awake at most 535; runners at once 1, parties out 1 with 9 men, alarms and runs 4; fell 9
-runFront 2.02, runEnemyMotion 0.70, runEnemyAi 0.40, runPlayerCommands 0.39, publish 0.36, runLife 0.20, wakeNeighbourhoods 0.07, runAuras 0.03
-on  60 people, 3 min: a step takes 4.2 ms on average, 3.0 median, 9.3 of 95, 19.0 of 99, longest 74.4; awake at most 568; runners at once 2, parties out 3 with 27 men, alarms and runs 6; fell 8
-runFront 1.92, runEnemyMotion 0.68, runPlayerCommands 0.38, runEnemyAi 0.37, publish 0.34, runLife 0.20, wakeNeighbourhoods 0.07, runAuras 0.03
-on  60 people, 3 min: a step takes 4.1 ms on average, 2.9 median, 9.7 of 95, 19.4 of 99, longest 30.5; awake at most 553; runners at once 2, parties out 2 with 15 men, alarms and runs 7; fell 7
-runFront 1.93, runEnemyMotion 0.63, runPlayerCommands 0.38, runEnemyAi 0.36, publish 0.34, runLife 0.21, wakeNeighbourhoods 0.07, runAuras 0.03
+on  60 people, 3 min: a step takes 7.7 ms on average, 6.2 median, 16.6 of 95, 32.9 of 99, longest 50.5; awake at most 541; runners at once 2, parties out 3 with 27 men, alarms and runs 8; fell 7
+runFront 3.44, runEnemyMotion 1.13, runEnemyAi 0.81, publish 0.79, runPlayerCommands 0.60, runLife 0.33, wakeNeighbourhoods 0.16, runAuras 0.09
+on  60 people, 3 min: a step takes 7.2 ms on average, 5.3 median, 15.9 of 95, 32.6 of 99, longest 62.0; awake at most 546; runners at once 2, parties out 1 with 9 men, alarms and runs 6; fell 6
+runFront 3.44, runEnemyMotion 1.01, publish 0.69, runEnemyAi 0.64, runPlayerCommands 0.58, runLife 0.32, wakeNeighbourhoods 0.14, runAuras 0.08
+on  60 people, 3 min: a step takes 7.1 ms on average, 5.3 median, 15.3 of 95, 29.6 of 99, longest 88.3; awake at most 546; runners at once 2, parties out 4 with 36 men, alarms and runs 7; fell 15
+runFront 3.26, runEnemyMotion 1.02, publish 0.70, runEnemyAi 0.67, runPlayerCommands 0.57, runLife 0.32, wakeNeighbourhoods 0.14, runAuras 0.08
