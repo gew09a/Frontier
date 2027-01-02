@@ -25,9 +25,10 @@ describe('quests, one after the other', () => {
     expect(p.tales.active.length).toBeLessThanOrEqual(3);
     p.tales = { ...p.tales, active: [], done: [...p.tales.done, pages.at(-1)!.id] };
     const later = offered(), people = later.filter((t) => !isBoard(t.giver) && !/:go_/.test(t.id));
-    for (const g of givers) { const his = people.filter((t) => t.giver === g); expect(his.length, g).toBeLessThanOrEqual(2); expect(his.filter((t) => /:(picket|line|goods|camps|captain)_/.test(t.id)).length, g).toBeLessThanOrEqual(1); }
+    // One person, one thing, is the usual; the scouts out there, who are new to him, may have more.
+    for (const g of givers) { const his = people.filter((t) => t.giver === g); expect(his.length, g).toBeLessThanOrEqual(3); expect(his.filter((t) => /:(picket|line|goods|camps|captain)_/.test(t.id)).length, g).toBeLessThanOrEqual(1); }
     for (let k = 0; k < 4; k++) for (const t of offered()) m.tales.acceptTale(p, t.giver, t.id);
-    expect(p.tales.active.length).toBeLessThanOrEqual(11); expect(p.tales.active.filter((t) => /:go_/.test(t.id))).toHaveLength(1);
+    expect(p.tales.active.length).toBeLessThanOrEqual(11); expect(people.filter((t) => m.f.homeOfPerson(t.giver) === 'shore.0').length).toBeLessThanOrEqual(4); expect(p.tales.active.filter((t) => /:go_/.test(t.id))).toHaveLength(1);
     // Done with the outpost: what the same scout wants next.
     const first = p.tales.active.find((t) => /:picket_/.test(t.id))!, scout = m.s.TALES[first.id]!.giver;
     p.tales = { ...p.tales, active: p.tales.active.filter((t) => t.id !== first.id), done: [...p.tales.done, first.id] };
