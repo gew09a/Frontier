@@ -1,82 +1,10 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/finds.test.ts (93 tests) 238423ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3347ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1514ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 944ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 568ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1692ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1399ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2014ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 620ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2782ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1609ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2697ms
-     ✓ give at least nine tenths of the country a reason within 100 m 364ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1455ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3326ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1149ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 4995ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 4284ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1851ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 999ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2041ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 866ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1128ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 849ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 5087ms
-     ✓ give at least nine tenths of the country a reason within 100 m 471ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 574ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2221ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 900ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2200ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 695ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1638ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 443ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3816ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 953ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 1249ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 5844ms
-     ✓ finds and settles everything there is in hollowdown 13041ms
-     ✓ finds and settles everything there is in sallowfen 4985ms
-     ✓ finds and settles everything there is in elderwood 8909ms
-     ✓ finds and settles everything there is in skerrow 6136ms
-     ✓ finds and settles everything there is in dawnreach 15724ms
-     ✓ finds and settles everything there is in highmarch 12722ms
-     ✓ finds and settles everything there is in amberveldt 14868ms
-     ✓ finds and settles everything there is in jadewater 25665ms
-     ✓ finds and settles everything there is in sunscar 11658ms
-     ✓ finds and settles everything there is in frostmere 9571ms
-     ✓ finds and settles everything there is in gloamwood 6169ms
-     ✓ finds and settles everything there is in palewaste 6768ms
-     ✓ finds and settles everything there is in cinderlands 10035ms
-     ✓ finds and settles everything there is in stormcrown 6144ms
-     ✓ finds and settles everything there is in wyrmspine 4740ms
-     ✓ finds and settles everything there is in riven 8571ms
-     ✓ is told by whoever knew the name on a stone, once 1154ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1372ms
-
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  14:50:54
-   Duration  245.12s (tests 97%, transform 2%)
-
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+[warning] THREE.WARNING: Multiple instances of Three.js being imported.
+s01 {"calls":58,"triangles":271228,"programs":18,"geometries":71,"x":-2857,"y":-13,"z":-1354,"fetchMs":294,"createMs":6977,"helped":true,"settleMs":317,"built":0,"updateMs":0.038,"slots":129,"kinds":29,"items":374,"vertices":34502,"near":51,"far":37,"cards":10861,"portraits":54,"home":null}
+s05 {"calls":72,"triangles":369390,"spent":{"land":1198,"rivers":4,"bridges":28,"air":1},"drawn":{"land":49,"woods":2,"air":1,"rivers":6,"puffs":1,"drift":1},"x":-2223,"y":-13,"z":-1025,"fetchMs":294,"createMs":6977,"helped":true,"settleMs":1018,"built":52,"updateMs":0.023,"slots":176,"kinds":40,"it
+s10 {"calls":66,"triangles":359908,"spent":{"land":1220,"rivers":14,"bridges":36,"things":1,"air":1},"drawn":{"land":44,"woods":2,"things":1,"air":1,"rivers":4,"puffs":1,"drift":1},"x":-680,"y":-12,"z":-765,"fetchMs":294,"createMs":6977,"helped":true,"settleMs":1417,"built":64,"updateMs":0.03,"slots
+s16 {"calls":72,"triangles":398546,"spent":{"land":1123,"rivers":21,"bridges":22,"things":1,"air":1},"drawn":{"land":50,"woods":2,"air":1,"rivers":5,"puffs":1,"drift":1},"x":-211,"y":-13,"z":712,"fetchMs":294,"createMs":6977,"helped":true,"settleMs":1069,"built":64,"updateMs":0.042,"slots":176,"kind
+camp3114 {"calls":74,"triangles":349424,"spent":{"land":1243,"rivers":14,"bridges":25,"things":5,"air":1},"drawn":{"land":43,"woods":2,"bridges":1,"things":3,"air":1,"rivers":5,"puffs":1,"drift":2},"x":866,"y":15,"z":2428,"fetchMs":294,"createMs":6977,"helped":true,"settleMs":1841,"built":80,"update
+s26 {"calls":51,"triangles":254304,"spent":{"land":1192,"rivers":8,"bridges":6,"things":5,"air":1},"drawn":{"land":31,"woods":2,"things":1,"air":1,"rivers":2,"puffs":1,"drift":1},"x":163,"y":-25,"z":3273,"fetchMs":294,"createMs":6977,"helped":true,"settleMs":927,"built":64,"updateMs":0.023,"slots":1
+low1 {"calls":107,"triangles":654150,"spent":{"land":1128,"rivers":21,"bridges":28,"foliage":271,"things":15,"small things":4,"air":1},"drawn":{"land":46,"woods":2,"things":2,"foliage":22,"air":1,"rivers":1,"puffs":1,"drift":1},"x":-60,"y":-4,"z":420,"fetchMs":294,"createMs":6977,"helped":true,"sett
+low2 {"calls":105,"triangles":658952,"spent":{"land":1128,"rivers":21,"bridges":28,"foliage":285,"things":15,"small things":4,"air":1},"drawn":{"land":44,"woods":2,"things":2,"foliage":22,"air":1,"rivers":1,"puffs":1,"drift":1},"x":-60,"y":-4,"z":420,"fetchMs":294,"createMs":6977,"helped":true,"sett
