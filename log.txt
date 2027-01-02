@@ -1,27 +1,21 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ui-realm.test.ts (12 tests) 52ms
- ✓ packages/server/test/frontSneak.test.ts (11 tests | 1 skipped) 15459ms
-   ✓ not being seen (8)
-     ✓ past a small post: upright one is seen, crouched at night through what grows there one is not 8823ms
-     ✓ before his eyes in broad daylight one is seen all the same, behind his back not 1214ms
-     ✓ slower; over with the key, a jump, a blow of one's own; and no good in a fight 541ms
-     ✓ a fight carries: whoever has heard it looks round 547ms
-     ✓ says how much one is seen only while somebody is near who could 409ms
-     ✓ ends when one goes somewhere else: nobody creeps about in a hall for ever 394ms
-     ✓ is nothing at all with the switch off 363ms
-   ✓ what one loses out there (3)
-     ✓ a third of what was gathered on this trip, nothing else; told what it was; and one wakes up with ours 1697ms
-     ✓ nothing once it has been brought home, and nothing with the switch off 969ms
-     ✓ a camp of one's own behind their line is no place to wake up 500ms
- ✓ packages/server/test/frontLine.test.ts (9 tests) 1116ms
-   ✓ the line (5)
-     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 757ms
- ✓ packages/client/test/front-gain.test.ts (3 tests) 5ms
+ ✓ packages/server/test/frontTales.test.ts (25 tests) 102969ms
+   ✓ every quest there is (11)
+     ✓ leads to nothing that lies under a wall 16426ms
+     ✓ can be had, done and handed in, as written and as made for every node 31150ms
+     ✓ hangs on no board that cannot be done, and what hangs there can 24080ms
+     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 7645ms
+     ✓ puts the thief where the arrow goes, for as long as somebody is after him 4949ms
+     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 7126ms
+   ✓ the first evening (4)
+     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 521ms
+   ✓ what one really does (5)
+     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 525ms
 
- Test Files  4 passed (4)
-      Tests  34 passed | 1 skipped (35)
-   Start at  13:49:48
-   Duration  26.01s (tests 65%, transform 21%, import 14%)
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  13:48:45
+   Duration  103.28s (tests 100%)
 
