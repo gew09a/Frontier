@@ -3,6 +3,7 @@ import { hashString } from '../../rng.ts';
 import { placeOf } from '../places/types.ts';
 import { homeOf } from '../theatre.ts';
 import type { FrontPlan, NodeDef } from '../types.ts';
+import { HUSHED } from './hushed.ts';
 import { netOf } from './net.ts';
 import type { OutpostsWar, OutpostWar, Places } from './state.ts';
 import { BEGIN, PRESS, STUFF } from './tuning.ts';
@@ -16,13 +17,6 @@ const near = new WeakMap<Net, ReadonlySet<number>>();
 export function homely(net: Net, home: number): ReadonlySet<number> { const had = near.get(net); if (had) return had; const h = net.sites[home]!, out = new Set([home]), list = [home]; for (const i of list) for (const j of net.near[i]!) { const s = net.sites[j]!; if (!out.has(j) && s.post && hypot(s.x - h.x, s.z - h.z) < BEGIN.quiet) { out.add(j); list.push(j); } } near.set(net, out); return out; }
 /** Whether this one is one of the gaps of the first days: never on a road, there somebody always sits. */
 export const isGap = (net: Net, site: number): boolean => { const p = net.sites[site]!.post; return p !== null && !p.road && hashString(`gap ${p.id}`) % 100 < (p.lie === 'open' || p.lie === 'wood' ? BEGIN.bare : BEGIN.gaps); };
-/**
- * Spots at which somebody who has only just arrived has something to do, and nothing to fear (tales/shore/nodes.ts puts them in here). As long as nobody fights near them no outpost within
- * `BEGIN.hush` of one has a fire: not theirs, or he would have three of them on him, and not ours, or his scouts would be dead before he comes.
- */
-export const HUSHED: { readonly x: number; readonly z: number; /** Left out: `BEGIN.hush`. */ readonly r?: number }[] = [];
-/** Ground outside our line to which the first evening leads: never behind the enemy's line (ask.ts, `cutOffAt`), so nobody loses anything there and nobody runs for help. */
-export const EARLY: { readonly x: number; readonly z: number; readonly r: number }[] = [];
 const hushed = new WeakMap<Net, ReadonlySet<number>>();
 export function isHushed(net: Net, site: number): boolean {
   let h = hushed.get(net); if (h) return h.has(site); const round = near.get(net), at = round && net.sites[round.values().next().value!];

@@ -93,7 +93,7 @@ export function isOver(t: TaleDef, ready: boolean, v: FrontNow, c: ClassId): boo
 }
 /** It wants somebody of theirs who is no longer there, because our line has come to where he lived (haunts/theirs.ts). */
 export const lostGround = (t: TaleDef, v: FrontNow): boolean => Boolean(v.gone?.length) && t.goals.some((g) => {
-  if (g.t === 'kill' && g.enemies[0] === COUNTER) return COUNTERS.every((_, i) => isGone(v, counterId(i)));
+  if (g.t === 'kill' && g.enemies[0] === COUNTER) return COUNTERS.filter((_, i) => !isGone(v, counterId(i))).length < 2;
   if (g.t === 'war' && g.act === 'job' && isGone(v, jobId(g.job!))) return true; const at = 'area' in g ? g.area : undefined; return at !== undefined && v.gone!.some((id) => at.endsWith(`_${id}`));
 });
 const OF_THEM: ReadonlySet<string | undefined> = new Set(['vhar', 'fought', 'hound', 'singer', 'mailed']);

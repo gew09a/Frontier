@@ -1,10 +1,10 @@
 import { hypot } from '../../exact.ts';
-import { goneBy } from '../haunts/theirs.ts';
 import { homeOf, nodeOf } from '../theatre.ts';
 import { landOf, type FrontPlan, type NodeId } from '../types.ts';
 import { aloneAt, fightFor } from './ask.ts';
 import { layOf, wantOf, yields, type Lay } from './front.ts';
 import { grow, leaves, stir } from './grow.ts';
+import { goneBy } from './given.ts';
 import { hold, OTHER, tendHeld } from './held.ts';
 import { blows, etaMs, fallen, following, haul, look, walk, type Round } from './men.ts';
 import { forget, holdsOut, tendCut, tendDry, tendShut } from './mesh/cut.ts';

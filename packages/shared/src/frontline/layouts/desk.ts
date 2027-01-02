@@ -120,8 +120,8 @@ function squared(line: readonly Pt[]): Pt[] {
   });
   const out: Pt[] = []; line.forEach((p, edge) => { const room = 'fixed' in p ? 6 : CLEAR; if (!at.some((k) => far(k.a, p) < room || far(k.b, p) < room)) out.push(p); for (const k of at.filter((q) => q.edge === edge).sort((q, r) => q.t - r.t)) out.push(k.a, k.b); }); return out;
 }
-/** What the wall at the portal takes in besides: metres to the right of whoever comes out of it and goes to the banner, and ahead of him. Not the same on both sides: on the one the sea slopes away, on the other the road comes in. */
-const AROUND: readonly (readonly [right: number, ahead: number])[] = [[-22, -17], [-40, -5], [-44, 12], [-41, 33], [20, -19], [38, -13]];
+/** What the wall at the portal takes in besides: metres to the right of whoever comes out of it and goes to the banner, and ahead of him. Not the same on both sides: on the one the sea slopes away, on the other the road comes in, and two roads part just outside the gate there: were the wall further out a wagon on the one would scrape along the post of the other. */
+const AROUND: readonly (readonly [right: number, ahead: number])[] = [[-22, -17], [-40, -5], [-44, 12], [-41, 33], [20, -19], [32, -12]];
 /** Round its level ground where the map has drawn some, else round everything that has a fixed place, a few steps outside of it, with a gate where a road comes through. `half`: of a piece; `gate`: of the gate. */
 export function ringOf(n: NodeDef, half = 2.5, gate = 3.7, /** At the portal: without what the wall takes in round it. The camp in the middle is laid out within that. */ inner = false): Ring {
   const pts: Pt[] = [], add = (o: Pt & { yaw?: number }, hx: number, hz: number): void => { for (const a of [-1, 1]) for (const b of [-1, 1]) pts.push(by(o, a * (hx + 4.5), b * (hz + 4.5))); };

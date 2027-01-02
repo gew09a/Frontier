@@ -443,7 +443,7 @@ The first zone of a continent that is drawn as a whole (docs/CONTINENT.md; `scri
 
 ### Whose ground a place of theirs lies on
 
-The owner, 2 January: "No Vhar behind our picket lines. All Vhar activity has to be on the other side of the front line." **One rule, in one place: `shared/src/frontline/haunts/theirs.ts`.** On ground that is ours, our line and all behind it, no Vhar lives, works, watches, waits or sets out from; and within `CLEAR_M` (90 m) of our line, an outpost of ours or its men none does either.
+The owner, 2 January: "No Vhar behind our picket lines. All Vhar activity has to be on the other side of the front line." **One rule, in one place: `shared/src/frontline/outposts/given.ts`**; which places it is about says `haunts/theirs.ts`. On ground that is ours, our line and all behind it, no Vhar lives, works, watches, waits or sets out from; and within `CLEAR_M` (90 m) of our line, an outpost of ours or its men none does either.
 
 | | |
 |---|---|

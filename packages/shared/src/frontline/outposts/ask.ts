@@ -1,7 +1,7 @@
 import { hypot } from '../../exact.ts';
 import { homeOf } from '../theatre.ts';
 import type { FrontPlan, NodeId } from '../types.ts';
-import { EARLY } from './first.ts';
+import { EARLY } from './hushed.ts';
 import { layOf, type Lay } from './front.ts';
 import { netOf, siteAt, siteNo } from './net.ts';
 import type { OutpostsWar, Places } from './state.ts';

@@ -70,7 +70,7 @@ export const HAUNTS: readonly Haunt[] = [
     ],
   },
   {
-    id: 'graves', node: 'shore.0' as NodeId, name: 'The Old Burial Ground', blurb: 'The dead are rising here.', dead: true, x: -672, z: -948, yaw: 2, r: 56, power: 97,
+    id: 'graves', node: 'shore.0' as NodeId, name: 'The Old Burial Ground', blurb: 'The dead are rising here.', dead: true, x: -672, z: -950, yaw: 2.5, r: 56, power: 97,
     clears: [[0, 0, 30], [-24, 10, 22], [26, 6, 23], [-6, -28, 23], [20, -24, 20], [4, 30, 18]],
     things: [
       ...([[-8, 12], [-4, 12.4], [0, 12], [4, 12.5], [8, 12], [-9, 5], [-4.5, 5.3], [5, 5], [9.5, 5.4], [-24, 14], [-20, 14.4], [-28, 13.6], [-26, 7], [-22, 7.2], [24, 10], [28, 10.3], [32, 9.6], [26, 3], [30, 3.4], [-10, -20], [-5.5, -20.4], [-1, -20], [18, -18], [22, -18.4], [-12, -27], [24, -25]] as const).map(([r, a], i) => ['gravestone', r, a, ((i * 37) % 9) * 0.06 - 0.24, 0.9 + ((i * 13) % 5) * 0.08] as const),

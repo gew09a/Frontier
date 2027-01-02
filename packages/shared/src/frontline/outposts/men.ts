@@ -1,5 +1,6 @@
 import { homeOf } from '../theatre.ts';
 import type { FrontPlan, LandId, NodeId } from '../types.ts';
+import { bySomeone } from './given.ts';
 import { wantOf, waysTo, weightOf, type Lay } from './front.ts';
 import { linkNo, metresAll, metresOf, netOf, siteNo } from './net.ts';
 /* After net.ts, never before it: they know each other. */
@@ -65,7 +66,7 @@ export const following = (o: OutpostsWar): boolean => (o.crowd ?? 0) >= 0.5;
 /** Left by the others, or never anybody's, beside ground of this side: some go there when it has been empty for a while. Theirs do not go back into a corner they have just left. */
 export function openTo(s: Round, i: number, w: OutpostWar, side: Side): boolean {
   const { net, l, o } = s; /* Between two of ours, one of them just taken by one of us, nobody of theirs is left: a front has width, and ours go there by themselves. */
-  if (side === 'ours' && following(o) && l.side[i] === 'theirs' && l.reach[i] && !l.camp[i] && !w.fight && w.men < 0.5 && !w.lent) return s.now - (w.hitAt ?? -Infinity) >= TAKE.again && net.near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j] && s.now - (warAt(net, o, j)?.won ?? -Infinity) < PUSH.part) && net.near[i]!.filter((j) => l.side[j] === 'ours' && l.fed[j]).length >= 2 && !o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id);
+  if (side === 'ours' && following(o) && l.side[i] === 'theirs' && l.reach[i] && !l.camp[i] && !w.fight && w.men < 0.5 && !w.lent) return !bySomeone(o, net.sites[i]!.x, net.sites[i]!.z) && s.now - (w.hitAt ?? -Infinity) >= TAKE.again && net.near[i]!.some((j) => l.side[j] === 'ours' && l.fed[j] && s.now - (warAt(net, o, j)?.won ?? -Infinity) < PUSH.part) && net.near[i]!.filter((j) => l.side[j] === 'ours' && l.fed[j]).length >= 2 && !o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id);
   if ((side === 'ours' && !following(o)) || l.side[i] !== null || (side === 'ours' && !l.reach[i]) || w.held || s.now - w.at < TAKE.empty || o.bands.some((b) => b.via.at(-1) === net.sites[i]!.id)) return false;
   const own = net.near[i]!.filter((j) => l.side[j] === side && l.fed[j]).length; return own >= (side === 'ours' ? 1 : 2);
 }

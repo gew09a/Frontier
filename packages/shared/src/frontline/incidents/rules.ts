@@ -1,6 +1,6 @@
 import { between, roll } from '../dice.ts';
 import type { Deed } from '../rules.ts';
-import { givenUp } from '../haunts/theirs.ts';
+import { givenUp } from '../outposts/given.ts';
 import { frontOf } from '../outposts/war.ts';
 import { isOurs, type War } from '../state.ts';
 import { landAt, nodeOf } from '../theatre.ts';
