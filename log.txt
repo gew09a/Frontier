@@ -1,12 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/near-way.test.ts (2 tests) 9659ms
-   ✓ Eastgate (2)
-     ✓ is led through in both directions, also by an arrow that was there before 2097ms
+ ✓ packages/server/test/capeBridges.test.ts (6 tests) 10883ms
+   ✓ the bridges between the rocks (3)
+     ✓ carry whoever walks there, from rim to rim and back 1849ms
+   ✓ the sand of the Western Cape (3)
+     ✓ has a hundred ships on it, each where she can be seen whole, and nobody gets caught among them 543ms
 
  Test Files  1 passed (1)
-      Tests  2 passed (2)
-   Start at  06:47:28
-   Duration  9.81s (tests 99%)
+      Tests  6 passed (6)
+   Start at  06:47:22
+   Duration  11.08s (tests 99%)
 
