@@ -1,27 +1,381 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 26680ms
-   ✓ the front, where somebody stands before it (12)
-     ✓ has taken the place of the line and of the checkpoints 5813ms
-     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2575ms
-     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 730ms
-     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 1227ms
-     ✓ comes back to them if nobody stays 1281ms
-     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 689ms
-     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 331ms
-     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2283ms
-     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 3409ms
-     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 422ms
-     ✓ is told in small pieces while nothing happens 650ms
- ✓ packages/server/test/frontBench.test.ts (1 test) 8229ms
-   ✓ the workshop of every place (1)
-     ✓ has a bench one gets near enough to, on foot, from the road side of the house 7134ms
- ✓ packages/server/test/frontTrees.test.ts (3 tests) 452ms
- ✓ packages/client/test/front-gain.test.ts (3 tests) 4ms
+ ✓ packages/server/test/frontDeeds.test.ts (11 tests) 18812ms
+   ✓ the war horn (4)
+     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 5294ms
+     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 392ms
+   ✓ a wagon that is lost (2)
+     ✓ lies there with something in it, and those who have the rest run for home 662ms
+     ✓ does not stand there for ever because one of them has been drawn away and lain down 395ms
+   ✓ the ward in the gate of a main place (1)
+     ✓ keeps their lord inside until several voices have spoken it down 1121ms
+   ✓ a column on its way to a captain who has fallen (1)
+     ✓ turns round, is home again by the rules, and does not come on top of the waves 803ms
+   ✓ our siege camp before a place of theirs (1)
+     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 336ms
+stdout | tests/integration/world-store.test.ts > a player and the world, in one moment > are stored together: no state of the database ever shows one without the other
+280 quests turned in, the database looked at 1369 times
 
- Test Files  4 passed (4)
-      Tests  19 passed (19)
-   Start at  14:20:29
-   Duration  37.62s (tests 95%, import 4%, transform 1%)
+stdout | tests/integration/world-store.test.ts > a player and the world, in one moment > also when the connection breaks in the middle, over and over
+882 quests turned in, the database looked at 5073 times
+
+ ✓ tests/integration/world-store.test.ts (16 tests) 14540ms
+   ✓ the world in the database (6)
+     ✓ is created once, and continues where it stopped 763ms
+     ✓ is never patched up: a partly or completely missing map stops the server 328ms
+     ✓ cannot hold an impossible node 323ms
+     ✓ belongs to one server: a second one takes it over, and the first one notices and writes nothing more 381ms
+     ✓ never forgets a change that arrives in the very moment the last one is confirmed 744ms
+   ✓ a player and the world, in one moment (4)
+     ✓ are stored together: no state of the database ever shows one without the other 1077ms
+     ✓ also when the connection breaks in the middle, over and over 3130ms
+     ✓ a player who leaves right after turning in is not saved ahead of the town 525ms
+     ✓ a defect on one side does not take the other side down with it 489ms
+   ✓ counters (5)
+     ✓ add up over flushes, servers and outages, exactly once 1345ms
+     ✓ know who was there, for how long, and where 1745ms
+     ✓ do not hold up a shutdown for long after an outage, and are not mistaken for the map 1633ms
+ ✓ packages/client/test/castpredictor.test.ts (41 tests) 24ms
+ ✓ packages/server/test/server.test.ts (16 tests) 52720ms
+   ✓ http (2)
+     ✓ serves health, 404s the rest, and only upgrades /ws 7420ms
+     ✓ serves static files without ever leaving the folder 481ms
+   ✓ packed files (1)
+     ✓ go to whoever takes them, and only as long as they are what the file says 449ms
+   ✓ timing (1)
+     ✓ ticks at 20 Hz with a mean interval of 50 ms +/- 2 ms under player load 4611ms
+   ✓ snapshots (3)
+     ✓ welcomes a player and then sends only what changed 3506ms
+     ✓ shows enemies roaming, outside colliders and away from the player spawn 21635ms
+     ✓ applies interest range with hysteresis and drops players who disconnect 799ms
+   ✓ movement over the wire (3)
+     ✓ reconciles within 5 cm at 120 ms simulated RTT with jitter, through turns, jumps and rocks 4877ms
+     ✓ shows other players running, jumping and stopping 1420ms
+     ✓ bounds a client that sends commands 10x too fast 4385ms
+   ✓ hostile and chatty clients (3)
+     ✓ disconnects garbage, floods and oversized frames without disturbing anyone else 658ms
+     ✓ ignores intents before join, answers pings, and refuses a second join 721ms
+     ✓ gives duplicate names a suffix and relays chat with a speech event 559ms
+   ✓ dev commands and stubs (2)
+     ✓ teleports with a zone message and a full resend, and resets the scene 624ms
+     ✓ refuses dev commands when they are disabled, and names the reason a cast is declined 568ms
+stdout | packages/server/test/war.test.ts > what comes of it > costs next to nothing with nobody near
+war: 0.0055 ms a tick, 167 columns
+
+ ✓ packages/server/test/war.test.ts (13 tests) 15944ms
+   ✓ a hold (2)
+     ✓ stands there with soldiers in it, and falls when its captain and its fire do 3112ms
+   ✓ the Host (6)
+     ✓ comes back, and nobody has to be there for it 1227ms
+     ✓ is seen marching, storms the place, and loses if somebody stands in the way 1151ms
+     ✓ has patrols and wagons on its roads, only as long as both ends are its own 2268ms
+     ✓ a patrol is at most one level above the place it walks past, whoever has sent it 2048ms
+     ✓ nor does anybody on the road bring the strength of his own country over the border 956ms
+     ✓ starves where its supply is cut, and recovers where it is not 346ms
+   ✓ what comes of it (5)
+     ✓ no settlement begins at a founding site before the camp there is gone; then it takes the place over 1572ms
+     ✓ makes the goods of a country cheaper, one gate after the other 339ms
+     ✓ does not kill whoever comes back into the middle of it before they can see anything 632ms
+     ✓ is the same world after a restart, down to who is on the road 736ms
+     ✓ costs next to nothing with nobody near 655ms
+ ✓ packages/server/test/party.test.ts (24 tests) 1703ms
+   ✓ parties (13)
+     ✓ hear where somebody is together with the news that they are in another land, not a moment later 568ms
+   ✓ private copies (11)
+     ✓ show whoever has left the party the door 329ms
+ ✓ packages/client/test/adaptive.test.ts (38 tests) 80ms
+ ✓ packages/server/test/frontMesh.test.ts (16 tests) 46119ms
+   ✓ the levels (4)
+     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 3329ms
+     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 21781ms
+   ✓ what is cut off (5)
+     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 868ms
+     ✓ shuts a town in when the ring round it is closed, and not a moment before 863ms
+     ✓ lives on what it has in store: Longbridge for a night and a day, whoever is on, and no less than an evening; a town further in for days, the longer the fewer of us are about 924ms
+     ✓ wears a town down that is shut in: it strikes out, somebody from outside does, and what it has in store goes down step by step 8237ms
+   ✓ what they do against us (2)
+     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 476ms
+     ✓ leaves us alone with nobody on but for a few 8211ms
+   ✓ a place of ours behind our line (3)
+     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 644ms
+ ✓ packages/server/test/frontRing.test.ts (13 tests) 144298ms
+   ✓ a ring that is closed (7)
+     ✓ gets one blow in eight to ten minutes, a real one that is heard of before, mostly out of the town, where they are missing afterwards 12108ms
+     ✓ with five of us about gets about fifteen at a time 3704ms
+     ✓ holds by itself while nobody of us is there: fewer come, less often, and posts that have been dug in stand 14520ms
+     ✓ is not tried again at the post that has just been weakened while nobody of us is there 21341ms
+     ✓ with five men in each post that has been dug in lasts a night and a day with nobody there 64075ms
+     ✓ keeps half of its men for its own walls: beyond that only those go who would go hungry otherwise 9383ms
+     ✓ a large party that finds them gone home sets out as a small one 2369ms
+   ✓ the ground of a place that is being surrounded (1)
+     ✓ gets one of the larger attacks in eight to ten minutes, however many of them the whole zone is good for 5868ms
+   ✓ a ring that has been broken open (1)
+     ✓ loses nothing for ten minutes; after that the stores fill slowly, and whoever has starved does not come back with the first man who gets through 5913ms
+   ✓ a camp that wins back a post which is only held (1)
+     ✓ is missing those men for a while, as after any other blow: nobody is sent there, and it has fewer for the next time 498ms
+   ✓ those who come to help a town that is being stormed (1)
+     ✓ come for whoever is in it, not for those who hold the roads round it, and whoever is stopped on the road is not replaced at once 4505ms
+ ✓ packages/client/test/arrow.test.ts (9 tests) 9133ms
+   ✓ a move to another zone (1)
+     ✓ is over when it is told: whoever asks then where I am hears of the new place 1620ms
+ ✓ packages/server/test/living.test.ts (13 tests) 1298ms
+   ✓ spawns follow the node (2)
+     ✓ replaces the garrison, leaves unrelated camps alone, and never appears on top of players 485ms
+ ✓ packages/server/test/dmOpenAi.test.ts (23 tests) 2210ms
+   ✓ trouble (10)
+     ✓ waits as long as it is asked to, but not for ever 1007ms
+     ✓ does not wait for a server that says nothing, and stops when the game server stops 1059ms
+stdout | tests/integration/restart-siege.test.ts > restart: sieges > kill -9 in the middle of an assault: meter, stage, deeds, quests, modifiers and the clock are as they were
+kill -9: siege of stonewake in assault, meter 13.6, day 3.35, 2.9 points by this player, 1 modifier, clock at 45 days per hour
+
+stdout | tests/integration/restart-siege.test.ts > restart: sieges > kill -9 in the very moment a siege is decided: siege, map, modifiers and every reward, or nothing
+kill -9 while a siege is decided, 4 times: 3 stored completely, 1 not at all, 0 in between
+
+ ✓ tests/integration/restart-siege.test.ts (3 tests) 108518ms
+   ✓ restart: sieges (3)
+     ✓ kill -9 in the middle of an assault: meter, stage, deeds, quests, modifiers and the clock are as they were 34139ms
+     ✓ kill -9 after a siege that nobody fought, with things in the bank: nobody has won or lost anything, and the bank is as it was 18798ms
+     ✓ kill -9 in the very moment a siege is decided: siege, map, modifiers and every reward, or nothing 55197ms
+ ✓ packages/shared/test/talents.test.ts (39 tests) 331ms
+ ✓ packages/server/test/dungeonShare.test.ts (11 tests) 1396ms
+   ✓ a fight is measured when it begins (5)
+     ✓ for one to five, and once more when it is lost 733ms
+ ✓ tests/integration/oldTowns.test.ts (2 tests) 80365ms
+   ✓ towns out of an old save (2)
+     ✓ keep everything somebody has paid for, and every building comes to live next to where it was 21576ms
+     ✓ on whatever land they were saved, have every building next to where it stood, and that once 58016ms
+ ✓ packages/client/test/audio-bank.test.ts (15 tests) 34962ms
+   ✓ sound bank (9)
+     ✓ renders every sound clean: finite, centred, at its mix level, no dead air in front 26574ms
+   ✓ the land (6)
+     ✓ has a sound for every land of the continent, and no volcano where there is none 8230ms
+ ✓ packages/shared/test/walls.test.ts (12 tests) 4047ms
+   ✓ ground one may walk on (2)
+     ✓ on the ground of Briarvale too, wherever nothing near is a wall 2921ms
+ ✓ packages/client/test/beasts-bodies.test.ts (116 tests) 5694ms
+   ✓ the bestiary (109)
+     ✓ mount_wyvern: a parent before every child, weights that add up, and a skin that is closed over its bones 303ms
+     ✓ bone_dragon: a parent before every child, weights that add up, and a skin that is closed over its bones 354ms
+ ✓ packages/server/test/frontTrouble.test.ts (11 tests) 911ms
+   ✓ a war gate (4)
+     ✓ makes a place at peace a place at the front, and gives it its peace back 720ms
+ ✓ packages/shared/test/diving.test.ts (11 tests) 3113ms
+   ✓ Stillmere's lake (3)
+     ✓ can be waded into, swum across, dived to its bed and left again, from every side 2197ms
+     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 778ms
+ ✓ packages/server/test/frontSneak.test.ts (11 tests | 1 skipped) 20426ms
+   ✓ not being seen (8)
+     ✓ past a small post: upright one is seen, crouched at night through what grows there one is not 11949ms
+     ✓ before his eyes in broad daylight one is seen all the same, behind his back not 1545ms
+     ✓ slower; over with the key, a jump, a blow of one's own; and no good in a fight 735ms
+     ✓ a fight carries: whoever has heard it looks round 731ms
+     ✓ says how much one is seen only while somebody is near who could 515ms
+     ✓ ends when one goes somewhere else: nobody creeps about in a hall for ever 421ms
+     ✓ is nothing at all with the switch off 382ms
+   ✓ what one loses out there (3)
+     ✓ a third of what was gathered on this trip, nothing else; told what it was; and one wakes up with ours 2300ms
+     ✓ nothing once it has been brought home, and nothing with the switch off 1288ms
+     ✓ a camp of one's own behind their line is no place to wake up 556ms
+ ✓ packages/shared/test/realm.test.ts (15 tests) 739ms
+   ✓ ground (3)
+     ✓ has a site of every kind for every region, whatever the land offers 687ms
+ ✓ packages/shared/test/barter.test.ts (24 tests) 139ms
+ ✓ packages/client/test/talents-ui.test.ts (11 tests) 72ms
+ ✓ packages/shared/test/movement.test.ts (12 tests) 189ms
+ ✓ packages/client/test/wear.test.ts (8 tests) 11084ms
+   ✓ the edge of a wood (1)
+     ✓ has something tall in it, knows how tall that is, and keeps it four metres off every way 937ms
+   ✓ the skirts of walls and houses (1)
+     ✓ are the same for everybody, keep off the roads, and never stand before a door 9723ms
+ ✓ packages/server/test/frontHolds.test.ts (7 tests) 26728ms
+   ✓ what has been dug in (2)
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 5148ms
+     ✓ falls to a few where nobody has dug in yet 746ms
+   ✓ the towns (4)
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 18773ms
+     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 2044ms
+ ✓ packages/server/test/amberPieces.test.ts (9 tests) 9179ms
+   ✓ a line before nothing (3)
+     ✓ has whoever keeps his place at the front in the end 3053ms
+     ✓ has somebody get in when one leaves it, once, and then one is after her 679ms
+     ✓ closes up when one goes away altogether 474ms
+   ✓ the second stamp (2)
+     ✓ has them out for whoever does it 2212ms
+     ✓ is what people never do: whoever runs from one to the next has them all again 1559ms
+   ✓ a horse who has never won (2)
+     ✓ wins, if one lets him 706ms
+     ✓ is beaten by whoever runs 443ms
+ ✓ packages/shared/test/hills.test.ts (13 tests) 2268ms
+   ✓ hills (8)
+     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 2233ms
+ ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 2189ms
+   ✓ the first land (5)
+     ✓ keeps what stands for good off the roads, and there is something by every road 712ms
+     ✓ lets nobody out over the mountains, on whichever side 1264ms
+ ✓ packages/server/test/frontPower.test.ts (8 tests) 5160ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 2365ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 2762ms
+ ✓ packages/server/test/crowd.test.ts (5 tests) 4009ms
+   ✓ of three hundred who run at him everything but their feet is known in the same step, and of their feet it is known how old the news is 2198ms
+   ✓ whoever is after me, or is my target, is told of in every step 527ms
+   ✓ when they have gone, or stand still, everybody is where he is 656ms
+   ✓ in a war a hundred round one person stand in rows, and those behind wait their turn 442ms
+ ✓ packages/client/test/vfx-flight.test.ts (10 tests) 13ms
+ ✓ packages/server/test/wideDungeon.test.ts (6 tests) 673ms
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 14141ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 3622ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 5174ms
+     ✓ where there is no gap it leads through the weakest one, and says so 913ms
+ ✓ packages/shared/test/frontSneak.test.ts (12 tests) 23ms
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > millbrook at meter -50: soldiers come through the gate and find whoever stands in the street
+millbrook, -50: first blood in the street after 19 s
+
+stdout | packages/server/test/refuge.test.ts > the safe ground of a besieged town > stonewake at meter -80: soldiers come through the gate and find whoever stands in the street
+stonewake, -80: first blood in the street after 26 s
+
+ ✓ packages/server/test/refuge.test.ts (5 tests) 3180ms
+   ✓ the safe ground of a besieged town (4)
+     ✓ millbrook at meter -50: soldiers come through the gate and find whoever stands in the street 1579ms
+     ✓ stonewake at meter -80: soldiers come through the gate and find whoever stands in the street 1352ms
+ ✓ packages/server/test/planter.test.ts (4 tests) 18639ms
+   ✓ the planter (1)
+     ✓ grows exactly what the simulation would have grown, in towns and in the wild 7347ms
+   ✓ for a handful of people (1)
+     ✓ nobody is hired; a crowd gets one, and it goes when they have gone 5098ms
+   ✓ a town nobody has been to since the server started (2)
+     ✓ is laid out while the traveller waits at the stone, a slice in every tick, and not all at once under everybody's feet 3313ms
+     ✓ is laid out before somebody comes in who was there when the server went down, and meanwhile the others play on 2240ms
+ ✓ packages/client/test/ui-valemap.test.ts (13 tests) 2331ms
+   ✓ the map of Briarvale (9)
+     ✓ finds the lake where it lies 1001ms
+     ✓ draws the whole of it as one well-formed picture 1303ms
+ ✓ tests/integration/front-master.test.ts (1 test) 22351ms
+   ✓ the game master of the second world (1)
+     ✓ does nothing before the owner has said yes, and remembers both 22149ms
+ ✓ packages/server/test/openRoads.test.ts (6 tests) 114499ms
+   ✓ the roads of the continent (6)
+     ✓ have nobody beside them who attacks, and nobody further out who notices a traveller two levels too young 9562ms
+     ✓ are not the only quiet spots: whatever somebody has to hold is left to those who come for it 1023ms
+     ✓ see garrisons only where a hold stands on them 1560ms
+     ✓ are crossed by the Host, and not used by it 2026ms
+     ✓ are walked from end to end, and nobody goes for the traveller 53544ms
+     ✓ are ridden as well, and nobody goes for the rider 46143ms
+ ✓ packages/server/test/coastwork.test.ts (7 tests) 25293ms
+   ✓ what happens by itself on the Skerrow coast (7)
+     ✓ stands on its own ground: dry, level, in the country, and away from everything else that happens 4082ms
+     ✓ fresh: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 4345ms
+     ✓ postbag: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 1860ms
+     ✓ nobody: whoever goes where the arrow points brings it to a good end, whoever stands there does not, and nothing stays behind 1581ms
+     ✓ is for whoever has heard of it, and is of the level 4450ms
+     ✓ is found by whoever asks for it in the chat, which lets only letters through 8084ms
+     ✓ is over when the ship has come in 887ms
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 0 ms each way: nobody sees a correction
+0: under 6.8 min, on top 0.7, dry 2.4, 88 dashes, down to 12.0 m, worst 1.768 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 33 ms each way: nobody sees a correction
+2: under 8.3 min, on top 1.3, dry 0.4, 63 dashes, down to 12.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 67 ms each way: nobody sees a correction
+4: under 6.2 min, on top 1.7, dry 2.1, 61 dashes, down to 10.0 m, worst 0.015 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > Stillmere's lake, 100 ms each way: nobody sees a correction
+6: under 6.4 min, on top 1.3, dry 2.3, 80 dashes, down to 11.4 m, worst 18.045 mm
+
+stdout | packages/client/test/diving.test.ts > prediction in the water > rivers with a current and the sea, at 0 and 120 ms
+sea, sea, sea, lake, lake, lake, river: 5.8 min under, worst 0.015 mm
+
+ ✓ packages/client/test/diving.test.ts (5 tests) 81370ms
+   ✓ prediction in the water (5)
+     ✓ Stillmere's lake, 0 ms each way: nobody sees a correction 2591ms
+     ✓ Stillmere's lake, 33 ms each way: nobody sees a correction 461ms
+     ✓ Stillmere's lake, 67 ms each way: nobody sees a correction 573ms
+     ✓ Stillmere's lake, 100 ms each way: nobody sees a correction 740ms
+     ✓ rivers with a current and the sea, at 0 and 120 ms 77002ms
+ ✓ tests/integration/bank.test.ts (2 tests) 4007ms
+   ✓ the bank (2)
+     ✓ keeps things in order, across logins, and holds as many as it should 607ms
+     ✓ never has an item twice, nor loses one, whatever the connection does while things are moved 3315ms
+ ✓ tests/integration/quarantine.test.ts (2 tests) 3844ms
+   ✓ rows that make no sense (2)
+     ✓ are put away when a character enters, who plays on with everything else, and so does everybody 2421ms
+     ✓ are put away at the start as well, when they belong to the world 1334ms
+ ✓ packages/server/test/frontAway.test.ts (6 tests) 10ms
+ ✓ packages/server/test/townscape.test.ts (4 tests) 14548ms
+   ✓ between the houses (4)
+     ✓ every town and village has something of its own, and no more than it can carry 7372ms
+     ✓ is not where anybody lives, sells, guards or wakes up 1701ms
+     ✓ one gets through on the road 4192ms
+     ✓ a browser, which knows less, lays out the same 623ms
+ ✓ packages/client/test/proving-field-scenery.test.ts (6 tests) 3669ms
+   ✓ how the field looks (6)
+     ✓ draws a wall, as high as it is, along every metre of every collider 3294ms
+ ✓ packages/client/test/host.test.ts (4 tests) 849ms
+   ✓ what the Host builds (4)
+     ✓ costs little, and less from afar 814ms
+ ✓ packages/server/test/streets.test.ts (2 tests) 444ms
+   ✓ the ways through a town (2)
+     ✓ are the shortest there are, from everywhere, and nobody is sent where there is none 439ms
+ ✓ packages/client/test/nodecollision.test.ts (3 tests) 727ms
+   ✓ collision of the nine-node world (3)
+     ✓ finds exactly what a full rebuild finds, before and after nodes change 675ms
+ ✓ tests/integration/startup.test.ts (4 tests) 55504ms
+   ✓ the server refuses to start when it could not save (4)
+     ✓ without a database configured 4019ms
+     ✓ with a database that is not there, does not exist, or does not know us, without printing the password 8192ms
+     ✓ with an outdated schema in production, unless told to migrate; in development it just migrates 39065ms
+     ✓ as a sandbox, in production or where saving is the point 4004ms
+ ✓ packages/client/test/looks.test.ts (7 tests) 10ms
+ ✓ packages/client/test/renewal.test.ts (6 tests) 82ms
+ ✓ packages/client/test/fronts.test.ts (7 tests) 163ms
+ ✓ packages/client/test/friends.test.ts (5 tests) 15ms
+ ✓ packages/client/test/front-guide.test.ts (2 tests) 5ms
+ ✓ packages/server/test/nearLands.test.ts (7 tests) 387ms
+ ✓ packages/client/test/ui-feedback.test.ts (6 tests) 9ms
+ ✓ packages/server/test/provingAlone.test.ts (4 tests) 2964ms
+   ✓ the Proving Ground as a server of its own (4)
+     ✓ runs in production without a database, saves nothing and begins in the pit 1451ms
+     ✓ is refused a database: that would be a mix-up with the game 1507ms
+ ✓ tests/integration/indoors.test.ts (1 test) 1126ms
+   ✓ indoors both sides walk alike (1)
+     ✓ through every room, past every door, whichever stand open 1124ms
+ ✓ packages/client/test/connection.test.ts (2 tests) 29ms
+ ✓ packages/client/test/finds.test.ts (3 tests) 11ms
+ ✓ tests/integration/front-cache.test.ts (1 test) 2023ms
+   ✓ an ancient cache in the database (1)
+     ✓ an emptied cache is written down for whoever has emptied it, once a week, and one who is gone holds nothing up 1984ms
+ ✓ packages/server/test/abbeyFolk.test.ts (3 tests) 1463ms
+   ✓ pilgrims (3)
+     ✓ are never nearer to a pack than nine metres, whatever the hour 1405ms
+ ✓ packages/client/test/picture-size.test.ts (5 tests) 6ms
+ ✓ packages/client/test/sight.test.ts (2 tests) 13ms
+ ✓ packages/shared/test/progression.test.ts (4 tests) 8ms
+ ✓ packages/client/test/ui-marks.test.ts (3 tests) 288ms
+ ✓ packages/client/test/art-none.test.ts (2 tests) 63ms
+ ✓ packages/client/test/larder.test.ts (1 test) 4124ms
+   ✓ bodies made ahead of time (1)
+     ✓ are those of the country one is in, each kind once, one at a time while somebody plays 4122ms
+ ✓ packages/server/test/icons-pack.test.ts (1 test) 12ms
+ ✓ packages/client/test/stall.test.ts (1 test) 407ms
+   ✓ a stalled page (1)
+     ✓ counts as one long pause even when the frame after it carries an old time stamp 406ms
+stdout | tests/integration/crowd.test.ts > a crowd > of 60 in the square of Larkwell leaves the server time to spare and the lines air
+{"place":"square","players":60,"tick":{"mean":10.09,"p95":14.11,"p99":15.9,"max":26.03},"kbPerSec":{"mean":18.57,"most":18.92},"known":{"mean":131.57,"most":135},"lost":0}
+
+stdout | tests/integration/crowd.test.ts > a crowd > of 100 in the square of Larkwell leaves the server time to spare and the lines air
+{"place":"square","players":100,"tick":{"mean":15.45,"p95":22.26,"p99":24.35,"max":40.73},"kbPerSec":{"mean":22.52,"most":22.89},"known":{"mean":171.44,"most":176},"lost":0}
+
+ ✓ tests/integration/crowd.test.ts (2 tests) 62863ms
+   ✓ a crowd (2)
+     ✓ of 60 in the square of Larkwell leaves the server time to spare and the lines air 30831ms
+     ✓ of 100 in the square of Larkwell leaves the server time to spare and the lines air 32030ms
+ ✓ packages/client/test/deep-hide.test.ts (1 test) 6ms
+ ✓ packages/server/test/filenames.test.ts (1 test) 12ms
+
+ Test Files  77 passed (77)
+      Tests  762 passed | 1 skipped (763)
+   Start at  14:01:41
+   Duration  1176.76s (tests 92%, import 7%, transform 1%)
 
