@@ -65,6 +65,7 @@ export function createWorldAudio(ctx: GameContext, mix: Mixer): WorldAudio {
       mix.play(name, { at: own ? null : spot, gain: (own ? 1 : 0.75) * (ev.what === 'under' ? 0.7 : 1) });
     }),
     bus.on('local:jump', () => { mix.play('jump'); }),
+    bus.on('local:crouch', (ev) => { mix.play('wear_cloth', { gain: 0.5, rate: ev.on ? 0.9 : 1.1 }); }),
     bus.on('local:land', (ev) => { mix.play('land', { gain: Math.min(1.2, 0.35 + ev.speed / 12) }); }),
     bus.on('respawn', (ev) => { if (ev.id === state.me?.id) mix.play('respawn'); }),
     bus.on('level', (ev) => {

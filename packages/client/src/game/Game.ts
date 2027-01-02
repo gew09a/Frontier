@@ -156,6 +156,7 @@ export function createGame(o: GameOptions) {
     cancel: () => { intents.cancel(); },
     debugOverlay: () => o.onToggleDebug(),
     ride: () => intents.ride(),
+    descend: () => intents.crouch(),
     fly: () => intents.fly(),
   };
   for (let i = 0; i < BAR_SLOTS; i++) {

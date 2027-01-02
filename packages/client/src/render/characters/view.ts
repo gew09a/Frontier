@@ -247,6 +247,7 @@ export function createCharacterView(def: CharacterDefinition, desc: CharacterDes
       // The crate is only part of the mesh once somebody has picked one up.
       if (made?.other ? on !== packed : on && !packed) { packed = on; tailor(false); }
     },
+    setLow(on) { anim.low(on); },
     setHighlight(on) { highlightTarget = on ? 1 : 0; },
     update(dt, motion) {
       if (disposed) return;

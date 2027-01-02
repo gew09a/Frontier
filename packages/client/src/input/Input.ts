@@ -100,7 +100,7 @@ export function createInput(view: HTMLElement, bindings: Bindings, h: InputHandl
 
   const start = (code: string, action: BoundId) => {
     held.set(code, action);
-    if (ALL_ACTIONS[action].hold) taps.add(action); else h.onAction(action);
+    const a = ALL_ACTIONS[action]; if (a.hold) taps.add(action); if (!a.hold || a.press) h.onAction(action);
   };
 
   const onKeyDown = (e: KeyboardEvent) => {

@@ -3,7 +3,7 @@ import { AT_HOME } from '@frontier/shared';
 const BAR_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal'] as const;
 type Upto12 = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 type Upto24 = Upto12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24;
-interface ActionDef { label: string; hold: boolean; keys: readonly string[] }
+interface ActionDef { label: string; hold: boolean; keys: readonly string[]; /** Held it does one thing, and with the press itself another. */ press?: true }
 type BarActions = Record<`slot${Upto24}` | `self${Upto24}`, ActionDef>;
 const bar = (name: 'slot' | 'self', from: number, label: string, mod: string): BarActions =>
   Object.fromEntries(BAR_KEYS.map((k, i) => [`${name}${from + i + 1}`, { label: `${label} ${i + 1}`, hold: false, keys: [mod + k] }])) as unknown as BarActions;
@@ -20,7 +20,8 @@ export const ACTIONS = {
   strafeRight: { label: 'Strafe right', hold: true, keys: ['KeyD', 'ArrowRight', 'KeyE'] },
   /** In the air it climbs for as long as it is held. */
   jump: { label: 'Jump, fly or swim up', hold: false, keys: ['Space'] },
-  descend: { label: 'Dive, fly down', hold: true, keys: ['KeyX'] },
+  /** On foot it does nothing else, so in The Crossing that is the key to crouch. */
+  descend: { label: AT_HOME ? 'Dive, fly down' : 'Crouch; dive, fly down', hold: true, keys: ['KeyX'], press: true },
   ride: { label: 'Horse: on, and off again', hold: false, keys: ['KeyH'] },
   fly: { label: 'Mount up and fly (dev)', hold: false, keys: ['F9'] },
   // The arrows walk, like W A S D. With Shift they look around.

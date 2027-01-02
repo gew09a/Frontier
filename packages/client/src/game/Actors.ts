@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { ABILITIES, AURAS, DIVING, DUNGEONS, ENEMIES, ENEMY_ABILITIES, FLYING, SWIMMING, WORLD_ABILITIES, hashString, isDoing, isDungeon, rideOf, type AbilityDef, type EnemyId, type MobAffix, type School } from '@frontier/shared';
+import { SNEAK_AURA } from '@frontier/shared/frontline';
 import type { CharacterDesc, EventBus } from '../contracts.ts';
 import { cover } from '../render/characters/covers.ts';
 import type { FrontierCharacter } from '../render/characters/index.ts';
@@ -181,7 +182,7 @@ export function createActors(d: ActorsDeps): Actors {
     bounds.center.set(e.x, e.y + v.height * 0.5, e.z); bounds.radius = v.height;
     const seen = !covered && frustum.intersectsSphere(bounds), was = e.there; changes--;
     drop(e, seen, true); e.view = build(e); e.there = seen ? 0 : was;
-    e.shownState = null; e.shownDoing = null; e.shownStun = e.shownCast = e.shownCarry = false; e.shownTool = null; e.footfalls = 0; ghosts.delete(e.id); lying.delete(e.id);
+    e.shownState = null; e.shownDoing = null; e.shownStun = e.shownCast = e.shownCarry = e.shownLow = false; e.shownTool = null; e.footfalls = 0; ghosts.delete(e.id); lying.delete(e.id);
     if (state.hoverId === e.id) e.view?.setHighlight(true);
     return true;
   };
@@ -214,8 +215,9 @@ export function createActors(d: ActorsDeps): Actors {
     // A lever that has been thrown lies over, a chest that is empty stands open.
     if (e.meta.fixture !== undefined && (e.meta.use === null) !== e.spent) { e.spent = e.meta.use === null; v.setDead(e.spent); }
     let stunned = false;
-    let knees = false;
-    for (const a of e.auras) { if (AURAS[a.id]?.stun) stunned = true; if (a.id === 'on_his_knees') knees = true; }
+    let knees = false, low = false;
+    for (const a of e.auras) { if (AURAS[a.id]?.stun) stunned = true; if (a.id === 'on_his_knees') knees = true; else if (a.id === SNEAK_AURA) low = true; }
+    if (e.isSelf) low = state.low; if (low !== e.shownLow) { e.shownLow = low; v.setLow?.(low); }
     if (stunned !== e.shownStun) { e.shownStun = stunned; v.setStunned(stunned); }
     const ride = state.dungeon?.riders?.[e.id], pose = ride && state.zone && isDungeon(state.zone) ? rideOf(DUNGEONS[state.zone], ride.fixture)?.pose ?? null : null;
     // Whoever has made his peace is not to look like one who has not.
