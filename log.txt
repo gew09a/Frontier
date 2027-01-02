@@ -1,10 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/tracker-lines.test.ts (4 tests) 85ms
+ ✓ packages/client/test/front-gates.test.ts (5 tests) 24261ms
+   ✓ leads home through a gate from every side, and out again 302ms
+   ✓ does not lead in circles round the camp, whatever the road says 621ms
+   ✓ nor from one trunk to the next with the camp between them 23313ms
 
  Test Files  1 passed (1)
-      Tests  4 passed (4)
-   Start at  13:42:55
-   Duration  4.56s (transform 80%, import 18%, tests 2%)
+      Tests  5 passed (5)
+   Start at  13:42:41
+   Duration  29.54s (tests 82%, transform 14%, import 3%)
 
