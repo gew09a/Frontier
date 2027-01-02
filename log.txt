@@ -1,64 +1,28 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 5724 m round
-nine_oaks: 4206 m round
-longest: 3414 m round
-offering: 4535 m round
-
- ✓ packages/server/test/frontWild.test.ts (17 tests) 40610ms
-   ✓ the country (8)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 9974ms
-     ✓ has others about by night, and nobody close by is seen to change 2372ms
-     ✓ turns over a few cells at a time when night falls, and all of them within seconds 927ms
-     ✓ sits at the edge of the firelight after dark, and looks in 1076ms
-     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 783ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 574ms
-   ✓ the great ones (3)
-     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 575ms
-     ✓ none of them stands anywhere for good 5718ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 1136ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 881ms
-     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 799ms
-     ✓ by night draws something large, and says so 749ms
-   ✓ the caves (1)
-     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 5099ms
- ✓ packages/server/test/frontDeeds.test.ts (11 tests) 11387ms
-   ✓ the war horn (4)
-     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 5536ms
-     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 416ms
-   ✓ a wagon that is lost (2)
-     ✓ lies there with something in it, and those who have the rest run for home 705ms
-     ✓ does not stand there for ever because one of them has been drawn away and lain down 426ms
-   ✓ the ward in the gate of a main place (1)
-     ✓ keeps their lord inside until several voices have spoken it down 1178ms
-   ✓ a column on its way to a captain who has fallen (1)
-     ✓ turns round, is home again by the rules, and does not come on top of the waves 868ms
-   ✓ our siege camp before a place of theirs (1)
-     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 357ms
- ✓ packages/server/test/frontPush.test.ts (13 tests) 87924ms
-   ✓ a push is seen (4)
-     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 6644ms
-     ✓ not where one or two take one now and then, and not where five take a few in an evening 9007ms
-     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 10955ms
-   ✓ more of them show up there (3)
-     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 1486ms
-     ✓ so a second group elsewhere finds fewer of them than without the first 2968ms
-   ✓ they dig in ahead (1)
-     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 24282ms
-   ✓ they push back (4)
-     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 2767ms
-     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 3654ms
-     ✓ whoever has gathered in a camp does not march off while that camp is being attacked, and goes once it is quiet there 1584ms
-     ✓ nothing of it while nobody is on 17405ms
-   ✓ goes on with a front that was written down before any of this, and with its own 7118ms
- ✓ packages/client/test/front-next.test.ts (10 tests) 1162ms
+ ✓ packages/server/test/frontWar.test.ts (5 tests) 13604ms
+   ✓ node 1, with flesh on it (5)
+     ✓ falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 5937ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 646ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 353ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 462ms
+ ✓ packages/server/test/frontCampFight.test.ts (8 tests) 10369ms
+   ✓ a camp of theirs that is attacked (8)
+     ✓ with tents only: one is hit, he shouts, and within a few seconds all of them come 5770ms
+     ✓ a small node is still taken man by man: whoever sits at the fire does not hear it 571ms
+     ✓ behind earthworks: about half of them come out, the others man the works and the lookouts, and nobody sits on; with half of those outside down the rest falls back 606ms
+     ✓ a fort: whoever is up there sees one from afar, the gate is shut, a squad comes out at whoever stands off, and the gate stays open behind it until it is over 1358ms
+     ✓ has one who commands it, as tough as the group it is made for, who stays inside until hardly anybody is left; once he has fallen it has none until men come from a town 683ms
+     ✓ a small node has nobody who commands 387ms
+ ✓ packages/server/test/frontPower.test.ts (8 tests) 2283ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1041ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1223ms
+ ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
 
  Test Files  4 passed (4)
-      Tests  51 passed (51)
-   Start at  14:18:44
-   Duration  142.99s (tests 99%, import 1%)
+      Tests  23 passed (23)
+   Start at  14:20:41
+   Duration  27.52s (tests 96%, import 3%, transform 1%)
 
