@@ -99,7 +99,7 @@ describe('who trades', () => {
   it('in every place that has been taken somebody trades and keeps things, and nobody who is still out there does', () => {
     for (const n of FRONT_PLAN.nodes.filter((q) => q.ring > 0)) expect(traders.filter((p) => homeOfPerson(p.id) === n.id && p.vendor && p.bank), n.name).toHaveLength(1);
   });
-  it('the smith says that what one makes oneself is better', () => { for (const l of PEOPLE['front:smith' as PersonId].lines) expect(l).toContain('What you craft yourself is better than what I sell.'); });
+  it('the smith says that what one makes oneself is better', () => { expect(PEOPLE['front:smith' as PersonId].lines).toContain('What you craft yourself is better than what I sell.'); expect(VENDORS['front:forge'].note).toBe('What you craft yourself is better than what I sell.'); });
 });
 
 describe('at the counter', () => {

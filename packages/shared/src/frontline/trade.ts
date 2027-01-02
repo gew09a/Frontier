@@ -31,7 +31,7 @@ export function tradeOf(p: { id: string; leads?: true }, atPortal: boolean): Tra
   if (Object.hasOwn(AT_CAMP, p.id)) return AT_CAMP[p.id]!;
   return p.leads && !atPortal ? { vendor: 'front:depot', bank: true, title: 'General Goods' } : null;
 }
-/** What he adds to whatever he says. */
+/** What he says besides, now and then, and always at the counter. */
 export const counterNote = (vendor: string | undefined): string | undefined => FRONT_COUNTERS.find((c) => c.id === vendor)?.note;
 
 // ── What things are worth ───────────────────────────────────────────────────────
