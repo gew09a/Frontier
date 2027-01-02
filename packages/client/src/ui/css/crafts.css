@@ -2,7 +2,7 @@
 .win--craft { left: 50%; top: 50%; translate: -50% -50%; width: 968px; max-width: calc(100% - 24px); max-height: calc(100% - 60px); display: flex; flex-direction: column; }
 .win--craft .win__body { min-height: 0; display: flex; flex-direction: column; gap: 9px; padding: 11px; }
 .win--craft [hidden] { display: none; }
-.hud:has(.win--craft:not([hidden])) :is(.guide, .chat, .tracker) { visibility: hidden; }
+.hud:has(.win--craft:not([hidden])) :is(.guide, .chat, .mount--quests, .benches) { visibility: hidden; }
 .craft__tabs { margin: 0; }
 .hud .craft__tabs .pick { flex: none; width: auto; white-space: nowrap; padding: 4px 12px; font-size: 14.5px; }
 .craft { min-height: 0; display: grid; grid-template-columns: 236px 1fr 300px; gap: 12px; }

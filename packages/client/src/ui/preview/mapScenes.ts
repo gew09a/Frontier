@@ -1,5 +1,6 @@
 import { TALES, ZONES, goalCountOf, type ClassId, type WireTale } from '@frontier/shared';
-import { FRONT_PLAN, newWar, wireConvoys, wireLands, wireNode, wirePickets, type NodeId, type War } from '@frontier/shared/frontline';
+import { NO_CRAFTS, OPEN_TRADES, cutsFor, madeItem, materialOf, patternOf } from '@frontier/shared/crafts';
+import { FRONT_PLAN, crudeKit, newWar, wireConvoys, wireLands, wireNode, wirePickets, type NodeId, type War } from '@frontier/shared/frontline';
 import type { FrontView } from '../../contracts.ts';
 import { ensureLand } from '../../net/land.ts';
 import type { Fake } from './fake.ts';
@@ -30,6 +31,16 @@ const painted = (): boolean => { const c = document.querySelector<HTMLCanvasElem
 /** So far with each of its goals: a share of it, 1 for done. */
 const going = (f: Fake, id: string, share: readonly number[], status: 'active' | 'ready' = 'active', off = 60): WireTale => { const d = TALES[`tale:shore:${id}`]!, me = f.state.me!; return { id: d.id, status, parts: d.goals.map((g, i) => Math.floor(goalCountOf(g) * (share[i] ?? 0))), goals: d.goals.map((_, i) => ({ g: i, x: me.x + off, z: me.z - off / 2 + i * 20, r: 8 })) }; };
 export const MAP_SCENES: Record<string, Scene> = {
+  /** The crafting window as somebody sees it in his first minutes: &goods=wreck_oak:4,strand_iron:2 &parts=4,2 (how far the smith's quest is; none: without it) &pick=<pattern> &done=1 (just made) &tab=All recipes */
+  frontcraft: { freeze: 5000, before: ensureLand, run(f, at) {
+    stand(f, -175.5, -854.6); let n = 0; const cls = f.state.classId!, kit = crudeKit(cls, () => `k${n++}`), parts = q.get('parts')?.split(',').map(Number);
+    f.state.inv = { ...f.state.inv!, goods: Object.fromEntries((q.get('goods') ?? 'wreck_oak:4,strand_iron:2').split(',').filter(Boolean).map((g) => [g.split(':')[0]!, Number(g.split(':')[1])])) }; f.dress([...kit.bag], kit.gear); f.state.self.combat = false;
+    f.state.crafts = { ...NO_CRAFTS, now: OPEN_TRADES }; if (parts) f.state.tales = { ...f.state.tales, log: [{ id: 'tale:shore:first', status: 'active', parts, goals: parts.map((_, g) => ({ g, x: -120, z: -890, r: 8 })) }] };
+    const npc = f.person('object', 'station', 'Crafting Bench', 1, 1.4, { station: 'smith' }).id;
+    at(100, () => { f.bus.emit({ e: 'local:tales' }); f.bus.emit({ e: 'local:inventory' }); }); at(3000, () => f.bus.emit({ e: 'local:workshop', npc, trade: 'smith' }));
+    at(3600, () => document.querySelector<HTMLElement>(`.wb [data-pattern="${q.get('pick') ?? ''}"]`)?.click()); if (q.get('tab')) at(3900, () => [...document.querySelectorAll<HTMLElement>('.craft__tabRow .pick')].find((b) => b.textContent === q.get('tab'))?.click());
+    if (q.get('done')) at(4200, () => { const arm = patternOf({ warrior: 'woodwright:axe', mage: 'woodwright:staff', ranger: 'woodwright:bow' }[cls])!, m = materialOf('wreck_oak')!, item = madeItem(arm, m, cutsFor(arm, cls)[0]!.id, m.needs, 'Rowan', 'made1'); f.dress([...f.state.inv!.bag, item], f.state.inv!.gear); f.bus.emit({ e: 'crafted', item } as never); });
+  } },
   /** The quests in the corner of the screen: &n=5, &follow=1 */
   frontquests: { freeze: 5000, before: ensureLand, done: painted, run(f, at) {
     stand(f, -176, -856); const all = [going(f, 'bed', [0.5, 1, 0]), going(f, 'first', [0.5, 0.5, 0, 0], 'active', 40), going(f, 'pot', [1], 'ready', 90), going(f, 'kerf', [0], 'active', 150), going(f, 'saws', [0.5], 'active', 170)].slice(0, num('n', 4));
