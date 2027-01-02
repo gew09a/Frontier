@@ -1,12 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/arrow.test.ts (9 tests) 11635ms
-   ✓ a move to another zone (1)
-     ✓ is over when it is told: whoever asks then where I am hears of the new place 1641ms
+ ✓ packages/client/test/front-way.test.ts (4 tests) 12708ms
+   ✓ the way the arrow leads (4)
+     ✓ leads from the camp to everything a newcomer is sent for 2357ms
+     ✓ and from each heap to the next ones, from whichever side he comes 903ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2204ms
+     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 1065ms
 
  Test Files  1 passed (1)
-      Tests  9 passed (9)
-   Start at  13:42:40
-   Duration  20.81s (tests 56%, transform 35%, import 9%)
+      Tests  4 passed (4)
+   Start at  13:42:47
+   Duration  12.90s (tests 99%, transform 1%)
 
