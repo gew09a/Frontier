@@ -1,73 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontDeeds.test.ts (11 tests) 18340ms
-   ✓ the war horn (4)
-     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 6295ms
-     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 401ms
-   ✓ a wagon that is lost (2)
-     ✓ lies there with something in it, and those who have the rest run for home 2570ms
-     ✓ does not stand there for ever because one of them has been drawn away and lain down 662ms
-   ✓ the ward in the gate of a main place (1)
-     ✓ keeps their lord inside until several voices have spoken it down 893ms
-   ✓ a column on its way to a captain who has fallen (1)
-     ✓ turns round, is home again by the rules, and does not come on top of the waves 726ms
-   ✓ our siege camp before a place of theirs (1)
-     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 311ms
- ✓ packages/server/test/frontMesh.test.ts (16 tests) 32172ms
-   ✓ the levels (4)
-     ✓ has camps far more seldom than small nodes, on ground that is worth it, none near another 2342ms
-     ✓ lets a camp grow by the day, and no small node beyond its fire and a tent 14438ms
-   ✓ what is cut off (5)
-     ✓ holds out for a while, then the enslaved go, and the Vhar go at us; nobody of them just fades away 669ms
-     ✓ shuts a town in when the ring round it is closed, and not a moment before 710ms
-     ✓ lives on what it has in store: Longbridge for a night and a day, whoever is on, and no less than an evening; a town further in for days, the longer the fewer of us are about 679ms
-     ✓ wears a town down that is shut in: it strikes out, somebody from outside does, and what it has in store goes down step by step 6331ms
-   ✓ what they do against us (2)
-     ✓ pays every push out of the ones who back that ground, and a camp without men sends nobody 349ms
-     ✓ leaves us alone with nobody on but for a few 5579ms
-   ✓ a place of ours behind our line (3)
-     ✓ gets no help for its banner either: from the neighbours nobody comes through a closed ring, and what is taken back is a place with few men in it 461ms
-stdout | packages/server/test/frontTrade.test.ts > money in the second world > a first evening brings what three to five useful things cost
-a first evening: 8s 85c for quests, 3s 4c from forty of theirs; a useful thing costs 2s 62c
+ ✓ packages/client/test/feel.test.ts (4 tests) 26275ms
+   ✓ feel (4)
+     ✓ at 0 ms round trip: no rollbacks, and numbers land with the blow 25513ms
+     ✓ at 60 ms round trip: no rollbacks, and numbers land with the blow 25788ms
+     ✓ at 120 ms round trip: no rollbacks, and numbers land with the blow 25955ms
+     ✓ at 200 ms round trip: no rollbacks, and numbers land with the blow 26272ms
 
- ✓ packages/server/test/frontTrade.test.ts (17 tests) 271ms
- ✓ packages/server/test/frontPlaces.test.ts (8 tests) 2955ms
-   ✓ a place of theirs (4)
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1411ms
-     ✓ lets a wagon through on every way in every state 514ms
-   ✓ how it wakes (3)
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 681ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46384ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 557ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9616ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 937ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35136ms
- ✓ packages/server/test/frontHolds.test.ts (7 tests) 18808ms
-   ✓ what has been dug in (2)
-     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 3659ms
-     ✓ falls to a few where nobody has dug in yet 526ms
-   ✓ the towns (4)
-     ✓ have men lying ready round them for the front, and keep those who stand in their streets 13150ms
-     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1461ms
- ✓ packages/server/test/frontReign.test.ts (5 tests) 1681ms
-   ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1319ms
- ✓ packages/server/test/frontSlaves.test.ts (5 tests) 35ms
- ✓ packages/server/test/frontAway.test.ts (6 tests) 15ms
- ✓ packages/client/test/front-theatre.test.ts (4 tests) 306ms
- ✓ packages/client/test/front-wild.test.ts (2 tests) 2761ms
-   ✓ what lives in the country (1)
-     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2369ms
-   ✓ the caves (1)
-     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 390ms
- ✓ packages/client/test/front-gain.test.ts (3 tests) 4ms
-
- Test Files  12 passed (12)
-      Tests  89 passed (89)
-   Start at  14:57:02
-   Duration  133.20s (tests 94%, import 6%, transform 1%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  14:59:22
+   Duration  31.96s (tests 82%, transform 15%, import 3%)
 
