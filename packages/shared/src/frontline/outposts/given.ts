@@ -34,8 +34,9 @@ export const runOf = (w: WallPlan): readonly Pace[] => { let r = runs.get(w); if
 export function wellBehind(f: Front, x: number, z: number, l: Lay = layNow(f)): boolean { const i = siteAt(f.plan, x, z); return i >= 0 && l.side[i] === 'ours' && !l.front[i]; }
 /** They cannot be there: our line has come too near, or has gone past. */
 export const givenUp = (f: Front, q: Pick<TheirPlace, 'x' | 'z' | 'r'>, l?: Lay): boolean => wellBehind(f, q.x, q.z, l) || toOurs(f, q.x, q.z) < q.r + CLEAR_M;
-/** So near to a place of theirs that it would be given up if ours went there: our men do not do that by themselves (men.ts, `openTo`), only behind one of us. */
-export const bySomeone = (o: OutpostsWar, x: number, z: number): boolean => places().some((q) => !o.gone?.includes(q.id) && hypot(q.x - x, q.z - z) < q.r + CLEAR_M);
+/** So near to a camp of theirs that it would be given up if ours went there: our men do not do that by themselves (men.ts, `openTo`), one of us has to take that post. For a single lookout nobody leaves a gap in our front. */
+export const bySomeone = (o: OutpostsWar, x: number, z: number): boolean => places().some((q) => q.r > ONE_MAN_M && !o.gone?.includes(q.id) && hypot(q.x - x, q.z - z) < q.r + CLEAR_M);
+const ONE_MAN_M = 10;
 /** Of all places of theirs those that are given up by now, with those that have been before. The same list if nothing is new. */
 export function goneBy(f: Front, l: Lay = layNow(f)): readonly string[] {
   // Who has what, and where our line runs, seldom changes: as long as it does not there is nothing new.
