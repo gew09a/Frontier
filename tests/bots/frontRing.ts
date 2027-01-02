@@ -64,9 +64,9 @@ export function playRing(part: NodeId, crew: number | ClassId[], seed: number, o
   const near_ = (id: string): boolean => siteNo(net, id) >= 0 && net.sites[siteNo(net, id)]!.post !== null && far(post(id), n) < ROUND_M;
   for (const { g } of parties) g.also = () => { const h = g.lead(); return h ? foesAt({ a, f }, h.p.move, 40) : []; };
   // The night: two stay at the portal, the others are not on. Our soldiers hold what there is.
-  let night = 0, slept = false; const night_ = (shut: boolean): boolean => {
+  let night = 0, slept = false, shutAt = 0; const night_ = (shut: boolean): boolean => {
     const hours = Number(process.env.NIGHT ?? 0); if (!hours || !closed || slept) return false; const after = Number(process.env.EVENING ?? 60) * MIN;
-    if (!night) { if (a.now - phases[0]!.from < after || !shut || parties.some(({ g }) => g.on().length)) return false; night = f.war.now; w.say(`NIGHT: they go home; stores ${Math.round(100 * (warOf(f).food?.[n.id] ?? 1))}%, ${men(f, n.id)}`); for (const q of parties) { q.aim = -1; q.g.place(f.plan.portal); } }
+    if (!shut) shutAt = 0; else shutAt ||= a.now; /* They do not leave a ring that has closed a moment ago; but at twice the evening they leave it however it stands. */ if (!night) { const long = a.now - phases[0]!.from; if (long < after || (long < after * 2 && (!shut || a.now - shutAt < 10 * MIN)) || parties.some(({ g }) => g.on().length)) return false; night = f.war.now; w.say(`NIGHT: they go home; stores ${Math.round(100 * (warOf(f).food?.[n.id] ?? 1))}%, ${men(f, n.id)}`); for (const q of parties) { q.aim = -1; q.g.place(f.plan.portal); } }
     if (f.war.now - night > hours * HOUR) { slept = true; night = 0; f.fast = 1; w.say(`MORNING: the ring is ${shut ? 'closed' : 'OPEN'}, ${warOf(f).towns?.[n.id]?.ring?.filter((id) => warOf(f).posts[id]!.by !== 'ours').length ?? '?'} of its posts lost; stores ${Math.round(100 * (warOf(f).food?.[n.id] ?? 1))}%, ${men(f, n.id)}`); for (const q of parties) q.g.place(f.war.nodes[n.id].before && at ? at : f.plan.portal); return false; }
     f.fast = 40; for (const q of parties) { for (const s of q.g.team) s.halt(); } for (const s of a.players.slice(0, 2)) s.p.lastInputAt = a.now; return true;
   };

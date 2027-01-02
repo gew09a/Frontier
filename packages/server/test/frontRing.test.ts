@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { FRONT_PLAN as plan, MESH, MEN, advance, backingOf, deed, fieldAt, frontOf, homeOf, layNow, mendReady, newWar, openFront, outpostNet, siteNo, wholeAt, type Band, type News, type NodeId, type OutpostId, type War } from '@frontier/shared/frontline';
+import { FRONT_PLAN as plan, MESH, MEN, advance, backingOf, deed, fedShare, fieldAt, frontOf, homeOf, layNow, mendReady, newWar, openFront, outpostNet, placesOf, siteNo, wholeAt, type Band, type News, type NodeId, type OutpostId, type War } from '@frontier/shared/frontline';
 import { installLand } from '@frontier/shared';
 import { readLand } from '../src/world/land.ts';
 
@@ -73,6 +73,21 @@ describe('whom hunger has taken', () => {
     const w = play(false).w, whole = wholeAt(plan, TOWN.id) * MEN.field[TOWN.ring]!, f = w.front!; f.food = { ...f.food, [TOWN.id]: 0.2 }; (f.field ??= {})[TOWN.id] = whole * 0.1; for (let h = 0; h < 12; h++) mendReady(plan, w, TOWN.id, 60 * MIN); expect(fieldAt(plan, w, TOWN.id)).toBeGreaterThan(whole * 0.15); expect(fieldAt(plan, w, TOWN.id)).toBeLessThanOrEqual(whole * 0.2);
     delete f.food[TOWN.id]; for (let h = 0; h < 12; h++) mendReady(plan, w, TOWN.id, 60 * MIN); expect(fieldAt(plan, w, TOWN.id)).toBeGreaterThan(whole * 0.9);
   });
+});
+describe('a town that was starved and is open again', () => {
+  it('gets no more men by road than its stores feed', () => {
+    const w = play(false).w, f = w.front!, room = wholeAt(plan, TOWN.id) * MEN.field[TOWN.ring]!, lack = (): number => placesOf(plan, w).lack!(TOWN.id), set = (food: number, men: number): void => { f.food = { ...f.food, [TOWN.id]: food }; (f.field ??= {})[TOWN.id] = men; w.budget[TOWN.id] = wholeAt(plan, TOWN.id) * fedShare(f, TOWN.id); };
+    set(0.2, room * 0.2); expect(lack()).toBeLessThan(1); set(0.2, 0); expect(lack()).toBeCloseTo(room * 0.2, 0); set(0.6, room * 0.2); expect(lack()).toBeCloseTo(room * 0.4, 0); delete f.food![TOWN.id]; f.field![TOWN.id] = 0; w.budget[TOWN.id] = wholeAt(plan, TOWN.id); expect(lack()).toBeCloseTo(room, 0);
+  });
+});
+describe('a camp that wins back a post which is only held', () => {
+  it('is missing those men for a while, as after any other blow: nobody is sent there, and it has fewer for the next time', () => {
+    const p = play(false), sites = net().sites, side = (id: string): string | null => p.w.front!.posts[id as OutpostId]?.by ?? null, l = layNow(frontOf(plan, p.w)!), home = homeOf(plan);
+    // The camp next to our line that lies nearest to the portal, and a small post of theirs beside it.
+    const pairs = sites.flatMap((c, k) => (c.post && l.camp[k] && side(c.id) === 'theirs' ? net().near[k]!.flatMap((i) => (sites[i]!.post && !l.camp[i] && side(sites[i]!.id) === 'theirs' ? [{ camp: c.post!.id, post: sites[i]!.post!.id, m: Math.hypot(c.x - home.x, c.z - home.z) }] : [])) : [])).sort((x, y) => x.m - y.m), { camp, post } = pairs[0]!;
+    p.give(camp, 'theirs', 14, 2); p.give(post, 'theirs', 0, 0); p.w = deed(plan, p.w, { t: 'front', d: { t: 'raise', id: post } }).war; expect(p.w.front!.posts[post]!.held?.by).toBe('ours'); const step = (): void => { p.w = advance(plan, p.w, { now: p.w.now + 5000, online: 5, near: {}, posts: { near: { [post]: 5 }, seen: new Set() } }).war; }, sent = (): Band | undefined => p.w.front!.bands.find((b) => b.job === 'take' && b.via.at(-1) === post && b.from === camp);
+    for (let i = 0; i < 24 && !sent(); i++) step(); expect(sent()).toBeDefined(); const left = p.w.front!.posts[camp]!; expect(left.short! - p.w.now).toBeGreaterThan(11 * MIN); const men = left.men; for (let i = 0; i < 100; i++) step(); expect(p.w.front!.posts[camp]!.men).toBeLessThanOrEqual(men + 0.5); expect(p.w.front!.bands.some((b) => b.side === 'theirs' && b.job === 'join' && b.via.at(-1) === camp)).toBe(false);
+  }, 120_000);
 });
 describe('those who come to help a town that is being stormed', () => {
   it('come for whoever is in it, not for those who hold the roads round it, and whoever is stopped on the road is not replaced at once', () => {
