@@ -1,51 +1,30 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontGear.test.ts (32 tests) 1569ms
-   ✓ beasts (3)
-     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 434ms
-stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
-harbour: 8995 m round
-slow_thunder: 5724 m round
-nine_oaks: 4206 m round
-longest: 3414 m round
-offering: 4535 m round
+ ✓ tests/integration/vale.test.ts (5 tests) 8591ms
+   ✓ Briarvale is saved (5)
+     ✓ begins there, and brings back quests, coins, goods, lessons and places 5367ms
+     ✓ takes old characters as they are: everything of their level known, no coins, in the zone they were in 526ms
+     ✓ gives those who paid for a lesson that is no longer taught the one that took its place 877ms
+     ✓ drops what the game no longer knows, and never coins below nothing 879ms
+     ✓ travels to Dawnhold by coach, and back 733ms
+ ✓ tests/integration/riding.test.ts (3 tests) 33282ms
+   ✓ a horse (3)
+     ✓ is bought, ridden without a visible correction, and still there after the server has slept (0 ms round trip) 17676ms
+     ✓ is bought, ridden without a visible correction, and still there after the server has slept (120 ms round trip) 14621ms
+     ✓ that nobody knows any more is left in the stables, and its rider keeps the rest 587ms
+ ✓ tests/integration/front-marks.test.ts (1 test) 4046ms
+   ✓ marks in the database (1)
+     ✓ stay on the thing, come off it, and what is known of them is known the next day 3995ms
+ ✓ tests/integration/front-power.test.ts (1 test) 1803ms
+   ✓ power in the database (1)
+     ✓ is kept to the tenth, for the start screen and for whoever sends feedback 1736ms
+ ✓ tests/integration/front-leaving.test.ts (1 test) 8402ms
+   ✓ leaving the Far Shore (1)
+     ✓ writes down what a fight has taken from his gear, and what his hands have learned 8352ms
 
- ✓ packages/server/test/frontWild.test.ts (17 tests) 30097ms
-   ✓ the country (8)
-     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 9238ms
-     ✓ has others about by night, and nobody close by is seen to change 2077ms
-     ✓ turns over a few cells at a time when night falls, and all of them within seconds 879ms
-     ✓ sits at the edge of the firelight after dark, and looks in 1051ms
-     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 689ms
-     ✓ fills up again where no army is any more, with some that are seen nowhere else 531ms
-     ✓ tells whoever wants hides where the next herd is, and that herd is there 312ms
-   ✓ the great ones (3)
-     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 519ms
-     ✓ none of them stands anywhere for good 5509ms
-     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 1034ms
-   ✓ a camp of one's own (3)
-     ✓ takes hides and timber, stands outside the places, and there is one for each 1026ms
-     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 723ms
-     ✓ by night draws something large, and says so 709ms
-   ✓ the caves (1)
-     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4430ms
- ✓ packages/server/test/frontMarks.test.ts (21 tests) 23513ms
-   ✓ strength (3)
-     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 6852ms
-     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 7540ms
-   ✓ a share (2)
-     ✓ is put by only for whoever has done something for the place, within the week 4686ms
-     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 3970ms
-stdout | packages/server/test/frontTrade.test.ts > money in the second world > a first evening brings what three to five useful things cost
-a first evening: 8s 85c for quests, 3s 4c from forty of theirs; a useful thing costs 2s 62c
-
- ✓ packages/server/test/frontTrade.test.ts (16 tests) 371ms
-   ✓ money in the second world (6)
-     ✓ making things is not how one gets rich, and neither is selling what they are made of 314ms
-
- Test Files  4 passed (4)
-      Tests  86 passed (86)
-   Start at  13:26:39
-   Duration  67.81s (tests 82%, transform 12%, import 6%)
+ Test Files  5 passed (5)
+      Tests  11 passed (11)
+   Start at  13:26:37
+   Duration  70.84s (tests 80%, transform 11%, import 9%)
 
