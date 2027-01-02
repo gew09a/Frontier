@@ -1,42 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTales.test.ts (25 tests) 114994ms
-   ✓ every quest there is (11)
-     ✓ leads to nothing that lies under a wall 18430ms
-     ✓ leads whoever wants something rare to the camps before a captain, and to him when they are gone 318ms
-     ✓ can be had, done and handed in, as written and as made for every node 36293ms
-     ✓ hangs on no board that cannot be done, and what hangs there can 26870ms
-     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 8298ms
-     ✓ puts the thief where the arrow goes, for as long as somebody is after him 5301ms
-     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 7713ms
-   ✓ the first evening (4)
-     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 577ms
-   ✓ what one really does (5)
-     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 558ms
- ✓ packages/server/test/frontGear.test.ts (32 tests) 1811ms
-   ✓ beasts (3)
-     ✓ and the old ones each have a place where one can stand, away from the ways, for a while 444ms
- ✓ packages/server/test/frontHalls.test.ts (19 tests) 11646ms
-   ✓ what they are inside (6)
-     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 315ms
-     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 5040ms
-   ✓ a shrine (1)
-     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1079ms
-   ✓ one of them in the land (6)
-     ✓ a door one goes through, a fight, and out again before it 356ms
-     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 647ms
-     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 717ms
-     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1671ms
-stdout | packages/server/test/frontTrade.test.ts > money in the second world > a first evening brings what three to five useful things cost
-a first evening: 8s 85c for quests, 3s 4c from forty of theirs; a useful thing costs 2s 62c
+ ✓ packages/client/test/front-workbench.test.ts (4 tests) 6567ms
+   ✓ the first page of the bench (4)
+     ✓ has the weapon the smith asked for on top, and with four beech and two iron everybody can make it 346ms
 
- ✓ packages/server/test/frontTrade.test.ts (17 tests) 479ms
-   ✓ money in the second world (6)
-     ✓ making things is not how one gets rich, and neither is selling what they are made of 398ms
-
- Test Files  4 passed (4)
-      Tests  93 passed (93)
-   Start at  13:59:59
-   Duration  132.42s (tests 98%, import 2%)
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  14:02:12
+   Duration  6.74s (tests 99%, transform 1%)
 
