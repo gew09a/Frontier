@@ -1,12 +1,129 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/front-trade.test.ts (1 test) 27440ms
-   ✓ coins and storage at the portal (1)
-     ✓ kill -9: purse, goods, bag and storage are as they were 27065ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 26595ms
+   ✓ the front, where somebody stands before it (12)
+     ✓ has taken the place of the line and of the checkpoints 5727ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2575ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 687ms
+     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 1245ms
+     ✓ comes back to them if nobody stays 1345ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 752ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 341ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2371ms
+     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 3587ms
+     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 455ms
+     ✓ is told in small pieces while nothing happens 695ms
+ ✓ packages/server/test/frontMaster.test.ts (14 tests) 8257ms
+   ✓ the desk (4)
+     ✓ a proposal changes nothing, whatever it is; neither does a no 4105ms
+     ✓ shows sums and places, and nobody's name 433ms
+   ✓ what an order may do (4)
+     ✓ men come from where they are and are missing there; nobody sends more than he has 803ms
+ ✓ packages/server/test/frontDeep.test.ts (16 tests) 6271ms
+   ✓ how far skill carries (2)
+     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1577ms
+     ✓ an even fight is the same fight 357ms
+   ✓ who comes (5)
+     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 4253ms
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 8853ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 5964ms
+     ✓ whoever lets go of a post has his breath back before it mends 773ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 496ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 518ms
+ ✓ packages/server/test/frontQuarters.test.ts (7 tests) 6613ms
+   ✓ a place of theirs, quarter by quarter (7)
+     ✓ has as many houses as so many people need 1565ms
+     ✓ is laid out in small pieces to the same end, and is not laid out twice 827ms
+     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 1156ms
+     ✓ lets one walk from a gate to every one of them, asleep and besieged 2139ms
+ ✓ packages/server/test/frontHolds.test.ts (7 tests) 24367ms
+   ✓ what has been dug in (2)
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 4142ms
+     ✓ falls to a few where nobody has dug in yet 668ms
+   ✓ the towns (4)
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 17670ms
+     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1875ms
+ ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1580ms
+   ✓ the first land (5)
+     ✓ keeps what stands for good off the roads, and there is something by every road 503ms
+     ✓ lets nobody out over the mountains, on whichever side 918ms
+ ❯ packages/server/test/frontSpots.test.ts (6 tests | 2 failed) 6609ms
+   ❯ what has a spot of its own on this land (6)
+     × haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 310ms
+     ✓ dens, ruins, war gates, caches and caves: one gets there, dry and level, off the roads and lines, each nearest to the place it belongs to 197ms
+     ✓ and are spread over the land: something of the wild within 1300 m of every place, nowhere a heap, and somebody can do the ones near the portal alone 1ms
+     ✓ halls: level, dry ground before the door, and one gets there 1ms
+     × ore and plants: in their own country, dry, to be got at, and in nobody's camp 489ms
+     ✓ by every road stands the one thing one remembers it by 3ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 17095ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 6075ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 3762ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 6742ms
+     ✓ off with the switch, and everybody is where he was 318ms
+ ✓ packages/server/test/frontBench.test.ts (1 test) 8176ms
+   ✓ the workshop of every place (1)
+     ✓ has a bench one gets near enough to, on foot, from the road side of the house 7110ms
 
- Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  13:32:29
-   Duration  38.37s (tests 72%, transform 24%, import 5%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/server/test/frontSpots.test.ts > what has a spot of its own on this land > haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "graves: gravestone at -552 -1019",
++   "graves: gravestone at -556 -1014",
++   "graves: a lookout sits in it",
++ ]
+
+ ❯ packages/server/test/frontSpots.test.ts:30:17
+     28|       for (const c of COUNTERS) if (off(c, h) < h.r + 30) bad.push(`${…
+     29|     }
+     30|     expect(bad).toEqual([]);
+       |                 ^
+     31|   });
+     32|   it('dens, ruins, war gates, caches and caves: one gets there, dry an…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/server/test/frontSpots.test.ts > what has a spot of its own on this land > ore and plants: in their own country, dry, to be got at, and in nobody's camp
+AssertionError: expected [ …(4) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "red_flax_49 at -522.9, -1047.4: in somebody's camp",
++   "red_flax_49 at -522.9, -1047.4: in something that stands there",
++   "red_flax_197 at 434.9, -814.6: in somebody's camp",
++   "red_flax_197 at 434.9, -814.6: in something that stands there",
++ ]
+
+ ❯ packages/server/test/frontSpots.test.ts:62:17
+     60|       if (frontCell(Math.floor(x / 64), Math.floor(z / 64)).clears.som…
+     61|     }
+     62|     expect(bad).toEqual([]);
+       |                 ^
+     63|   });
+     64|   it('by every road stands the one thing one remembers it by', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 9 passed (10)
+      Tests  2 failed | 76 passed (78)
+   Start at  13:32:47
+   Duration  125.84s (tests 92%, import 8%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontSpots.test.ts,title=packages/server/test/frontSpots.test.ts > what has a spot of its own on this land > haunts%3A everybody and everything in them on dry%2C level ground one gets to%2C away from roads%2C lines and places,line=30,column=17::AssertionError: expected [ …(3) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "graves: gravestone at -552 -1019",%0A+   "graves: gravestone at -556 -1014",%0A+   "graves: a lookout sits in it",%0A+ ]%0A%0A ❯ packages/server/test/frontSpots.test.ts:30:17%0A%0A
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontSpots.test.ts,title=packages/server/test/frontSpots.test.ts > what has a spot of its own on this land > ore and plants%3A in their own country%2C dry%2C to be got at%2C and in nobody's camp,line=62,column=17::AssertionError: expected [ …(4) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "red_flax_49 at -522.9, -1047.4: in somebody's camp",%0A+   "red_flax_49 at -522.9, -1047.4: in something that stands there",%0A+   "red_flax_197 at 434.9, -814.6: in somebody's camp",%0A+   "red_flax_197 at 434.9, -814.6: in something that stands there",%0A+ ]%0A%0A ❯ packages/server/test/frontSpots.test.ts:62:17%0A%0A
