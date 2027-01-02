@@ -1,52 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontMarks.test.ts (21 tests | 1 failed) 13962ms
-   ✓ the list of marks (2)
-     ✓ has something for every part, says what it gives and what it costs, and every rare thing is good for exactly one 4ms
-     ✓ is found with somebody in this land, by name 1ms
-   ✓ at the bench (3)
-     ✓ takes the rare thing and three of the best, once to a piece, and gives only the rare thing back 19ms
-     ✓ holds in nothing of the camp's, and is asked for in words the server reads 6ms
-     ✓ is saved with the thing and comes back, and comes out of what is worn through 5ms
-   ✓ what a mark does (6)
-     ✓ counts on what is worn, one of a kind and three of a lining, and is no talent 43ms
-     ✓ spills over to whoever stands beside him 9ms
-     ✓ halves one kind of harm with three pieces, and only that one 3ms
-     ✓ lights a candle for whoever is nearly down, once a minute 2ms
-     ✓ leaves ice where a leap began, and the leap knows what it costs 2ms
-     ✓ is meant for the other weapon as well 1ms
-   ✓ what is known of them (1)
-     ✓ comes with the thing itself, or from somebody who has heard of it, and then with a name and a place 5ms
-   ✓ hearsay (1)
-     ✓ is told by people and boards, one an hour each, to whoever is no longer quite new 1ms
-   ✓ strength (3)
-     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 4005ms
-     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 4458ms
-     ✓ a lining is worth it where that harm is, and nowhere else 155ms
-   ❯ six from three places (2)
-     × feed themselves with everyday gear, without picking up a thing 5ms
-     ✓ and is there once a day, at any bench, as long as the place is ours 0ms
-   ✓ a share (2)
-     ✓ is put by only for whoever has done something for the place, within the week 2834ms
-     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 2390ms
-   ✓ good gear (1)
-     ✓ takes no quest away: nobody has outgrown anything over there by being handed a good coat 10ms
+ ✓ packages/client/test/arrow.test.ts (9 tests) 11635ms
+   ✓ a move to another zone (1)
+     ✓ is over when it is told: whoever asks then where I am hears of the new place 1641ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-
- FAIL  packages/server/test/frontMarks.test.ts > six from three places > feed themselves with everyday gear, without picking up a thing
-AssertionError: expected 2.9589041095890405 to be less than 1.6
- ❯ packages/server/test/frontMarks.test.ts:210:103
-
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 20 passed (21)
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
    Start at  13:42:40
-   Duration  19.31s (tests 73%, transform 23%, import 5%)
+   Duration  20.81s (tests 56%, transform 35%, import 9%)
 
-
-::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontMarks.test.ts,title=packages/server/test/frontMarks.test.ts > six from three places > feed themselves with everyday gear%2C without picking up a thing,line=210,column=103::AssertionError: expected 2.9589041095890405 to be less than 1.6%0A ❯ packages/server/test/frontMarks.test.ts:210:103%0A%0A
