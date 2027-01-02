@@ -28,11 +28,11 @@ export const DEEP = {
   /** Not being seen (sneak.ts, hide.ts): only whoever crouches has any of it. Shares of the distance from which the same one would notice him upright. */
   sneak: {
     /** How fast one goes crouched, of one's usual pace. */ pace: 0.55,
-    /** In the open, by day, before somebody's eyes. */ crouched: 0.62, /** In the thick of it. */ covered: 0.42, /** In the middle of the night. */ night: 0.7, /** Without moving. */ still: 0.8,
-    /** To this angle from where he looks he sees as well as straight ahead; from that one on it is behind him, and there he sees so much. */ front: 1, back: 2, behind: 0.34, /** Whoever sleeps. */ asleep: 0.2,
+    /** In the open, by day, before somebody's eyes. */ crouched: 0.8, /** In the thick of it. */ covered: 0.42, /** In the middle of the night. */ night: 0.7, /** Without moving. */ still: 0.8,
+    /** To this angle from where he looks he sees as well as straight ahead; from that one on it is behind him, and there he sees so much. */ front: 1, back: 2, behind: 0.4, /** Whoever sleeps. */ asleep: 0.2,
     /** A fight within so many metres of him, and for so long after it: he looks about, sees so much better, and nobody is behind him. */ alert: 1.3, earM: 42, earMs: 10_000,
     /** Nobody overlooks somebody at his elbow. */ least: 1.8,
-    /** Until he is sure: at the edge of what he sees, and right before him; and until he has put it down to a hare. */ edgeMs: 2600, closeMs: 350, forgetMs: 3500,
+    /** Until he is sure: at the edge of what he sees, and right before him; and until he has put it down to a hare. */ edgeMs: 1700, closeMs: 300, forgetMs: 3500,
     /** So many steps the sign has, and it is there so long after the last one who could have seen somebody upright. */ steps: 10, signMs: 700,
   },
   /** What one loses out there (trip.ts): this share, and a trip is over after so long on the near side of their line. */

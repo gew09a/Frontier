@@ -67,9 +67,9 @@
 .hud .spell.is-begun { border-style: solid; }
 
 /* Crouched, and somebody near could see me (parts/unseen.ts): an eye that opens the more he does. */
-.unseen { --seen: 0; --c: #cfc6b2; position: absolute; left: 50%; bottom: 236px; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 1px; pointer-events: none; opacity: .86; }
-.unseen[hidden] { display: none; } .unseen.is-watched { --c: #ffc65a; } .unseen.is-nearly { --c: #ff6a4a; opacity: 1; }
-.unseen__eye { width: 38px; height: 24px; filter: drop-shadow(0 1px 2px #000a); } .unseen__eye svg { display: block; width: 100%; height: 100%; overflow: visible; transform: scaleY(calc(.2 + .8 * var(--seen))); transition: transform .18s linear; }
+.unseen { --seen: 0; --c: #cfc6b2; position: absolute; left: 50%; bottom: 146px; translate: -50% 0; display: flex; align-items: center; gap: 8px; padding: 2px 10px 2px 8px; background: radial-gradient(closest-side, #0c1116b0, #0c111600); pointer-events: none; opacity: .86; }
+.unseen[hidden] { display: none; } .cb:not([hidden]) ~ .unseen { bottom: 192px; } .has-second-row .unseen { bottom: 173px; } .unseen.is-watched { --c: #ffc65a; } .unseen.is-nearly { --c: #ff6a4a; opacity: 1; }
+.unseen__eye { width: 38px; height: 24px; filter: drop-shadow(0 1px 2px #000a); } .unseen__eye svg { display: block; width: 100%; height: 100%; overflow: visible; transform: scaleY(calc(.34 + .66 * var(--seen))); transition: transform .18s linear; }
 .unseen__white { fill: #10181fc0; } .unseen__iris { fill: var(--c); opacity: calc(.35 + .65 * var(--seen)); } .unseen__pupil { fill: #10181f; } .unseen__lid { fill: none; stroke: var(--c); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-width: 2.6px; }
 .unseen__word { font: 600 max(12px, var(--least))/1.2 var(--sans); color: #e8e0cc; text-shadow: 0 1px 2px #000c, 0 0 5px #0008; white-space: nowrap; }
 .is-calm .unseen__eye svg { transition: none; }

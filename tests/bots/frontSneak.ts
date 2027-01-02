@@ -58,7 +58,7 @@ function walk(a: Arena, f: FrontWar, n: number, o: How, at: Pt, of: NodeId, way:
 }
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   installRealLand(); const times = Number(process.argv[2] ?? 12), mean = (l: readonly number[]): string => (l.length ? (l.reduce((x, y) => x + y, 0) / l.length).toFixed(1) : '-'), more = Number(process.env.MORE ?? 0);
-  const KINDS: readonly (readonly [string, Omit<How, 'past'>])[] = [['upright, day', { low: false, night: false, cover: [0, 1] }], ['crouched, day, open', { low: true, night: false, cover: [0, 0.25] }], ['crouched, day, cover', { low: true, night: false, cover: [0.4, 1] }], ['crouched, night, open', { low: true, night: true, cover: [0, 0.25] }], ['crouched, night, cover', { low: true, night: true, cover: [0.4, 1] }]];
+  const KINDS: readonly (readonly [string, Omit<How, 'past'>])[] = [['upright, day', { low: false, night: false, cover: [0, 1] }], ['crouched, day, open', { low: true, night: false, cover: [0, 0.3] }], ['crouched, day, cover', { low: true, night: false, cover: [0.5, 1] }], ['crouched, night, open', { low: true, night: true, cover: [0, 0.3] }], ['crouched, night, cover', { low: true, night: true, cover: [0.5, 1] }]];
   console.log(`sight crouched ${DEEP.sneak.crouched}, covered ${DEEP.sneak.covered}, night ${DEEP.sneak.night}`);
   for (const [name, how] of KINDS) for (const past of (process.env.PAST ?? '8,12,16').split(',').map(Number)) {
     const all: Past[] = []; for (let n = 1; n <= times * 3 && all.length < times; n++) { const r = goesPast(n, { ...how, past, more, ...(process.env.C ? { c: process.env.C as ClassId } : {}) }); if (r) { all.push(r); if (process.env.EACH) console.log('   ', JSON.stringify(r)); } }
