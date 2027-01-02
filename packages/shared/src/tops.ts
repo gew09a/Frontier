@@ -15,6 +15,8 @@ const LEVEL: Shares = {
   // Work
   log_pile: 0.85, ore_cart: 1.1, skep: 1.07, coal_sacks: 1, cord_wood: 1.06, chest_stack: 1.03, cut_stones: 1.2, gravestone: 0.95,
   front_drum: 1, host_scaffold: 1, host_wagon: 1.1, host_pots: 0.85, host_dump: 0.65, host_hearth_out: 0.6, host_engine_burnt: 0.75,
+  // The front (the owner, 2 January: what looks as if one could jump it has to be jumped). Our own line, low works of both sides; the logs (`ours_pale`), palisades and platforms stay shut
+  ours_bank: 1, ours_baskets: 1, ours_wagon: 1.13, ours_abatis: 0.85, ours_sacks: 0.96, ours_stores: 0.93, ours_spikes: 0.77, field_stakes: 0.7, field_barricade: 1, field_cart: 1.13, field_stumps: 1.15, vhar_stakes: 0.55, refuge_saw: 0.98, refuge_saved: 0.9,
   // Finds
   f_cairn: 0.85, f_ribs: 0.5, f_strongbox: 0.8, f_lookout: 0.6, f_page: 0.8, f_grave: 0.95, f_bottle: 0.65, f_basin: 0.7, f_nest: 0.75, f_ore: 0.95, f_fruit: 0.95, f_dice: 1.08,
   // Stones of the abbey, of the dead, of the jungle

@@ -1,4 +1,4 @@
-import { DOWNABLE_M, topShare } from '../../packages/shared/src/tops.ts';
+import { topShare } from '../../packages/shared/src/tops.ts';
 import { FOOTPRINTS, GROWTH, type StructureKind } from '../../packages/shared/src/index.ts';
 import { SOLID } from '../../packages/shared/src/dungeons/fixtures.ts';
 import { PIECES } from '../../packages/client/src/render/env/dungeon/pieces/index.ts';
@@ -13,6 +13,8 @@ import { KIT } from '../../packages/client/src/render/env/kit/structures.ts';
  * A model is looked at from above: the height it has over its own footprint, cell by cell.
  */
 interface Low { kind: string; h: number; area: (x: number, z: number) => boolean; hx: number; hz: number; looks: Prop[] }
+/** As high as one jumps, with a hand's breadth to spare (JUMP_SPEED, JUMP_GRAVITY). */
+const DOWNABLE_M = 1.9;
 const CELL = 0.08, every = process.argv.includes('all');
 
 function lows(): Low[] {
