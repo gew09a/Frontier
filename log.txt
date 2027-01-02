@@ -1,5 +1,101 @@
-[error] Failed to load resource: the server responded with a status of 404 (Not Found)
-[warning] THREE.WARNING: Multiple instances of Three.js being imported.
-v1 {"calls":140,"triangles":848664,"programs":28,"geometries":171,"x":2420,"y":57,"z":-1370,"fetchMs":119,"createMs":6243,"helped":true,"settleMs":371,"built":0,"updateMs":0.095,"slots":141,"kinds":74,"items":1757,"vertices":305828,"near":45,"far":39,"cards":30089,"portraits":48,"home":"f_longgrass"
-v2 {"calls":135,"triangles":862075,"spent":{"land":1099,"rivers":14,"bridges":47,"foliage":250,"things":48,"woods":29,"small things":2,"air":1},"drawn":{"land":51,"woods":2,"small things":1,"bridges":1,"things":14,"foliage":26,"air":1,"rivers":3,"puffs":1,"drift":2},"x":-1082,"y":23,"z":-1470,"fetch
-v2c {"calls":170,"triangles":949797,"spent":{"land":1209,"rivers":14,"bridges":47,"foliage":277,"things":80,"woods":11,"drift":1,"small things":12,"air":1,"caves":77},"drawn":{"land":64,"woods":2,"bridges":1,"things":22,"foliage":26,"air":1,"rivers":7,"puffs":1,"caves":4,"drift":3},"x":-1082,"y":33,
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontTales.test.ts (25 tests) 110474ms
+   ✓ every quest there is (11)
+     ✓ leads to nothing that lies under a wall 18001ms
+     ✓ can be had, done and handed in, as written and as made for every node 33905ms
+     ✓ hangs on no board that cannot be done, and what hangs there can 25633ms
+     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 8247ms
+     ✓ puts the thief where the arrow goes, for as long as somebody is after him 5312ms
+     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 7398ms
+   ✓ the first evening (4)
+     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 558ms
+   ✓ what one really does (5)
+     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 536ms
+     ✓ leads to the old beast wherever it is this hour, and into its den when it has gone home 354ms
+stdout | packages/server/test/frontWild.test.ts > the great ones > each have a way of their own over ground they can walk, a good way long, away from places and the portal
+harbour: 8995 m round
+slow_thunder: 5724 m round
+nine_oaks: 4206 m round
+longest: 3414 m round
+offering: 4535 m round
+
+ ✓ packages/server/test/frontWild.test.ts (17 tests) 30642ms
+   ✓ the country (8)
+     ✓ has something living nearly everywhere, of several kinds, on ground one can stand on, and nobody in a stone or in the sea 9524ms
+     ✓ has others about by night, and nobody close by is seen to change 2139ms
+     ✓ turns over a few cells at a time when night falls, and all of them within seconds 833ms
+     ✓ sits at the edge of the firelight after dark, and looks in 971ms
+     ✓ goes after its own: a pack beside a herd does not wait for a player to be there to eat 634ms
+     ✓ fills up again where no army is any more, with some that are seen nowhere else 584ms
+   ✓ the great ones (3)
+     ✓ each have a way of their own over ground they can walk, a good way long, away from places and the portal 535ms
+     ✓ none of them stands anywhere for good 5593ms
+     ✓ walk there when somebody comes, walk on, are on the map, fall once, and leave something to everybody who was there 1143ms
+   ✓ a camp of one's own (3)
+     ✓ takes hides and timber, stands outside the places, and there is one for each 821ms
+     ✓ gives one his breath back, roasts what one has shot, wakes one up, and is packed up again 785ms
+     ✓ by night draws something large, and says so 657ms
+   ✓ the caves (1)
+     ✓ can each be walked with the keys from the grass to the end, everybody in them stands on ground with room round him, and whoever sits there leaves his hoard once 4701ms
+ ✓ packages/server/test/frontSiege.test.ts (14 tests) 41166ms
+   ✓ a place that is shut in (4)
+     ✓ goes hungry and strikes out while people of ours stand on the ring: that alone is no assault 8178ms
+     ✓ with nothing left to eat shows nobody who is not counted 1210ms
+     ✓ with half its stores gone is not full again as soon as somebody attacks it: whoever lies ready inside takes the place of the fallen, and no more 5108ms
+     ✓ once one of them has fallen in there it is an assault, as long as somebody is about: nobody spreads out again and nobody sets out 3583ms
+   ✓ a town that is open (3)
+     ✓ gets no more help than finds room in what is still theirs: nobody waits in it whom one never sees 1321ms
+     ✓ is what it was when our banner in it falls: nobody is there again who had gone hungry, or had gone out of it 2088ms
+   ✓ whoever holds a post (1)
+     ✓ holds it as long as he stands there, without touching a key for six minutes 10190ms
+   ✓ whoever stands between two posts (1)
+     ✓ is at both of them, and counts once where they add up how many of us there are 804ms
+   ✓ a quarter that is being stormed (1)
+     ✓ gets its new men running, out of a door or through the gate: nobody stands beside one of us all of a sudden 1361ms
+   ✓ a fort (1)
+     ✓ has one way in: with the gate shut nobody walks in beside it, wherever it lies 5902ms
+ ✓ packages/server/test/frontOurGround.test.ts (7 tests) 20700ms
+   ✓ whose ground a place of theirs lies on (7)
+     ✓ on the first morning nobody of theirs lives, works or watches on our ground, or within 90 m of our line and our men 8533ms
+     ✓ the outpost at the crossroads southeast of the portal, where a Skinner stood at our fire: nobody of theirs in sight of it 820ms
+     ✓ a soldier of ours does not stand beside one of them: whoever of theirs turns up at our fire is fought, whatever he is at 1871ms
+     ✓ once our line has come to them they are gone for good: whoever is there leaves, the tents go, and nobody comes back 6690ms
+     ✓ whoever has a quest for somebody there gets it paid and it leaves his log; whoever has not is not asked; and whoever begins on the third day comes through the nine pages 915ms
+     ✓ on the way home nobody is set upon any more who has come to our gate, and no war gate of theirs opens on our ground 512ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 12457ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 4971ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 518ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 5079ms
+     ✓ a maul has its eight blows in a hall as well, and not one more 356ms
+ ✓ packages/server/test/frontLearning.test.ts (12 tests) 1137ms
+   ✓ what there is to learn (4)
+     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 1072ms
+ ✓ packages/server/test/frontPlaces.test.ts (8 tests) 5189ms
+   ✓ a place of theirs (4)
+     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 2089ms
+     ✓ lets a wagon through on every way in every state 696ms
+   ✓ how it wakes (3)
+     ✓ forgets again when nobody comes 553ms
+     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1691ms
+ ✓ packages/server/test/frontDoor.test.ts (6 tests) 671ms
+   ✓ the door to the second world (6)
+     ✓ does not wait for ever for one that is there and says nothing 321ms
+ ✓ packages/server/test/frontCache.test.ts (2 tests) 8175ms
+   ✓ an ancient cache (2)
+     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 5072ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1732ms
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 2405ms
+   ✓ whose land it is (2)
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1886ms
+   ✓ a mountain of steps (3)
+     ✓ has a stair that feet get up, to the fire on top 327ms
+
+ Test Files  10 passed (10)
+      Tests  106 passed (106)
+   Start at  14:22:24
+   Duration  238.06s (tests 98%, import 1%)
+
