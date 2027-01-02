@@ -103,6 +103,7 @@ export async function continentScene({ q, scene, camera, renderer }: EnvModeCont
     env.setDetail?.(s.has('low') ? 0 : (num('level', 2) as FinesseLevel));
     const t1 = performance.now(), before = env.terrain.stats.built;
     await runSteps(env.settle(focus, camera.position), hurry, () => {});
+    if (!AT_HOME) (await import('../render/frontline/capes/stage.ts')).settleStages(camera.position);
     const settled = Math.round(performance.now() - t1), built = env.terrain.stats.built - before;
     // Portraits are painted while a picture is drawn, a few at a time.
     while (env.portraits.waiting) env.portraits.paint(renderer);
