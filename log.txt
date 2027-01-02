@@ -1,82 +1,78 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/finds.test.ts (93 tests) 310599ms
-   ✓ the finds of hollowdown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 4462ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1895ms
-   ✓ the finds of sallowfen (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1187ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 766ms
-   ✓ the finds of elderwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2174ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1810ms
-   ✓ the finds of skerrow (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2714ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 886ms
-   ✓ the finds of dawnreach (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3664ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 2038ms
-   ✓ the finds of highmarch (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 3521ms
-     ✓ give at least nine tenths of the country a reason within 100 m 493ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1892ms
-   ✓ the finds of amberveldt (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 4265ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1538ms
-   ✓ the finds of jadewater (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 6529ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 5402ms
-   ✓ the finds of sunscar (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2419ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1344ms
-   ✓ the finds of frostmere (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2718ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1166ms
-   ✓ the finds of gloamwood (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 1396ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1103ms
-   ✓ the finds of palewaste (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 6767ms
-     ✓ give at least nine tenths of the country a reason within 100 m 656ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 773ms
-   ✓ the finds of cinderlands (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2875ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1197ms
-   ✓ the finds of stormcrown (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2946ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 936ms
-   ✓ the finds of wyrmspine (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 2173ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 607ms
-   ✓ the finds of riven (4)
-     ✓ lie on dry ground one can walk to, and keep away from everybody else 4931ms
-     ✓ stand free: one can get to the spot, and no tree grows through them 1287ms
-   ✓ both sides (2)
-     ✓ put the same pieces in the same places 1668ms
-   ✓ somebody who goes to see (19)
-     ✓ gets to the other end of the line in a basket, and back again 8087ms
-     ✓ finds and settles everything there is in hollowdown 18800ms
-     ✓ finds and settles everything there is in sallowfen 7149ms
-     ✓ finds and settles everything there is in elderwood 12014ms
-     ✓ finds and settles everything there is in skerrow 7879ms
-     ✓ finds and settles everything there is in dawnreach 20595ms
-     ✓ finds and settles everything there is in highmarch 16055ms
-     ✓ finds and settles everything there is in amberveldt 18946ms
-     ✓ finds and settles everything there is in jadewater 31394ms
-     ✓ finds and settles everything there is in sunscar 15415ms
-     ✓ finds and settles everything there is in frostmere 12574ms
-     ✓ finds and settles everything there is in gloamwood 8231ms
-     ✓ finds and settles everything there is in palewaste 8620ms
-     ✓ finds and settles everything there is in cinderlands 13025ms
-     ✓ finds and settles everything there is in stormcrown 8298ms
-     ✓ finds and settles everything there is in wyrmspine 5452ms
-     ✓ finds and settles everything there is in riven 10465ms
-     ✓ is told by whoever knew the name on a stone, once 1286ms
-     ✓ cannot dig without the map, open a chest beside its guards, or pay with what they do not have 1774ms
+ ✓ packages/server/test/frontOutposts.test.ts (35 tests) 137795ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 4374ms
+     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 441ms
+     ✓ is the same every time, and another one on another land 4547ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 2409ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1510ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 720ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1451ms
+   ✓ the front (15)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 7146ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 4176ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1813ms
+     ✓ goes back where theirs would only wait to be cut off: they take the camp down and are gone 350ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 2210ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 748ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 1098ms
+     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 1183ms
+     ✓ never comes back to the portal 9141ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 25586ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 6151ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 7595ms
+     ✓ closes where we have broken in: within minutes there are men behind the gap, or a camp is next to it 306ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 53988ms
+ ✓ packages/server/test/frontierWire.test.ts (5 tests) 46545ms
+   ✓ the map on the wire (2)
+     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 601ms
+     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9652ms
+   ✓ scenes (2)
+     ✓ put the player where the scene is, and resetZone puts the map back 971ms
+   ✓ a quest, played (1)
+     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35160ms
+ ✓ packages/server/test/frontHolds.test.ts (7 tests) 29061ms
+   ✓ what has been dug in (2)
+     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 5611ms
+     ✓ falls to a few where nobody has dug in yet 847ms
+   ✓ the towns (4)
+     ✓ have men lying ready round them for the front, and keep those who stand in their streets 20329ms
+     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 2256ms
+ ✓ packages/server/test/frontSpots.test.ts (6 tests) 11893ms
+   ✓ what has a spot of its own on this land (6)
+     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 453ms
+     ✓ dens, ruins, war gates, caches and caves: one gets there, dry and level, off the roads and lines, each nearest to the place it belongs to 371ms
+     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 714ms
+     ✓ by every road stands the one thing one remembers it by 315ms
+ ✓ packages/server/test/frontCache.test.ts (2 tests) 14204ms
+   ✓ an ancient cache (2)
+     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 8347ms
+     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 2992ms
+ ✓ packages/server/test/frontReign.test.ts (5 tests) 3976ms
+   ✓ whose land it is (2)
+     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 2097ms
+   ✓ a mountain of steps (3)
+     ✓ has a stair that feet get up, to the fire on top 391ms
+ ✓ packages/client/test/front-feed.test.ts (6 tests) 2644ms
+   ✓ nodes in the picture (6)
+     ✓ lays out the land we have a foot in, and of the others only what somebody comes near to 2249ms
+ ✓ packages/shared/test/frontTales.test.ts (3 tests) 51ms
+ ✓ packages/client/test/near-way.test.ts (2 tests) 5991ms
+   ✓ Eastgate (2)
+     ✓ is led through in both directions, also by an arrow that was there before 2695ms
+ ✓ packages/client/test/front-wagon.test.ts (2 tests) 348ms
+   ✓ a wagon on the road (2)
+     ✓ turns each wheel as far as it has gone, forwards, and stands when it stands 321ms
 
- Test Files  1 passed (1)
-      Tests  93 passed (93)
-   Start at  04:10:09
-   Duration  320.74s (tests 97%, transform 3%, import 1%)
+ Test Files  10 passed (10)
+      Tests  73 passed (73)
+   Start at  04:11:03
+   Duration  274.60s (tests 92%, transform 4%, import 3%)
 
