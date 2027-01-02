@@ -68,7 +68,20 @@ function gather(id: string, kind: WildKind, at: { x: number; z: number }, share:
  * one that fights is 14 m away. Without them it was 44 m, and one ran about in empty grass (29 December). Whoever stands within `room` of a herd or a
  * pack is left out, so there are gaps, and a few places where one wakes two.
  */
-export const SINGLES = { every: TILE_M / 5, room: 13, /** So many of a hundred mind their own business: near the portal more. */ mild: 0.3, mildFirst: 0.5, /** After dark so many are somebody else. */ dark: 0.5 } as const;
+export const SINGLES = { every: TILE_M / 5, room: 13, /** And those that start a fight so far from a herd's hunters and from each other (`crowded`): there is a way between them everywhere. */ gap: 17, /** Round whoever comes in a group. */ wide: 18, /** So many of a hundred mind their own business: near the portal more. */ mild: 0.3, mildFirst: 0.5, /** After dark so many are somebody else. */ dark: 0.5 } as const;
+/** Where the one of this square of the small grid would stand, over the whole land, and what he would be. */
+function single(ga: number, gb: number): { x: number; z: number; roll: number; other: number; rank: number } {
+  const n = Math.round(TILE_M / SINGLES.every), i = Math.floor(ga / n), j = Math.floor(gb / n), a = ga - i * n, b = gb - j * n, rng = mulberry32(hashString(`one ${i} ${j} ${a} ${b}`));
+  return { x: (i + (a + 0.18 + rng() * 0.64) / n) * TILE_M, z: (j + (b + 0.18 + rng() * 0.64) / n) * TILE_M, roll: rng(), other: rng(), rank: rng() };
+}
+/**
+ * One of those beside him stands too close, and stays: then this one is left out. The owner, 2 January: "You should be able to run between red mobs to navigate around ... maybe a 15-20% reduction."
+ * Only the pairs go, so the country looks as full as before and has lanes through it.
+ */
+function crowded(ga: number, gb: number, me: { x: number; z: number; rank: number }): boolean {
+  for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) if (p || q) { const o = single(ga + p, gb + q); if (o.roll >= SINGLES.mild && o.rank > me.rank && hypot(o.x - me.x, o.z - me.z) < SINGLES.gap) return true; }
+  return false;
+}
 const HUNTERS: readonly WildWay[] = ['pack', 'pack', 'lone', 'swarm'], GRAZERS: readonly WildWay[] = ['herd'];
 function singles(i: number, j: number, night: boolean, g: Ground, groups: readonly WildGroup[]): WildGroup[] {
   const out: WildGroup[] = [], n = Math.round(TILE_M / SINGLES.every), near = groups.flatMap((q) => q.ones), who = new Map<string, WildKind | null>();
@@ -79,9 +92,10 @@ function singles(i: number, j: number, night: boolean, g: Ground, groups: readon
     return had;
   };
   for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) {
-    const rng = mulberry32(hashString(`one ${i} ${j} ${a} ${b}`)), x = (i + (a + 0.18 + rng() * 0.64) / n) * TILE_M, z = (j + (b + 0.18 + rng() * 0.64) / n) * TILE_M, roll = rng(), other = rng();
+    const me = single(i * n + a, j * n + b), { x, z, roll, other } = me;
     if (near.some((o) => hypot(o.x - x, o.z - z) < SINGLES.room)) continue;
     const power = g.power(x, z), mild = roll < (power < GENTLE ? SINGLES.mildFirst : SINGLES.mild); if (!g.free(x, z, mild)) continue;
+    if (!mild && (near.some((o) => !o.kind.mild && hypot(o.x - x, o.z - z) < SINGLES.wide) || crowded(i * n + a, j * n + b, me))) continue;
     const nature = g.nature(x, z); if (!nature) continue;
     const kind = kindFor(mild ? GRAZERS : HUNTERS, nature, power, night && !mild && other < SINGLES.dark); if (!kind) continue;
     const id = `${i}.${j}.one${a}${b}.${kind.id}`;
