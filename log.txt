@@ -1,29 +1,5 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/client/test/front-outposts.test.ts (9 tests) 6572ms
- ✓ packages/server/test/frontDeep.test.ts (16 tests) 4636ms
-   ✓ how far skill carries (2)
-     ✓ in crude gear against the far end of the land: somebody very good may win against one, nobody against two, and somebody ordinary loses 1134ms
-   ✓ who comes (5)
-     ✓ raids weaken a place for hours and never empty a land: ten groups day and night, and nobody who comes for them goes home 3166ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46340ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 522ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9611ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 934ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35139ms
- ✓ packages/server/test/frontQuarters.test.ts (7 tests) 5140ms
-   ✓ a place of theirs, quarter by quarter (7)
-     ✓ has as many houses as so many people need 1189ms
-     ✓ is laid out in small pieces to the same end, and is not laid out twice 633ms
-     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 931ms
-     ✓ lets one walk from a gate to every one of them, asleep and besieged 1685ms
-
- Test Files  4 passed (4)
-      Tests  37 passed (37)
-   Start at  14:18:42
-   Duration  66.79s (tests 94%, transform 3%, import 3%)
-
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+[warning] THREE.WARNING: Multiple instances of Three.js being imported.
+v1 {"calls":140,"triangles":848688,"programs":28,"geometries":171,"x":2420,"y":57,"z":-1370,"fetchMs":119,"createMs":6206,"helped":true,"settleMs":189,"built":0,"updateMs":0.117,"slots":141,"kinds":74,"items":1757,"vertices":305828,"near":45,"far":39,"cards":30089,"portraits":48,"home":"f_longgrass"
+v2 {"calls":135,"triangles":862107,"spent":{"land":1099,"rivers":14,"bridges":47,"foliage":250,"things":48,"woods":29,"small things":2,"air":1},"drawn":{"land":51,"woods":2,"small things":1,"bridges":1,"things":14,"foliage":26,"air":1,"rivers":3,"puffs":1,"drift":2},"x":-1082,"y":23,"z":-1470,"fetch
+v2c {"calls":170,"triangles":949831,"spent":{"land":1209,"rivers":14,"bridges":47,"foliage":277,"things":80,"woods":11,"drift":1,"small things":12,"air":1,"caves":77},"drawn":{"land":64,"woods":2,"bridges":1,"things":22,"foliage":26,"air":1,"rivers":7,"puffs":1,"caves":4,"drift":3},"x":-1082,"y":33,
