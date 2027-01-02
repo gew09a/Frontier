@@ -1,12 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/near-way.test.ts (2 tests) 10081ms
-   ✓ Eastgate (2)
-     ✓ is led through in both directions, also by an arrow that was there before 2342ms
+ ✓ packages/client/test/grown.test.ts (20 tests) 1311ms
+   ✓ a model made to fit (10)
+     ✓ those numbers are what our own trees have 879ms
 
  Test Files  1 passed (1)
-      Tests  2 passed (2)
-   Start at  08:32:41
-   Duration  10.25s (tests 99%)
+      Tests  20 passed (20)
+   Start at  08:32:43
+   Duration  9.75s (transform 73%, import 14%, tests 14%)
 
