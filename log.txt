@@ -1,10 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/near-skin.test.ts (2 tests) 30ms
+ ✓ packages/server/test/nearSights.test.ts (4 tests) 9349ms
+   ✓ what the neighbor zones have of their own (4)
+     ✓ leaves every road free 536ms
 
  Test Files  1 passed (1)
-      Tests  2 passed (2)
-   Start at  06:47:29
-   Duration  218ms (transform 42%, import 32%, tests 24%, worker 2%)
+      Tests  4 passed (4)
+   Start at  06:47:23
+   Duration  9.52s (tests 99%)
 
