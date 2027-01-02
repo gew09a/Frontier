@@ -1,20 +1,24 @@
-ranger seed 1: all nine after 36.7 min, 0 deaths, power 104.2, 9s 90c in the purse and 1s 90c to sell, lowest 33%
+warrior seed 1: all nine after 46.6 min, 2 deaths, power 104.2, 9s 82c in the purse and 1s 63c to sell, lowest 0%
    0.1 enemy
    0.2 Report for Duty: yes
    0.7 Report for Duty: done, power 100
    0.8 Food for the Camp: yes
-   4.6 Food for the Camp: done, power 100
-   4.9 Clear the Sawmill: yes
-   11.4 Clear the Sawmill: done, power 100
-   11.6 A Proper Weapon: yes
-   14.8 A Proper Weapon: done, power 101.7
-   15.0 Guard the Shore Lamp: yes
-   18.4 Guard the Shore Lamp: done, power 101.7
-   18.7 Scout the Coast: yes
-   21.2 Scout the Coast: done, power 101.7
-   21.5 Set Up Camp: yes
-   22.4 Set Up Camp: done, power 101.7
-   22.6 Armor Up: yes
-   30.4 Armor Up: done, power 104.2
-   30.6 Vhar Lookouts: yes
-   36.5 Vhar Lookouts: done, power 104.2
+   6.1 Food for the Camp: done, power 100
+   6.3 Clear the Sawmill: yes
+   11.0 warrior falls
+   11.0 nobody left
+   12.8 warrior falls
+   12.8 nobody left
+   13.0 Clear the Sawmill: done, power 100
+   13.2 A Proper Weapon: yes
+   16.9 A Proper Weapon: done, power 101.7
+   17.2 Guard the Shore Lamp: yes
+   20.5 Guard the Shore Lamp: done, power 101.7
+   20.8 Scout the Coast: yes
+   22.8 Scout the Coast: done, power 101.7
+   23.2 Set Up Camp: yes
+   24.0 Set Up Camp: done, power 101.7
+   24.3 Armor Up: yes
+   39.4 Armor Up: done, power 104.2
+   39.6 Vhar Lookouts: yes
+   46.4 Vhar Lookouts: done, power 104.2
