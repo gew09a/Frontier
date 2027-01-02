@@ -45,7 +45,7 @@ function bushesAt(zone: Zone, cx: number, cz: number): readonly Bush[] {
 export const forgetBushes = (): void => { bushes.clear(); laidAt = -1; };
 /** Metres to where feet have trodden everything down. */
 const bareAt = (x: number, z: number): number => { let m = Infinity; for (const w of wornIn(Math.floor(x / CELL_M), Math.floor(z / CELL_M))) m = Math.min(m, Math.hypot(w.x - x, w.z - z) - w.r); return m; };
-export const coverHere = (zone: Zone, x: number, z: number): number => coverAt(theLand(), x, z, trees, (cx, cz) => bushesAt(zone, cx, cz), bareAt(x, z));
+export const coverHere = (zone: Zone, x: number, z: number): number => coverAt(theLand(), x, z, trees, (cx, cz) => bushesAt(zone, cx, cz), bareAt(x, z), (a, b, r) => zone.land?.cleared(a, b, r) ?? false);
 function place(zone: Zone, p: PlayerEntity, l: Low): void {
   l.c.moves = p.spd > 0.3; l.c.dark = nightAt(dayShare(wallClock.now()));
   if (Math.hypot(p.move.x - l.x, p.move.z - l.z) < MOVED_M && zone.now - l.at < AGAIN_MS) return; l.x = p.move.x; l.z = p.move.z; l.at = zone.now; l.c.cover = coverHere(zone, l.x, l.z);
