@@ -163,7 +163,6 @@ const FRONT_GROWTH: Readonly<Record<string, Partial<Record<BiomeId, BiomeGrowth>
   f_longgrass: { oldgrowth: VETERANS, marsh: WATERSIDE, meadow: b(2.4, 0.92, 120, [['mossoak', 0.34, 0.7, 1.05], ['fieldelm', 0.26, 0.85, 1.2], ['hawthorn', 0.24, 0.8, 1.2], ['boulder', 0.16, 0.5, 1.1]]), broadleaf: b(58, 0.18, 60, [['mossoak', 0.38, 0.6, 1.05], ['beech', 0.36, 0.7, 1.05], ['oak', 0.1, 0.85, 1.05], ['stump', 0.04, 0.5, 0.9], ['log', 0.05, 0.7, 1.1], ['boulder', 0.07, 0.6, 1.4]]) },
   f_underbough: { oldgrowth: VETERANS, marsh: WATERSIDE, broadleaf: b(72, 0.2, 70, [['mossoak', 0.38, 0.6, 1.05], ['beech', 0.36, 0.7, 1.05], ['oak', 0.1, 0.85, 1.05], ['stump', 0.04, 0.5, 0.9], ['log', 0.05, 0.7, 1.1], ['boulder', 0.07, 0.6, 1.4]]), meadow: b(5, 0.8, 60, [['mossoak', 0.4, 0.6, 0.9], ['hawthorn', 0.34, 0.8, 1.2], ['log', 0.1, 0.7, 1.1], ['boulder', 0.16, 0.6, 1.2]]) },
   // Birches by the water instead of willows, for their leaves are off earlier.
-  f_forest: { marsh: b(14, 0.7, 50, [['silverbirch', 0.5, 0.7, 1.1], ['willow', 0.2, 0.7, 1], ['log', 0.2, 0.7, 1.2], ['boulder', 0.1, 0.5, 1.2]]) },
   f_eastwood: { marsh: b(16, 0.7, 50, [['goldbirch', 0.5, 0.7, 1.1], ['redoak', 0.16, 0.6, 0.85], ['log', 0.18, 0.7, 1.2], ['stump', 0.06, 0.4, 0.7], ['boulder', 0.1, 0.5, 1.2]]) },
   // No tree anywhere on the moors, not by the water and not under a wall; on the cape only thorns.
   f_moor: { marsh: MOORSIDE, scree: BARE_SCREE }, f_moorhigh: { marsh: MOORSIDE, scree: BARE_SCREE },

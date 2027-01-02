@@ -101,7 +101,7 @@ def mounds(h, X, Z, noise):
 
 # ---------------------------------------------------------------- what grows
 COUNTRIES = ['f_forest', 'f_highwood']
-TINT = dict(greatwood='#4e6a30', greatglade='#7d9145', marsh='#5f7040', beach='#c9b58a')
+TINT = dict(greatwood='#4e6a30', greatglade='#7d9145', beach='#c9b58a')
 ROCK_TINT = '#6f6c62'
 SNOW, FALLEN = 900, 0.25
 OPEN = [(60, 0, 150, 1), (200, -880, 140, 1), (290, -560, 130, 1), (130, 340, 140, 1), (-60, 760, 150, 1), (-130, 1000, 200, 1.2), (640, -960, 150, 1), (-640, 1010, 130, .9), (-1420, 260, 140, 1), (480, 560, 120, .7), (760, -420, 110, .7), (-1250, 1500, 130, .8), (640, 1560, 140, .8), (330, -1480, 120, .8), (-860, 180, 90, .8), (-500, 330, 90, .7), (-1260, 420, 210, 1.2), (-1020, 480, 190, 1.1), (-1180, 640, 180, 1)]
@@ -113,8 +113,9 @@ def grows(g):
     wood = 0.56 + 0.42 * g['n1'] + 0.42 * g['n2'] + 0.25 * g['n3'] - 0.95 * g['wish'](OPEN) - 0.8 * g['bare'] - 0.8 * s(34, 10, g['road'] + 10 * g['n2']) - 0.9 * s(70, 26, g['water'] + 22 * g['n2']) - 0.9 * g['lanes'](LANES) - 0.9 * s(122, 84, d + 18 * g['n2'])
     deep = s(0.28, 0.46, wood)
     who = np.where(s(190, 236, g['h'] + 20 * g['n2']) > 0.5, 1, 0).astype(np.uint8)
+    # Along the water it is fern and moss as under the trees, and no marsh: where there is one the page lays out what grows in a broadleaf wood as well (LENDS in patch.ts), and that weighed more than all the great trees.
     wet = s(22, 6, g['water']) * s(0.3, 0.12, g['steep']) * s(-0.1, 0.25, g['n2']) * s(60, 120, g['inland'])
-    return who, dict(greatwood=1.3 * deep, greatglade=1.05 * (1 - deep) + 0.12, marsh=0.8 * wet)
+    return who, dict(greatwood=1.3 * deep + 0.8 * wet, greatglade=1.05 * (1 - deep) + 0.12)
 
 
 VIEWS = [('1 pass', -1390, 300, 5, 110, -3), ('2 bench', -860, 230, 6, 130, -8), ('3 middle', -160, 240, 4, 60, 3), ('4 north', 170, -820, 4, 185, 2), ('5 south road', -1600, 1180, 4, 100, 2), ('6 bay', -330, 930, 6, 150, -2)]
