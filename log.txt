@@ -1,200 +1,135 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/server/test/frontJobs.test.ts (17 tests | 15 failed) 12429ms
+ ❯ packages/server/test/frontJobs.test.ts (17 tests | 1 failed) 25646ms
    ✓ where they are (1)
-     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 5828ms
-   ❯ people let out of cages (2)
-     × one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 418ms
-     × once for both of a party, and not for somebody who is nobody's friend 4ms
-   ❯ things set on fire (2)
-     × burn, count once, stay black for a while, and are there again 3ms
-     × and who owns the place is what it was 4ms
-   ❯ a spot that is held (5)
-     × for everybody who stands by it, wave after wave, and nobody has to be asked along 3ms
+     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 4517ms
+   ✓ people let out of cages (2)
+     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 5556ms
+     ✓ once for both of a party, and not for somebody who is nobody's friend 648ms
+   ✓ things set on fire (2)
+     ✓ burn, count once, stay black for a while, and are there again 1454ms
+     ✓ and who owns the place is what it was 542ms
+   ✓ a spot that is held (5)
+     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 812ms
      ✓ more of them come for more people, and fewer for a group that is not all there 1ms
-     × counts for whoever fell at it as well, even if he is still on the way back when it is over 2ms
-     × is over even if one of them hangs behind a rock where nobody gets to him 2ms
-     × is lost when nobody stands by it any more, and nothing is lost by that 2ms
+     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 1082ms
+     ✓ is over even if one of them hangs behind a rock where nobody gets to him 686ms
+     ✓ is lost when nobody stands by it any more, and nothing is lost by that 712ms
    ❯ somebody walked along a road (4)
-     × goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 2ms
-     × fights a little himself, and when he falls one asks him again 2ms
-     × gets back onto the road even if something stands all round him 2ms
-     × whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 2ms
-   ❯ tracks (2)
-     × lead from spot to spot, only the next one can be read, and at the end lives somebody 4ms
-     × end at a chest where nobody lives 3ms
-   × the dev command leads to each of them, with a quest that asks for it 2ms
- ❯ packages/server/test/frontDeeds.test.ts (11 tests | 11 failed) 1870ms
-   ❯ the war horn (4)
-     × calls some of the garrison, who march along, and who are home again when they are sent there 896ms
-     × leave a fight when they are sent home, however long he stays in it 4ms
-     × is answered by nobody where nobody can be spared, or nobody is near enough 3ms
-     × brings men who hold an enemy, fall, are helped up, and are lost if nobody does 3ms
-   ❯ a hand lent (2)
-     × takes goods and spare gear, and the soldiers are the better for it 3ms
-     × builds for as long as he stands there 2ms
+     × goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 537ms
+     ✓ fights a little himself, and when he falls one asks him again 649ms
+     ✓ gets back onto the road even if something stands all round him 571ms
+     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 679ms
+   ✓ tracks (2)
+     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 525ms
+     ✓ end at a chest where nobody lives 497ms
+   ✓ the dev command leads to each of them, with a quest that asks for it 146ms
+ ❯ packages/server/test/frontDeeds.test.ts (11 tests | 1 failed) 10860ms
+   ✓ the war horn (4)
+     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 5513ms
+     ✓ leave a fight when they are sent home, however long he stays in it 176ms
+     ✓ is answered by nobody where nobody can be spared, or nobody is near enough 45ms
+     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 405ms
+   ✓ a hand lent (2)
+     ✓ takes goods and spare gear, and the soldiers are the better for it 58ms
+     ✓ builds for as long as he stands there 192ms
    ❯ a wagon that is lost (2)
-     × lies there with something in it, and those who have the rest run for home 2ms
-     × does not stand there for ever because one of them has been drawn away and lain down 2ms
-   ❯ the ward in the gate of a main place (1)
-     × keeps their lord inside until several voices have spoken it down 2ms
-   ❯ a column on its way to a captain who has fallen (1)
-     × turns round, is home again by the rules, and does not come on top of the waves 2ms
-   ❯ our siege camp before a place of theirs (1)
-     × is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 2ms
- ❯ packages/server/test/frontAudit.test.ts (10 tests | 7 failed) 1935ms
+     × lies there with something in it, and those who have the rest run for home 1081ms
+     ✓ does not stand there for ever because one of them has been drawn away and lain down 626ms
+   ✓ the ward in the gate of a main place (1)
+     ✓ keeps their lord inside until several voices have spoken it down 895ms
+   ✓ a column on its way to a captain who has fallen (1)
+     ✓ turns round, is home again by the rules, and does not come on top of the waves 709ms
+   ✓ our siege camp before a place of theirs (1)
+     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 278ms
+ ❯ packages/server/test/frontAudit.test.ts (10 tests | 1 failed) 11138ms
    ❯ nothing twice, nothing lost (6)
-     × what somebody gives to a place, or has of it, is stored together with it 896ms
-     ✓ people seen on two days, while the database is busy, are both written down 23ms
-     × one part that breaks takes neither the others along nor what is saved 4ms
-     × a mark somebody walked away from is not put on when he makes something else 3ms
+     × what somebody gives to a place, or has of it, is stored together with it 4414ms
+     ✓ people seen on two days, while the database is busy, are both written down 22ms
+     ✓ one part that breaks takes neither the others along nor what is saved 55ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 512ms
      ✓ a thing whose mark has come off is another thing on the trading table 1ms
      ✓ who has made a thing is still looked at when it is read, and what a thing nobody made has been through 5ms
-   ❯ trust nothing (4)
-     × whoever goes and comes back cannot blow the horn sooner for it 4ms
-     × a maul has its eight blows in a hall as well, and not one more 2ms
-     × nobody who comes back after a start waits while places are laid out: it has been done 2ms
-     × a dev command with half of it left out changes nothing 2ms
- ❯ packages/server/test/frontWar.test.ts (5 tests | 5 failed) 1853ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 4949ms
+     ✓ a maul has its eight blows in a hall as well, and not one more 231ms
+     ✓ nobody who comes back after a start waits while places are laid out: it has been done 21ms
+     ✓ a dev command with half of it left out changes nothing 19ms
+ ❯ packages/server/test/frontWar.test.ts (5 tests | 1 failed) 12154ms
    ❯ node 1, with flesh on it (5)
-     × falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 877ms
-     × is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 4ms
-     × at peace has wolves and thieves where the camps were, and no soldier of theirs 3ms
-     × is fought over again as soon as the first of a warband stands before the banner 3ms
-     × goes on in the next land: by a word of whoever tries it out one stands before it, and what is far away is nobody's work 4ms
+     × falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll 9184ms
+     ✓ is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's 831ms
+     ✓ at peace has wolves and thieves where the camps were, and no soldier of theirs 476ms
+     ✓ is fought over again as soon as the first of a warband stands before the banner 780ms
+     ✓ goes on in the next land: by a word of whoever tries it out one stands before it, and what is far away is nobody's work 20ms
 
-⎯⎯⎯⎯⎯⎯ Failed Tests 38 ⎯⎯⎯⎯⎯⎯⎯
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  packages/server/test/frontAudit.test.ts > nothing twice, nothing lost > what somebody gives to a place, or has of it, is stored together with it
- FAIL  packages/server/test/frontAudit.test.ts > nothing twice, nothing lost > one part that breaks takes neither the others along nor what is saved
- FAIL  packages/server/test/frontAudit.test.ts > nothing twice, nothing lost > a mark somebody walked away from is not put on when he makes something else
- FAIL  packages/server/test/frontAudit.test.ts > trust nothing > whoever goes and comes back cannot blow the horn sooner for it
- FAIL  packages/server/test/frontAudit.test.ts > trust nothing > a maul has its eight blows in a hall as well, and not one more
- FAIL  packages/server/test/frontAudit.test.ts > trust nothing > nobody who comes back after a start waits while places are laid out: it has been done
- FAIL  packages/server/test/frontAudit.test.ts > trust nothing > a dev command with half of it left out changes nothing
- FAIL  packages/server/test/frontDeeds.test.ts > the war horn > calls some of the garrison, who march along, and who are home again when they are sent there
- FAIL  packages/server/test/frontDeeds.test.ts > the war horn > leave a fight when they are sent home, however long he stays in it
- FAIL  packages/server/test/frontDeeds.test.ts > the war horn > is answered by nobody where nobody can be spared, or nobody is near enough
- FAIL  packages/server/test/frontDeeds.test.ts > the war horn > brings men who hold an enemy, fall, are helped up, and are lost if nobody does
- FAIL  packages/server/test/frontDeeds.test.ts > a hand lent > takes goods and spare gear, and the soldiers are the better for it
- FAIL  packages/server/test/frontDeeds.test.ts > a hand lent > builds for as long as he stands there
+AssertionError: expected 0 to be greater than 0
+ ❯ boundIn packages/server/test/frontAudit.test.ts:35:136
+     33| type Game = ReturnType<typeof game>;
+     34| /** The step in which something happens: whoever had a hand in it is s…
+     35| const boundIn = (g: Game, what: () => void): string[] => { g.step(100)…
+       |                                                                                                                                        ^
+     36|
+     37| describe('nothing twice, nothing lost', () => {
+ ❯ packages/server/test/frontAudit.test.ts:49:49
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
  FAIL  packages/server/test/frontDeeds.test.ts > a wagon that is lost > lies there with something in it, and those who have the rest run for home
- FAIL  packages/server/test/frontDeeds.test.ts > a wagon that is lost > does not stand there for ever because one of them has been drawn away and lain down
- FAIL  packages/server/test/frontDeeds.test.ts > the ward in the gate of a main place > keeps their lord inside until several voices have spoken it down
- FAIL  packages/server/test/frontDeeds.test.ts > a column on its way to a captain who has fallen > turns round, is home again by the rules, and does not come on top of the waves
- FAIL  packages/server/test/frontDeeds.test.ts > our siege camp before a place of theirs > is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up
- FAIL  packages/server/test/frontJobs.test.ts > people let out of cages > one after the other, by hand, until there are enough; they run for it, and a blow stops the hand
- FAIL  packages/server/test/frontJobs.test.ts > people let out of cages > once for both of a party, and not for somebody who is nobody's friend
- FAIL  packages/server/test/frontJobs.test.ts > things set on fire > burn, count once, stay black for a while, and are there again
- FAIL  packages/server/test/frontJobs.test.ts > things set on fire > and who owns the place is what it was
- FAIL  packages/server/test/frontJobs.test.ts > a spot that is held > for everybody who stands by it, wave after wave, and nobody has to be asked along
- FAIL  packages/server/test/frontJobs.test.ts > a spot that is held > counts for whoever fell at it as well, even if he is still on the way back when it is over
- FAIL  packages/server/test/frontJobs.test.ts > a spot that is held > is over even if one of them hangs behind a rock where nobody gets to him
- FAIL  packages/server/test/frontJobs.test.ts > a spot that is held > is lost when nobody stands by it any more, and nothing is lost by that
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ packages/server/test/frontDeeds.test.ts:100:166
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
  FAIL  packages/server/test/frontJobs.test.ts > somebody walked along a road > goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came
- FAIL  packages/server/test/frontJobs.test.ts > somebody walked along a road > fights a little himself, and when he falls one asks him again
- FAIL  packages/server/test/frontJobs.test.ts > somebody walked along a road > gets back onto the road even if something stands all round him
- FAIL  packages/server/test/frontJobs.test.ts > somebody walked along a road > whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels
- FAIL  packages/server/test/frontJobs.test.ts > tracks > lead from spot to spot, only the next one can be read, and at the end lives somebody
- FAIL  packages/server/test/frontJobs.test.ts > tracks > end at a chest where nobody lives
- FAIL  packages/server/test/frontJobs.test.ts > the dev command leads to each of them, with a quest that asks for it
+AssertionError: expected 14.000000000000016 to be greater than 15
+ ❯ packages/server/test/frontJobs.test.ts:146:63
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
  FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > falls camp by camp, its captain comes out, a banner is planted, waves come up the roads, and wagons roll
- FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > is held by people in the colours of their own land, and more of them the graver it is; whoever was sent from the next one wears that one's
- FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > at peace has wolves and thieves where the camps were, and no soldier of theirs
- FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > is fought over again as soon as the first of a warband stands before the banner
- FAIL  packages/server/test/frontWar.test.ts > node 1, with flesh on it > goes on in the next land: by a word of whoever tries it out one stands before it, and what is far away is nobody's work
-ReferenceError: ringOf is not defined
- ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16
+AssertionError: expected false to be true // Object.is equality
 
- ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135
- ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117
- ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65
- ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21
- ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108
- ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52
+- Expected
++ Received
 
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+- true
++ false
+
+ ❯ packages/server/test/frontWar.test.ts:74:106
+     72|     expect(went).toBeGreaterThan(22); expect(went).toBeLessThan(45); e…
+     73|     // A raid: they come out, and it stands.
+     74|     m.run.act(f, { t: 'raid', convoy: c().id }); expect(g.until(() => …
+       |                                                                                                          ^
+     75|     expect([...f.foes.values()].filter((r) => r.t === 'raid')).toHaveL…
+     76|     for (const [id, r] of [...f.foes]) if (r.t === 'raid') g.slay(g.zo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
 
 
  Test Files  4 failed (4)
-      Tests  38 failed | 5 passed (43)
-   Start at  14:42:18
-   Duration  18.61s (tests 99%, transform 1%)
+      Tests  4 failed | 39 passed (43)
+   Start at  14:41:53
+   Duration  60.35s (tests 100%)
 
 
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontAudit.test.ts > nothing twice%2C nothing lost > what somebody gives to a place%2C or has of it%2C is stored together with it,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontAudit.test.ts,title=packages/server/test/frontAudit.test.ts > nothing twice%2C nothing lost > what somebody gives to a place%2C or has of it%2C is stored together with it,line=35,column=136::AssertionError: expected 0 to be greater than 0%0A ❯ boundIn packages/server/test/frontAudit.test.ts:35:136%0A ❯ packages/server/test/frontAudit.test.ts:49:49%0A%0A
 
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontAudit.test.ts > nothing twice%2C nothing lost > one part that breaks takes neither the others along nor what is saved,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontDeeds.test.ts,title=packages/server/test/frontDeeds.test.ts > a wagon that is lost > lies there with something in it%2C and those who have the rest run for home,line=100,column=166::AssertionError: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ packages/server/test/frontDeeds.test.ts:100:166%0A%0A
 
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontAudit.test.ts > nothing twice%2C nothing lost > a mark somebody walked away from is not put on when he makes something else,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontJobs.test.ts,title=packages/server/test/frontJobs.test.ts > somebody walked along a road > goes at a walk%2C waits for whoever falls behind%2C is set upon three times%2C and counts for both who came,line=146,column=63::AssertionError: expected 14.000000000000016 to be greater than 15%0A ❯ packages/server/test/frontJobs.test.ts:146:63%0A%0A
 
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontAudit.test.ts > trust nothing > whoever goes and comes back cannot blow the horn sooner for it,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontAudit.test.ts > trust nothing > a maul has its eight blows in a hall as well%2C and not one more,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontAudit.test.ts > trust nothing > nobody who comes back after a start waits while places are laid out%3A it has been done,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontAudit.test.ts > trust nothing > a dev command with half of it left out changes nothing,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontDeeds.test.ts > the war horn > calls some of the garrison%2C who march along%2C and who are home again when they are sent there,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontDeeds.test.ts > the war horn > leave a fight when they are sent home%2C however long he stays in it,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontDeeds.test.ts > the war horn > is answered by nobody where nobody can be spared%2C or nobody is near enough,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontDeeds.test.ts > the war horn > brings men who hold an enemy%2C fall%2C are helped up%2C and are lost if nobody does,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontDeeds.test.ts > a hand lent > takes goods and spare gear%2C and the soldiers are the better for it,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontDeeds.test.ts > a hand lent > builds for as long as he stands there,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontDeeds.test.ts > a wagon that is lost > lies there with something in it%2C and those who have the rest run for home,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontDeeds.test.ts > a wagon that is lost > does not stand there for ever because one of them has been drawn away and lain down,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontDeeds.test.ts > the ward in the gate of a main place > keeps their lord inside until several voices have spoken it down,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontDeeds.test.ts > a column on its way to a captain who has fallen > turns round%2C is home again by the rules%2C and does not come on top of the waves,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontDeeds.test.ts > our siege camp before a place of theirs > is marked out%2C fed and built by hand%2C gets its rams from the workshop behind it%2C and is where one wakes up,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > people let out of cages > one after the other%2C by hand%2C until there are enough; they run for it%2C and a blow stops the hand,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > people let out of cages > once for both of a party%2C and not for somebody who is nobody's friend,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > things set on fire > burn%2C count once%2C stay black for a while%2C and are there again,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > things set on fire > and who owns the place is what it was,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > a spot that is held > for everybody who stands by it%2C wave after wave%2C and nobody has to be asked along,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > a spot that is held > counts for whoever fell at it as well%2C even if he is still on the way back when it is over,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > a spot that is held > is over even if one of them hangs behind a rock where nobody gets to him,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > a spot that is held > is lost when nobody stands by it any more%2C and nothing is lost by that,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > somebody walked along a road > goes at a walk%2C waits for whoever falls behind%2C is set upon three times%2C and counts for both who came,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > somebody walked along a road > fights a little himself%2C and when he falls one asks him again,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > somebody walked along a road > gets back onto the road even if something stands all round him,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > somebody walked along a road > whoever comes later joins%2C whoever leaves loses him%2C and a wagon goes on its wheels,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > tracks > lead from spot to spot%2C only the next one can be read%2C and at the end lives somebody,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > tracks > end at a chest where nobody lives,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontJobs.test.ts > the dev command leads to each of them%2C with a quest that asks for it,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > falls camp by camp%2C its captain comes out%2C a banner is planted%2C waves come up the roads%2C and wagons roll,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > is held by people in the colours of their own land%2C and more of them the graver it is; whoever was sent from the next one wears that one's,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > at peace has wolves and thieves where the camps were%2C and no soldier of theirs,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > is fought over again as soon as the first of a warband stands before the banner,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
-
-::error file=/home/runner/work/Frontier/Frontier/packages/shared/src/frontline/layouts/ours.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > goes on in the next land%3A by a word of whoever tries it out one stands before it%2C and what is far away is nobody's work,line=132,column=16::ReferenceError: ringOf is not defined%0A ❯ ours packages/shared/src/frontline/layouts/ours.ts:132:16%0A ❯ desksOf packages/shared/src/frontline/layouts/index.ts:44:135%0A ❯ planning packages/shared/src/frontline/layouts/index.ts:48:117%0A ❯ planOf packages/shared/src/frontline/layouts/index.ts:52:65%0A ❯ layout packages/shared/src/frontline/layouts/index.ts:87:21%0A ❯ layOne packages/server/src/world/frontline/war/run.ts:193:108%0A ❯ layAhead packages/server/src/world/frontline/war/run.ts:196:52%0A%0A
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontWar.test.ts,title=packages/server/test/frontWar.test.ts > node 1%2C with flesh on it > falls camp by camp%2C its captain comes out%2C a banner is planted%2C waves come up the roads%2C and wagons roll,line=74,column=106::AssertionError: expected false to be true // Object.is equality%0A%0A- Expected%0A+ Received%0A%0A- true%0A+ false%0A%0A ❯ packages/server/test/frontWar.test.ts:74:106%0A%0A
