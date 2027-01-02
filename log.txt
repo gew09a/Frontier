@@ -1,10 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/nearLands.test.ts (8 tests) 389ms
+ ✓ packages/client/test/near-skin.test.ts (2 tests) 37ms
 
  Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  07:26:58
-   Duration  4.28s (transform 74%, import 17%, tests 9%)
+      Tests  2 passed (2)
+   Start at  07:27:09
+   Duration  268ms (transform 45%, import 30%, tests 23%, worker 2%)
 
