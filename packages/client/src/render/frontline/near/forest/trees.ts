@@ -30,7 +30,7 @@ const k = new THREE.Color();
 /** Two greens never stand side by side, and the few that are red or violet are so down to the last leaf: what was dark in them stays dark. */
 function dyed(g: THREE.BufferGeometry, t: Tree): void {
   const q = g.getAttribute('color') as THREE.BufferAttribute, a = q.array as Float32Array, d = DYES[t.season], n = q.count;
-  if (!d) { const c = GREENS[Math.floor(dice(t.x * 0.37 + t.z) * GREENS.length)]!; const young = t.season === 'new'; for (let i = 0; i < n; i++) { a[i * 3] = a[i * 3]! * c.r * (young ? 0.72 : 1.05); a[i * 3 + 1] = a[i * 3 + 1]! * c.g * (young ? 0.86 : 1.05); a[i * 3 + 2] = a[i * 3 + 2]! * c.b * (young ? 0.95 : 1.05); } return; }
+  if (!d) { const c = GREENS[Math.floor(dice(t.x * 0.37 + t.z) * GREENS.length)]!; const young = t.season === 'new'; for (let i = 0; i < n; i++) { a[i * 3] = a[i * 3]! * c.r * (young ? 0.60 : 1.05); a[i * 3 + 1] = a[i * 3 + 1]! * c.g * (young ? 0.74 : 1.05); a[i * 3 + 2] = a[i * 3 + 2]! * c.b * (young ? 0.90 : 1.05); } return; }
   const lum = new Float32Array(n); for (let i = 0; i < n; i++) lum[i] = a[i * 3]! * 0.3 + a[i * 3 + 1]! * 0.56 + a[i * 3 + 2]! * 0.14; const s = lum.slice().sort(), lo = s[Math.floor(n * 0.05)]!, hi = s[Math.floor(n * 0.97)]!;
   for (let i = 0; i < n; i++) { const v = Math.min(1.1, Math.max(0, (lum[i]! - lo) / (hi - lo))); if (v < 0.45) k.copy(d[0]).lerp(d[1], v / 0.45); else k.copy(d[1]).lerp(d[2], (v - 0.45) / 0.55); k.multiplyScalar(0.8 + 0.3 * v); k.toArray(a, i * 3); }
 }

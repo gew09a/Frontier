@@ -52,7 +52,7 @@ export const GROWN: Readonly<Partial<Record<ScatterKind | DressKind | CragAny, G
   // The same trees in Eastwood Vale (biomes/mild.ts). Whatever is red there is a red oak, and one looks for it by that: the others are gold and copper.
   redoak: tree([...each(OAKS, { main: '#863822' }, { main: '#964426' }), ...each(OLD, { main: '#7c301e' })], [1940, 1860]), goldbeech: tree(each(BEECHES, { main: '#a87c30' }, { main: '#a86a2e' }, { main: '#96702c' }), [2650, 1830]), goldbirch: tree(each(BIRCHES, { main: '#b29436' }, { main: '#b27c30' }), [720, 590]),
   windthorn: tree([look('hawthorn_tree_a', 5.9, { main: '#626a4a' }), look('hawthorn_tree_b', 6.9, { main: '#6d7350' })], [240, 220], { foot: 1.3, wind: 0.2 }),
-  silverbirch: tree(each(BIRCHES, { main: '#b4c4ae' }, { main: '#9fb49a' }), [400, 270]), violetthorn: tree([look('hawthorn_tree_a', 5.9, { main: '#8a68bc' }), look('hawthorn_tree_b', 6.9, { main: '#a383cc' })], [330, 250], { foot: 1.3, wind: 0.2 }),
+  silverbirch: tree(each(BIRCHES, { main: '#b4c4ae' }, { main: '#9fb49a' }), [716, 618]), violetthorn: tree([look('hawthorn_tree_a', 5.9, { main: '#8a68bc' }), look('hawthorn_tree_b', 6.9, { main: '#a383cc' })], [330, 277], { foot: 1.3, wind: 0.2 }),
   spruce: tree(each(SPRUCES, {}, { main: '#668c60' }), [560, 230], { wind: 0.2, bare: 9 }),
   larch: tree([look('larch_grown_a', 25), look('larch_grown_a', 25, { main: '#b0ac58' })], [300, 120], { wind: 0.24, bare: 8 }), fir: tree([look('fir_grown_a', 26), look('fir_grown_a', 26, { main: '#5c8462' })], [1330, 700], { wind: 0.2, bare: 9 }),
   birch: tree(each(BIRCHES, {}, { main: '#b0a850' }), [400, 270]), willow: tree([look('willow_grown_a', 13.4), look('willow_grown_b', 12.2)], [800, 590], { wind: 0.5 }),
