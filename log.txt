@@ -1,64 +1,86 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontTales.test.ts (25 tests) 113764ms
-   ✓ every quest there is (11)
-     ✓ leads to nothing that lies under a wall 12947ms
-     ✓ can be had, done and handed in, as written and as made for every node 32850ms
-     ✓ hangs on no board that cannot be done, and what hangs there can 30074ms
-     ✓ in peace sends nobody after what does not live there, nor after more of it than there is 7035ms
-     ✓ puts the thief where the arrow goes, for as long as somebody is after him 4722ms
-     ✓ is never left lying by the war: lost, taken back or at peace, it can be done, or it is paid 16818ms
-   ✓ the first evening (4)
-     ✓ nine pages, one after the other, none of them about a place of theirs; then the captain has three roads to choose from 674ms
-     ✓ things come for the lamp lot by lot as long as somebody stands by it, and when he has fallen they begin again 350ms
-   ✓ what one really does (5)
-     ✓ leads whoever is to take a place on, once he has been told how: to its camps, its captain, its banner and the wagons 366ms
- ✓ packages/server/test/frontDeeds.test.ts (11 tests) 12290ms
-   ✓ the war horn (4)
-     ✓ calls some of the garrison, who march along, and who are home again when they are sent there 6066ms
-     ✓ brings men who hold an enemy, fall, are helped up, and are lost if nobody does 396ms
-   ✓ a wagon that is lost (2)
-     ✓ lies there with something in it, and those who have the rest run for home 1037ms
-     ✓ does not stand there for ever because one of them has been drawn away and lain down 647ms
-   ✓ the ward in the gate of a main place (1)
-     ✓ keeps their lord inside until several voices have spoken it down 927ms
-   ✓ a column on its way to a captain who has fallen (1)
-     ✓ turns round, is home again by the rules, and does not come on top of the waves 761ms
-   ✓ our siege camp before a place of theirs (1)
-     ✓ is marked out, fed and built by hand, gets its rams from the workshop behind it, and is where one wakes up 374ms
- ✓ packages/server/test/frontRules.test.ts (15 tests) 2682ms
-   ✓ a place of theirs (5)
-     ✓ a post falls to an assault: what is down stays down while somebody is there, its captain comes, three waves, and it is ours 413ms
-   ✓ what we hold (5)
-     ✓ is wanted back by parties made for five or ten, one after the other, sooner the more of the land is ours, and never at night 403ms
-     ✓ holds out longer the more soldiers, walls and stores it has, and is lost in the end if nobody comes 512ms
- ✓ packages/server/test/frontLearning.test.ts (12 tests) 609ms
-   ✓ what there is to learn (4)
-     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 573ms
- ✓ packages/client/test/front-way.test.ts (4 tests) 6612ms
-   ✓ the way the arrow leads (4)
-     ✓ leads from the camp to everything a newcomer is sent for 1997ms
-     ✓ and from each heap to the next ones, from whichever side he comes 842ms
-     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 1521ms
-     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 767ms
- ✓ packages/server/test/frontlinePlan.test.ts (5 tests) 1146ms
-   ✓ the first land (5)
-     ✓ keeps what stands for good off the roads, and there is something by every road 380ms
-     ✓ lets nobody out over the mountains, on whichever side 650ms
- ✓ packages/client/test/front-gates.test.ts (5 tests) 21270ms
-   ✓ does not lead in circles round the camp, whatever the road says 601ms
-   ✓ nor from one trunk to the next with the camp between them 20427ms
-stdout | packages/server/test/frontAssault.test.ts > a post > stands full of squads, falls quarter by quarter with its officer, and is ours after three waves
-67 5 5 5 5 5 5 5 5 5 6 5 6 5 officers Vhar Master Slinger gap 15.0
+ ✓ packages/server/test/realm.test.ts (52 tests) 225334ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 5065ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 2085ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 1984ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14572ms
+     ✓ has something for the other two classes as well 1276ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11043ms
+     ✓ has something for the other two classes as well 1743ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10036ms
+     ✓ has something for the other two classes as well 1069ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 9218ms
+     ✓ has something for the other two classes as well 1345ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13482ms
+     ✓ has something for the other two classes as well 1884ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10684ms
+     ✓ has something for the other two classes as well 1443ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12740ms
+     ✓ has something for the other two classes as well 2121ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 19130ms
+     ✓ has something for the other two classes as well 1481ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10001ms
+     ✓ has something for the other two classes as well 1350ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 13222ms
+     ✓ has something for the other two classes as well 1454ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8474ms
+     ✓ has something for the other two classes as well 1483ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8913ms
+     ✓ has something for the other two classes as well 1282ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12352ms
+     ✓ has something for the other two classes as well 1246ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7815ms
+     ✓ has something for the other two classes as well 1157ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 6918ms
+     ✓ has something for the other two classes as well 917ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 8880ms
+     ✓ has something for the other two classes as well 1432ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 2481ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 636ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 648ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 664ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1069ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 1843ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1267ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 1854ms
+     ✓ a wave has somebody for each of those who are there 702ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1263ms
+   ✓ the log (4)
+     ✓ has room for so many and no more 631ms
+     ✓ always has room for the next page of the thread, and for nothing beside it 522ms
+     ✓ gives nobody the quest of another class 557ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 504ms
+     ✓ a stable takes one to every stone one has touched, its own included 618ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 617ms
 
- ✓ packages/server/test/frontAssault.test.ts (1 test) 8968ms
-   ✓ a post (1)
-     ✓ stands full of squads, falls quarter by quarter with its officer, and is ours after three waves 7362ms
- ✓ packages/server/test/frontPace.test.ts (8 tests) 120ms
-
- Test Files  9 passed (9)
-      Tests  86 passed (86)
-   Start at  12:27:02
-   Duration  175.55s (tests 96%, import 4%)
+ Test Files  1 passed (1)
+      Tests  52 passed (52)
+   Start at  12:26:08
+   Duration  231.05s (tests 98%, transform 2%)
 
