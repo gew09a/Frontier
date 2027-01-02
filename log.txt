@@ -1,64 +1,12 @@
-warrior seed 1: all nine after 34.5 min, 0 deaths, power 104.2, lowest 9%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.9 A Proper Weapon: yes
-   2.0 A Proper Weapon: done, power 101.7
-   2.3 Food for the Camp: yes
-   8.7 Food for the Camp: done, power 101.7
-   8.9 Clear the Sawmill: yes
-   16.6 Clear the Sawmill: done, power 101.7
-   16.7 Guard the Shore Lamp: yes
-   20.1 Guard the Shore Lamp: done, power 101.7
-   20.3 Scout the Coast: yes
-   22.3 Scout the Coast: done, power 101.7
-   22.7 Set Up Camp: yes
-   23.9 Set Up Camp: done, power 101.7
-   24.1 Armor Up: yes
-   27.2 Armor Up: done, power 104.2
-   27.4 Vhar Lookouts: yes
-   34.3 Vhar Lookouts: done, power 104.2
-mage seed 1: all nine after 34.9 min, 1 deaths, power 105, lowest 7%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.9 A Proper Weapon: yes
-   2.0 A Proper Weapon: done, power 102.6
-   2.3 Food for the Camp: yes
-   9.2 Food for the Camp: done, power 102.6
-   9.5 Clear the Sawmill: yes
-   12.1 mage falls
-   12.1 nobody left
-   18.2 Clear the Sawmill: done, power 102.6
-   18.4 Guard the Shore Lamp: yes
-   21.8 Guard the Shore Lamp: done, power 102.6
-   22.0 Scout the Coast: yes
-   24.1 Scout the Coast: done, power 102.6
-   24.4 Set Up Camp: yes
-   25.3 Set Up Camp: done, power 102.6
-   25.6 Armor Up: yes
-   29.0 Armor Up: done, power 105
-   29.2 Vhar Lookouts: yes
-   34.7 Vhar Lookouts: done, power 105
-ranger seed 1: all nine after 29.5 min, 1 deaths, power 104.2, lowest 6%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.9 A Proper Weapon: yes
-   2.0 A Proper Weapon: done, power 101.7
-   2.3 Food for the Camp: yes
-   5.1 Food for the Camp: done, power 101.7
-   5.3 Clear the Sawmill: yes
-   6.5 ranger falls
-   6.5 nobody left
-   13.0 Clear the Sawmill: done, power 101.7
-   13.1 Guard the Shore Lamp: yes
-   17.1 Guard the Shore Lamp: done, power 101.7
-   17.4 Scout the Coast: yes
-   19.5 Scout the Coast: done, power 101.7
-   19.9 Set Up Camp: yes
-   21.0 Set Up Camp: done, power 101.7
-   21.3 Armor Up: yes
-   23.1 Armor Up: done, power 104.2
-   23.3 Vhar Lookouts: yes
-   29.4 Vhar Lookouts: done, power 104.2
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ tests/integration/sameEverywhere.test.ts (1 test) 350801ms
+   ✓ what both sides work out (1)
+     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 350800ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  14:13:22
+   Duration  350.93s (tests 100%)
+
