@@ -1,75 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontSiege.test.ts (14 tests) 41109ms
-   ✓ a place that is shut in (4)
-     ✓ goes hungry and strikes out while people of ours stand on the ring: that alone is no assault 6499ms
-     ✓ with nothing left to eat shows nobody who is not counted 877ms
-     ✓ with half its stores gone is not full again as soon as somebody attacks it: whoever lies ready inside takes the place of the fallen, and no more 3813ms
-     ✓ once one of them has fallen in there it is an assault, as long as somebody is about: nobody spreads out again and nobody sets out 2656ms
-   ✓ a town that is open (3)
-     ✓ gets no more help than finds room in what is still theirs: nobody waits in it whom one never sees 972ms
-     ✓ is what it was when our banner in it falls: nobody is there again who had gone hungry, or had gone out of it 1490ms
-   ✓ whoever holds a post (1)
-     ✓ holds it as long as he stands there, without touching a key for six minutes 10065ms
-   ✓ whoever stands between two posts (1)
-     ✓ is at both of them, and counts once where they add up how many of us there are 783ms
-   ✓ a quarter that is being stormed (1)
-     ✓ gets its new men running, out of a door or through the gate: nobody stands beside one of us all of a sudden 1132ms
-   ✓ a fort (1)
-     ✓ has one way in: with the gate shut nobody walks in beside it, wherever it lies 4813ms
- ✓ packages/server/test/frontPush.test.ts (13 tests) 65130ms
-   ✓ a push is seen (4)
-     ✓ where several of theirs have been taken close together by more than two of us, with what it threatens before it 5301ms
-     ✓ not where one or two take one now and then, and not where five take a few in an evening 6607ms
-     ✓ is over an hour or two after the last one, or sooner when nobody is on, and what they have built stays 7846ms
-   ✓ more of them show up there (3)
-     ✓ about twice as many at a fire before it as on quiet stretches, where there are fewer than on the first morning; and nobody comes out of nothing 1065ms
-     ✓ so a second group elsewhere finds fewer of them than without the first 2081ms
-   ✓ they dig in ahead (1)
-     ✓ a camp it threatens gets earthworks within the evening, and a good spot behind it becomes a camp; without a push that takes a day 17604ms
-   ✓ they push back (4)
-     ✓ out of a camp where they gather first, for some minutes, as many as it takes for those of us who are there 2081ms
-     ✓ whoever goes for them while they gather has won that much, and the camp they have left is short of men for a while 2700ms
-     ✓ whoever has gathered in a camp does not march off while that camp is being attacked, and goes once it is quiet there 1221ms
-     ✓ nothing of it while nobody is on 13137ms
-   ✓ goes on with a front that was written down before any of this, and with its own 5445ms
- ✓ packages/server/test/frontMaster.test.ts (14 tests) 17486ms
-   ✓ the desk (4)
-     ✓ a proposal changes nothing, whatever it is; neither does a no 7080ms
-     ✓ shows sums and places, and nobody's name 508ms
-   ✓ what an order may do (4)
-     ✓ men come from where they are and are missing there; nobody sends more than he has 1112ms
-   ✓ a night attack (3)
-     ✓ can take a place while nobody is on; goods and gear in store are safe, walls are damaged and not gone 1422ms
-     ✓ without an order nobody loses anything while he sleeps 3343ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 14797ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 9961ms
-     ✓ whoever lets go of a post has his breath back before it mends 1412ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 643ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 535ms
- ✓ packages/server/test/frontDoor.test.ts (6 tests) 637ms
-   ✓ the door to the second world (6)
-     ✓ does not wait for ever for one that is there and says nothing 316ms
- ✓ packages/client/test/front-next.test.ts (9 tests) 819ms
- ✓ packages/client/test/frontier-live.test.ts (6 tests) 69444ms
-   ✓ the frontier at 0 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 7956ms
-     ✓ never disagrees with the server about a town that grows around a running player 21392ms
-     ✓ slides out from under a house that goes up right where I stand 6543ms
-   ✓ the frontier at 120 ms round trip (3)
-     ✓ shows the map, the townsfolk and where I am 2168ms
-     ✓ never disagrees with the server about a town that grows around a running player 23265ms
-     ✓ slides out from under a house that goes up right where I stand 8117ms
- ✓ packages/server/test/frontBell.test.ts (2 tests) 11326ms
-   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 8220ms
-   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 880ms
- ✓ packages/server/test/nearLands.test.ts (8 tests) 493ms
- ✓ packages/client/test/deep-hide.test.ts (1 test) 4ms
+ ✓ tests/integration/sameEverywhere.test.ts (1 test) 446955ms
+   ✓ what both sides work out (1)
+     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 446953ms
 
- Test Files  10 passed (10)
-      Tests  78 passed (78)
-   Start at  12:28:18
-   Duration  226.97s (tests 98%, import 1%, transform 1%)
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  12:26:11
+   Duration  447.13s (tests 100%)
 
