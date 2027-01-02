@@ -93,6 +93,9 @@ The continent (`continent/`, docs/CONTINENT.md) gives a zone its coast, its bord
 - **What counts as shut:** on ground steeper than 0.84 nobody gets higher, whichever way he goes (`movement.ts`). A test that only compares neighbouring heights lets people climb a cliff aslant.
 - **Not general yet:** `frontline.py`, `frontroads.py`, `frontout.py` and `frontground.py` import `saltmouth` and `saltshape` by name. A second zone needs that made a choice; `zoneform.py` needs nothing.
 
+- **Where a river runs into the sea** (`frontmouths.py`, the last step, on the finished files; `frontline.py` calls it): the line ends at the shore, and over its last stretch the map of heights takes the bed over from the game (`open` in the layer `beds`, `RiverPoint.open`). A mouth is a row in `MOUTHS`: how far up it opens, how wide to each side, how far its sand lies under water. Nothing stands over the sea there, and nothing changes further off than 250 m. The step refuses files it has been through already: after `frontline.py` alone it runs by itself; to change only the mouths, put the files back as they were before it and run it. Afterwards: the big map (docs/FRONTLINE.md, `atlas/`), `server/test/frontMouths.test.ts`, and the key of the outposts in `frontPush.test.ts`.
+- **To see it as somebody does who flies over it** without waiting for the one browser here: `cloud --with /tmp/bin/conceptshot ... run "name::conceptshot <tree> <folder> 1280x800 <name> '<query>' ..."` with `h=100&pitch=-44` in the query. Whoever changes rivers, coast or roads looks at all of it that way before handing it in.
+
 ## Land by place: from the coast into the next zone
 With `NEAR=1` (second world only, off by default) `theLand()` is several lands in one, and the place says which of them answers (`shared/src/continent/joined.ts`). The coast is the first and is never touched; each neighbor has a file of its own, in metres of its own.
 
