@@ -5,35 +5,27 @@ import { dice } from '../../../env/giants/skin.ts';
 import { redCloth } from '../../capes/southModels.ts';
 import { hull, rig, WAR, WHOLE } from '../../capes/ships.ts';
 import { bit, createStage, type Bit, type Level, type Piece } from '../../capes/stage.ts';
-import { along, block, box, finely, join, leaf, many, part, pole, tone, tube, xf, type Paint, type Poly, type Prop, type V3 } from '../../capes/tools.ts';
+import { along, block, box, finely, join, leaf, many, part, pole, tone, tube, xf, type Poly, type Prop, type V3 } from '../../capes/tools.ts';
 import { elfHouse, ROOF_COLOURS, stalkLamp } from './elfHouses.ts';
 
 /** What people have put up in the Giant Forest, drawn: the two villages of the elves with the road round the eldest tree, and of the Vhar the port, piles of planks, the scaffold before the tree they are at, cloths on the trunks. Where all of it stands: shared near/sights/forestPlaces.ts. */
-const RAD = Math.PI / 180, BOARDS = tone('timber', '#9a7a50', '#866743', '#ab8a5d'), BEAMS = tone('timber', '#66482f', '#573c27', '#765539'), ROOT: Paint = { c: (f) => (f.g % 5 === 0 ? '#6c7a3a' : f.g % 2 ? '#75624f' : '#64523f'), surf: 'bark', v: 0.08, top: 0.1 }, ROUGH = tone('timber', '#8b6a47', '#76583a', '#9d7b54'), TARRED = tone('timber', '#3b2c24', '#2e231d', '#48372c'), FRESH = tone('timber', '#cfa871', '#bd945d', '#dcb985'), ROPE = { c: '#b39a68', surf: 'none', v: 0.05 } as const;
+const RAD = Math.PI / 180, BOARDS = tone('timber', '#9a7a50', '#866743', '#ab8a5d'), BEAMS = tone('timber', '#66482f', '#573c27', '#765539'), ROUGH = tone('timber', '#8b6a47', '#76583a', '#9d7b54'), TARRED = tone('timber', '#3b2c24', '#2e231d', '#48372c'), FRESH = tone('timber', '#cfa871', '#bd945d', '#dcb985'), ROPE = { c: '#b39a68', surf: 'none', v: 0.05 } as const;
 const line = (pts: readonly V3[], r: readonly number[], sides: number): Poly => finely('plain', () => tube([...pts], [...r], sides));
 
-/** The boards of the road from one direction to another, her railing, beams under it, and the roots that hang from it to the ground. All of it from her middle. */
+/** The boards of the road from one direction to another, and beams under it (what all that lies on: ledge.ts). All of it from her middle. */
 function road(from: number, to: number, l: Level): Prop {
-  const out: Prop = [], X = GALLERY.x, Z = GALLERY.z, boards: Poly[] = [], beams: Poly[] = [], roots: Poly[] = [], step = l === 0 ? 0.9 : l === 1 ? 3 : 8, n = Math.max(1, Math.round((to - from) / step)), w = GALLERY.half * 2;
+  const out: Prop = [], boards: Poly[] = [], beams: Poly[] = [], step = l === 0 ? 0.9 : l === 1 ? 3 : 8, n = Math.max(1, Math.round((to - from) / step)), w = GALLERY.half * 2;
   const at = (deg: number, r: number, y: number): V3 => [Math.sin(deg * RAD) * r, y, Math.cos(deg * RAD) * r];
   for (let i = 0; i < n; i++) { const a = from + ((i + 0.5) / n) * (to - from), y = galleryHigh(a), y2 = galleryHigh(a + 0.5), pitch = Math.atan2(y - y2, 0.5 * RAD * GALLERY.out), deep = ((to - from) / n) * RAD * (GALLERY.out + 4) * (l === 0 ? 0.93 : 1.02); boards.push(xf(block(w + (l ? 0 : 0.3 * (dice(i + from) - 0.5)), l === 2 ? 0.7 : 0.16, deep, l ? {} : { bev: 0.02 }), { p: at(a, GALLERY.out, y - (l === 2 ? 0.35 : 0.08)), r: [pitch, (a + 90) * RAD, 0] })); }
   out.push(part(join(...boards), BOARDS));
   if (l < 2) for (const s of [-1, 1]) beams.push(along((t) => { const a = from + t * (to - from); return at(a, GALLERY.out + s * 3.3, galleryHigh(a) - 0.45); }, 0.28, l ? 4 : 10, 5));
-  for (let a = Math.ceil(from / 9) * 9; a <= to; a += 9) { const y = galleryHigh(a); beams.push(pole(at(a, 46, y - 7.5), at(a, GALLERY.out + 3.6, y - 0.5), 0.5, 0.32, l ? 4 : 6)); }
-  out.push(part(join(...beams), BEAMS));
-  for (let i = 0, m = Math.round((to - from) * (l === 2 ? 0.2 : 0.24)); i < m; i++) for (const s of [-1, 1]) { const a = from + ((i + dice(i * 7 + s + from)) / m) * (to - from), r = GALLERY.out + s * (GALLERY.half - 0.4), y = galleryHigh(a) - 0.1, g = contHeight(X + Math.sin(a * RAD) * r, Z + Math.cos(a * RAD) * r); if (y - g > 1) roots.push(...hanging(at(a, r, y), g, i * 3.1 + s + from, l)); }
-  if (roots.length) out.push(part(join(...roots), ROOT)); return out;
-}
-/** One root from a height down to the ground: thick where it leaves the boards, forked on its way, and spreading where it goes in. */
-function hanging(top: V3, ground: number, seed: number, l: Level): Poly[] {
-  const h = top[1] - ground, r0 = 0.42 + 1.25 * dice(seed) ** 2, n = l === 0 ? 8 : l === 1 ? 4 : 2, out: Poly[] = [], go = (x: number, z: number, from: number, to: number, r: number, turn: number, wide: number): void => { out.push(line(many(n + 1, (i): V3 => { const t = i / n, u = t * (to - from); return [x + wide * Math.sin(turn) * t ** 1.5 + 0.8 * Math.sin(t * 5 + turn * 3) * t * (1 - t) * Math.min(3, h / 9), top[1] - from - u, z + wide * Math.cos(turn) * t ** 1.5 + 0.8 * Math.cos(t * 4.4 + turn) * t * (1 - t) * Math.min(3, h / 9)]; }), many(n + 1, (i) => { const t = i / n; return r * (1.25 - 0.75 * t + 1.3 * Math.max(0, t - 0.78) * (to > h ? 4 : 0)); }), l === 0 ? 6 : 4)); };
-  go(top[0], top[2], 0, h + 1.2, r0, seed * 2.1, Math.min(2.2, h * 0.07)); if (l < 2 && h > 6) { go(top[0], top[2], h * 0.12, h + 1, r0 * 0.5, seed * 2.1 + 2.3, Math.min(3.6, h * 0.13)); if (dice(seed * 3) > 0.45) go(top[0], top[2], h * 0.05, h * (0.4 + 0.3 * dice(seed * 5)), r0 * 0.3, seed + 4, 1.4); } return out;
+  if (beams.length) out.push(part(join(...beams), BEAMS)); return out;
 }
 function terrace(k: number, l: Level): Prop {
   const t = TERRACES[k]!, a = t.deg * RAD, out: Prop = [], n = l === 0 ? 30 : l === 1 ? 18 : 10, rim = (b: number, r: number, y: number): V3 => [Math.sin(b) * r, y, Math.cos(b) * r], planks: Poly[] = [], w = l === 0 ? 0.62 : l === 1 ? 1.9 : 5;
   for (let x = -t.r + w / 2; x < t.r; x += w) { const len = 2 * Math.sqrt(Math.max(0, t.r * t.r - x * x)); planks.push(xf(block(w * (l ? 1.02 : 0.95), 0.18, len), { p: [Math.cos(a) * x, -0.1, -Math.sin(a) * x], r: [0, a, 0] })); }
-  const ring = line(many(n + 1, (i) => rim((i / n) * 6.2832, t.r, -0.35)), many(n + 1, () => 0.42), l ? 4 : 6), beams: Poly[] = [ring]; for (let i = -3; i <= 3; i++) { const b = a + i * 0.42; beams.push(pole(rim(a + Math.PI, t.r * 0.9 + 3, -t.r * 0.95), rim(b, t.r * 0.94, -0.5), 0.75, 0.4, l ? 4 : 6)); }
-  out.push(part(join(...planks), BOARDS), part(join(...beams), BEAMS)); const roots: Poly[] = [], m = Math.round(t.r * (l === 2 ? 0.45 : 0.62)); for (let i = 0; i < m; i++) { const b = ((i + dice(i + k * 31)) / m) * 6.2832, p = rim(b, t.r - 0.2, -0.3), g = contHeight(t.x + p[0], t.z + p[2]) - t.y; if (g < -1.5 && Math.hypot(t.x + p[0] - GALLERY.x, t.z + p[2] - GALLERY.z) > GALLERY.out + 3) roots.push(...hanging(p, g, i * 5.3 + k, l)); } out.push(part(join(...roots), ROOT));
+  const ring = line(many(n + 1, (i) => rim((i / n) * 6.2832, t.r, -0.35)), many(n + 1, () => 0.42), l ? 4 : 6), beams: Poly[] = [ring];
+  out.push(part(join(...planks), BOARDS), part(join(...beams), BEAMS));
   // Long cloths over the edge, pale and in the colours of the roofs, and green that hangs from between the boards.
   for (let i = 0; i < 5; i++) { const b = a + (i - 2) * 0.47 + 0.1, p = rim(b, t.r + 0.25, 0.1), w = 0.85 + 0.35 * dice(i + k * 5), long = 9 + 9 * dice(i * 3 + k), q = many(l ? 4 : 9, (j): V3[] => { const u = j / (l ? 3 : 8), e = w * (1 - 0.25 * u), o = 0.25 * Math.sin(u * 5 + i); return [[p[0] - Math.cos(b) * e + Math.sin(b) * o, p[1] - long * u, p[2] + Math.sin(b) * e + Math.cos(b) * o], [p[0] + Math.cos(b) * e + Math.sin(b) * o, p[1] - long * u, p[2] - Math.sin(b) * e + Math.cos(b) * o]]; }); out.push(part(join(...many(q.length - 1, (j) => leaf(q[j]![0]!, q[j]![1]!, q[j + 1]![1]!, q[j + 1]![0]!))), { c: i % 2 ? ROOF_COLOURS[(k + i) % 3]![2] : '#e9dfc6', surf: 'cloth', sway: (_x, y) => Math.max(0, -y) * 0.035 })); }
   if (l < 2) { const vines: Poly[] = []; for (let i = 0, m = Math.round(t.r * (l ? 2.5 : 7)); i < m; i++) { const b = ((i + dice(i * 3)) / m) * 6.2832, p = rim(b, t.r + 0.1 + 0.4 * dice(i), -0.2), long = 0.7 + 6.5 * dice(i * 3 + k) ** 3, w = (l ? 0.09 : 0.035) + 0.05 * dice(i * 5), x = Math.sin(b) * 0.3, z = Math.cos(b) * 0.3; vines.push(line([p, [p[0] + x, p[1] - long * 0.4, p[2] + z], [p[0] + x * 0.6, p[1] - long, p[2] + z * 0.6]], [w * 1.6, w * 1.9, w * 0.5], 4)); } out.push(part(join(...vines), { c: (f) => (f.g % 3 === 0 ? '#6d9138' : f.g % 3 === 1 ? '#4f7530' : '#7f9f45'), surf: 'leaf' })); } return out;

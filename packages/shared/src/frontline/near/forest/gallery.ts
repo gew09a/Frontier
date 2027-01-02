@@ -3,7 +3,7 @@ import type { Collider } from '../../../world.ts';
 
 /**
  * The elves' village on the eldest tree of the forest (`first`): where the hill falls away under her a road of boards goes on round her trunk, from shoulder to shoulder of the slope, thirty metres over the ground, with three terraces on its outer side.
- * Every spot has one height: under the road nobody goes, there her roots hang down to the ground like a curtain. The same on both sides of the wire; the houses on it stand in sights/forestPlaces.ts.
+ * Every spot has one height: under the road nobody goes, there a root of hers as broad as the road has grown down to the ground (drawn in client near/forest/ledge.ts). The same on both sides of the wire; the houses on it stand in sights/forestPlaces.ts.
  */
 const RAD = Math.PI / 180;
 /** Her middle, how far out the middle of the road is, and half its width. */

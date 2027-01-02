@@ -53,9 +53,12 @@ fort(...L(455, 915), -0.35, 34, STRONG); fort(...L(232, -905), -1.45, 30, STRONG
 
 // ── The land of stumps ──
 camp++;
-for (let i = 0; i < 260; i++) { const t = FOREST_TREES.filter((q) => q.shape === 'stump')[i % 6]!, a = dice() * 6.283, d = 60 + 130 * dice(), x = t.x + Math.sin(a) * d, z = t.z + Math.cos(a) * d; if (toRoad(x, z) < 9 || toTree(x, z) < 6 || !dry(x, z, 3) || rough(x, z, 4) > 2.4 || clears.some((c) => Math.hypot(c[0] - x, c[1] - z) < c[2] + 4) || things.some((q) => Math.hypot(q[1] - x, q[2] - z) < 9) || stacks.some((q) => Math.hypot(q[0]! - x, q[2]! - z) < 13)) continue;
-  if (i % 9 === 0) { stack([x, z], a, 0.9 + 0.4 * dice()); clears.push([x, z, 9]); } else { thing((['field_stumps', 'field_stumps', 'log_pile', 'field_stumps', 'cord_wood', 'field_stumps', 'log_pile'] as const)[i % 7]!, [x, z], a, 1 + 0.5 * dice()); if (i % 3 === 0) { clears.push([x, z, 7]); yards.push([x, z, 6]); } }
-  if (i % 5 === 0) { camp++; foe(['elf_feller', 'feller', 'hauler', 'elf_feller', 'barker'][Math.floor(i / 5) % 5]!, [x + 3, z + 2], 2, ['chop', 'saw', 'haul', 'chop', 'sit'][Math.floor(i / 5) % 5]!, [x, z]); if (i % 15 === 0) foe('feller', [x - 3, z + 3], 2, 'talk', [x + 3, z + 2]); } }
+// Nothing blooms here any more: earth, ruts and chips, in patches that run into each other, and between them what grass is left.
+const beforeStumps = clears.length, cut = FOREST_TREES.filter((q) => q.shape === 'stump'); for (let i = 0; i < 150; i++) { const t = cut[i % 6]!, n = cut[(i + 1 + (i % 2)) % 6]!, a = dice() * 6.283, far = Math.hypot(n.x - t.x, n.z - t.z) < 420 && i % 3 === 0, k = 0.2 + 0.6 * dice(), d = far ? 30 * dice() : 38 + 105 * dice(), x = (far ? mix(t.x, n.x, k) : t.x) + Math.sin(a) * d, z = (far ? mix(t.z, n.z, k) : t.z) + Math.cos(a) * d, r = 9 + 15 * dice(); if (!dry(x, z, r * 0.7) || toTree(x, z) < 4) continue; yards.push([x, z, r]); if (i % 4 || far) clears.push([x, z, r * 0.9]); }
+const patches_ = clears.length;
+for (let i = 0; i < 620; i++) { const t = FOREST_TREES.filter((q) => q.shape === 'stump')[i % 6]!, a = dice() * 6.283, d = 60 + 130 * dice(), x = t.x + Math.sin(a) * d, z = t.z + Math.cos(a) * d; if (toRoad(x, z) < 9 || toTree(x, z) < 6 || !dry(x, z, 3) || rough(x, z, 4) > 2.4 || clears.some((c, k) => (k < beforeStumps || k >= patches_) && Math.hypot(c[0] - x, c[1] - z) < c[2] + 4) || things.some((q) => Math.hypot(q[1] - x, q[2] - z) < 9) || stacks.some((q) => Math.hypot(q[0]! - x, q[2]! - z) < 13)) continue;
+  if (i % 13 === 0) { stack([x, z], a, 0.9 + 0.4 * dice()); clears.push([x, z, 9]); } else { thing((['field_stumps', 'field_stumps', 'log_pile', 'field_stumps', 'cord_wood', 'field_stumps', 'log_pile'] as const)[i % 7]!, [x, z], a, 1 + 0.5 * dice()); if (i % 3 === 0) { clears.push([x, z, 7]); yards.push([x, z, 6]); } }
+  if (i % 7 === 0) { camp++; foe(['elf_feller', 'feller', 'hauler', 'elf_feller', 'barker'][Math.floor(i / 7) % 5]!, [x + 3, z + 2], 2, ['chop', 'saw', 'haul', 'chop', 'sit'][Math.floor(i / 7) % 5]!, [x, z]); if (i % 21 === 0) foe('feller', [x - 3, z + 3], 2, 'talk', [x + 3, z + 2]); } }
 
 // ── The one they are at now: nothing stands between her wedge and the road ──
 {
