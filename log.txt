@@ -1,10 +1,2 @@
-packages/client/src/net/land.ts(5,20): error TS2307: Cannot find module '../../../shared/assets/continent/land.bin?url' or its corresponding type declarations.
-packages/client/src/net/land.ts(6,21): error TS2307: Cannot find module '../../../shared/assets/continent/land.json?url' or its corresponding type declarations.
-packages/client/src/net/land.ts(7,22): error TS2307: Cannot find module '../../../shared/assets/frontline/land.bin?url' or its corresponding type declarations.
-packages/client/src/net/land.ts(9,23): error TS2307: Cannot find module '../../../shared/assets/frontline/land.json?url' or its corresponding type declarations.
-packages/client/src/net/land.ts(27,32): error TS2339: Property 'glob' does not exist on type 'ImportMeta'.
-packages/client/src/net/realm.ts(4,27): error TS2339: Property 'glob' does not exist on type 'ImportMeta'.
-packages/client/src/net/realm.ts(10,29): error TS2769: No overload matches this call.
-  The last overload gave the following error.
-    Argument of type 'unknown' is not assignable to parameter of type 'URL | RequestInfo'.
-done
+on  60 people, 3 min: a step takes 5.2 ms on average, 3.6 median, 11.3 of 95, 23.9 of 99, longest 47.2; awake at most 573; runners at once 5, parties out 3 with 27 men, alarms and runs 3; fell 0; crouched at once on average 0, signs sent a second 0.0
+runFront 2.09, runEnemyMotion 1.16, runEnemyAi 0.63, publish 0.52, runPlayerCommands 0.35, runLife 0.13, wakeNeighbourhoods 0.11, runAuras 0.04
