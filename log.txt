@@ -1,22 +1,20 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontHalls.test.ts (19 tests) 18541ms
-   ✓ what they are inside (6)
-     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 349ms
-     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 4671ms
-   ✓ a shrine (1)
-     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1055ms
-   ✓ one of them in the land (6)
-     ✓ a door one goes through, a fight, and out again before it 343ms
-     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 655ms
-     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 740ms
-     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1557ms
- ✓ packages/client/test/ui-logic.test.ts (20 tests) 14ms
- ✓ packages/server/test/frontSeek.test.ts (3 tests) 1212ms
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9: the map, the game clock and quests are as they were, and no time has passed
+kill -9: 9 nodes, day 2.235 (was 2.142, 3 s down), quest at 3/6, turned-in quest on cooldown for 294 s
 
- Test Files  3 passed (3)
-      Tests  42 passed (42)
-   Start at  13:46:53
-   Duration  21.22s (tests 95%, import 5%, transform 1%)
+stdout | tests/integration/restart-world.test.ts > restart: the living world > kill -9 in the very moment a quest is turned in: player, quest and town always agree
+kill -9 while turning in a quest, 6 times: 3 stored completely, 3 not at all, 0 in between
+
+ ✓ tests/integration/restart-world.test.ts (3 tests) 125664ms
+   ✓ restart: the living world (3)
+     ✓ kill -9: the map, the game clock and quests are as they were, and no time has passed 31844ms
+     ✓ kill -9 in the very moment a quest is turned in: player, quest and town always agree 75656ms
+     ✓ graceful: the map is stored to the last point of experience 18023ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  13:45:40
+   Duration  136.41s (tests 92%, transform 6%, import 1%)
 
