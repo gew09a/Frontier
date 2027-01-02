@@ -1,15 +1,49 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/aldermark.test.ts (14 tests) 56884ms
-   ✓ life on the continent (5)
-     ✓ is only where somebody is: it comes, stays a while, and goes, and the same is there the next time 52398ms
-     ✓ remembers who was killed, also while nobody is there 751ms
-   ✓ getting about (6)
-     ✓ there is a way in and a way out: Briarvale, the continent, the frontier, and back 2919ms
+ ✓ packages/server/test/frontOutposts.test.ts (35 tests) 106751ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 3329ms
+     ✓ joins each of them to its neighbours by ways one can walk, and leaves nobody alone 301ms
+     ✓ is the same every time, and another one on another land 3494ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1852ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1143ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 559ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1165ms
+   ✓ the front (15)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 5480ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 3435ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1379ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1733ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 601ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 876ms
+     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 950ms
+     ✓ never comes back to the portal 7049ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 19833ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 4741ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 6067ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 41612ms
+ ✓ packages/server/test/frontOutpostsWorld.test.ts (12 tests) 22586ms
+   ✓ the front, where somebody stands before it (12)
+     ✓ has taken the place of the line and of the checkpoints 5624ms
+     ✓ is a fire with a few men whom one alone can throw out; our banner goes up while he stands there; men of ours come on foot, and then it is ours 2557ms
+     ✓ counts nobody who is not there: whoever has run away is missing, none of the ring round us runs, and our banner goes up although somebody was still counted 657ms
+     ✓ is manned by people one can see also where it lies in the ground of a place, right before its walls 1247ms
+     ✓ comes back to them if nobody stays 1390ms
+     ✓ sends wagons one can stop, and what was on them is there for whoever has stopped them 727ms
+     ✓ is where somebody of theirs runs for help who has found us behind their line: the nearest fire with men, and some of them come out and are missing there 361ms
+     ✓ is a camp with many more of them on ground that matters; and when one that is cut off comes to its end, the enslaved among them leave their weapons and walk off, and are gone 2285ms
+     ✓ gathers at a camp to push back where we push: one hears of it, sees who and when on the map, and then they come as one body, and whoever strikes one has all of them on him 3527ms
+     ✓ has whoever gathers at a camp stand in ranks before the tents, and the same camp without a party has nobody there 444ms
+     ✓ is told in small pieces while nothing happens 681ms
 
- Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  14:01:02
-   Duration  62.76s (tests 91%, transform 8%, import 2%)
+ Test Files  2 passed (2)
+      Tests  47 passed (47)
+   Start at  13:59:55
+   Duration  134.69s (tests 96%, transform 3%, import 1%)
 
