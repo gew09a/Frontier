@@ -1,20 +1,21 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/nearBorder.test.ts (11 tests) 44116ms
-   ✓ without the switch (1)
-     ✓ there is the coast alone, in the frame it always had 823ms
-   ✓ Eastwood Vale behind Eastgate (10)
-     ✓ leaves the coast as it is to the bit, before its ground is there and after 3421ms
-     ✓ has no step along its whole border, nor have the others 15451ms
-     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 1070ms
-     ✓ has trees where they are drawn, none on the road, and beasts of its own 6268ms
-     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1277ms
-     ✓ leaves the net of the outposts as it is, so that a saved front goes on; and no outpost of the coast lies on its ground 4301ms
-     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 4270ms
+stderr | packages/client/test/continent.test.ts > a helper > that dies leaves its work to this side
+the land is worked out without help from now on: gone
+
+ ✓ packages/client/test/continent.test.ts (19 tests) 41440ms
+   ✓ a long flight (2)
+     ✓ keeps to a fixed number of buffers, and everything goes when it ends 11114ms
+   ✓ a helper (2)
+     ✓ gets what was ordered before it was ready, and only a few things at a time 10680ms
+   ✓ the whole scenery (1)
+     ✓ follows a flight, notices when somebody is put down elsewhere, and leaves nothing behind 17133ms
+   ✓ woods as cards (3)
+     ✓ the same trees as up close, and groves only where there is a wood 1661ms
 
  Test Files  1 passed (1)
-      Tests  11 passed (11)
-   Start at  07:27:08
-   Duration  44.28s (tests 100%)
+      Tests  19 passed (19)
+   Start at  07:27:32
+   Duration  50.46s (tests 82%, transform 15%, import 3%)
 
