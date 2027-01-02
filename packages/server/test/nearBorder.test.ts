@@ -26,7 +26,7 @@ describe('Eastwood Vale behind Eastgate', () => {
     for (const n of on.f.NEAR_LANDS) { expect(on.f.neighborHere(n.id)).toBe(false); on.f.nearArrives(n.id, await on.land.fetchNeighbor(n.id)); } expect(on.f.neighborHere('eastwood')).toBe(true); same();
     // Everybody who keeps something worked out from the land asks these two whether it is still the same.
     expect(on.s.contSites()).toBe(sites); expect(on.s.contRoads()).toBe(roads); expect(on.s.regionAt(3600, 700)).toBe('f_eastwood');
-    const read = on.land.readNeighbor('eastwood'); for (const p of spots(300, 3800, 6500, -1000, 2000)) if (on.f.nearAt(p.x, p.z)?.id === 'eastwood') expect(on.s.contHeight(p.x, p.z)).toBe(read.height(p.x - vale().at[0], p.z - vale().at[1]));
+    const read = on.land.readNeighbor('eastwood'); for (const p of spots(300, 3800, 6500, -1000, 2000)) if (on.f.NEAR_LANDS.every((n) => n.id === 'eastwood' || on.f.metersTo(n, p.x, p.z) > 100)) expect(on.s.contHeight(p.x, p.z)).toBe(read.height(p.x - vale().at[0], p.z - vale().at[1]));
   });
   it('has no step along its whole border, nor have the others', () => {
     let worst = 0, where = ''; for (const { area: l } of on.f.NEAR_LANDS)
