@@ -1,16 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/crafts.test.ts (25 tests) 8276ms
-   ✓ what comes out (6)
-     ✓ is worth what a rare find of its level is worth, never more 5190ms
-     ✓ is the same thing every time, and looks like something the wardrobe knows 1833ms
-     ✓ does not pay for itself at a merchant's 497ms
-   ✓ a recipe somebody has found (5)
-     ✓ makes a slightly better thing than the usual pattern, always, and one that is worn from the same level 566ms
+ ✓ packages/server/test/frontAudit.test.ts (10 tests) 11895ms
+   ✓ nothing twice, nothing lost (6)
+     ✓ what somebody gives to a place, or has of it, is stored together with it 2966ms
+     ✓ a mark somebody walked away from is not put on when he makes something else 422ms
+   ✓ trust nothing (4)
+     ✓ whoever goes and comes back cannot blow the horn sooner for it 2562ms
 
  Test Files  1 passed (1)
-      Tests  25 passed (25)
-   Start at  13:42:45
-   Duration  13.41s (tests 62%, transform 29%, import 8%)
+      Tests  10 passed (10)
+   Start at  13:42:41
+   Duration  12.05s (tests 99%, transform 1%)
 
