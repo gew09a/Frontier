@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { NEAR_ON } from '@frontier/shared';
 import { PLAIN } from '../graphics.ts';
 import { LATE, paintLate } from '../order.ts';
 import { PAINTED, styleUniforms } from './look.ts';
@@ -53,7 +54,9 @@ export const worldUniforms = {
  * Under a giant (env/giants): the crown keeps the sun off but for a few places where it falls through. Her middle, how far the crown reaches and whether there is one at all; how the sun
  * slants, how high the crown begins and where the ground is; and those places. All of it is nothing where no giant is near.
  */
-export const giantShade = { uGiant: { value: new THREE.Vector4() }, uGiantSun: { value: new THREE.Vector4(0, 0, 1, 0) }, uGaps: { value: Array.from({ length: 6 }, () => new THREE.Vector3(0, 0, 0.001)) } };
+/** Places under the leaves that the sun gets down to, at most: in the Giant Forest more than round a single giant. */
+export const GAPS_MOST = NEAR_ON ? 12 : 6;
+export const giantShade = { uGiant: { value: new THREE.Vector4() }, uGiantSun: { value: new THREE.Vector4(0, 0, 1, 0) }, uGaps: { value: Array.from({ length: GAPS_MOST }, () => new THREE.Vector3(0, 0, 0.001)) } };
 
 /** Where the player is, so characters can drop outline and shadow far away. The environment keeps it current. */
 export const viewFocus = {
@@ -393,13 +396,13 @@ float underClouds( vec2 at ) {
 /** Of the light of the sun and of the sky, how much is left at a place under a giant. */
 const GIANT_GLSL = /* glsl */`
 uniform vec4 uGiant, uGiantSun;
-uniform vec3 uGaps[ 6 ];
+uniform vec3 uGaps[ ${GAPS_MOST} ];
 vec2 underGiant( vec3 p ) {
   float up = ( p.y - uGiantSun.w ) / ( uGiantSun.z - uGiantSun.w ); vec2 q = p.xz - uGiant.xy + uGiantSun.xy * max( 0.0, uGiantSun.z - p.y ); float d = length( q ) / uGiant.z;
   if ( d > 1.12 || up > 1.0 ) return vec2( 1.0 );
   ${PLAIN ? 'float lid = smoothstep( 1.05, 0.8, d ) * ( 1.0 - smoothstep( 0.7, 1.0, up ) ); return vec2( 1.0 - 0.72 * lid, 1.0 - 0.18 * lid );' : `
   float big = shadeNoise( q / 21.0 ), leaf = shadeNoise( q / 2.6 + 9.0 ), lid = smoothstep( 1.06, 0.88, d + big * 0.18 - 0.05 + leaf * 0.05 ) * ( 1.0 - smoothstep( 0.72, 1.0, up ) ), sun = 0.0;
-  for ( int i = 0; i < 6; i ++ ) sun = max( sun, smoothstep( 1.0, 0.80, length( q - uGaps[ i ].xy ) / uGaps[ i ].z + ( leaf - 0.5 ) * 0.34 + ( big - 0.5 ) * 0.5 ) );
+  for ( int i = 0; i < ${GAPS_MOST}; i ++ ) sun = max( sun, smoothstep( 1.0, 0.80, length( q - uGaps[ i ].xy ) / uGaps[ i ].z + ( leaf - 0.5 ) * 0.34 + ( big - 0.5 ) * 0.5 ) );
   // Single leaves let single spots through, as large as a room by the time they get down here.
   sun = max( sun, 0.62 * smoothstep( 0.60, 0.70, shadeNoise( q / 6.3 + 4.0 ) * 0.62 + leaf * 0.38 ) );
   return vec2( 1.0 + lid * ( sun * 1.28 - 1.0 ) * 0.95, 1.0 - lid * ( 0.24 - 0.22 * sun ) );`}

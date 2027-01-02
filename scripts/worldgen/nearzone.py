@@ -49,8 +49,19 @@ def coast(at_):
     return dict(h=take(raw, 5, cv2.INTER_NEAREST), there=there, meta=meta, **{k: take(maps[k], 10, cv2.INTER_NEAREST) for k in ('biomeA', 'biomeB', 'biomeW', 'region', 'lake', 'crag')})
 
 
+def neighbors(Z, at_):
+    """Of a zone behind the others: the ground of those before it, each where it is nearer, on this zone's grid."""
+    out, best = np.full(xs.shape, -34.0, np.float32), np.full(xs.shape, -1e5, np.float32)
+    for o in Z.NEXT_TO:
+        meta, _maps, raw = nearout.read_all(os.path.join(HERE, '..', '..', 'packages', 'shared', 'assets', 'frontline', o)); T = np.load(os.path.join(HERE, 'continent', 'near', o + '.npz')); U, V = xs + at_[0] - meta['at'][0], zs + at_[1] - meta['at'][1]
+        d = cv2.remap(f32(T['d_in']), f32((U + 4250) / 20), f32((V + 4250) / 20), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=-1e5); h = cv2.remap(f32(raw), f32((U + 5120) / 5), f32((V + 5120) / 5), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=-34)
+        on = d > best; out[on], best[on] = h[on], d[on]
+    return out, smooth(-3000, -2400, best)
+
+
 def gate(Z, at_, meta):
-    """The coast's own road where it comes to this zone: a point every six metres, from two before the gate to thirty metres behind it. Up to there both lands are the same, and the road goes through the line without a step."""
+    """None for a zone behind the others (`INLAND`): its ways in are passes its neighbors have too, point for point. Else the coast's own road where it comes to this zone: a point every six metres, from two before the gate to thirty metres behind it. Up to there both lands are the same, and the road goes through the line without a step."""
+    if getattr(Z, 'INLAND', False): return None
     l = next(q for q in meta['layers'] if q['name'] == 'roads'); blob = open(os.path.join(pack.OUT, 'land.bin'), 'rb').read()
     v = np.frombuffer(zlib.decompress(blob[l['at']:l['at'] + l['bytes']]), '<i2').reshape(4, -1).astype(float); x, z = v[0] / 5 - at_[0], v[1] / 5 - at_[1]
     gx, gz = Z.PASSES[0][1][:2]; i = int(np.argmin(np.hypot(x - gx, z - gz))); k = slice(i - 2, i + 6)
@@ -87,6 +98,7 @@ def shape(Z, T):
         land10 = np.minimum(land10, np.hypot(X10 - x, Y10 - z) - r)
     sea10 = land10 < 0
     fine, inner = zoneform.of_zone(raw, sea10, in10, wall10, -4250.0, 10.0, Z)
+    if getattr(Z, 'GIANTS', None): fine = Z.mounds(fine.copy(), xs, zs, lambda win, seed, wave: w.noise(seed, wave, 2)[win])
     h, land, wall, in_ = bigger(raw), bigger(land10), bigger(wall10), bigger(in10)
     dry = (blur(land, 14, CELL) + 5 * w.noise(2, 90, 3) > 0).astype(np.uint8)
     _n, lab, st, _c = cv2.connectedComponentsWithStats(dry, connectivity=4)
@@ -145,7 +157,7 @@ def streams(Z, fine, sea10, h):
     for i in big:
         ups.setdefault(int(R[i]), []).append(int(i))
     todo, out = sorted([(int(i), None) for i in big if S_[R[i]]], key=lambda q: -A[q[0]]), []
-    while todo and len(out) < 16:
+    while todo and len(out) < getattr(Z, 'BROOKS', 16):
         todo.sort(key=lambda q: -A[q[0]])
         i, into = todo.pop(0)
         path = [i]
@@ -218,7 +230,7 @@ def ways(h, Z, rivers, wet, shut):
     """The roads, each found from point to point on the ground as it lies, and even enough for a cart."""
     lines, extra, used = [], np.where(shut, 60.0, 0) + np.where(wet, 14.0, 0), np.zeros(h.shape, np.uint8)
     cell = lambda v, o: int(round((v - o) / CELL))
-    floor = {Z.GATE['at']: 0.0, **{tuple(p[:2]): p[2] for q in Z.PASSES for p in q if p[2] is not None}}
+    floor = {**({Z.GATE['at']: 0.0} if Z.GATE else {}), **{tuple(p[:2]): p[2] for q in Z.PASSES for p in q if p[2] is not None}}
     for no, r in enumerate(Z.ROADS):
         c = []
         for p, q in zip(r['by'][:-1], r['by'][1:]):
@@ -235,7 +247,7 @@ def ways(h, Z, rivers, wet, shut):
         c = np.array(c); used[c[:, 1], c[:, 0]] = 1
         x, z = H.resample([c[:, 0] * CELL - 4250.0, c[:, 1] * CELL - 4250.0], 8)
         x, z = H.resample([H.ease(x, 3.6), H.ease(z, 3.6)], 6)
-        head = Z.GATE if r['by'][0] == Z.GATE['at'] else None
+        head = Z.GATE if Z.GATE and r['by'][0] == Z.GATE['at'] else None
         if head:
             j = max(8, int(np.argmax(np.hypot(x - head['x'][-1], z - head['z'][-1]) * (np.arange(len(x)) > 4) >= 48)))
             a, b = np.array([head['x'][-1], head['z'][-1]]), np.array([x[j], z[j]]); L = np.hypot(*(b - a)); u = (a - [head['x'][-2], head['z'][-2]]) / 6 * L; v = np.array([x[j + 1] - x[j], z[j + 1] - z[j]]) / 6 * L
@@ -343,10 +355,17 @@ def make(Z):
     side = cv2.distanceTransform((mine < 0.5).astype(np.uint8), cv2.DIST_L2, 5) * CELL
     k = smooth(STRIP[1], STRIP[0], side) * c['there']
     h = (h + (c['h'] - h) * k).astype(np.float32)
+    if Z.GATE is None:
+        # And with its neighbors: on the crest their ground holds, so that nothing moves there when this zone's file comes.
+        theirs, near = neighbors(Z, Z.T['at'].tolist()); far_east = smooth(1500, 1100, xs); h = (h + (theirs - h) * smooth(210, 50, in_) * near * far_east).astype(np.float32)
     # Right behind the gate the coast has a wall of rock with a slot for its road: from thirty metres on the pass is open, on this side of the gate nothing changes.
-    (ex, ez), (qx, qz) = Z.GATE['at'], Z.PASSES[0][3][:2]; L = np.hypot(qx - ex, qz - ez); on = np.maximum(smooth(STRIP[0], STRIP[0] + 45, side), smooth(27, 62, np.hypot(xs - ex, zs - ez)) * smooth(-1, 12, ((xs - ex) * (qx - ex) + (zs - ez) * (qz - ez)) / L))
+    if Z.GATE: (ex, ez), (qx, qz) = Z.GATE['at'], Z.PASSES[0][3][:2]; L = np.hypot(qx - ex, qz - ez); on = np.maximum(smooth(STRIP[0], STRIP[0] + 45, side), smooth(27, 62, np.hypot(xs - ex, zs - ez)) * smooth(-1, 12, ((xs - ex) * (qx - ex) + (zs - ez) * (qz - ez)) / L))
+    else: on = np.ones_like(h)
     was = h; h = (h + (passes(h.copy(), Z) - h) * on).astype(np.float32); opened = cv2.dilate((np.abs(h - was) > 0.5).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
-    lines = ways(h, Z, rivers, wet, np.zeros(h.shape, bool))
+    # Round the trunk of a great tree and the thick of her roots a road finds its way; only through an arch it goes.
+    shut = np.zeros(h.shape, bool)
+    for _n, x, z, thick, _h, _s, form, _l in getattr(Z, 'GIANTS', []): shut |= (np.hypot(xs - x, zs - z) < 1.12 * thick) & (form != 'arch')
+    lines = ways(h, Z, rivers, wet, shut)
     m = dict(h=h, inland=inland, wall=wall, in_=in_, wet=wet, lake=lake, lakes=lakes, rivers=rivers, roads=lines, coast=c, side=side, opened=opened, there=c['there'])
     return m
 
@@ -358,6 +377,7 @@ def zone(name):
     Z.T = dict(at=Z.T['at'], h=Z.T['h'] / 2.0, **{k: whole(Z.T[k]) for k in ('land', 'd_in', 'wall', 'coast')})
     Z.CROSS = []
     pack.OUT = os.path.join(HERE, '..', '..', 'packages', 'shared', 'assets', 'frontline'); Z.GATE = g = gate(Z, Z.T['at'].tolist(), json.load(open(os.path.join(pack.OUT, 'land.json'))))
+    if g is None: Z.PASSES = [narrow(p) for p in Z.PASSES]; return Z
     # Behind the gate the pass is the coast's road as far as that goes, then the one that is drawn.
     Z.PASSES = [Z.PASSES[0], *[narrow(p) for p in Z.PASSES[1:]]]; first = Z.PASSES[0]; Z.PASSES[0] = [(g['x'][i], g['z'][i], g['level'][i], w_, 1.7) for i, w_ in ((2, 3), (4, 4), (7, 7))] + first[2:]
     return Z

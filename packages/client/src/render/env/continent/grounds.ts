@@ -63,6 +63,7 @@ export const GROUNDS: Readonly<Record<BiomeId, Ground>> = alike({
   badlands: g('#a8917a', '#806d5e', '#92745a', 0.95, { cracked: 0.6, gravel: 0.4 }, { snow: 400 }),
   rift: g('#7b6f78', '#51474f', '#5a4d5c', 0.5, { cracked: 0.5, crust: 0.3, gravel: 0.2 }, { glow: 0.12, torn: 1 }),
 }, {
+  greatwood: g('#5d6a38', '#3c4e26', '#6f6c62', 0.25, { litter: 0.55, turf: 0.45 }, { wood: 0.92, crown: '#4f7034' }), greatglade: g('#6c7c3c', '#48602c', '#6f6c62', 0.25, { turf: 0.95, litter: 0.05 }, { wood: 0.06, crown: '#4f7034' }),
   copperwood: g('#7a5530', '#523820', '#77767a', 0.45, { litter: 0.85, turf: 0.15 }, { wood: 0.92, crown: '#8c4a26' }), valemead: g('#80703f', '#5c4f2c', '#77767a', 0.45, { turf: 0.9, litter: 0.1 }, { wood: 0.08, crown: '#865828' }),
   larchwood: g('#6a5934', '#463c24', '#717074', 0.5, { litter: 0.8, turf: 0.2 }, { wood: 0.9, crown: '#766830' }),
   moorheath: g('#8d5f76', '#5f4050', '#706c74', 0.35, { turf: 1 }), silvergrass: g('#bab6a6', '#8f8a7a', '#706c74', 0.4, { turf: 1 }),

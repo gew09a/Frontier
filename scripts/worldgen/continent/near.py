@@ -1,11 +1,13 @@
-"""The four zones round the Saltmouth Coast, each cut out of the continent as salt.py cuts out the coast: 8.5 km at 10 m, worn on, with metres to the border and to the sea.
+"""The zones round the Saltmouth Coast, each cut out of the continent as salt.py cuts out the coast: 8.5 km at 10 m, worn on, with metres to the border and to the sea.
 python3 near.py [zone ...]   Works on the continent's own files (draw.py, zones.py), which stand in CONTINENT_WORK. Writes near/<zone>.npz.
 A zone has a grid of its own: `at` is where its nought lies on the map of the coast, metres; always whole fields of 320, so that the fine unrest of the ground is the same on both sides."""
 import ctypes as C, os, sys
 import numpy as np
 from scipy import ndimage as nd
 HERE = os.path.dirname(os.path.abspath(__file__))
-ZONES = dict(eastwood=('Eastwood Vale', (4800, 0)), moors=('Western Moors', (3520, -4800)), westcape=('Western Cape', (-5120, -4800)), southcape=('Southwest Cape', (1280, 4800)))
+ZONES = dict(eastwood=('Eastwood Vale', (4800, 0)), moors=('Western Moors', (3520, -4800)), westcape=('Western Cape', (-5120, -4800)), southcape=('Southwest Cape', (1280, 4800)), forest=('Giant Forest', (6400, 3200)))
+# The game's square ends 8192 m east of the coast's middle, and this zone goes on for another kilometre: there a ridge shuts it, which the continent has not. East of this line, give or take its unrest, the land is somebody else's.
+ENDS = dict(forest=7820)
 SC, CX, CY, CELL, N = 32768., .3135, .533, 10., 851
 COAST = 7                                                     # the number of the Saltmouth Coast in zones.py
 
@@ -29,6 +31,8 @@ def cut(zone):
     sea = land < 0
     share = lambda m: smp(nd.gaussian_filter(m.astype(np.float32), 2.2), U + du, V + dv)
     mine, others, coast = share(who == me), share((who >= 0) & (who != me)), share(who == COAST)
+    if zone in ENDS:
+        gone = X + 170 * W(51, 900) + 60 * W(52, 260) > ENDS[zone]; mine, others = np.where(gone, 0, mine), np.where(gone, mine + others, others)
     m0 = (mine > others) & (mine + others > .03)
     far = lambda m: nd.distance_transform_edt(m) * CELL
     inside = far(m0) - far(~m0)

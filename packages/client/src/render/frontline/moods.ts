@@ -25,5 +25,8 @@ export const FRONT_MOODS: Readonly<Record<string, Partial<Mood>>> = {
   f_westshore: { haze: '#d2d6d2', mid: '#95a3aa', high: '#5b6d7b', cloud: '#f6f2e6', under: '#59646c', sun: '#ffefc8', sky: '#b9c6cb', soil: '#8d8878', sunI: 4.1, hemiI: 2.8, cover: 0.78, sight: 5400, mist: 1700, mistTop: 7, keep: 0.7, tint: '#e4e8e6', motes: 0, beams: 1, wind: 1.5 },
   // Wind, sun and a sky as blue as it gets: white rock and red roofs do the rest.
   f_southcape: { haze: '#cfe2ec', mid: '#7fb9e2', high: '#1c62b4', cloud: '#ffffff', under: '#a8b8c8', sun: '#fff3d4', sky: '#b4d6f2', soil: '#b0aa84', sunI: 4.5, hemiI: 2.7, cover: 0.3, sight: 7800, mist: 0, mistTop: 16, keep: 1, tint: '#fffdf4', motes: 0, wind: 1.9 },
+  // Under crowns as high as hills: warm light from above, green air between the trunks, and a little haze for every hundred metres, or nobody would see how far apart they are.
+  f_forest: { haze: '#c2d6a8', mid: '#a4c8b4', high: '#4f93ac', cloud: '#fbf4da', under: '#97a890', sun: '#ffe7ac', sky: '#c4dcb4', soil: '#87954c', sunI: 4.7, hemiI: 3.0, cover: 0.3, sight: 3000, mist: 1500, mistTop: 70, keep: 0.98, tint: '#f6f4e0', motes: 1, beams: 0.5, wind: 0.5 },
+  f_highwood: { haze: '#c6d6b0', mid: '#a2c4b8', high: '#4b8cac', cloud: '#fbf4da', under: '#97a890', sun: '#ffe9b4', sky: '#c0d8ba', soil: '#87954c', sunI: 4.7, hemiI: 3.0, cover: 0.3, sight: 3600, mist: 1700, mistTop: 240, keep: 0.98, tint: '#f6f4e2', motes: 0.9, beams: 0.5, wind: 0.7 },
   f_larder: { haze: '#c9d6c8', mid: '#a3c0c4', high: '#4a83b0', cloud: '#fbf6e8', under: '#97a3a8', sun: '#fff0c8', sky: '#b8d2dc', soil: '#7c8a4c', sunI: 4.0, cover: 0.42, sight: 4200, mist: 1500, mistTop: 22, keep: 0.94, tint: '#f1f1e0', motes: 0.4, wind: 0.9 },
 };

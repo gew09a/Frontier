@@ -53,7 +53,7 @@ function nodeCalled(want: string): Place | null {
 
 /** One of the zones round the coast, by its name or that of a country in it: a few steps behind its gate, looking in. */
 function neighborCalled(fits: (s: string) => boolean): Place | null {
-  const n = NEAR_LANDS.find((o) => fits(o.id) || fits(o.name) || o.countries.some((c) => fits(c.id) || fits(c.name))), e = n && EXITS.find((o) => o.id === n.exit); if (!n || !e) return null;
+  const n = NEAR_LANDS.find((o) => fits(o.id) || fits(o.name) || o.countries.some((c) => fits(c.id) || fits(c.name))), e = n && (EXITS.find((o) => o.id === n.exit) ?? (n.door && { x: n.door[0], z: n.door[1], yaw: n.door[2] + Math.PI })); if (!n || !e) return null;
   return { name: n.name, x: e.x - Math.sin(e.yaw) * 40, z: e.z - Math.cos(e.yaw) * 40, yaw: e.yaw + Math.PI };
 }
 

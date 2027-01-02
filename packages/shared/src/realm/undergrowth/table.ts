@@ -71,6 +71,8 @@ export const BIOME_DRESS: Readonly<Record<BiomeId, readonly DressOdds[]>> = alik
   rift: [['crystalbuds', 30, 0.6, 1.8, 0.6], ['blackstones', 18, 0.7, 1.9, 0.4], ['firecrack', 5, 0.7, 1.4, 0.8], ['icechips', 7, 0.6, 1.3, 0.8]],
 }, {
   valemead: [['hazel', 1, 0.7, 1.2, 0.7], ['fernclump', 6, 0.7, 1.1, 0.7], ['stones', 9, 0.6, 1.6, 0.4], ['twigs', 5, 0.7, 1.2, 0]],
+  greatwood: [['fernclump', 34, 0.8, 1.8, 0.4], ['hazel', 9, 0.8, 1.4, 0.6], ['mossstones', 12, 0.8, 1.8, 0.3], ['mushrooms', 18, 1, 2.4, 0.6], ['twigs', 10, 0.9, 1.6, 0]],
+  greatglade: [['hazel', 2, 0.8, 1.3, 0.7], ['fernclump', 10, 0.8, 1.5, 0.6], ['mushrooms', 6, 0.9, 2, 0.6], ['mossstones', 6, 0.7, 1.5, 0.3]],
   copperwood: [['hazel', 1.5, 0.7, 1.2, 0.7], ['fernclump', 6, 0.7, 1.1, 0.6], ['mushrooms', 9, 0.8, 1.7, 0.6], ['mossstones', 12, 0.7, 1.7, 0.3], ['twigs', 14, 0.7, 1.4, 0]],
   moorheath: [['heatherbush', 84, 0.8, 1.7, 0.35], ['stones', 14, 0.7, 1.8, 0.4], ['skull', 0.5, 0.8, 1, 0]], silvergrass: [['stones', 7, 0.6, 1.6, 0.4], ['heatherbush', 8, 0.6, 1.1, 0.7], ['skull', 0.6, 0.8, 1.1, 0]],
   sheepdown: [['stones', 8, 0.6, 1.4, 0.5], ['gorse', 3, 0.5, 0.9, 0.9]], wetsand: [['shells', 14, 0.7, 1.3, 0.6], ['driftwood', 6, 0.6, 1.4, 0.4], ['wrack', 7, 0.7, 1.5, 0.6], ['stones', 6, 0.6, 1.3, 0.7]],

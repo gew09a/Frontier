@@ -23,7 +23,7 @@ export const TALL_GROWTH: Readonly<Partial<Record<BiomeId, readonly (readonly [k
   taiga: [['tallgrass', 760, 0.6, 9, 65], ['heather', 600, 0.65, 9, 70]], tundra: [['heather', 2600, 0.35, 10, 65]], steppe: [['plumes', 2900, 0.35, 22, 65], ['tallgrass', 1900, 0.2, 15, 70]],
   scrub: [['tallgrass', 1100, 0.45, 9, 65]], savanna: [['tallgrass', 2600, 0.3, 14, 65]], dunes: [['tallgrass', 200, 0.92, 8, 60]], mesa: [['tallgrass', 620, 0.6, 8, 65]], oasis: [['reeds', 500, 0.8, 8, 65]],
   jungle: [['fern', 1700, 0.35, 8, 65]], gloam: [['fern', 800, 0.5, 9, 70], ['tallgrass', 900, 0.4, 10, 75]], blight: [['tallgrass', 1100, 0.5, 9, 65]], badlands: [['tallgrass', 460, 0.7, 7, 70]],
-  rift: [['tallgrass', 1000, 0.6, 9, 65]], copperwood: [['fern', 520, 0.55, 9, 70]], valemead: [['tallgrass', 1500, 0.45, 13, 65], ['fern', 640, 0.6, 12, 70]], larchwood: [['fern', 420, 0.6, 9, 75]],
+  rift: [['tallgrass', 1000, 0.6, 9, 65]], copperwood: [['fern', 520, 0.55, 9, 70]], greatwood: [['fern', 1300, 0.45, 9, 65]], greatglade: [['tallgrass', 1200, 0.5, 13, 65]], valemead: [['tallgrass', 1500, 0.45, 13, 65], ['fern', 640, 0.6, 12, 70]], larchwood: [['fern', 420, 0.6, 9, 75]],
   moorheath: [['heather', 5200, 0.12, 19, 65], ['plumes', 420, 0.55, 12, 70]], silvergrass: [['plumes', 3200, 0.25, 22, 65], ['tallgrass', 2300, 0.2, 15, 70], ['heather', 700, 0.7, 12, 75]],
   sheepdown: [['tallgrass', 1300, 0.45, 14, 65], ['fern', 260, 0.75, 10, 70]], chalkdown: [['tallgrass', 160, 0.8, 13, 65]], chalkcliff: [['heather', 380, 0.65, 6, 65], ['tallgrass', 140, 0.8, 10, 70]],
 };
