@@ -1,10 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/near-skin.test.ts (2 tests) 37ms
+ ✓ packages/client/test/near-way.test.ts (2 tests) 10712ms
+   ✓ Eastgate (2)
+     ✓ is led through in both directions, also by an arrow that was there before 2349ms
 
  Test Files  1 passed (1)
       Tests  2 passed (2)
-   Start at  07:27:09
-   Duration  268ms (transform 45%, import 30%, tests 23%, worker 2%)
+   Start at  07:27:02
+   Duration  10.88s (tests 99%)
 
