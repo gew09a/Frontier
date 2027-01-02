@@ -1,36 +1,27 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontPlaces.test.ts (8 tests) 5313ms
-   ✓ a place of theirs (4)
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 2180ms
-     ✓ lets a wagon through on every way in every state 711ms
-   ✓ how it wakes (3)
-     ✓ forgets again when nobody comes 561ms
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1716ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46534ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 613ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9646ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 959ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35157ms
- ✓ packages/client/test/front-wear.test.ts (8 tests) 8809ms
-   ✓ the Vhar (4)
-     ✓ are told apart by their outline alone, rank by rank 930ms
-     ✓ have more on the graver it is, and other colours in another land 544ms
-   ✓ our soldiers (2)
-     ✓ are known from every Vhar by his outline, and cold against warm 1396ms
-   ✓ everybody in his clothes (2)
-     ✓ stays within what a body may cost, and says how tall he is 830ms
-     ✓ fights, falls and lies on the ground without a broken bone 439ms
- ✓ packages/server/test/frontBell.test.ts (2 tests) 9002ms
-   ✓ people run indoors when the bell rings, their squads leave what they were at, and nobody is anywhere all at once 6859ms
-   ✓ a fight before the place wakes nobody in it, and one between the houses rings the bell 749ms
+ ✓ packages/client/test/ui-realm.test.ts (12 tests) 52ms
+ ✓ packages/server/test/frontSneak.test.ts (11 tests | 1 skipped) 15459ms
+   ✓ not being seen (8)
+     ✓ past a small post: upright one is seen, crouched at night through what grows there one is not 8823ms
+     ✓ before his eyes in broad daylight one is seen all the same, behind his back not 1214ms
+     ✓ slower; over with the key, a jump, a blow of one's own; and no good in a fight 541ms
+     ✓ a fight carries: whoever has heard it looks round 547ms
+     ✓ says how much one is seen only while somebody is near who could 409ms
+     ✓ ends when one goes somewhere else: nobody creeps about in a hall for ever 394ms
+     ✓ is nothing at all with the switch off 363ms
+   ✓ what one loses out there (3)
+     ✓ a third of what was gathered on this trip, nothing else; told what it was; and one wakes up with ours 1697ms
+     ✓ nothing once it has been brought home, and nothing with the switch off 969ms
+     ✓ a camp of one's own behind their line is no place to wake up 500ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 1116ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 757ms
+ ✓ packages/client/test/front-gain.test.ts (3 tests) 5ms
 
  Test Files  4 passed (4)
-      Tests  23 passed (23)
-   Start at  13:48:55
-   Duration  81.95s (tests 85%, transform 11%, import 4%)
+      Tests  34 passed | 1 skipped (35)
+   Start at  13:49:48
+   Duration  26.01s (tests 65%, transform 21%, import 14%)
 
