@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { RiverLine } from '@frontier/shared';
 import type { Item } from '../frontier/batch.ts';
-import { RIVER, SALT } from './build.ts';
+import { salted } from './build.ts';
 import { createWaterMaterial } from './water.ts';
 
 /**
@@ -39,7 +39,7 @@ export function createRivers(lines: readonly RiverLine[]): Rivers {
         const o = first + i * n + q, x = p.x - dz * k * p.half, z = p.z + dx * k * p.half, h = p.level - deep * Math.max(0.04, 1 - k * k);
         // y is the size of a square for the shader's morph: next to nothing, so it always takes the second of each pair.
         pos.push(x, 0.01, z); level.push(p.level, p.level); height.push(h, h);
-        flow.push((dx * speed * 127) / 8, (dz * speed * 127) / 8, RIVER + Math.round(SALT * open * open), 1 + white * 126);
+        flow.push((dx * speed * 127) / 8, (dz * speed * 127) / 8, salted(open), 1 + white * 126);
         box.expandByPoint(v.set(x, p.level, z));
         if (i > 0 && q > 0) idx.push(o - n - 1, o - 1, o, o - n - 1, o, o - n);
       });
