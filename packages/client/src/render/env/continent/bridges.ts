@@ -42,7 +42,7 @@ export function bridgeProp(length: number, half: number, road: number, deep: num
       }
       wall.push({ p, f, g });
       // It is dark in there.
-      dark.push(xf(block(0.06, deep + crown + 0.2, R * 2 + 0.2, { bev: 0, y0: 0 }), { p: [back, -deep, z] }));
+      const up = deep > HIGH_M * 3 ? LOW_M + 1.2 : 0; dark.push(xf(block(0.06, deep + crown + 0.2 - up, R * 2 + 0.2, { bev: 0, y0: 0 }), { p: [back, up - deep, z] }));
       // Wedge stones round the arch, each a little out of line.
       for (let k = 0; k <= 8; k++) { const a = (Math.PI * k) / 8; ring.push(xf(block(0.34, 0.62, 0.72 * (R / 3), { bev: 0.05, y0: -0.31 }), { p: [face, spring + Math.sin(a) * (R + 0.22), z - Math.cos(a) * (R + 0.22)], r: [a - Math.PI / 2, 0, 0] })); }
       // Breakwaters up- and downstream of every pier.
