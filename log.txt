@@ -1,12 +1,13 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ tests/integration/sameEverywhere.test.ts (1 test) 361792ms
-   ✓ what both sides work out (1)
-     ✓ is the same with other sines: all towns, the lie of the land, what grows there, and all plans 361790ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 4171ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 461ms
+     ✓ the first enemy forgives everything, an elite does not 1024ms
 
  Test Files  1 passed (1)
-      Tests  1 passed (1)
-   Start at  14:50:54
-   Duration  361.92s (tests 100%)
+      Tests  20 passed (20)
+   Start at  14:57:32
+   Duration  10.10s (transform 48%, tests 42%, import 10%)
 
