@@ -1,14 +1,12 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/capeBridges.test.ts (6 tests) 7681ms
-   ✓ the bridges between the rocks (3)
-     ✓ carry whoever walks there, from rim to rim and back 1282ms
-   ✓ the sand of the Western Cape (3)
-     ✓ has a hundred ships on it, each where she can be seen whole, and nobody gets caught among them 387ms
+ ✓ packages/client/test/flora.test.ts (11 tests) 1962ms
+   ✓ what grows on the continent (6)
+     ✓ builds at every level, each far cheaper than the one before 1609ms
 
  Test Files  1 passed (1)
-      Tests  6 passed (6)
-   Start at  08:32:55
-   Duration  7.81s (tests 99%)
+      Tests  11 passed (11)
+   Start at  08:32:46
+   Duration  8.94s (transform 65%, tests 22%, import 13%)
 
