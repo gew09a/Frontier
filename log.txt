@@ -1,23 +1,75 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then
-20.4 km, 4216 m up, 1301 m swum, worst correction 6.834 mm
+ ✓ packages/server/test/frontMarks.test.ts (21 tests) 27339ms
+   ✓ strength (3)
+     ✓ does not come of a mark: whoever wears one is worth what he was, give or take little 6090ms
+     ✓ nor of three together, with the best gear: at most 1.48 of the crude kit over four fights, and never above 1.6 6503ms
+   ✓ a share (2)
+     ✓ is put by only for whoever has done something for the place, within the week 7664ms
+     ✓ can be neither handed over nor sold, and nobody gets round it by selling his own; what is made of it can go 6691ms
+ ✓ packages/server/test/nearBorder.test.ts (11 tests) 38263ms
+   ✓ without the switch (1)
+     ✓ there is the coast alone, in the frame it always had 824ms
+   ✓ Eastwood Vale behind Eastgate (10)
+     ✓ leaves the coast as it is to the bit, before its ground is there and after 3371ms
+     ✓ has no step along its whole border, nor have the others 15478ms
+     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 1062ms
+     ✓ has trees where they are drawn, none on the road, and beasts of its own 4987ms
+     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1282ms
+     ✓ leaves the net of the outposts as it is, so that a saved front goes on; and no outpost of the coast lies on its ground 4314ms
+     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 4132ms
+ ✓ packages/server/test/frontTrouble.test.ts (11 tests) 648ms
+   ✓ a war gate (4)
+     ✓ makes a place at peace a place at the front, and gives it its peace back 515ms
+stdout | packages/server/test/frontDev.test.ts > the dev panel in The Crossing > lets the owner go anywhere online, and never move the war the others play in
+slowest way: 94 ms
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > with walls in every country: sliding down them, along their foot and off their edges both sides say the same
-4.6 km, slid down 250 m, worst correction 3.346 mm, more than 5 cm 0 times
+ ✓ packages/server/test/frontDev.test.ts (4 tests) 15140ms
+   ✓ the dev panel in The Crossing (4)
+     ✓ lets the owner go anywhere online, and never move the war the others play in 1860ms
+     ✓ moves the war on a server for building the game 4149ms
+ ❯ packages/server/test/frontPower.test.ts (8 tests | 1 failed) 3201ms
+   ❯ who has how much (2)
+     ✓ goes by what they hold and how deep in the land, and nowhere by who is online 2ms
+     × and the wild ones by country: weak at the portal, and no country beyond the best gear by more than a little 3ms
+   ✓ what lies between two (2)
+     ✓ is the same share both ways, and has an end 0ms
+     ✓ counts between a player and an enemy, both ways, and between nobody else; and never for healing 18ms
+   ✓ how somebody stands to me (2)
+     ✓ has seven steps, each with a sign of its own, so that nobody needs the colour 0ms
+     ✓ and my own number goes up with the smallest ring 0ms
+   ✓ what gear can do and what it cannot (2)
+     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1348ms
+     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1826ms
+ ✓ packages/server/test/frontAway.test.ts (6 tests) 8ms
+ ✓ packages/server/test/frontSeek.test.ts (3 tests) 988ms
+ ✓ packages/client/test/front-guide.test.ts (2 tests) 4ms
+ ✓ packages/client/test/front-wild.test.ts (2 tests) 3285ms
+   ✓ what lives in the country (1)
+     ✓ has a body that is drawn, and whoever lies in the ground can get up out of it 2832ms
+   ✓ the caves (1)
+     ✓ have something of their own in every sort of country, made of whole numbers and not of too many triangles 451ms
 
-stdout | packages/client/test/aldermark.test.ts > prediction on the continent > flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms
-7.8 km flown and fallen, 52 times up or down, 5 s on the ground, worst correction 0.433 mm
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
- ✓ packages/client/test/aldermark.test.ts (8 tests) 171684ms
-   ✓ prediction on the continent (5)
-     ✓ twenty kilometres over cliffs, through rivers and between trees, at 0 to 200 ms: 5 cm off at most, but for the rim of a rock now and then 163424ms
-     ✓ with walls in every country: sliding down them, along their foot and off their edges both sides say the same 7598ms
-     ✓ flying: taking off, racing between trees and peaks, landing, getting off in the air, at 0 to 200 ms 634ms
+ FAIL  packages/server/test/frontPower.test.ts > who has how much > and the wild ones by country: weak at the portal, and no country beyond the best gear by more than a little
+AssertionError: expected 190 to be less than or equal to 175
+ ❯ packages/server/test/frontPower.test.ts:29:101
+     27|   it('and the wild ones by country: weak at the portal, and no country…
+     28|     const all = REGION_IDS.map((r) => REGIONS[r].levels.map(powerOf));
+     29|     expect(Math.min(...all.map((l) => l[0]!))).toBe(85); expect(Math.m…
+       |                                                                                                     ^
+     30|   });
+     31| });
 
- Test Files  1 passed (1)
-      Tests  8 passed (8)
-   Start at  09:20:53
-   Duration  177.74s (tests 97%, transform 2%, import 1%)
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
 
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 67 passed (68)
+   Start at  09:22:24
+   Duration  99.08s (tests 90%, transform 6%, import 3%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontPower.test.ts,title=packages/server/test/frontPower.test.ts > who has how much > and the wild ones by country%3A weak at the portal%2C and no country beyond the best gear by more than a little,line=29,column=101::AssertionError: expected 190 to be less than or equal to 175%0A ❯ packages/server/test/frontPower.test.ts:29:101%0A%0A
