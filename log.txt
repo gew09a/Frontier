@@ -1,120 +1,26 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/items.test.ts (36 tests) 1985ms
-   ✓ generated things (7)
-     ✓ hold together, whatever is rolled 559ms
-   ✓ what enemies drop (5)
-     ✓ every enemy names a table, and every table can be rolled for everybody 413ms
-   ✓ wearing (8)
-     ✓ never loses or doubles anything, whatever is put on, taken off and moved 314ms
- ✓ packages/shared/test/vale.test.ts (27 tests) 2223ms
-   ✓ who and what is where (12)
-     ✓ nobody who goes from haunt to haunt lies in wait where people learn to fight 1301ms
-     ✓ enemies: many, reachable, out of the water, of the level the map promises, and away from people 350ms
- ✓ packages/shared/test/crafts.test.ts (25 tests) 6456ms
-   ✓ what comes out (6)
-     ✓ is worth what a rare find of its level is worth, never more 3924ms
-     ✓ is the same thing every time, and looks like something the wardrobe knows 1543ms
-     ✓ does not pay for itself at a merchant's 385ms
-   ✓ a recipe somebody has found (5)
-     ✓ makes a slightly better thing than the usual pattern, always, and one that is worn from the same level 453ms
- ✓ packages/shared/test/aldermark.test.ts (15 tests) 307ms
- ✓ packages/shared/test/talents.test.ts (39 tests) 194ms
- ✓ packages/shared/test/dungeons.test.ts (24 tests) 4430ms
-   ✓ drowned_abbey (5)
-     ✓ is written without mistakes, and can be played to the end 1178ms
-     ✓ shut gates hold 1086ms
-   ✓ the Drowned Abbey (2)
-     ✓ is played in the order it is meant to be, over the town as well as by way of the wine 1104ms
- ✓ packages/shared/test/walls.test.ts (12 tests) 2707ms
-   ✓ ground one may walk on (2)
-     ✓ on the ground of Briarvale too, wherever nothing near is a wall 1956ms
- ✓ packages/shared/test/jump.test.ts (17 tests) 555ms
-   ✓ says the same to a server and to a browser that has every number off the wire 453ms
- ✓ packages/shared/test/dungeonGround.test.ts (21 tests) 601ms
- ✓ packages/shared/test/settlements.test.ts (26 tests) 74ms
- ✓ packages/shared/test/diving.test.ts (11 tests) 2025ms
-   ✓ Stillmere's lake (3)
-     ✓ can be waded into, swum across, dived to its bed and left again, from every side 1455ms
-     ✓ lets nobody out through its bed, whatever he does, and leaves nobody stuck 468ms
- ✓ packages/shared/test/realm.test.ts (15 tests) 468ms
-   ✓ ground (3)
-     ✓ has a site of every kind for every region, whatever the land offers 435ms
- ✓ packages/shared/test/barter.test.ts (24 tests) 82ms
- ✓ packages/shared/test/nodes.test.ts (27 tests) 116ms
- ✓ packages/shared/test/bounds.test.ts (7 tests) 2744ms
-   ✓ once round the bounds (7)
-     ✓ sends nobody against anything more than a level below what the quest is meant for, nor more than one above 2729ms
- ✓ packages/shared/test/caves.test.ts (8 tests) 452ms
- ✓ packages/shared/test/movement.test.ts (12 tests) 105ms
- ✓ packages/shared/test/proving-grounds.test.ts (10 tests) 100ms
- ✓ packages/shared/test/giants.test.ts (8 tests) 1043ms
- ✓ packages/shared/test/siege.test.ts (11 tests) 28ms
- ✓ packages/shared/test/hills.test.ts (13 tests) 1517ms
-   ✓ hills (8)
-     ✓ is the same twice on real ground, jumps, dashes, cliffs and all 1494ms
- ✓ packages/shared/test/proving-match.test.ts (14 tests) 9ms
- ✓ packages/shared/test/dungeonSpoils.test.ts (4 tests) 10665ms
-   ✓ what a dungeon gives, by how many have earned it (4)
-     ✓ rolled thousands of times it comes to the same 10617ms
- ✓ packages/shared/test/widePulse.test.ts (18 tests) 314ms
- ✓ packages/shared/test/onward.test.ts (7 tests) 503ms
-   ✓ out in the world (7)
-     ✓ whoever has begun a story is told it to its end and in its order, however much he grows meanwhile 357ms
- ✓ packages/shared/test/frontSneak.test.ts (12 tests) 10ms
- ✓ packages/shared/test/named_items.test.ts (6 tests) 49ms
- ✓ packages/shared/test/guardrails.test.ts (8 tests) 10ms
- ✓ packages/shared/test/growth.test.ts (7 tests) 2739ms
-   ✓ what grows on the continent (7)
-     ✓ plants about as many as the table says, and the same ones every time 1217ms
-     ✓ keeps its distance across the borders of cells 1283ms
- ✓ packages/shared/test/feedback.test.ts (6 tests) 12ms
- ✓ packages/shared/test/town.test.ts (6 tests) 15264ms
-   ✓ towns out of rules (6)
-     ✓ holds its rules whatever the land is like (stage 3) 1026ms
-     ✓ holds its rules whatever the land is like (stage 4) 1934ms
-     ✓ holds its rules whatever the land is like (stage 5) 3895ms
-     ✓ holds its rules whatever the land is like (stage 6) 6285ms
-     ✓ keeps what is there when it grows: streets, borders, and every house that somebody has built since it is a town 1946ms
- ✓ packages/shared/test/thread.test.ts (23 tests) 83ms
- ✓ packages/shared/test/realm-walls.test.ts (3 tests) 472ms
-   ✓ walls round a place (3)
-     ✓ open where the street goes through, square to it, and nowhere else 324ms
- ✓ packages/shared/test/host.test.ts (3 tests) 1046ms
-   ✓ the Host (3)
-     ✓ lays a hold out the same way every time, more of it the stronger it is 1034ms
- ✓ packages/shared/test/hops.test.ts (1 test) 1981ms
-   ✓ hopping all over Briarvale (1)
-     ✓ leaves nobody where nobody should be, and nobody stuck 1980ms
- ✓ packages/shared/test/vale-villages.test.ts (6 tests) 237ms
- ✓ packages/shared/test/proving-meter.test.ts (8 tests) 5ms
- ✓ packages/shared/test/hatbox.test.ts (32 tests) 30ms
- ✓ packages/shared/test/frontTales.test.ts (3 tests) 30ms
- ✓ packages/shared/test/layout.test.ts (80 tests) 336ms
- ✓ packages/shared/test/validation.test.ts (2 tests) 18ms
- ✓ packages/shared/test/bearings.test.ts (3 tests) 8ms
- ✓ packages/shared/test/weather.test.ts (4 tests) 237ms
- ✓ packages/shared/test/pace.test.ts (5 tests) 4ms
- ✓ packages/shared/test/progression.test.ts (4 tests) 5ms
- ✓ packages/shared/test/sunken_mill.test.ts (4 tests) 14ms
- ✓ packages/shared/test/stormglass_light.test.ts (3 tests) 13ms
- ✓ packages/shared/test/exact.test.ts (2 tests) 746ms
-   ✓ sines of our own (2)
-     ✓ are sines: as good as the ones of the language, to the last digits 744ms
- ✓ packages/shared/test/surface-quick.test.ts (1 test) 805ms
-   ✓ what one walks on in a market place (1)
-     ✓ is the same height whether one asks quickly or asks every corner of its rim 804ms
- ✓ packages/shared/test/poses.test.ts (2 tests) 95ms
- ✓ packages/shared/test/proving-rooms.test.ts (4 tests) 8ms
- ✓ packages/shared/test/continent.test.ts (2 tests) 38ms
+ ✓ packages/server/test/frontHalls.test.ts (19 tests) 18128ms
+   ✓ what they are inside (6)
+     ✓ each can be played from the door to the last of them, in both lives, and nobody of the old world is in it 341ms
+     ✓ every hall has a rare thing to make a mark of, at the last of them, and for five twice as often as for one 4595ms
+   ✓ a shrine (1)
+     ✓ while it stands some of those who fall before the places it serves get up again, once, and count only when they stay down 1047ms
+   ✓ one of them in the land (6)
+     ✓ a door one goes through, a fight, and out again before it 325ms
+     ✓ whoever is inside has not gone: the war counts him, and those he has called wait before the door for their time 605ms
+     ✓ to its end: those out there have less to eat, everybody reads it, there is something for it, and it says how much is left 725ms
+     ✓ and whoever stands in the camp then sees them get up and go, one after the other 1564ms
+stdout | packages/server/test/frontTrade.test.ts > money in the second world > a first evening brings what three to five useful things cost
+a first evening: 8s 85c for quests, 3s 4c from forty of theirs; a useful thing costs 2s 62c
 
- Test Files  52 passed (52)
-      Tests  671 passed (671)
-   Start at  13:26:54
-   Duration  108.08s (tests 61%, import 34%, transform 5%)
+ ✓ packages/server/test/frontTrade.test.ts (16 tests) 359ms
+   ✓ money in the second world (6)
+     ✓ making things is not how one gets rich, and neither is selling what they are made of 305ms
 
-     Import  1081 modules were evaluated 1940 times · 35.15s total, 34% of tracked time
-             ~15.56s faster with isolate: false — shared modules are evaluated once per worker instead of once per file
-             learn more: https://vitest.dev/guide/improving-performance#test-isolation
+ Test Files  2 passed (2)
+      Tests  35 passed (35)
+   Start at  13:29:35
+   Duration  20.07s (tests 93%, import 6%, transform 1%)
 
