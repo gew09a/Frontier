@@ -1,54 +1,10 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ❯ packages/client/test/flora.test.ts (11 tests | 1 failed) 1361ms
-   ❯ what grows on the continent (6)
-     ✓ builds at every level, each far cheaper than the one before 1125ms
-     ✓ has at least three of everything 2ms
-     ✓ is about as thick as what one bumps into 21ms
-     ✓ is about as tall as the shared table says, and as tall from afar as from near 11ms
-     × keeps the boughs of old trees above the camera, and leaves off everybody's face 14ms
-     ✓ lets one walk under a dragon 1ms
-   ✓ what is still hot beside lava (1)
-     ✓ is the same tree and the same rock as further off, but for the coals on its twigs 7ms
-   ✓ what lies about (3)
-     ✓ builds, and is small 138ms
-     ✓ covers every country, with models for all of it 24ms
-     ✓ is dealt out the same every time, and never inside a tree 13ms
-   ✓ the kit as a whole (1)
-     ✓ offers the new kinds to every batch, and does not burden the old zones with them 4ms
+ ✓ packages/shared/test/giants.test.ts (8 tests) 1312ms
 
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  07:27:30
+   Duration  7.32s (transform 66%, tests 18%, import 16%)
 
- FAIL  packages/client/test/flora.test.ts > what grows on the continent > keeps the boughs of old trees above the camera, and leaves off everybody's face
-AssertionError: expected [ Array(1) ] to deeply equal []
-
-- Expected
-+ Received
-
-- []
-+ [
-+   "3:
-+ mossoak:0 has boughs at 3.7 m (scale 0.5)
-+ mossoak:1 has boughs at 2.7 m (scale 0.5)
-+ mossoak:2 has boughs at 2.6 m (scale 0.5)",
-+ ]
-
- ❯ packages/client/test/flora.test.ts:73:10
-     71|       if (SMALL.has(k)) corners(of(k, v, 0), (_x, y, _z, card) => { if…
-     72|       return [bough < (k === 'burnttree' || k === 'seapine' ? 3.2 : 4)…
-     73|     }))).toEqual([]);
-       |          ^
-     74|   });
-     75|
-
-⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
-
-
- Test Files  1 failed (1)
-      Tests  1 failed | 10 passed (11)
-   Start at  07:27:32
-   Duration  6.71s (transform 67%, tests 20%, import 13%)
-
-
-::error file=/home/runner/work/Frontier/Frontier/packages/client/test/flora.test.ts,title=packages/client/test/flora.test.ts > what grows on the continent > keeps the boughs of old trees above the camera%2C and leaves off everybody's face,line=73,column=10::AssertionError: expected [ Array(1) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "3:%0A+ mossoak:0 has boughs at 3.7 m (scale 0.5)%0A+ mossoak:1 has boughs at 2.7 m (scale 0.5)%0A+ mossoak:2 has boughs at 2.6 m (scale 0.5)",%0A+ ]%0A%0A ❯ packages/client/test/flora.test.ts:73:10%0A%0A
