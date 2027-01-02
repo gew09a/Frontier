@@ -1,12 +1,16 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontLearning.test.ts (12 tests) 931ms
-   ✓ what there is to learn (4)
-     ✓ takes about three hours for the first and forty to fifty for all of it, by the reckoning 882ms
+ ✓ packages/server/test/crafts.test.ts (24 tests) 4207ms
+   ✓ at a vein (6)
+     ✓ two at once for whoever stands there, and it is still there for the next one 2498ms
+   ✓ the first order (1)
+     ✓ shows a newcomer how it goes, from the wolves to the gloves, and leaves him something for himself 461ms
+   ✓ everything there is to make (2)
+     ✓ is no way to print money: the stuff is not for sale, and a merchant pays little more for the thing than for a few hands full of it 332ms
 
  Test Files  1 passed (1)
-      Tests  12 passed (12)
+      Tests  24 passed (24)
    Start at  13:42:43
-   Duration  7.72s (transform 73%, import 15%, tests 12%)
+   Duration  9.83s (transform 46%, tests 43%, import 11%)
 
