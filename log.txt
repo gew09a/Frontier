@@ -1,39 +1,22 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/nearBorder.test.ts (11 tests) 43821ms
-   ✓ without the switch (1)
-     ✓ there is the coast alone, in the frame it always had 815ms
-   ✓ Eastwood Vale behind Eastgate (10)
-     ✓ leaves the coast as it is to the bit, before its ground is there and after 3486ms
-     ✓ has no step along its whole border, nor have the others 15239ms
-     ✓ is entered by an open gate, on a road that goes on, and the other neighbors have theirs 1040ms
-     ✓ has trees where they are drawn, none on the road, and beasts of its own 6316ms
-     ✓ has walls of loose stone on the sheep hills of the Western Cape: one stands before them, and none is on a road 1326ms
-     ✓ leaves the net of the outposts as it is, so that a saved front goes on; and no outpost of the coast lies on its ground 4343ms
-     ✓ comes when somebody walks up to it, is under whoever is put right into it, and whoever falls there wakes up on the coast 4374ms
- ✓ packages/server/test/frontPower.test.ts (8 tests) 3175ms
-   ✓ what gear can do and what it cannot (2)
-     ✓ crude: small beasts yes, a scout is close, a soldier of a post is a loss 1338ms
-     ✓ of their own power: one is a fight, a squad never; and three people who keep together have that squad 1812ms
- ✓ packages/server/test/frontSlaves.test.ts (5 tests) 51ms
- ✓ packages/server/test/nearForest.test.ts (5 tests) 3860ms
-   ✓ the Giant Forest (5)
-     ✓ has its trees where its land has lifted the ground for them (scripts/worldgen/sculpt/grove.py, after nearzone.py) 531ms
-     ✓ has trunks fifty metres through, and no two of one shape 406ms
-     ✓ leaves every road free, two metres to each side 515ms
- ✓ packages/server/test/nearForestFolk.test.ts (4 tests) 5354ms
-   ✓ who lives in the Giant Forest (4)
-     ✓ lets one walk round the eldest tree and out on the piers, on foot and on a horse, both ways 1251ms
-     ✓ leaves every road free, also through the felled giant 333ms
-     ✓ puts nobody into a wall, and knows all whom it names 1265ms
- ✓ packages/server/test/nearSights.test.ts (4 tests) 2643ms
-   ✓ what the neighbor zones have of their own (4)
-     ✓ leaves every road free 405ms
- ✓ packages/server/test/nearLands.test.ts (8 tests) 512ms
+ ✓ packages/server/test/valeBalance.test.ts (20 tests) 8506ms
+   ✓ Briarvale is a fair fight (20)
+     ✓ warrior against one of its own level: wins, and notices 968ms
+     ✓ mage against one of its own level: wins, and notices 522ms
+     ✓ ranger against one of its own level: wins, and notices 543ms
+     ✓ the first enemy forgives everything, an elite does not 2033ms
+     ✓ greymaw can be beaten alone two levels late, and lasts longer than a moment against three 347ms
+     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 398ms
+     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 432ms
+     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 378ms
+     ✓ grole can be beaten alone two levels late, and lasts longer than a moment against three 319ms
+     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 379ms
+     ✓ the Hollow King falls to two who know what they are doing 395ms
 
- Test Files  7 passed (7)
-      Tests  45 passed (45)
-   Start at  12:10:45
-   Duration  62.83s (tests 95%, import 4%)
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  12:26:04
+   Duration  17.14s (tests 50%, transform 42%, import 8%)
 
