@@ -1,10 +1,47 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/shared/test/proving-match.test.ts (14 tests) 12ms
+ ❯ packages/client/test/grown.test.ts (20 tests | 1 failed) 853ms
+   ✓ who is played by a model of the land (4)
+     ✓ nobody, unless one asks for it 20ms
+     ✓ only kinds there are, with looks to choose from 17ms
+     ✓ no tree is stretched by more than a fifth: what is higher stays one of ours, and no wood gets lower 47ms
+     ✓ every look of a kind is seen somewhere, and one place always shows the same one 55ms
+   ❯ a model made to fit (10)
+     ✓ has a trunk exactly as broad as what one bumps into, and is as high as ours 20ms
+     ✓ gets slimmer all the way up, without a step, and a bough stays where it was 4ms
+     ✓ a crown has no more leaves than ours, loses those that lie deepest, and brings no corner nobody needs 32ms
+     × those numbers are what our own trees have 456ms
+     ✓ the light ring around a tree one can fell lies outside their bark 24ms
+     ✓ no conifer has branches where one looks and fights 2ms
+     ✓ goes into the same batch as ours, bark and leaves in one draw 15ms
+     ✓ a stump is a stump all the way up: what is made higher takes more bark, not longer bark 1ms
+     ✓ knows cut wood from berries: the same green in the mask, on another sheet 2ms
+     ✓ comes out of its file as it went in 5ms
+   ✓ leaves with holes between them (2)
+     ✓ are packed with their holes, and keep their colour at the edge 47ms
+     ✓ do not get thinner or darker with every step away from the tree 73ms
+   ✓ packing what stands in the land (3)
+     ✓ takes them while they are still being made, and says so 3ms
+     ✓ lets two kinds of tree lie on one sheet of leaves 10ms
+     ✓ leaves out a model whose picture has not been fetched, and packs the rest 5ms
+   ✓ when a model is asked for and is not there (1)
+     ✓ ours stands in its place 14ms
 
- Test Files  1 passed (1)
-      Tests  14 passed (14)
-   Start at  07:27:28
-   Duration  281ms (transform 78%, import 12%, tests 7%, worker 2%)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
 
+ FAIL  packages/client/test/grown.test.ts > a model made to fit > those numbers are what our own trees have
+AssertionError: silverbirch 0: 716: expected 315.8523729221565 to be less than or equal to 12
+ ❯ packages/client/test/grown.test.ts:89:87
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  07:27:27
+   Duration  9.64s (transform 76%, import 15%, tests 9%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/client/test/grown.test.ts,title=packages/client/test/grown.test.ts > a model made to fit > those numbers are what our own trees have,line=89,column=87::AssertionError: silverbirch 0: 716: expected 315.8523729221565 to be less than or equal to 12%0A ❯ packages/client/test/grown.test.ts:89:87%0A%0A
