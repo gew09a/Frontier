@@ -1,47 +1,10 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ tests/integration/landSense.test.ts (20 tests) 57027ms
-   ✓ hollowdown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 5901ms
-   ✓ sallowfen (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2118ms
-   ✓ elderwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3522ms
-   ✓ skerrow (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2592ms
-   ✓ dawnreach (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 4665ms
-   ✓ highmarch (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2593ms
-   ✓ amberveldt (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3582ms
-   ✓ jadewater (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3561ms
-   ✓ sunscar (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2564ms
-   ✓ frostmere (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 2937ms
-   ✓ gloamwood (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1730ms
-   ✓ palewaste (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1989ms
-   ✓ cinderlands (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 3212ms
-   ✓ stormcrown (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1715ms
-   ✓ wyrmspine (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1213ms
-   ✓ riven (1)
-     ✓ has nothing in its roads and tracks, and its boats on the water 1636ms
-   ✓ hollowdown, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 3127ms
-   ✓ sallowfen, thing by thing (1)
-     ✓ has nothing that runs into anything else, hangs in the air or has sunk into the ground 2144ms
-   ✓ knows how much ground every kind of thing covers 5557ms
-
- Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  14:50:55
-   Duration  65.84s (tests 87%, transform 11%, import 2%)
-
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+[warning] THREE.WARNING: Multiple instances of Three.js being imported.
+c1 {"calls":73,"triangles":417856,"programs":20,"geometries":100,"x":-3000,"y":33,"z":-1400,"fetchMs":446,"createMs":4700,"helped":true,"settleMs":134,"built":4,"updateMs":0.027,"slots":133,"kinds":37,"items":54,"vertices":193654,"near":45,"far":36,"cards":10649,"portraits":54,"home":"f_shoulder"}
+c2 {"calls":73,"triangles":367832,"spent":{"land":868,"rivers":7,"bridges":28,"things":4,"woods":15,"air":1},"drawn":{"land":47,"woods":2,"bridges":1,"things":4,"air":1,"rivers":4,"puffs":1,"drift":1},"x":-2000,"y":-21,"z":-700,"fetchMs":446,"createMs":4700,"helped":true,"settleMs":808,"built":28,"u
+c3 {"calls":75,"triangles":395934,"spent":{"land":977,"rivers":7,"bridges":36,"things":18,"woods":19,"air":1},"drawn":{"land":47,"woods":2,"bridges":1,"things":5,"air":1,"rivers":5,"puffs":1,"drift":1},"x":-1150,"y":-27,"z":-500,"fetchMs":446,"createMs":4700,"helped":true,"settleMs":565,"built":40,"
+c4 {"calls":83,"triangles":356703,"spent":{"land":938,"rivers":21,"bridges":36,"things":31,"woods":23,"air":1},"drawn":{"land":41,"woods":2,"bridges":2,"things":17,"air":1,"rivers":6,"puffs":1,"drift":1},"x":-500,"y":-22,"z":-350,"fetchMs":446,"createMs":4700,"helped":true,"settleMs":372,"built":16,
+c5 {"calls":85,"triangles":437895,"spent":{"land":885,"rivers":21,"bridges":17,"things":32,"woods":19,"air":1},"drawn":{"land":52,"woods":2,"bridges":1,"things":8,"air":1,"rivers":7,"puffs":1,"drift":1},"x":-450,"y":-25,"z":500,"fetchMs":446,"createMs":4700,"helped":true,"settleMs":434,"built":20,"u
+c6 {"calls":83,"triangles":414984,"spent":{"land":922,"rivers":15,"bridges":23,"things":33,"woods":22,"air":1},"drawn":{"land":49,"woods":2,"bridges":3,"things":8,"air":1,"rivers":6,"puffs":1,"drift":1},"x":-200,"y":-22,"z":1100,"fetchMs":446,"createMs":4700,"helped":true,"settleMs":392,"built":24,"
+c7 {"calls":83,"triangles":422337,"spent":{"land":919,"rivers":15,"bridges":19,"things":45,"woods":21,"air":1},"drawn":{"land":50,"woods":2,"bridges":2,"things":9,"air":1,"rivers":5,"puffs":1,"drift":1},"x":-100,"y":-23,"z":2100,"fetchMs":446,"createMs":4700,"helped":true,"settleMs":558,"built":32,"
+c8 {"calls":73,"triangles":377147,"spent":{"land":919,"rivers":8,"bridges":6,"things":46,"woods":19,"air":1},"drawn":{"land":47,"woods":2,"bridges":1,"things":3,"air":1,"rivers":5,"puffs":1,"drift":1},"x":-100,"y":-21,"z":2900,"fetchMs":446,"createMs":4700,"helped":true,"settleMs":435,"built":32,"up
