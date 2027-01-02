@@ -103,5 +103,5 @@ describe('they push back', () => {
 
 it('goes on with a front that was written down before any of this, and with its own', () => {
   const f = new Field(); f.press(EAST, 8, 12); const own = outpostsFrom(plan, JSON.parse(JSON.stringify(f.o)))!; expect(own.pushes).toEqual(f.o.pushes); f.o = own; f.pass(3, 12); expect(f.o.pushes!.length).toBe(1);
-  const old = JSON.parse(JSON.stringify(new Field().o)) as OutpostsWar; delete old.pushes; delete old.sawAt; expect(old.key).toBe('asqa0j'); const g = new Field(); g.o = outpostsFrom(plan, old)!; g.press(EAST, 7, 12); expect(g.o.pushes!.length).toBe(1);
+  const old = JSON.parse(JSON.stringify(new Field().o)) as OutpostsWar; delete old.pushes; delete old.sawAt; expect(old.key).toBe('7fiwu8'); const g = new Field(); g.o = outpostsFrom(plan, old)!; g.press(EAST, 7, 12); expect(g.o.pushes!.length).toBe(1);
 });
