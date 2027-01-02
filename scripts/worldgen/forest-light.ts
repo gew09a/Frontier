@@ -10,7 +10,7 @@ const SHAFTS = 110, dice = (n: number): number => { const s = Math.sin(n * 127.1
 const trees = FOREST_TREES.filter((t) => t.shape !== 'stump'), out: { x: number; z: number; r: number; shaft: boolean }[] = [];
 /** Metres to the nearest crown: a little less broad than she is, for her hem is thin. */
 const open = (x: number, z: number): number => trees.reduce((m, t) => Math.min(m, Math.hypot(x - t.x, z - t.z) - t.high * 0.36), 1e9);
-const holes: { x: number; z: number; r: number }[] = []; for (let x = 4500; x <= 7900; x += 40) for (let z = 1300; z <= 5600; z += 40) { const r = open(x, z); if (r > 8 && nearAt(x, z)?.id === 'forest') holes.push({ x, z, r: Math.min(190, r + 30) }); }
+const holes: { x: number; z: number; r: number }[] = []; for (let x = 4500; x <= 7900; x += 40) for (let z = 1300; z <= 5600; z += 40) { const r = open(x, z); if (r > 15 && r < 330 && nearAt(x, z)?.id === 'forest') holes.push({ x, z, r: Math.min(190, r + 30) }); }
 holes.sort((a, b) => b.r - a.r); for (const h of holes) if (!out.some((o) => Math.hypot(o.x - h.x, o.z - h.z) < 0.62 * (o.r + h.r))) out.push({ ...h, shaft: false });
 const free = (x: number, z: number): boolean => nearAt(x, z)?.id === 'forest' && trees.every((t) => Math.hypot(x - t.x, z - t.z) > 0.95 * t.thick) && !out.some((o) => Math.hypot(o.x - x, o.z - z) < (o.shaft ? 74 : o.r + 14)); let n = 0;
 for (const road of contRoads()) for (let i = 8; i < road.points.length - 8; i += 15) { const p = road.points[i]!; if (nearAt(p.x, p.z)?.id !== 'forest') continue; n++; const a = dice(n * 3.1) * 6.283, d = 6 + 26 * dice(n * 5.3), x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; if (free(x, z)) out.push({ x, z, r: 7.5 + 7.5 * dice(n * 7.7), shaft: true }); }
