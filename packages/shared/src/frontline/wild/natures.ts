@@ -11,7 +11,7 @@ import { WILD_KINDS, type WildKind } from './beasts.ts';
 import type { Nature } from './types.ts';
 
 /** Countries that are something of their own, whatever grows there. Any other goes by what grows on the spot, so a country drawn tomorrow needs no line. */
-const OF_COUNTRY: Readonly<Record<string, Nature>> = { f_strand: 'strand', f_longgrass: 'grass', f_bellows: 'fire', f_underbough: 'wood', f_shoulder: 'high', f_teeth: 'salt', f_fen: 'fen', f_falls: 'falls', f_steps: 'steps', f_drums: 'drums', f_seat: 'seat', f_larder: 'field' };
+const OF_COUNTRY: Readonly<Record<string, Nature>> = { f_strand: 'strand', f_longgrass: 'grass', f_bellows: 'fire', f_underbough: 'wood', f_shoulder: 'high', f_teeth: 'salt', f_fen: 'fen', f_falls: 'falls', f_steps: 'steps', f_drums: 'drums', f_seat: 'seat', f_larder: 'field', f_forest: 'wood', f_highwood: 'wood' };
 const OF_BIOME: Readonly<Record<BiomeId, Nature>> = alike({
   meadow: 'field', downs: 'field', oasis: 'field', marsh: 'fen', broadleaf: 'wood', oldgrowth: 'wood', mangrove: 'fen', jungle: 'wood', conifer: 'wood', taiga: 'wood', beach: 'strand', seacliff: 'strand', heath: 'strand', saltflat: 'salt',
   alpine: 'high', tundra: 'high', glacier: 'high', scree: 'high', snowpeak: 'high', steppe: 'grass', scrub: 'grass', savanna: 'grass', dunes: 'grass', mesa: 'fire', badlands: 'fire', ashland: 'fire', lavafield: 'fire', gloam: 'seat', blight: 'seat', stormrock: 'seat', rift: 'seat',

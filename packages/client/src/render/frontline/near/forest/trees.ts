@@ -4,10 +4,12 @@ import { farForm, FOREST_TREES, forestForm, type Tree, type TreeForm } from '@fr
 import { runSteps, type Steps } from '../../../../steps.ts';
 import { PLAIN } from '../../../graphics.ts';
 import { boughSkin, FOLIAGE, leafSteps, type Foliage } from '../../../env/giants/crown.ts';
-import { barkMaterial, leafMaterial } from '../../../env/giants/material.ts';
+import { barkMaterial, floraMaterial, leafMaterial } from '../../../env/giants/material.ts';
 import { createSkin, dice } from '../../../env/giants/skin.ts';
 import { GRADES, trunkSteps, type Grade } from '../../../env/giants/trunk.ts';
 import { crownOf } from './crown.ts';
+import { dress, joined, mossed } from './dress.ts';
+import { ROOF } from './roofLaid.ts';
 import { sawn } from './stump.ts';
 
 /**
@@ -36,12 +38,12 @@ function dyed(g: THREE.BufferGeometry, t: Tree): void {
 }
 function barked(g: THREE.BufferGeometry, t: Tree): void { const a = (g.getAttribute('color') as THREE.BufferAttribute).array as Float32Array, c = BARKS[Math.floor(dice(t.x + t.z * 0.61) * BARKS.length)]!; for (let i = 0; i < a.length; i += 3) { a[i] = a[i]! * c.r; a[i + 1] = a[i + 1]! * c.g; a[i + 2] = a[i + 2]! * c.b; } }
 
-interface Made { wood: THREE.BufferGeometry; leaves: THREE.BufferGeometry | null }
+interface Made { wood: THREE.BufferGeometry; leaves: THREE.BufferGeometry | null; green?: THREE.BufferGeometry }
 function* make(f: TreeForm, what: Fine | 'hull', ground: (x: number, z: number) => number): Steps<Made> {
-  const skin = createSkin(), stump = f.tree.shape === 'stump', c = stump ? { heaps: [], boughs: [] } : crownOf(f, what === 'far' || what === 'hull'); yield 0.05;
-  yield* trunkSteps(f, skin, what === 'hull' ? HULL : WOOD[what], ground, () => 0); if (what !== 'hull') { boughSkin(c.boughs, skin, what === 'near' ? 6 : 3, 'green'); yield 0.5; }
-  const wood = yield* skin.build(); barked(wood, f.tree); if (stump) return { wood: sawn(wood, f, what === 'near' ? 48 : what === 'hull' ? 6 : 18), leaves: null };
-  const leaves = yield* leafSteps(f, c.heaps, [], what === 'hull' ? HULL_LEAVES : LEAVES[what]); dyed(leaves, f.tree); return { wood, leaves };
+  const skin = createSkin(), stump = f.tree.shape === 'stump', c = stump ? { heaps: [], boughs: [] } : crownOf(f, what === 'far' || what === 'hull', ROOF[f.tree.id]); yield 0.05;
+  yield* trunkSteps(f, skin, what === 'hull' ? HULL : WOOD[what], ground, () => 0); const green = what === 'near' && !stump ? createSkin() : null, small = what === 'hull' || stump ? null : dress(f, skin, green, what, c.boughs, LEAVES[what]); yield 0.4; if (what !== 'hull') { boughSkin(c.boughs, skin, what === 'near' ? 6 : 3, 'green'); yield 0.5; }
+  const wood = yield* skin.build(); barked(wood, f.tree); if (what !== 'hull') mossed(wood, f); if (stump) return { wood: sawn(wood, f, what === 'near' ? 48 : what === 'hull' ? 6 : 18), leaves: null };
+  const leaves = yield* leafSteps(f, c.heaps, [], what === 'hull' ? HULL_LEAVES : LEAVES[what]); dyed(leaves, f.tree); return { wood, leaves: small ? joined(leaves, yield* small.leaves()) : leaves, ...(green ? { green: yield* green.build() } : {}) };
 }
 
 /** Many geometries of one kind in one, of which single ones can be taken out and put back: their corners stay, their faces shrink to nothing. */
@@ -64,7 +66,7 @@ export function createGrove(): Grove {
     const mx = FOREST_TREES.reduce((s, t) => s + t.x, 0) / FOREST_TREES.length, mz = FOREST_TREES.reduce((s, t) => s + t.z, 0) / FOREST_TREES.length;
     for (let q = 0; q < 4; q++) {
       const list = all.filter(({ t }) => (t.x < mx ? 0 : 1) + (t.z < mz ? 0 : 2) === q), made: Made[] = []; for (const o of list) { made.push(await runSteps(make(farForm(o.t), 'hull', () => o.t.y), () => 3, () => {})); if (gone) return; }
-      const wood = gathered(made.map((m) => m.wood), barkMaterial(), `great trees far ${q}`), leafy = list.filter((_, i) => made[i]!.leaves), leaves = gathered(made.flatMap((m) => m.leaves ?? []), leafMaterial(), `great crowns far ${q}`); object.add(wood.mesh, leaves.mesh);
+      const wood = gathered(made.map((m) => m.wood), barkMaterial(false, true), `great trees far ${q}`), leafy = list.filter((_, i) => made[i]!.leaves), leaves = gathered(made.flatMap((m) => m.leaves ?? []), leafMaterial(), `great crowns far ${q}`); object.add(wood.mesh, leaves.mesh);
       list.forEach((o, i) => { const j = leafy.indexOf(o); o.hull = (on) => { wood.show(i, on); if (j >= 0) leaves.show(j, on); }; if (o.shown) o.hull(false); });
     }
   })().catch((e: unknown) => { console.warn('the great trees could not be made:', e); });
@@ -76,7 +78,7 @@ export function createGrove(): Grove {
         // The nearest first; and of her, first what is missing altogether.
         let o: One | null = null, g: Fine | null = null; for (const q of all) { const w = want(q); if (w && (!o || q.d < o.d)) { o = q; g = w; } } if (!o || !g || gone) break;
         if (g === 'near' && !o.has.lean) g = 'lean'; const f = forestForm(o.t), m = await runSteps(make(f, g, contHeight), () => 3, () => {}), meshes: THREE.Mesh[] = []; if (gone) return;
-        for (const [geo, mat, name] of [[m.wood, barkMaterial(), 'wood'], [m.leaves, leafMaterial(), 'leaves']] as const) if (geo) { const q = new THREE.Mesh(geo, mat); q.name = `great tree ${o.t.id} ${name} ${g}`; q.receiveShadow = true; q.matrixAutoUpdate = false; q.visible = false; object.add(q); meshes.push(q); }
+        for (const [geo, mat, name] of [[m.wood, barkMaterial(false, true), 'wood'], [m.leaves, leafMaterial(), 'leaves'], [m.green, floraMaterial(), 'ferns']] as const) if (geo) { const q = new THREE.Mesh(geo, mat); q.name = `great tree ${o.t.id} ${name} ${g}`; q.receiveShadow = true; q.matrixAutoUpdate = false; q.visible = false; object.add(q); meshes.push(q); }
         o.has[g] = { meshes, free() { for (const q of meshes) { q.removeFromParent(); q.geometry.dispose(); } } }; show(o);
       }
     } finally { busy = false; }

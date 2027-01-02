@@ -1,6 +1,8 @@
 import { CELL_M } from '../../../continent/api.ts';
 import { contHeight, contRoads } from '../../../continent/index.ts';
 import type { Collider } from '../../../world.ts';
+import { cos, hypot, sin } from '../../../exact.ts';
+import { hashString, mulberry32 } from '../../../rng.ts';
 import { treeForm, treeWalls, type Tree, type TreeForm } from '../forest/form.ts';
 import { FOREST_TREES } from './forestLaid.ts';
 import type { Sights } from './types.ts';
@@ -13,6 +15,8 @@ export { FOREST_TREES } from './forestLaid.ts';
 export { FOREST_SPOTS } from './forestSpots.ts';
 /** Nothing of the wood grows where her own roots are. */
 const HALL = 0.86, /** Further than this from her middle nothing of a tree is in anybody's way. */ REACH_M = 168, ROOM = 32;
+/** Where houses stand, and what the Vhar have cleared: no small tree there. Middle and metres. */
+const KEPT_FREE: readonly (readonly [x: number, z: number, r: number])[] = [[6330, 2760, 90], [5170, 4600, 110]];
 interface Standing { readonly form: TreeForm; walls: Collider[] | null }
 const standing = new Map<string, Standing>(); let roads: Map<number, { x: number; z: number }[]> | null = null;
 const square = (x: number, z: number): number => Math.floor(x / ROOM) * 4096 + Math.floor(z / ROOM);
@@ -24,13 +28,24 @@ function toRoad(x: number, z: number): number {
 const standingOf = (t: Tree): Standing => { let s = standing.get(t.id); if (!s) standing.set(t.id, s = { form: treeForm(t, contHeight, toRoad), walls: null }); return s; };
 /** One of them on the ground as it is, once the zone's land is here. Each for herself and only when somebody asks: to find the ground under all of them at once takes half a second. */
 export const forestForm = (t: Tree): TreeForm => standingOf(t).form;
-export const forgetForest = (): void => { standing.clear(); };
+export const forgetForest = (): void => { standing.clear(); feet.clear(); };
 /** One of them without the land she stands on: for whoever sees her from afar, or from a neighbor's. Her roots go down into the ground at once, whichever way it falls. */
 export const farForm = (t: Tree): TreeForm => treeForm(t, (x, z) => t.y - 0.5 * Math.max(0, Math.hypot(x - t.x, z - t.z) - 34));
+/** Ordinary trees, twelve to eighteen metres high, round the foot of a great one: they stand between her roots and do not reach to her knee. The same for everybody, by her name. */
+export interface FootTree { readonly x: number; readonly y: number; readonly z: number; readonly high: number }
+const TRUNK_M = 0.55, feet = new Map<string, readonly FootTree[]>();
+export function footTrees(t: Tree): readonly FootTree[] {
+  const had = feet.get(t.id); if (had) return had; const out: FootTree[] = []; if (t.shape === 'stump') return out; const roots = treeWalls(standingOf(t).form, contHeight), rng = mulberry32(hashString(`foot ${t.id}`));
+  for (let i = 0; i < 40 && out.length < 11; i++) {
+    const a = rng() * 6.2832, d = t.thick * (0.66 + 0.75 * rng()), x = t.x + sin(a) * d, z = t.z + cos(a) * d, high = 12 + 6 * rng(), y = contHeight(x, z);
+    if (y < 1 || toRoad(x, z) < 8 || KEPT_FREE.some(([X, Z, r]) => hypot(x - X, z - Z) < r) || roots.some((w) => hypot(w.x - x, w.z - z) < w.r + 2.6) || out.some((o) => hypot(o.x - x, o.z - z) < 9)) continue; out.push({ x, y, z, high });
+  }
+  feet.set(t.id, out); return out;
+}
 export function forestWalls(t: Tree): readonly Collider[] {
   const s = standingOf(t); if (s.walls) return s.walls; const out: Collider[] = []; let last: { x: number; z: number; r: number } | null = null;
   for (const w of treeWalls(s.form, contHeight)) { if (last && Math.hypot(w.x - last.x, w.z - last.z) < 0.22 * Math.min(w.r, last.r)) continue; out.push({ k: 'circle', ...w, tag: 'giant' }); last = w; }
-  return (s.walls = out);
+  for (const q of footTrees(t)) out.push({ k: 'circle', x: q.x, z: q.z, r: TRUNK_M, h: q.high, tag: 'giant' }); return (s.walls = out);
 }
 /** What of them stands in one cell of 64 m, and where nothing grows in it. */
 export function forestCell(cx: number, cz: number): Sights | null {
