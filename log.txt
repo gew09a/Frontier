@@ -1,12 +1,15 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/client/test/ranges.test.ts (5 tests) 739ms
-   ✓ how far things are seen (5)
-     ✓ keeps as many chunks of ground as a view needs, from wherever one looks 732ms
+ ✓ packages/client/test/front-way.test.ts (4 tests) 14256ms
+   ✓ the way the arrow leads (4)
+     ✓ leads from the camp to everything a newcomer is sent for 2838ms
+     ✓ and from each heap to the next ones, from whichever side he comes 1065ms
+     ✓ keeps out of their places and off their checkpoints on the way to somewhere behind the front, and goes through what is ours 2886ms
+     ✓ leads round the hairpins below Eastgate, the Moor Pass and the Coast Road gate, and not over the scarp between their legs, on foot and on a horse 1245ms
 
  Test Files  1 passed (1)
-      Tests  5 passed (5)
-   Start at  08:32:49
-   Duration  7.88s (transform 75%, import 16%, tests 10%)
+      Tests  4 passed (4)
+   Start at  08:32:42
+   Duration  14.47s (tests 99%)
 
