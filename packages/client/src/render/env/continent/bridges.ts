@@ -16,6 +16,8 @@ import { PAL } from '../kit/palette.ts';
  */
 const SEEN_M = 1500, SPAN_M = 9;
 const masonry: Paint = { surf: 'brick', v: 0.05, top: 0.12, c: (f) => (f.g % 5 === 0 ? PAL.stoneShade : PAL.stone), fade: [-9, -1, 0.5] };
+/** What closes an arch in the back. Under a low bridge over a brook it is simply dark. A high one over a gorge stands on ground as well (the land is raised under the road), so nobody can see through: there it is a wall with blind arches, darker towards the crown. Black sheets of fifty metres are not (the owner, 2 January). */
+const HIGH_M = 6, blind: Paint = { surf: 'brick', v: 0.05, top: 0, c: (f) => (f.g % 4 === 0 ? '#3f3a32' : '#494339') }, black: Paint = { c: '#0b0c0e', surf: 'none', v: 0, top: 0 };
 const ashlar: Paint = { surf: 'stone', v: 0.07, top: 0.16, c: (f) => (f.g % 4 === 0 ? PAL.stoneShade : '#857d6b') };
 
 /** `half`: from the middle of the road to the outer face; the deck is at 0, the arches go down to `deep`. */
@@ -57,7 +59,7 @@ export function bridgeProp(length: number, half: number, road: number, deep: num
     });
   }
   for (const e of [-1, 1]) for (let q = 0; q < 6; q++) { const t = (q * 0.37 + (e > 0 ? 0.13 : 0.5)) % 1; top.push(xf(block(0.42 + 0.4 * t, 0.2, 0.36 + 0.3 * ((q * 0.61) % 1), { bev: 0.07, y0: -0.2 }), { p: [(((q * 0.618 + (e > 0 ? 0.2 : 0)) % 1) - 0.5) * road, 0.012 - 0.004 * q, e * (length / 2 - 0.4 + q * 0.7)], r: [0, t * 1.2 - 0.6, 0] })); }
-  return [part(join(...wall), masonry), part(join(...ring, ...top), ashlar), part(join(...dark), { c: '#0b0c0e', surf: 'none', v: 0, top: 0 })];
+  return [part(join(...wall), masonry), part(join(...ring, ...top), ashlar), part(join(...dark), deep > HIGH_M ? blind : black)];
 }
 
 export interface Bridges { readonly object: THREE.Group; look(eye: THREE.Vector3): void; work(until: number): boolean; dispose(): void }

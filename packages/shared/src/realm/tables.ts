@@ -9,6 +9,7 @@ import { VALE_PEOPLE, type PersonDef, type PersonId } from '../vale/people.ts';
 import { AREAS, AREA_IDS, areaAt, areaReach, type AreaId } from '../vale/terrain.ts';
 import { ZONES, type ZoneId } from '../zones.ts';
 import { doorBelow } from '../caves/list.ts';
+import { PACE, paced } from '../frontline/tales/pace.ts';
 import { FRONT_PEOPLE, FRONT_PLACES, FRONT_TALES, countryOfNode, frontNow, frontPage, isTold } from '../frontline/tales/index.ts';
 import { AT_HOME } from '../which.ts';
 import { BOOKS, bookOf } from './books.ts';
@@ -75,6 +76,18 @@ const isBegun = (t: TaleDef, has: Is): boolean => t.repeat === undefined && stor
 const isWord = (t: TaleDef): boolean => t.goals.every((g) => g.t === 'talk');
 /** What comes before it is behind him. The bounds go on also for whoever has outgrown the work of a place, and nobody who has is sent back for a page. */
 export const isNext = (t: TaleDef, done: Is, level: number, has: Is = done): boolean => t.front ? isTold(t, frontNow(), (id) => TALES[id], done, has) : t.after.every((a) => done(a) || fallsAway(TALES[a]!, t, done, level, has));
+/**
+ * In the second world: may this be offered to him now, of all that could be told (frontline/tales/pace.ts)? Worked out once for everything and kept for `owner` until his log changes, two seconds at most:
+ * the war goes on meanwhile. In the first world always.
+ */
+export function mayOffer(owner: object, c: ClassId, done: Is, has: Is, stamp: string, /** What he can do already without the quest that teaches it. */ learned?: readonly string[]): (t: TaleDef) => boolean {
+  if (!PACE.on) return () => true;
+  let l = offered.get(owner); const now = Date.now();
+  if (!l || l.stamp !== stamp || now > l.until) offered.set(owner, l = { stamp, until: now + 2000, ids: paced(FRONT_TALES, (t) => (!t.classId || t.classId === c) && !(t.rewards.learns && learned?.includes(t.rewards.learns)) && !closedDungeon(t) && isNext(t, done, t.level, has), done, has) });
+  const { ids } = l; return (t) => !t.front || ids.has(t.id);
+}
+export { PACE as QUEST_PACE };
+const offered = new WeakMap<object, { stamp: string; until: number; ids: ReadonlySet<string> }>();
 /** What has to come before it, and need not any more. */
 const fallsAway = (a: TaleDef, t: TaleDef, done: Is, level: number, has: Is): boolean =>
   // Out in the world every tale can be told by itself: whoever is past the first half is told the second. Not somebody who is past both, nor while he is still at the first, nor when nobody can have been there yet.

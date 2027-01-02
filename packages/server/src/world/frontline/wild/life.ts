@@ -15,6 +15,8 @@ import { warIn } from '../war/state.ts';
 const BACK_MS = 7 * 60_000, GIANT_BACK_MS = 25 * 60_000;
 /** Whoever is this near a cell sees the herd in it, also at night. */
 const SEES_M = 78, LOOK_MS = 4000;
+/** In the open nobody of them notices one further off than this, however strong he is: with thirteen metres and more the next one's ground began where the last one's ended, and there was no way between them (the owner, 2 January). */
+const OPEN_EAR_M = 11;
 /** Who lies in wait hears nothing before one is nearly on it. */
 const EAR_M = 7;
 /** Groups may lie so far outside their own tile. */
@@ -39,7 +41,7 @@ function spawnsOf(g: WildGroup): CellSpawn[] {
   const k = g.kind, camp = 1_000_000 + (hashString(g.id) % 1_000_000);
   return g.ones.map((o) => ({
     key: o.key, enemy: k.enemy as EnemyId, x: o.x, z: o.z, roam: o.roam, level: o.level, respawnMs: k.way === 'giant' ? GIANT_BACK_MS : BACK_MS, ...(k.mild ? { mild: true } : {}),
-    ...(k.way === 'ambush' ? { ear: EAR_M, habit: { doing: lies(k), x: o.x + 1, z: o.z } } : {}), ...({ camp }),
+    ...(k.way === 'ambush' ? { ear: EAR_M, habit: { doing: lies(k), x: o.x + 1, z: o.z } } : k.mild || k.way === 'giant' ? {} : { ear: OPEN_EAR_M }), ...({ camp }),
   }));
 }
 
