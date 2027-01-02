@@ -1,6 +1,7 @@
 import { OUT_OF_SIGHT_M, clearThreat, kindOfBody } from '@frontier/shared';
 import { DEEP, RUNS_AURA, alongWay, deepOn, onWay, tierAt, wayLengthOf, whoRuns, type Fellow, type Pt } from '@frontier/shared/frontline';
 import { RUNNING, type RunOrder } from '../../../sim/ai/runner.ts';
+import { CROUCHED } from '../../../sim/ai/unseen.ts';
 import { requestState } from '../../../sim/ai/types.ts';
 import { applyAura, removeAuras } from '../../../sim/combat/auras.ts';
 import { snapshotAttacker } from '../../../sim/combat/rules.ts';
@@ -49,7 +50,7 @@ export function begin(f: FrontWar, d: Deep, e: EnemyEntity, foe: PlayerEntity): 
   const list = postsNear(f, here.x, here.z, DEEP.run.most).map((p) => ({ p, cost: Math.hypot(p.x - here.x, p.z - here.z) + 160 * Math.max(0, Math.cos(Math.atan2(p.x - here.x, p.z - here.z) - a)) })).sort((x, y) => x.cost - y.cost).slice(0, 3);
   for (const { p } of list) {
     const way = wayTo(here, p); if (!way || way.length < 2) continue;
-    const saw = new Set([foe, ...people(zone, foe.move.x, foe.move.z, 60)].map((q) => q.id)), order = orderFor(way, zone.now, foe.move, DEEP.run.hornMs);
+    const saw = new Set([foe, ...people(zone, foe.move.x, foe.move.z, 60).filter((q) => !CROUCHED.has(q))].map((q) => q.id)), order = orderFor(way, zone.now, foe.move, DEEP.run.hornMs);
     d.runs.push({ n: ++d.count, to: p, way, order, id: e.id, at: 0, movedAt: zone.now, who: { enemy: e.def.id, of: p.place, tier: tierAt(f.plan, f.war, p.place), hp: 1 }, saw, where: { x: foe.move.x, z: foe.move.z }, since: zone.now, tries: 0, search: null });
     RUNNING.set(e, order); ran.add(e); sign(zone, e, true);
     emitAt(zone, { e: 'say', id: e.id, text: SHOUTS[Math.floor(zone.rng() * SHOUTS.length)]!, aside: true }, here.x, here.z);

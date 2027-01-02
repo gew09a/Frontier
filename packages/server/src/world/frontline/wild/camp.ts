@@ -1,6 +1,6 @@
 import { ENEMIES, WORLD_ABILITIES, contSlope, hashString, mulberry32, regionAt, resolveCollisions, waterAt, type AbilityDef, type EnemyId } from '@frontier/shared';
 import type { Station } from '@frontier/shared/crafts';
-import { FRONT_MATERIALS, OWN_CAMP, THE_GROUND, WILD_KINDS, campSpots, whyNoCamp, wildStrength, type WireOwnCamp } from '@frontier/shared/frontline';
+import { FRONT_MATERIALS, OWN_CAMP, THE_GROUND, WILD_KINDS, campSpots, deepOn, whyNoCamp, wildStrength, type WireOwnCamp } from '@frontier/shared/frontline';
 import { sendInventory } from '../../../sim/combat/loot.ts';
 import { startWork } from '../../../sim/combat/playerCasts.ts';
 import { requestState } from '../../../sim/ai/types.ts';
@@ -10,7 +10,8 @@ import { ON_PITCH } from '../../pitch.ts';
 import { changePurse, spendOn } from '../../purse.ts';
 import { isDark } from '../../vale/night.ts';
 import { did } from '../gear/did.ts';
-import { selfOf } from '../war/state.ts';
+import { beyond } from '../deep/front.ts';
+import { selfOf, warIn } from '../war/state.ts';
 
 /** Camps of people's own (shared/src/frontline/wild/camp.ts). They are kept in mind only: a server that starts again has forgotten them, and the way to a new one is short. */
 interface Camp { owner: string; name: string; x: number; z: number; wake: { x: number; z: number; yaw: number }; fire: number; bed: number; bench: number; until: number; lit: boolean; /** When something large has seen the fire, if it does; null: not tonight. */ seenAt: number | null; night: boolean; guest: number | null }
@@ -19,6 +20,8 @@ const EVERY_TICKS = 10, CLEAR_MS = 45_000;
 const refuse = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'error' }); }, tell = (p: PlayerEntity, text: string): void => { p.outbox.push({ t: 'notice', text, kind: 'info' }); };
 const near = (p: PlayerEntity, c: { x: number; z: number }, r: number): boolean => Math.hypot(p.move.x - c.x, p.move.z - c.z) < r;
 
+/** Behind their line, and that counts (deep/): then one is not at home there. */
+const isOutThere = (zone: Zone, c: { x: number; z: number }): boolean => { const f = deepOn() ? warIn(zone) : undefined; return f !== undefined && beyond(f, c.x, c.z); };
 /** What it would cost him: of each family the plainest he has. Null: he has not got enough. */
 function billOf(p: PlayerEntity): Record<string, number> | null {
   const out: Record<string, number> = {};
@@ -45,7 +48,7 @@ export function pitchCamp(zone: Zone, p: PlayerEntity): void {
   const bench = createNpc(zone.nextId(), 'station', station.name, null, at.bench.x, at.bench.z, at.bench.yaw, zone.collision, { craft: { station } }); addEntity(zone, bench);
   const c: Camp = { owner: mine, name: p.name, x: at.fire.x, z: at.fire.z, wake: at.wake, fire: 0, bed: bed.id, bench: bench.id, until: zone.now + OWN_CAMP.lastsMs, lit: true, seenAt: null, night: false, guest: null };
   all.push(c); light(zone, c, true); told(zone, p);
-  tell(p, 'Camp set up. You recover faster at the fire, you can craft at the bench, and you respawn here if you die nearby.');
+  tell(p, isOutThere(zone, c) ? 'Camp set up. You recover faster at the fire, and you can craft at the bench. You can\'t respawn here: this is behind enemy lines.' : 'Camp set up. You recover faster at the fire, you can craft at the bench, and you respawn here if you die nearby.');
   did(zone, p, 'own_camp');
 }
 ON_PITCH.push(pitchCamp);
@@ -97,8 +100,8 @@ export function campMeta(zone: Zone, p: PlayerEntity, e: NpcEntity): Record<stri
 /** In his own bed, if it is not too far; the war's own beds are asked first when they are nearer. */
 export function campWake(zone: Zone, x: number, z: number, p: PlayerEntity | null): { x: number; z: number; yaw: number } | null {
   const mine = p && camps.get(zone)?.find((c) => c.owner === selfOf(p));
-  // Behind their line as well: nothing is to stand in the way of whoever wants to go there (the owner, 30 December).
-  return mine && Math.hypot(mine.x - x, mine.z - z) < OWN_CAMP.wake ? mine.wake : null;
+  // Behind their line as well: nothing is to stand in the way of whoever wants to go there (the owner, 30 December). With "behind the lines" on nobody wakes up out there: his notes of the same day say so.
+  return mine && Math.hypot(mine.x - x, mine.z - z) < OWN_CAMP.wake && !isOutThere(zone, mine) ? mine.wake : null;
 }
 
 // ── What goes on there ──────────────────────────────────────────────────────────

@@ -16,7 +16,7 @@ export function blowName(abil: string, dungeon: WireDungeon | null): string | nu
   return null;
 }
 /** Where one rises: in a dungeon one knows the place by name. */
-export function riseHint(dungeon: WireDungeon | null): string {
+export function riseHint(dungeon: WireDungeon | null, /** What falling has cost him, behind their line. */ lost = ''): string {
   const at = dungeon && DUNGEONS[dungeon.id].checkpoints.find((c) => c.id === dungeon.checkpoint);
-  return at ? `You rise at ${at.name.replace(/^The /, 'the ')}. Whoever is still fighting goes on without you.` : 'You rise at the nearest safe place. You keep everything.';
+  return at ? `You rise at ${at.name.replace(/^The /, 'the ')}. Whoever is still fighting goes on without you.` : lost ? `${lost} You rise at the nearest place of ours.` : 'You rise at the nearest safe place. You keep everything.';
 }

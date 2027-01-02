@@ -6,6 +6,7 @@ import { startWork } from '../../sim/combat/playerCasts.ts';
 import { sendInventory } from '../../sim/combat/loot.ts';
 import { canSee, edgeDistance } from '../../sim/combat/rules.ts';
 import { emitAt, type Zone } from '../../sim/zone.ts';
+import { noteGathered } from '../frontline/deep/trip.ts';
 import { changePurse } from '../purse.ts';
 import { INTERACT_RANGE } from '../questGiver.ts';
 import { advance, openGoals } from '../vale/tales.ts';
@@ -25,7 +26,7 @@ export function begin(zone: Zone, p: PlayerEntity, def: AbilityDef, on: number, 
 
 /** Into the stores, seen to fall, and counted for whoever has been sent for it. */
 export function gain(zone: Zone, p: PlayerEntity, id: string, n: number, from: 'node' | 'hide', at: { x: number; z: number }): void {
-  p.inv = changePurse(p.inv, 0, { [id]: n });
+  const had = p.inv.goods[id] ?? 0; p.inv = changePurse(p.inv, 0, { [id]: n }); if (zone.front) noteGathered(zone, p, id, n, had);
   emitAt(zone, { e: 'loot', items: [], goods: { [id]: n }, from }, at.x, at.z, p.id);
   sendInventory(p);
   for (const { tale, i, goal } of openGoals(p, 'gather')) if (goal.of.includes(id)) for (let k = 0; k < n; k++) advance(p, tale.id, i);

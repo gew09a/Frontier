@@ -99,7 +99,7 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
   let action: Motion | null = null, actionT = 0, contactIn = -1, blowNo = 0, lent = false, lentS = 0, lifted = 0, was0 = '';
   let fight = false, way = 0, airT = -1, landT = 9, drawn = 0, away = 0, wasAway = false;
   let castKind: string | null = null, castP = 0, castT = 0, castLevel = 0, castLent = false;
-  let hitT = 9, hitK = 1, dead = false, deadT = 0, deadLevel = 0, stunned = false, hurry = 1, busy = false, pastime: Motion | null = null, burden = false, riding = false;
+  let hitT = 9, hitK = 1, dead = false, deadT = 0, deadLevel = 0, stunned = false, hurry = 1, busy = false, pastime: Motion | null = null, burden = false, low = false, riding = false;
   const turn = (secs: number): void => { if (!fresh) { pending = true; fadeS = secs; } };
   if (m.hit) m.hit.at(0, start);
   // How the legs are on average in each gait: a longer step swings further to both sides of that. Not where legs also move from their places, or they would come off.
@@ -133,7 +133,7 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
       if (castLent) borrowed!.anim.cast(kind, progress, school);
     },
     combat(on) { borrowed?.anim.combat(on); if (on !== fight) { fight = on; if (hands.ready && people) turn(0.3); } }, stun(on) { if (on !== stunned) { stunned = on; if (on) action = null; borrowed?.anim.stun(on); turn(0.12); } },
-    burden(on) { if (on !== burden) { burden = on; borrowed?.anim.burden(on); turn(0.2); } }, busy(doing) { const next = doing === null ? null : PASTIMES[doing]?.map((n) => m.all.get(n)).find((x) => x) ?? null, on = doing !== null && next === null; if (on !== busy || next !== pastime) turn(0.4); busy = on; pastime = next; borrowed?.anim.busy(on ? doing : null); },
+    burden(on) { if (on !== burden) { burden = on; borrowed?.anim.burden(on); turn(0.2); } }, low(on) { if (on !== low) { low = on; borrowed?.anim.low(on); turn(0.16); } }, busy(doing) { const next = doing === null ? null : PASTIMES[doing]?.map((n) => m.all.get(n)).find((x) => x) ?? null, on = doing !== null && next === null; if (on !== busy || next !== pastime) turn(0.4); busy = on; pastime = next; borrowed?.anim.busy(on ? doing : null); },
     hurry(on) { hurry = on ? 0.7 : 1; borrowed?.anim.hurry(on); }, ride(pose, r) { if ((pose !== null) !== riding) { riding = pose !== null; turn(0.25); } borrowed?.anim.ride(pose, r); }, restyle() {},
     holds(next: Dressed) { const h = handsFor(m, next.grip); pull = next.pull; if (h !== hands) { hands = h; action = null; turn(0.25); } },
     dead(on, instant) {
@@ -148,7 +148,7 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
       } else {
         deadLevel = 0;
         const moving = !g.swim && !riding && !(g.flying && fly) ? smooth(0, 0.35, speed) : 0; going += (moving - going) * (1 - Math.exp(-dt * 14)); if (going < 0.002) going = 0;
-        const air = jump !== null && fall !== null && !g.grounded && !g.swim && !g.flying && !riding, upright = people && !busy && !burden && !riding && !g.swim;
+        const air = jump !== null && fall !== null && !g.grounded && !g.swim && !g.flying && !riding, upright = people && !busy && !burden && !low && !riding && !g.swim;
         if (air !== airT >= 0) { if (air) airT = CROUCH_S; else { if (airT > LANDS_S + CROUCH_S) landT = 0; airT = -1; } turn(air ? 0.09 : 0.12); }
         if (air) { airT += dt; if (airT < jump.secs && g.vy > -1) jump.at(airT, base); else fall.at(time, base); } else (g.flying && fly ? fly : stunned && reeling ? reeling : pastime ?? (fight && upright && hands.ready ? hands.ready : m.idle)).at(time, base);
         const gaits = fight && hands.run && m.gaits.length > 1 ? [...m.gaits.slice(0, -1), hands.run] : m.gaits; let want = Math.min(gear, Math.max(0, gaits.length - 1));
@@ -172,7 +172,7 @@ export function createModelAnimator(d: Dressed, m: Moves, inst: SkeletonInstance
         } else twist *= Math.exp(-dt * 12);
         if (people && Math.abs(twist) > 0.01) sidle(base.q, twist);
         const carry = upright ? (fight ? hands.alert : hands.ease) : null; if (carry && arms) { carry.as.at(0, carried); const wide = !air && going > 0.5 && gear > 0 ? 0.85 : 1; for (let i = 0; i < n; i++) carryShare[i] = (arms[i] === 1 && carry.right) || (arms[i] === 2 && carry.left) ? wide : 0; blend(base, carried, 1, carryShare); }
-        from2 = borrowed ? Math.max((stunned && !reeling) || busy || riding || burden || (!g.grounded && !jump) || (g.swim ?? 0) > 0 ? 1 : 0, alone * going) : 0;
+        from2 = borrowed ? Math.max((stunned && !reeling) || busy || riding || burden || low || (!g.grounded && !jump) || (g.swim ?? 0) > 0 ? 1 : 0, alone * going) : 0;
         const lend = lent || castLent, all = from2 > 0 && alone * going < 1, on = `${speed > 0.15}${all && from2 >= 1}`; if (on !== was0) { if (was0) turn(0.2); was0 = on; }
         if (borrowed && (from2 > 0 || lend || borrowed.on)) {
           borrowed.on = from2 > 0 || lend; borrowed.anim.update(dt, g);

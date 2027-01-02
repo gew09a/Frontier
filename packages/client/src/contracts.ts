@@ -161,6 +161,9 @@ export interface ClientState {
   /** What goes on behind the lines over there; elsewhere nothing. */
   readonly trouble: readonly WireTrouble[];
   /** "Behind the lines" (shared frontline/deep): whether it is on, and who of theirs is after help or after us. */ readonly deep: import('@frontier/shared/frontline').DeepView;
+  /** I go crouched: my own key at once, then what the server says. */ readonly low: boolean;
+  /** Somebody near could see me: how much he does, in tenths, and how well I am hidden where I am. Null: nobody is near, or I walk upright. */ readonly sneak: { readonly seen: number; readonly cover: 0 | 1 | 2 } | null;
+  /** What I have lost by falling behind their line, in words, and when (performance.now). */ readonly lost: { readonly text: string; readonly at: number } | null;
   /** The great ones that are about, and roughly where. */ readonly great: readonly import('@frontier/shared/frontline').WireGreat[];
   /** My own camp, if there is one. */ readonly ownCamp: import('@frontier/shared/frontline').WireOwnCamp | null;
   /** How it stands with the halls over there, and when that was said (performance.now): their cold runs on. */
@@ -253,6 +256,8 @@ export interface Intents {
   spare(npc: number, uid: string): void;
   /** Down from the horse I sit on, or up on the one I rode last. */
   ride(): void;
+  /** On foot: crouch, or stand up again. The Crossing only, with "behind the lines" on. */
+  crouch(): void;
   /** What a quest gave me, on an enemy that is nearly beaten or on its body. */
   tool(tale: string, target: number): void;
   /** From the waystone I stand at to another one I know. */
@@ -375,6 +380,10 @@ export type ClientEvent =
   /** state.trouble has been replaced. */
   | { e: 'local:trouble' }
   | { e: 'local:deep' }
+  /** I have crossed their line, and a trip begins (shared frontline/deep/trip.ts). */
+  | { e: 'local:trip' }
+  /** Down on my knees, or up again: my own key, before the server has said anything. */
+  | { e: 'local:crouch'; on: boolean }
   /** state.proving has been replaced. `report`: because a round is over and everybody's deeds have come. */
   | { e: 'local:proving'; report: boolean }
   /** state.halls has been replaced. */
@@ -450,6 +459,8 @@ export interface CharacterView {
   setTool?(look: string | null): void;
   /** Show or hide a supply crate in the arms. */
   setCarrying?(on: boolean): void;
+  /** Goes and stands crouched. */
+  setLow?(on: boolean): void;
   /** Players: change clothes. What is worn stays on until the new things are ready. `now`: no waiting. */
   setGear?(gear: Readonly<Partial<Record<string, string>>> | null, now?: boolean): void;
   /** Called every frame by the renderer. speed m/s; moveAngle = movement direction relative to facing (radians). */

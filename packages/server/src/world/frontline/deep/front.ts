@@ -1,4 +1,4 @@
-import { cutOff, nearAt, footWay, idsOf, isBesieged, isKey, siteNo, letsGo, menAt, nodeOf, outpostNet, outpostOf, placeBefore, siteName, wholeAt, type NodeId, type OutpostId, type Pt, type SiteId } from '@frontier/shared/frontline';
+import { cutOff, nearAt, whose, footWay, idsOf, isBesieged, isKey, siteNo, letsGo, menAt, nodeOf, outpostNet, outpostOf, placeBefore, siteName, wholeAt, type NodeId, type OutpostId, type Pt, type SiteId } from '@frontier/shared/frontline';
 import type { EnemyEntity } from '../../../sim/entities.ts';
 import { frontIn, outpostSpawn, postsOf } from '../outposts/state.ts';
 import { leavesPlace } from '../outposts/yards.ts';
@@ -14,6 +14,10 @@ export interface Post extends Pt { readonly id: string; readonly name: string; r
 
 /** A spot of theirs where nobody of ours belongs. */
 export const behind = (f: FrontWar, x: number, z: number): boolean => nearAt(x, z) === null && cutOff(f.plan, f.war, x, z);
+/** Behind their line, and that is also all of the land beyond the coast's border. What one loses out there goes by this (trip.ts), and nobody wakes up here. */
+export const beyond = (f: FrontWar, x: number, z: number): boolean => cutOff(f.plan, f.war, x, z);
+/** On ground of ours. */
+export const onOurs = (f: FrontWar, x: number, z: number): boolean => whose(f.plan, f.war, x, z) === 'ours';
 /** In one of their places, or at its walls: there everybody hears it when somebody shouts, and the place has its own bell. */
 export const atPlace = (f: FrontWar, x: number, z: number): boolean => f.plan.nodes.some((n) => f.war.nodes[n.id].phase === 'enemy' && (Math.hypot(n.x - x, n.z - z) < n.r + 20 || n.camps.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + 24)));
 const theirs = (f: FrontWar, id: NodeId): boolean => f.war.nodes[id].phase === 'enemy';

@@ -1,5 +1,5 @@
 import { sheetOf, trueX } from '@frontier/shared';
-import { NO_DEEP, tellFront, tellPickets, type DeepView, withKnack, withMarks, type WireHall, type WireGreat, type WireOwnCamp, type WireTrouble, type WireWarning } from '@frontier/shared/frontline';
+import { NO_DEEP, tellFront, tellPickets, type DeepView, withKnack, withMarks, type WireHall, type WireGreat, type WireOwnCamp, type WireTrouble, type WireWarning, SNEAK_AURA } from '@frontier/shared/frontline';
 import { NO_CRAFTS, type CraftState } from '@frontier/shared/crafts';
 import {
   readPoses, AFAR_EVERY_TICKS, AT_HOME, AREAS, AURAS, CLASSES, ENEMIES, HOLDS, NODES, PLACES, PLAYER_RADIUS, ZONES, areaAt, startOf, defaultBar, empowering, nodeAt, placeAt, placeReach, plainBuild, resolveAbility, sameBar,
@@ -32,6 +32,7 @@ export interface GameEntity extends ClientEntity {
   /** Fixtures: used up, as far as I am concerned. */
   spent: boolean;
   shownCarry: boolean;
+  shownLow: boolean;
   /** The tool in its hand, and when it may be put away. */
   shownTool?: string | null; toolUntil?: number;
   shownDoing: Doing | null;
@@ -143,6 +144,10 @@ export class GameState implements ClientState {
   squad: SquadView = { squad: null, again: 0, at: 0 };
   trouble: readonly WireTrouble[] = [];
   deep: DeepView = NO_DEEP;
+  sneak: { readonly seen: number; readonly cover: 0 | 1 | 2 } | null = null;
+  lost: { readonly text: string; readonly at: number } | null = null;
+  /** My own key, until the server has answered or the time for it is over. */ lowWish: { readonly on: boolean; readonly until: number } | null = null;
+  get low(): boolean { const is = this.me?.auras.some((a) => a.id === SNEAK_AURA) ?? false, w = this.lowWish; if (w && (w.on === is || performance.now() > w.until)) this.lowWish = null; return this.lowWish?.on ?? is; }
   /** The great ones that are about, and roughly where. */ great: readonly WireGreat[] = [];
   ownCamp: WireOwnCamp | null = null;
   halls: { readonly list: readonly WireHall[]; readonly at: number } = { list: [], at: 0 };
@@ -415,7 +420,7 @@ export class GameState implements ClientState {
       hp: full.hp, maxHp: full.mhp, state: full.st, target: full.tgt, cast: full.cast, auras: full.auras,
       lootable: full.loot ?? false, hide: full.hide ?? false, meta: full.meta ?? {}, isSelf, hostile: this.against(full.k, full.id, full.meta),
       net: { ...full }, view: null, seatedOn: null, unseen: false,
-      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : isSmall(full.d) ? SMALL_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownDoing: null, shownGear: undefined, footfalls: 0, poseDebt: 0,
+      track: new EntityTrack(), radius: enemy?.radius ?? PLAYER_RADIUS, scale: enemy?.scale ?? (isHound(full.d) ? HOUND_SCALE : isSmall(full.d) ? SMALL_SCALE : 1), vy: 0, viewFailed: false, shownState: null, shownCast: false, shownStun: false, spent: false, shownCarry: false, shownLow: false, shownDoing: null, shownGear: undefined, footfalls: 0, poseDebt: 0,
       strikeAt: 0, strikeAbil: null, releasedCast: null, rank: enemy?.rank ?? 'normal', flashedAt: -Infinity, knockX: 0, knockZ: 0, isAfar: false, lag: 0, beat: TICK_MS, there: 0, moved: true, placed: false,
     };
     e.y = full.alt ?? (this.zoneDef?.height(full.x, e.z) ?? 0) + full.h;

@@ -1,4 +1,4 @@
-import { BIOME_GROWTH, CELL_M, FARMED, FOLD_M, copseAt, foldOf, groveAt, growthAfar, growthDef, growthOf, newBiomeMix, openedAt, ownAfar, standsFirm, wallBy, type BiomeGrowth, type BiomeId, type Land, type RegionId, type ScatterKind, type ScatterProp } from '@frontier/shared';
+import { BIOME_GROWTH, CELL_M, FARMED, FOLD_M, copseAt, foldOf, groveAt, growthAfar, growthDef, growthOf, isFarmed, newBiomeMix, openedAt, ownAfar, standsFirm, wallBy, type BiomeGrowth, type BiomeId, type Land, type RegionId, type ScatterKind, type ScatterProp } from '@frontier/shared';
 import { formOf } from '../kit/grown/table.ts';
 
 /**
@@ -96,8 +96,7 @@ export function* plantNear(land: PlantLand, trees: TreesOf, i: number, j: number
 }
 /** Hedges as dark lines, for whoever looks down on the fields. Close by they are bushes (hedges.ts). */
 const COARSE = 16;
-const farmed = newBiomeMix();
-export const isFarmed = (land: PlantLand, x: number, z: number): boolean => { land.biomes(x, z, farmed); return FARMED.has(farmed.a) && farmed.wa > 0.55; };
+export { isFarmed };
 function* hedges(land: PlantLand, x0: number, z0: number, m: number, shade: Uint8Array): Generator<number, void, void> {
   const { field } = land, step = NEAR_M / COARSE, per = SHADE_N / COARSE;
   if (!field) return;

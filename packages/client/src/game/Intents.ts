@@ -28,6 +28,8 @@ const PING_GAP_MS = 600;
 /** What the server calls the wait before a thing gives way. */
 const CHANNEL_OF: Readonly<Record<string, string>> = { supply_crate: 'use_crate', siege_engine: 'use_engine', war_standard: 'use_standard', ...Object.fromEntries(['lever', 'wheel', 'chest', 'shrine', 'bell', 'thing'].map((k) => [`fixture_${k}`, 'use_fixture'])), ...Object.fromEntries(Object.keys(THINGS).map((t) => [t, `use_${t}`])), ...Object.fromEntries(Object.values(HANDLES).map((h) => [h.body, h.work])) };
 
+/** So long my own key counts without an answer: the server may say no. */
+const LOW_ANSWER_MS = 900;
 /** So high above the ground somebody is up on something, and not only on a step. */
 const ON_TOWER_M = 2;
 export interface GameIntents extends Intents {
@@ -295,6 +297,11 @@ export function createIntents(d: IntentsDeps): { intents: GameIntents; caster: C
       if (!it) { bus.emit({ e: 'local:notice', text: me.level < RIDE.level ? `From level ${RIDE.level} on you can have a horse` : 'You have no horse. The stables in Larkwell and in Wethercross sell them', kind: 'error' }); return; }
       if (state.self?.combat && !isSteed(me.mount)) { bus.emit({ e: 'local:notice', text: 'You can\'t do that in combat', kind: 'error' }); return; }
       intents.useGood(it.good);
+    },
+    crouch() {
+      const { me } = state; if (!me || me.state === 'dead' || !state.deep.on || !state.front || state.zone !== 'continent' || prediction.flying || prediction.swimming || prediction.diving) return;
+      const on = !state.low; if (on && state.self?.combat) { bus.emit({ e: 'local:notice', text: 'You can\'t do that in combat', kind: 'error' }); return; }
+      state.lowWish = { on, until: performance.now() + LOW_ANSWER_MS }; bus.emit({ e: 'local:crouch', on }); d.flush(); send({ t: 'front', do: 'crouch', on });
     },
     respawn() { send({ t: 'respawn' }); },
     party(cmd) { send({ t: 'party', cmd }); },
