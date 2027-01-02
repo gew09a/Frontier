@@ -1,29 +1,11 @@
-
- RUN  v5.1.2 /home/runner/work/Frontier/Frontier
-
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 14883ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 6187ms
-     ✓ whoever lets go of a post has his breath back before it mends 738ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 463ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 452ms
- ✓ packages/server/test/frontPlaces.test.ts (8 tests) 3683ms
-   ✓ a place of theirs (4)
-     ✓ has houses that stay where they are whoever has it, and nobody stands in a wall 1631ms
-     ✓ lets a wagon through on every way in every state 547ms
-   ✓ how it wakes (3)
-     ✓ forgets again when nobody comes 342ms
-     ✓ answers with a war camp before the main place of the land, part by part, and each falls like a camp 1061ms
- ✓ packages/server/test/frontCache.test.ts (2 tests) 6505ms
-   ✓ an ancient cache (2)
-     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 3863ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 1563ms
- ✓ packages/client/test/front-ground.test.ts (1 test) 1735ms
-   ✓ places of theirs as ground to walk about in (1)
-     ✓ lays the next one out piece by piece while somebody plays, and the picture gets it when it is done 1734ms
-
- Test Files  4 passed (4)
-      Tests  16 passed (16)
-   Start at  14:19:07
-   Duration  28.92s (tests 94%, import 6%, transform 1%)
-
+[error] Failed to load resource: the server responded with a status of 404 (Not Found)
+[warning] THREE.WARNING: Multiple instances of Three.js being imported.
+r_salt {"calls":87,"triangles":375588,"programs":20,"geometries":130,"x":330,"y":3,"z":1290,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":451,"built":0,"updateMs":0.063,"slots":129,"kinds":79,"items":2042,"vertices":307787,"near":50,"far":42,"cards":19871,"portraits":52,"home":"f_strand"}
+r_salt2 {"calls":81,"triangles":395798,"spent":{"land":1200,"rivers":14,"bridges":37},"drawn":{"land":36,"woods":2,"bridges":1,"things":12,"air":1,"rivers":5,"puffs":1,"drift":2},"x":820,"y":5,"z":1180,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":1362,"built":40,"updateMs":0.037,"slots":16
+r_reed {"calls":86,"triangles":381198,"spent":{"land":1135,"rivers":21,"bridges":22},"drawn":{"land":58,"woods":2,"bridges":1,"things":2,"air":1,"rivers":5,"puffs":1,"drift":2},"x":-60,"y":4,"z":-180,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":1462,"built":48,"updateMs":0.038,"slots":176,
+r_north {"calls":84,"triangles":310186,"spent":{"land":1068,"rivers":14,"bridges":36},"drawn":{"land":42,"woods":2,"things":10,"air":1,"rivers":3,"puffs":1,"drift":2},"x":-1060,"y":0,"z":-960,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":1447,"built":56,"updateMs":0.057,"slots":176,"kinds":
+r_north2 {"calls":89,"triangles":449300,"spent":{"land":1099,"rivers":14,"bridges":38},"drawn":{"land":47,"woods":2,"bridges":1,"things":7,"air":1,"rivers":3,"puffs":1,"drift":2},"x":-1100,"y":48,"z":-1500,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":820,"built":44,"updateMs":0.03,"slots":
+r_mill {"calls":79,"triangles":399134,"spent":{"land":1129,"rivers":11,"bridges":28},"drawn":{"land":44,"woods":2,"things":7,"air":1,"rivers":3,"puffs":1,"drift":2},"x":-2300,"y":1,"z":-2000,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":1182,"built":60,"updateMs":0.015,"slots":176,"kinds":9
+r_camp {"calls":81,"triangles":339130,"spent":{"land":1177,"rivers":14,"bridges":31},"drawn":{"land":41,"woods":2,"things":9,"air":1,"rivers":3,"puffs":1,"drift":2},"x":420,"y":5,"z":2120,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":1305,"built":88,"updateMs":0.028,"slots":176,"kinds":101,
+r_low {"calls":156,"triangles":827742,"spent":{"land":1265,"rivers":14,"bridges":37,"drift":1},"drawn":{"land":54,"woods":2,"small things":1,"bridges":4,"things":25,"foliage":29,"air":1,"rivers":6,"puffs":1,"drift":3},"x":400,"y":0,"z":1180,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":808,
+r_low2 {"calls":161,"triangles":751363,"spent":{"land":1135,"rivers":21,"bridges":20},"drawn":{"land":56,"woods":2,"bridges":2,"things":42,"foliage":21,"air":1,"rivers":6,"puffs":1,"drift":2},"x":-40,"y":0,"z":-270,"fetchMs":155,"createMs":8357,"helped":true,"settleMs":802,"built":48,"updateMs":0.13
