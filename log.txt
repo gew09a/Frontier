@@ -1,69 +1,86 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/frontOutposts.test.ts (35 tests) 95906ms
-   ✓ where the outposts lie (3)
-     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 3057ms
-     ✓ is the same every time, and another one on another land 3109ms
-   ✓ what an outpost blocks (1)
-     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1636ms
-   ✓ the first morning (2)
-     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1054ms
-   ✓ taking an outpost (5)
-     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 504ms
-     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1032ms
-   ✓ the front (15)
-     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 4947ms
-     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 2884ms
-     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1247ms
-     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1583ms
-     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 529ms
-     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 786ms
-     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 786ms
-     ✓ never comes back to the portal 6309ms
-     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 18022ms
-     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 4355ms
-   ✓ the ring as it gets longer (2)
-     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 5630ms
-   ✓ how long it takes (4)
-     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 37099ms
- ✓ packages/server/test/frontierWire.test.ts (5 tests) 46388ms
-   ✓ the map on the wire (2)
-     ✓ comes before welcome, whole; afterwards only what changed, before the snapshot that needs it 556ms
-     ✓ predicts walking through a town exactly, also right after it was rebuilt, at 120 ms RTT 9618ms
-   ✓ scenes (2)
-     ✓ put the player where the scene is, and resetZone puts the map back 938ms
-   ✓ a quest, played (1)
-     ✓ a bot takes a supply run in Dawnhold, carries it to Millbrook on foot and is paid 35137ms
- ✓ packages/server/test/frontHolds.test.ts (7 tests) 18259ms
-   ✓ what has been dug in (2)
-     ✓ is manned and finished within an hour and a half, and holds against those who come for it with nobody of us there 3606ms
-     ✓ falls to a few where nobody has dug in yet 521ms
-   ✓ the towns (4)
-     ✓ have men lying ready round them for the front, and keep those who stand in their streets 12749ms
-     ✓ get help on foot while they are open and being stormed, as many as it takes for how many of us are there; shut in nobody comes, and those who lie ready inside go where men have fallen 1372ms
- ✓ packages/server/test/frontSpots.test.ts (6 tests) 7788ms
-   ✓ what has a spot of its own on this land (6)
-     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 303ms
-     ✓ ore and plants: in their own country, dry, to be got at, and in nobody's camp 479ms
- ✓ packages/server/test/frontCache.test.ts (2 tests) 9256ms
-   ✓ an ancient cache (2)
-     ✓ has a way up in every land that has one, stone by stone, and no stone can be left out 5337ms
-     ✓ gives once a week to whoever is up there, and nothing to whoever stands below 2170ms
- ✓ packages/server/test/frontReign.test.ts (5 tests) 2540ms
-   ✓ whose land it is (2)
-     ✓ one sees at every place of theirs: banners, fire, a cage, and what its rank has in the middle 1370ms
- ✓ packages/client/test/front-feed.test.ts (6 tests) 1692ms
-   ✓ nodes in the picture (6)
-     ✓ lays out the land we have a foot in, and of the others only what somebody comes near to 1434ms
- ✓ packages/shared/test/frontTales.test.ts (3 tests) 31ms
- ✓ packages/client/test/near-way.test.ts (2 tests) 3933ms
-   ✓ Eastgate (2)
-     ✓ is led through in both directions, also by an arrow that was there before 1784ms
- ✓ packages/client/test/front-wagon.test.ts (2 tests) 223ms
+ ✓ packages/server/test/realm.test.ts (52 tests) 280272ms
+   ✓ briarvale, played by a warrior (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 6969ms
+   ✓ briarvale, played by a mage (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3015ms
+   ✓ briarvale, played by a ranger (1)
+     ✓ can be told from the first quest to the last, out to the people of the next country 3049ms
+   ✓ hollowdown, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 19361ms
+     ✓ has something for the other two classes as well 1625ms
+   ✓ sallowfen, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14404ms
+     ✓ has something for the other two classes as well 2209ms
+   ✓ elderwood, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 12718ms
+     ✓ has something for the other two classes as well 1277ms
+   ✓ skerrow, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10167ms
+     ✓ has something for the other two classes as well 1622ms
+   ✓ dawnreach, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 17116ms
+     ✓ has something for the other two classes as well 2236ms
+   ✓ highmarch, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 14196ms
+     ✓ has something for the other two classes as well 1851ms
+   ✓ amberveldt, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15922ms
+     ✓ has something for the other two classes as well 2585ms
+   ✓ jadewater, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 23244ms
+     ✓ has something for the other two classes as well 1676ms
+   ✓ sunscar, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 11894ms
+     ✓ has something for the other two classes as well 1539ms
+   ✓ frostmere, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 16146ms
+     ✓ has something for the other two classes as well 1743ms
+   ✓ gloamwood, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10403ms
+     ✓ has something for the other two classes as well 1647ms
+   ✓ palewaste, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10852ms
+     ✓ has something for the other two classes as well 1512ms
+   ✓ cinderlands, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 15811ms
+     ✓ has something for the other two classes as well 1435ms
+   ✓ stormcrown, played by a mage (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10142ms
+     ✓ has something for the other two classes as well 1317ms
+   ✓ wyrmspine, played by a ranger (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 7741ms
+     ✓ has something for the other two classes as well 1037ms
+   ✓ riven, played by a warrior (2)
+     ✓ can be told from the first quest to the last, and all its boards worked off 10443ms
+     ✓ has something for the other two classes as well 1634ms
+   ✓ work from a board (2)
+     ✓ is posted again after a while, not at once, and never counts as done for good 3318ms
+     ✓ a board neither turns round nor is a place where quests of the log get lost 734ms
+   ✓ stages (1)
+     ✓ what comes later does not count before its turn, and the arrow knows 768ms
+   ✓ a thing to use on somebody (1)
+     ✓ is only for whom it is meant, only when they are ready for it, and once 769ms
+   ✓ a place to hold and somebody to walk with (6)
+     ✓ begins, tells everybody who takes part, and is over when they leave; then it can be begun again 1282ms
+     ✓ to somebody alone one of them comes, to two all who are written down, and nobody new comes while he is hurt 2166ms
+     ✓ whoever gives up on the way comes to where they are now, and not to where they were 1578ms
+     ✓ nobody is set upon among the houses, where nothing hostile can follow 2355ms
+     ✓ a wave has somebody for each of those who are there 837ms
+     ✓ whoever is walked with waits for company, and is at home again when it fails 1553ms
+   ✓ the log (4)
+     ✓ has room for so many and no more 723ms
+     ✓ always has room for the next page of the thread, and for nothing beside it 642ms
+     ✓ gives nobody the quest of another class 652ms
+   ✓ on the land (3)
+     ✓ a place is found once, with a little experience for it 615ms
+     ✓ a stable takes one to every stone one has touched, its own included 774ms
+     ✓ tells whoever counts how busy a place is about every quest and every piece of work 744ms
 
- Test Files  10 passed (10)
-      Tests  73 passed (73)
-   Start at  03:46:30
-   Duration  200.72s (tests 93%, transform 4%, import 3%)
+ Test Files  1 passed (1)
+      Tests  52 passed (52)
+   Start at  03:45:21
+   Duration  287.33s (tests 98%, transform 2%)
 
