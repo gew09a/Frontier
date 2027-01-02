@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { FRONT_GUIDE, frontHint, nextFrontStep, type FrontGuideView, type FrontStepId } from '../src/ui/frontline/guide.ts';
 
-const NEW: FrontGuideView = { walked: 0, tales: 0, told: 0, talked: false, kills: 0, looted: false, took: false, rode: false, blown: false, foeNear: false, lootNear: false, vein: null, room: null, madeRoom: false, helped: null, hallDone: false, hornHeard: false, tired: new Set() };
+const NEW: FrontGuideView = { walked: 0, tales: 0, told: 0, talked: false, kills: 0, looted: false, took: false, rode: false, blown: false, foeNear: false, lootNear: false, vein: null, room: null, madeRoom: false, helped: null, hallDone: false, hornHeard: false, behind: false, low: false, tired: new Set() };
 it('somebody new hears first how one walks, then whom to see, and of his horse only when he has a long way before him', () => {
   const done = new Set<FrontStepId>(), at = (v: Partial<FrontGuideView>): FrontStepId | null => nextFrontStep({ ...NEW, ...v }, done);
   expect(at({})).toBe('walk'); expect(at({ walked: 9 })).toBe('talk'); expect(at({ walked: 9, talked: true })).toBe('accept'); expect(at({ walked: 9, talked: true, tales: 1 })).toBe('follow');
@@ -12,6 +12,8 @@ it('somebody new hears first how one walks, then whom to see, and of his horse o
   // Somebody at his throat goes before everything, and a hall is spoken of before the place it helps.
   expect(at({ told: 4, room: 'Frost Nova', lootNear: true })).toBe('room'); expect(at({ told: 4, room: 'Frost Nova', madeRoom: true })).toBe(null);
   expect(at({ told: 6, helped: 'They are armed by the Hammer House' })).toBe('helped'); expect(at({ told: 6, helped: 'They are armed by the Hammer House', hallDone: true })).toBe(null);
+  // Behind their line: how one is not seen, until one has done it.
+  expect(at({ told: 6, behind: true })).toBe('low'); expect(at({ told: 6, behind: true, low: true })).toBe(null);
   expect(done.size).toBe(FRONT_GUIDE.length);
   expect(nextFrontStep({ ...NEW, told: 2, took: true, tired: new Set(['ride']) }, new Set())).toBe(null);
 });

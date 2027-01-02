@@ -1,6 +1,6 @@
 /** The first quarter of an hour beyond the portal, one hint at a time. Like logic/guideVale.ts, whose words it shares where they fit: whatever has been done, in whatever way, is behind us. */
-export type FrontStepId = 'walk' | 'talk' | 'accept' | 'follow' | 'take' | 'ride' | 'horn' | 'fight' | 'loot' | 'room' | 'helped';
-export const FRONT_GUIDE: readonly FrontStepId[] = ['walk', 'talk', 'accept', 'follow', 'take', 'ride', 'horn', 'fight', 'loot', 'room', 'helped'];
+export type FrontStepId = 'walk' | 'talk' | 'accept' | 'follow' | 'take' | 'ride' | 'horn' | 'fight' | 'loot' | 'room' | 'helped' | 'low';
+export const FRONT_GUIDE: readonly FrontStepId[] = ['walk', 'talk', 'accept', 'follow', 'take', 'ride', 'horn', 'fight', 'loot', 'room', 'helped', 'low'];
 
 export interface FrontGuideView {
   /** Metres walked since arriving. */ walked: number;
@@ -12,6 +12,7 @@ export interface FrontGuideView {
   /** Somebody is at my throat, and I am no warrior: what of mine would make room, by its name; and whether I have ever used it. */
   room: string | null; madeRoom: boolean;
   /** What the place of theirs before me has of a hall ("They are armed by the Hammer House"), and whether I have ever been in one. */ helped: string | null; hallDone: boolean;
+  /** On foot behind their line, in no fight; and whether I have ever gone crouched. */ behind: boolean; low: boolean;
   /** Said for long enough: what is no work of the moment does not stand in the corner for ever. */ tired: ReadonlySet<FrontStepId>;
 }
 
@@ -28,6 +29,7 @@ const over = (s: FrontStepId, v: FrontGuideView): boolean => {
     case 'loot': return v.looted;
     case 'room': return v.madeRoom;
     case 'helped': return v.hallDone;
+    case 'low': return v.low;
   }
 };
 /** Whoever has shown his hands is sent out for iron, and that is a long way on foot. The horn is for later: nobody blows it for a piece of oak. */
@@ -40,6 +42,8 @@ export function nextFrontStep(v: FrontGuideView, done: Set<FrontStepId>): FrontS
   // In a fight there is time for one word, and it is this one.
   if (open('room', v.room !== null)) return 'room';
   if (open('loot', v.lootNear)) return 'loot';
+  // Out there nobody hears the horn, and everything else can wait until one is home.
+  if (open('low', v.behind)) return 'low';
   if (open('horn', v.hornHeard && v.told >= HORN_AFTER)) return 'horn';
   if (open('helped', v.helped !== null)) return 'helped';
   if (open('fight', v.foeNear)) return 'fight';
@@ -61,6 +65,7 @@ export function frontHint(s: FrontStepId, giver: string, vein: string, ride: { t
     case 'fight': return { title: 'Combat', text: 'Enemies have red names. {targetNext} selects the next enemy, {slots} are your attacks. Move out of red areas on the ground.' };
     case 'room': return { title: 'Keep your distance', text: say.room === 'Disengage' ? 'Press {room} to use Disengage. You jump back and can shoot while the enemy comes closer.' : `Press {room} to use ${say.room ?? 'Frost Nova'}. It slows enemies next to you, so you can step back and keep casting.` };
     case 'helped': return { title: 'Enemy supplies', text: `${say.helped ?? 'The Vhar here are supplied by a hall'}. Clear it to weaken them for three hours. {map} shows where it is.` };
+    case 'low': return { title: 'Keep low', text: 'Press {descend} to crouch. You are slower, but enemies notice you later, especially in tall grass and woods.' };
     case 'loot': return { title: 'Looting', text: 'A beam of light marks loot for you. Stand next to it and press {interact}.' };
   }
 }

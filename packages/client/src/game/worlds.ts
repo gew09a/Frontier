@@ -72,7 +72,7 @@ export function createWorldChoice(parent: Element): HTMLElement {
     el.hidden = !second && !arena && AT_HOME; if (second) for (const id of Object.keys(WORLDS) as WorldId[]) if (id !== WORLD.id) void hear(id);
     if (!arena) return;
     const b = h('a', 'worlds__one worlds__one--arena', el, { href: arena });
-    div('worlds__name', b, 'Proving Ground'); div('worlds__line', b, 'Fight other players, one, three or five to a side. Nothing is saved.');
+    div('worlds__name', b, 'Proving Ground'); div('worlds__line', b, 'Fight other players, one, three or five to a side, or a boss with up to 25 people. Nothing is saved.');
   });
   return el;
 }
