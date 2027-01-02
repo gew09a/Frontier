@@ -113,7 +113,7 @@ With `NEAR=1` (second world only, off by default) `theLand()` is several lands i
 - Tests: `server/test/nearBorder.test.ts`, `client/test/near-way.test.ts`; `WORLD=frontline NEAR=1 npx tsx tests/bots/frontBorder.ts` walks over and back against a real server, with delay. Pictures: `/preview.html?mode=continent&world=frontline&near=1&x=2952&z=625&yaw=236&h=2.2&hero=0&d=0`.
 
 ## The zones round the coast
-Eastwood Vale, Western Moors, Western Cape, Southwest Cape: `python3 nearzone.py eastwood` (`moors`, `westcape`, `southcape`), half a minute each, with `WORLDGEN_CACHE` set.
+Eastwood Vale, Western Moors, Western Cape, Southwest Cape (and behind them the Giant Forest, below): `python3 nearzone.py eastwood` (`moors`, `westcape`, `southcape`), half a minute each, with `WORLDGEN_CACHE` set.
 
 | | |
 |---|---|
@@ -144,6 +144,17 @@ Each of them has something one knows it by from two miles off (owner, 31 Decembe
 | Drawn | `client/src/render/frontline/near/<zone>.ts`, one marvel per zone, fetched when its ground has come: `skin.ts` lays a skin over a block at three degrees of fineness (`large.ts`), `stone.ts` paints rock or bark, `longFall.ts` the fall, `wildHerd.ts` horses nobody can touch, `drifting.ts` leaves in the air |
 
 A zone without a line in `SIGHTS` and `PAINTERS` has nothing of this. A bridge whose place `grownOver` names is not drawn: something else stands there.
+
+## The Giant Forest: a zone behind the others
+It lies behind Eastwood Vale (Forest Pass) and the Southwest Cape (South Road) and has no border with the coast. The square of the game ends 8192 m from the middle of the coast, a kilometre before the continent's own border of this zone: `ENDS` in `continent/near.py` shuts it there with a ridge, and the two far roads (Timber Pass, Timber Road) end at shut gates on it. Nothing of the square has changed.
+
+| | |
+|---|---|
+| Ways in | `INLAND`, `NEXT_TO` in `nearby/forest.py`: no road of the coast, but passes the neighbors have already, point for point. Along the crest its ground is theirs (`neighbors` in `nearzone.py`). In `nearlaid.py` it is `BEHIND`: it comes last, lies on top, and the lines of the four others stay as they are to the byte; only their two gates stand open now (`through`). `lands.ts`: `door` in place of `exit` |
+| Trees | `GIANTS` in `nearby/forest.py`: name, place, thickness, height, season, shape. Each has a mound with the backs of her roots in it, roads go round her, or through an `arch`. `python3 sculpt/grove.py` writes `near/sights/forestLaid.ts`: **always after `nearzone.py forest`**; `nearForest.test.ts` says when it was forgotten |
+| How one is built | `shared/src/frontline/near/forest/form.ts`, in the manner of the giants of the first world (`realm/giants/form.ts`): a bundle of strands that are legs, trunk and limbs in one. `BUILD` has a row for each shape. Both sides work out the same; no file is loaded for them. No root lies across a road |
+| Drawn | `client/src/render/frontline/near/forest/`: `trees.ts` (near, lean, far, and a hull for all the rest in eight calls; the hulls are there as soon as a neighbor's ground is, so one sees the crowns over the mountains), `crown.ts`, `stump.ts`, `light.ts` (what is in the shade and what is not, shafts, mist) |
+| Order | `nearzone.py forest`, `nearlaid.py`, `near-lines.ts`, `sculpt/grove.py` |
 
 ## Moving something
 - Coast, crests, valleys, lakes, volcanoes, lagoons, delta arms, river names: `sketch.py`, in metres. Needs `grow`.
