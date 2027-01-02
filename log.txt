@@ -1,44 +1,111 @@
-mage seed 1: all nine after 36.2 min, 1 deaths, power 105, 9s 69c in the purse and 1s 52c to sell, lowest 5%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.9 A Proper Weapon: yes
-   2.0 A Proper Weapon: done, power 102.6
-   2.3 Food for the Camp: yes
-   5.7 Food for the Camp: done, power 102.6
-   5.9 Clear the Sawmill: yes
-   8.4 mage falls
-   8.4 nobody left
-   15.8 Clear the Sawmill: done, power 102.6
-   16.0 Guard the Shore Lamp: yes
-   19.5 Guard the Shore Lamp: done, power 102.6
-   19.8 Scout the Coast: yes
-   22.1 Scout the Coast: done, power 102.6
-   22.5 Set Up Camp: yes
-   23.4 Set Up Camp: done, power 102.6
-   23.7 Armor Up: yes
-   27.0 Armor Up: done, power 105
-   27.2 Vhar Lookouts: yes
-   36.0 Vhar Lookouts: done, power 105
-mage seed 2: all nine after 35.8 min, 1 deaths, power 105, 9s 52c in the purse and 1s 50c to sell, lowest 10%
-   0.1 enemy
-   0.2 Report for Duty: yes
-   0.7 Report for Duty: done, power 100
-   0.9 A Proper Weapon: yes
-   2.0 A Proper Weapon: done, power 102.6
-   2.3 Food for the Camp: yes
-   6.0 Food for the Camp: done, power 102.6
-   6.2 Clear the Sawmill: yes
-   9.5 mage falls
-   9.5 nobody left
-   15.9 Clear the Sawmill: done, power 102.6
-   16.1 Guard the Shore Lamp: yes
-   19.9 Guard the Shore Lamp: done, power 102.6
-   20.1 Scout the Coast: yes
-   22.1 Scout the Coast: done, power 102.6
-   22.5 Set Up Camp: yes
-   23.6 Set Up Camp: done, power 102.6
-   23.9 Armor Up: yes
-   27.1 Armor Up: done, power 105
-   27.3 Vhar Lookouts: yes
-   35.6 Vhar Lookouts: done, power 105
+
+ RUN  v5.1.2 /home/runner/work/Frontier/Frontier
+
+ ✓ packages/server/test/frontOutposts.test.ts (35 tests) 82363ms
+   ✓ where the outposts lie (3)
+     ✓ spreads them over the whole land: near enough to each other, never in anybody's way, on ground one can camp on 2358ms
+     ✓ is the same every time, and another one on another land 2435ms
+   ✓ what an outpost blocks (1)
+     ✓ is the road, the bridge or the pass beside it, a few steps wide, and nothing at all where there is only a hill 1375ms
+   ✓ the first morning (2)
+     ✓ has a ring of theirs all the way round the camp, men within sight of each other, and stays so as long as nobody touches it 1004ms
+   ✓ taking an outpost (5)
+     ✓ is ours as soon as men have come on foot from the nearest outpost, in a minute or so, and only then 481ms
+     ✓ is next to hopeless deep in their land: the walk is long, and without a joined line it stays only held 1155ms
+   ✓ the front (15)
+     ✓ grows with the time it has stood there and with what wagons bring: a camp in a while, earthworks in an hour or more, a fort only after days 5245ms
+     ✓ moves on: what has no enemy near any more is taken apart, a wagon brings it to those in front, and traces stay 3109ms
+     ✓ keeps a small garrison in a fort on a crossing it has left behind, and a fire at a bridge 1096ms
+     ✓ stands on both sides of open country: new fires of theirs behind the gap, sent for from the places there 1443ms
+     ✓ takes its men from somewhere: nobody comes out of nothing, and what one place has given it no longer has 509ms
+     ✓ leaves whoever is cut off to himself: he builds nothing, gets nobody, and is gone after a while; the ground is ours then 724ms
+     ✓ holds out for ten minutes where the way back to us is lost, and stays if somebody opens it again 765ms
+     ✓ never comes back to the portal 5820ms
+     ✓ goes on at night with nobody on, but never throws us back much further than to where we stood a day before 14479ms
+     ✓ takes no ground for us with nobody on: whatever they have left stays empty until somebody is there again 3822ms
+   ✓ the ring as it gets longer (2)
+     ✓ is held man by man while it is short; when it is long no empty one lies next to another, and patrols walk along it 4600ms
+   ✓ how long it takes (4)
+     ✓ leaves fewer men in a place that has nothing left in store, in its camps and within, and all of them come back with the food 30813ms
+ ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 10318ms
+   ✓ trouble in the world (5)
+     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 6304ms
+     ✓ whoever lets go of a post has his breath back before it mends 955ms
+     ✓ a road through the gate: they come at the banner of the place beside it out of its side 473ms
+     ✓ a den and a ruin have somebody in them, and end when he is down 418ms
+ ✓ packages/server/test/frontLine.test.ts (9 tests) 877ms
+   ✓ the line (5)
+     ✓ opens squad by squad: those before the gate, then those who come out of it; and is manned again 581ms
+ ✓ packages/server/test/frontQuarters.test.ts (7 tests) 4742ms
+   ✓ a place of theirs, quarter by quarter (7)
+     ✓ has as many houses as so many people need 1076ms
+     ✓ is laid out in small pieces to the same end, and is not laid out twice 588ms
+     ✓ gives exactly as many places as there are men, always the same ones, whoever holds a quarter first 856ms
+     ✓ lets one walk from a gate to every one of them, asleep and besieged 1556ms
+ ✓ packages/server/test/frontDoor.test.ts (6 tests) 623ms
+   ✓ the door to the second world (6)
+     ✓ does not wait for ever for one that is there and says nothing 313ms
+ ✓ packages/server/test/frontBusy.test.ts (4 tests) 7058ms
+   ✓ the line, where somebody stands before it (2)
+     ✓ is manned, comes out when its guard is down, is open when those are down too, and can be burnt 4329ms
+     ✓ opens for a column of their own and shuts behind it 536ms
+   ✓ ground that is theirs, and ground that is ours (2)
+     ✓ has their people about, as numbers until somebody is near, and nobody sent after whoever fights there 927ms
+     ✓ is left by all of them when the place is ours, and our own people are about instead 447ms
+ ❯ packages/server/test/frontSpots.test.ts (6 tests | 1 failed) 5018ms
+   ❯ what has a spot of its own on this land (6)
+     ✓ haunts: everybody and everything in them on dry, level ground one gets to, away from roads, lines and places 235ms
+     ✓ dens, ruins, war gates, caches and caves: one gets there, dry and level, off the roads and lines, each nearest to the place it belongs to 156ms
+     ✓ and are spread over the land: something of the wild within 1300 m of every place, nowhere a heap, and somebody can do the ones near the portal alone 1ms
+     ✓ halls: level, dry ground before the door, and one gets there 1ms
+     × ore and plants: in their own country, dry, to be got at, and in nobody's camp 369ms
+     ✓ by every road stands the one thing one remembers it by 3ms
+ ✓ packages/client/test/front-way-ring.test.ts (3 tests) 10978ms
+   ✓ the arrow and the ring round the portal (3)
+     ✓ leads to whatever lies beyond it without coming near anybody, and out of our line by a gate 2571ms
+     ✓ and whoever only walks where it points gets there, from the portal and from a corner of our own ground 5268ms
+     ✓ where there is no gap it leads through the weakest one, and says so 480ms
+ ✓ packages/server/test/frontRunner.test.ts (5 tests) 19443ms
+   ✓ somebody runs for help (2)
+     ✓ whoever goes after him at once has him, and no alarm is raised 6180ms
+     ✓ whoever lets him go has the alarm on his neck, and men who are missing at home 2701ms
+   ✓ the answer (2)
+     ✓ sets out from real places, is there after a minute or two, and goes home when it finds nobody 10126ms
+ ✓ packages/client/test/fronts.test.ts (7 tests) 99ms
+ ✓ packages/client/test/front-guide.test.ts (2 tests) 3ms
+ ✓ packages/server/test/frontlineWorld.test.ts (4 tests) 1239ms
+   ✓ the second world (4)
+     ✓ clears the ground the portal stands on, the same for whoever asks 571ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/server/test/frontSpots.test.ts > what has a spot of its own on this land > ore and plants: in their own country, dry, to be got at, and in nobody's camp
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "wreck_oak_99 at -143, -910.5: in something that stands there",
++   "wreck_oak_101 at -140, -920: in something that stands there",
++ ]
+
+ ❯ packages/server/test/frontSpots.test.ts:62:17
+     60|       if (frontCell(Math.floor(x / 64), Math.floor(z / 64)).clears.som…
+     61|     }
+     62|     expect(bad).toEqual([]);
+       |                 ^
+     63|   });
+     64|   it('by every road stands the one thing one remembers it by', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 11 passed (12)
+      Tests  1 failed | 92 passed (93)
+   Start at  14:36:26
+   Duration  151.27s (tests 95%, transform 3%, import 2%)
+
+
+::error file=/home/runner/work/Frontier/Frontier/packages/server/test/frontSpots.test.ts,title=packages/server/test/frontSpots.test.ts > what has a spot of its own on this land > ore and plants%3A in their own country%2C dry%2C to be got at%2C and in nobody's camp,line=62,column=17::AssertionError: expected [ …(2) ] to deeply equal []%0A%0A- Expected%0A+ Received%0A%0A- []%0A+ [%0A+   "wreck_oak_99 at -143, -910.5: in something that stands there",%0A+   "wreck_oak_101 at -140, -920: in something that stands there",%0A+ ]%0A%0A ❯ packages/server/test/frontSpots.test.ts:62:17%0A%0A
