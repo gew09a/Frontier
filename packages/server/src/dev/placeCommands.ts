@@ -1,5 +1,5 @@
 import { AT_HOME, holdDef, holdLayout, CONTINENT_BOUNDS, DOORSTEP_M, PLAYER_SPEED, dungeonDoors, giants, REGIONS, REGION_IDS, contSites, regionAt, siteName, waterAt, waystoneSites, type RegionId, type Site } from '@frontier/shared';
-import { FRONT_PLAN } from '@frontier/shared/frontline';
+import { FRONT_PLAN, EXITS, NEAR_LANDS } from '@frontier/shared/frontline';
 import type { PlayerEntity } from '../sim/entities.ts';
 import { zoneOf, type World } from '../sim/world.ts';
 import { setOut } from '../sim/zone.ts';
@@ -51,6 +51,12 @@ function nodeCalled(want: string): Place | null {
   return { name: n.name, x, z, yaw: Math.atan2(hold.x - x, hold.z - z) };
 }
 
+/** One of the zones round the coast, by its name or that of a country in it: a few steps behind its gate, looking in. */
+function neighborCalled(fits: (s: string) => boolean): Place | null {
+  const n = NEAR_LANDS.find((o) => fits(o.id) || fits(o.name) || o.countries.some((c) => fits(c.id) || fits(c.name))), e = n && EXITS.find((o) => o.id === n.exit); if (!n || !e) return null;
+  return { name: n.name, x: e.x - Math.sin(e.yaw) * 40, z: e.z - Math.cos(e.yaw) * 40, yaw: e.yaw + Math.PI };
+}
+
 /** What somebody means who types this: an id first, then a name, then part of either. */
 export function findPlace(text: string): Place | null {
   const plain = (s: string): string => s.toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim(), want = plain(text), sites = contSites();
@@ -58,6 +64,7 @@ export function findPlace(text: string): Place | null {
   const node = nodeCalled(want);
   if (node) return node;
   for (const fits of [(s: string) => plain(s) === want, (s: string) => plain(s).startsWith(want), (s: string) => plain(s).includes(want)]) {
+    const near = neighborCalled(fits); if (near) return near;
     const site = sites.find((s) => fits(s.id)), region = REGION_IDS.find((r) => fits(r) || fits(REGIONS[r].name));
     if (site) return placeOf(site);
     if (region) return placeIn(region);
