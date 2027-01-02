@@ -58,6 +58,9 @@ export interface MotionInput { speed: number; moveAngle: number; grounded: boole
 /** Where something hangs while both hands are at the swimming: place and bearing in the space of the chest. Its long side runs along +z. */
 export interface Stowed { p: readonly [number, number, number]; /** Pitch, yaw, roll as for a grip. */ r: readonly [number, number, number] }
 
+/** Crouched: so much of the leg the hips go down, and how much shorter the steps are. */
+const LOW_LEG = 0.34, LOW_STEP = 0.72;
+
 export interface Animator {
   play(a: CharacterAction, ms?: number): void;
   /**
@@ -80,6 +83,8 @@ export interface Animator {
   stun(on: boolean): void;
   /** Carrying something heavy: stoop, short of breath. */
   burden(on: boolean): void;
+  /** Crouched, standing and going: nobody is to see him. */
+  low(on: boolean): void;
   /** Busy with something while nobody disturbs it, over and over; null: just stands there. */
   busy(doing: Doing | null): void;
   /** Shorter, faster steps. The feet still never slide. */
@@ -141,7 +146,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
   let contactIn = -1;
   const counter: Partial<Record<CharacterAction, number>> = {};
   let castClip: Clip | null = null, castSchool: School | null = null, castKind = '', castP = 0, castAge = 0, lastCastKind = '', sinceCast = 9, lastCastP = 0;
-  let load = 0, loadOn = false, ridePose: Pose | null = null, rideOn: RideMotion | null = null;
+  let load = 0, loadOn = false, low = 0, lowOn = false, ridePose: Pose | null = null, rideOn: RideMotion | null = null;
   // Everybody starts at a different point, or a whole square would scratch its head at once.
   let fidget: Clip | null = null, fidgetT = 0, fidgetIn = (set.fidgets?.every ?? 0) * (0.2 + ((seed * 7) % 13) / 13), fidgetNo = seed % 5;
   // Two of a pack do not chew in step.
@@ -225,6 +230,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
     combat(on) { readyTarget = on ? 1 : 0; },
     stun(on) { if (on !== stunOn) { stunOn = on; if (on) { action = null; transition(0.1); } } },
     burden(on) { loadOn = on; },
+    low(on) { lowOn = on; gait.step = on ? LOW_STEP : 1; },
     busy(next) {
       if (next === doing) return;
       // Out of the ground takes longer than up from the fire.
@@ -287,7 +293,7 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
           pastT = now % 1; pastW = (1 - r) * (1 - gait.w);
           if (pastW > 0.01) applyClip(pastime, pastT, pastW, 1, pose);
         } else if (set.fidgets && !ridePose) {
-          const calm = r < 0.05 && gait.w < 0.05 && !action && !castClip && !stunOn && !loadOn;
+          const calm = r < 0.05 && gait.w < 0.05 && !action && !castClip && !stunOn && !loadOn && !lowOn;
           if (fidget) {
             fidgetT += (dt * 1000) / fidget.dur;
             if (fidgetT >= 1) { fidget = null; fidgetIn = set.fidgets.every * (0.6 + ((fidgetNo * 37) % 9) / 10); }
@@ -306,6 +312,12 @@ export function createAnimator(rig: Rig, inst: SkeletonInstance, style: AnimSet,
           const heave = Math.sin(time * 3.1) * 0.02 * (1 - gait.w);
           pose[CH.spRx] = pose[CH.spRx]! + (0.2 + heave) * load; pose[CH.chRx] = pose[CH.chRx]! + 0.1 * load; pose[CH.hdRx] = pose[CH.hdRx]! - 0.24 * load;
           pose[CH.hipY] = pose[CH.hipY]! - 0.045 * load; pose[CH.hipZ] = pose[CH.hipZ]! + 0.05 * load;
+        }
+
+        low += ((lowOn && !afloat && !ridePose ? 1 : 0) - low) * (1 - Math.exp(-dt * 12));
+        if (low > 0.01) {
+          const leg = rig.spec.thigh + rig.spec.shin; pose[CH.hipY] = pose[CH.hipY]! - leg * LOW_LEG * low; pose[CH.hipZ] = pose[CH.hipZ]! - leg * 0.08 * low;
+          pose[CH.hipRx] = pose[CH.hipRx]! + 0.18 * low; pose[CH.spRx] = pose[CH.spRx]! + 0.34 * low; pose[CH.chRx] = pose[CH.chRx]! + 0.2 * low; pose[CH.hdRx] = pose[CH.hdRx]! - 0.56 * low;
         }
 
         // 3. Air.

@@ -1,7 +1,8 @@
-import { addThreat, clearThreat, hiddenFromAbove, resolveCollisions } from '@frontier/shared';
-import { isCampGround, yardOf } from '@frontier/shared/frontline';
+import { TICK_MS, addThreat, clearThreat, hiddenFromAbove, resolveCollisions } from '@frontier/shared';
+import { DEEP, isCampGround, yardOf } from '@frontier/shared/frontline';
 import { leavePlace } from '../../../sim/ai/place.ts';
 import { requestState, type Stand } from '../../../sim/ai/types.ts';
+import { CROUCHED, overlooks } from '../../../sim/ai/unseen.ts';
 import { addThreatTo, joinFight } from '../../../sim/combat/threat.ts';
 import { isAloft, type EnemyEntity, type PlayerEntity } from '../../../sim/entities.ts';
 import { emitAt, rouse, type Zone } from '../../../sim/zone.ts';
@@ -62,7 +63,7 @@ function cry(zone: Zone, of: readonly EnemyEntity[], lines: readonly string[]): 
 /** Somebody up there has seen one of us. */
 function spy(f: FrontWar, c: Camp, all: readonly EnemyEntity[]): void {
   const { zone } = f, m = SEES_M[Math.min(4, stageOf(c)) as 0]; for (const p of zone.players.values()) {
-    if (p.state === 'dead' || p.own?.unnoticed || isAloft(p) || p.aboard || far(p.move, c.d) > m || !highIn(f, c).some((h) => !hiddenFromAbove(zone.collision, h.x, zone.collision.height(h.x, h.z) + h.up!, h.z, p.move.x, p.move.y, p.move.z))) continue;
+    if (p.state === 'dead' || p.own?.unnoticed || isAloft(p) || p.aboard || far(p.move, c.d) > m || !highIn(f, c).some((h) => !hiddenFromAbove(zone.collision, h.x, zone.collision.height(h.x, h.z) + h.up!, h.z, p.move.x, p.move.y, p.move.z)) || (CROUCHED.has(p) && overlooks(zone, p, far(p.move, c.d), m, EVERY * TICK_MS, DEEP.sneak.earM, null, c.d))) continue;
     const e = [...all].filter((q) => q.ai.state !== 'evade').sort((a, b) => Number(shoots(b)) - Number(shoots(a)) || far(a.move, p.move) - far(b.move, p.move))[0]; if (e) { addThreatTo(zone, e, p.id, 1); begin(f, c, e); } return;
   }
 }

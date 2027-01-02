@@ -1,3 +1,4 @@
+import { fellOutThere } from './frontline/deep/trip.ts';
 import { BOSS_CAMP, NODES, killNodeXp, nodeAt } from '@frontier/shared';
 import type { EnemyEntity, PlayerEntity } from '../sim/entities.ts';
 import type { SpawnSlot, Zone } from '../sim/zone.ts';
@@ -52,7 +53,7 @@ export function onEnemyGaveUp(zone: Zone, e: EnemyEntity): void {
 }
 
 export function onPlayerDied(zone: Zone, p: PlayerEntity): void {
-  dropCrate(p);
+  dropCrate(p); if (zone.front) fellOutThere(zone, p);
   zone.living?.store.count('deaths', nodeAt(p.move.x, p.move.z));
 }
 
