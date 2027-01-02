@@ -565,18 +565,16 @@ The owner's measure (30 December): the first zone days or weeks on launch, the c
 | The answer: by the share of the zone's outposts we have, more men at each post, more and larger attacks, better armed, more men from inland; and by how fast we push | `answer`, `crowd`, `surge` |
 | What a night may cost; a zone further in: 1.5 to 3, its stores too | `night`, `zones` |
 
-Reckoned with the same script, two seeds each, people who know what they do (`SKILLED=1`) one:
+Reckoned with the same script on 1 January, with the blows at a ring, the hunger near the portal and no more men by road than the stores feed (60 people two seeds, the others one):
 
 | People | The coast is ours | Places of 13 after 1, 3, 7, 14, 28 days | Of what joined us lost within a day | Lost when older than six hours and not in a ring |
 |---|---|---|---|---|
-| 60 | after 11 and 10 days | 3, 8, 11, all | 30 and 25 % | 13 and 23 posts of some 1,700 |
-| 60 who know it | after 9 days | 5, 8, 12, all | 22 % | none |
-| 20 | not in 28 days: Eastgate is left | 2, 3, 6, 8, 12 | 19 and 18 % | 11 and 5 of 1,500 |
-| 20 who know it | the same, the war camp on day 18 instead of 21 and 22 | 3, 3, 7, 11, 12 | 20 % | 3 |
-| 5 | not in 30 days | 0 to 1, 1, 1, 3, 5 | 12 % | 8 and 8 of 1,000 |
-| 5 who know it | not in 30 days | 1, 2, 3, 3, 6 | 14 % | none |
+| 60 | Eastgate falls after 9.2 and 9.2 days | 5 to 6, 8, 12, all | 29 and 39 % | 5 and 13 posts of some 1,900 |
+| 60 who know it (`SKILLED=1`) | after 6.9 days | 7, 11, all | 25 % | 16 |
+| 20 | not in 28 days: Eastgate is left | 2, 6, 8, 10, 12 | 29 % | 10 of 1,700 |
+| 5 | not in 30 days | 0, 2, 6, 8, 8 | 15 % | 1 of 1,400 |
 
-On no day is our ground smaller than the day before. What is lost young is mostly won again within six hours. The long waits are at the third ring: twenty stand there from the tenth day to the fourteenth, five before Longbridge from the seventh to the twenty-second. Whoever finds that too long turns `deep`.
+On no day is our ground smaller than the day before. What is lost young is mostly won again within six hours. Longbridge falls on the first day to sixty, on the second to twenty, on the fifth to five. The long waits are at the third ring: twenty have the war camp after eighteen days, five stand there from the second week on. Whoever finds that too long turns `deep`.
 
 **To try other numbers** without writing them down: `WORLD=frontline FRONT=1 LOG=1 N=60 DAYS=30 SEED=1 TURN='{"MESH":{"siege":{"fills":12}}}' npx tsx scripts/frontline/front-pace.ts`. It says every day what has been won and lost, who came at us and which places are shut in with what left, and at the end what has fallen: how old, by whom, dug in or not. What people do is taken for granted there and stands in its `GUESS`; how storms end goes by how many a group gets down in an hour (27 each), and that by about a dozen storms of the bots, mostly one seed each: good enough for weeks, not for a single storm. `SKILLED=1` plays with better people.
 - **To see it:** `scripts/frontline/front-evening.ts` plays an evening by numbers, `front_maps.py` draws it; `axis.ts` one evening in one direction. Tests: `server/test/frontOutposts.test.ts`, in the world `frontOutpostsWorld.test.ts`, on the page `client/test/front-outposts.test.ts`.
