@@ -1,40 +1,36 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
-stdout | packages/server/test/frontOurLine.test.ts > our own line, by the rules > moves only behind us: the new stretch is built first, and only then the old one is taken apart
-moved 3 fresh 4 stood after 11 min, gone 1
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > has a man every few metres, archers up on the platforms, and never more than one can look at
-men within 150 m 84 at this stretch of 139 m 22 all living 346 ms a step 3.52
-moved 31 hammers 13
-
-stdout | packages/server/test/frontOurLine.test.ts > our own line, where somebody stands behind it > holds a small attack without us, from behind it, and helps up who has gone down
-attack: seconds 167 foes 6 down 0 helped 0 lost 0 ran true furthest out 4.08
-
- ✓ packages/server/test/frontOurLine.test.ts (10 tests) 35803ms
-   ✓ our own line, by the rules (7)
-     ✓ runs all the way round our ground on the first morning, with nothing left open but water and rock 3163ms
-     ✓ moves only behind us: the new stretch is built first, and only then the old one is taken apart 1935ms
-     ✓ is relieved from its strong points: with one of them gone nobody comes to those that belonged to it, until another one has taken them over 1397ms
-     ✓ has an army that grows with the ground: the front is manned within the hour, however long it has become; whoever falls is missing for long 5406ms
-   ✓ our own line, where somebody stands behind it (3)
-     ✓ has a man every few metres, archers up on the platforms, and never more than one can look at 6044ms
-     ✓ holds a small attack without us, from behind it, and helps up who has gone down 8718ms
-     ✓ gets a man on his feet again if somebody reaches him, and counts him as dead if nobody does 1466ms
- ✓ packages/server/test/frontTroubleWorld.test.ts (5 tests) 8975ms
-   ✓ trouble in the world (5)
-     ✓ a war gate: its drums stand round it, whoever breaks one has a squad out of it on his hands, and when the last is down it is down and paid 6114ms
-     ✓ whoever lets go of a post has his breath back before it mends 709ms
-     ✓ a road through the gate: they come at the banner of the place beside it out of its side 492ms
-     ✓ a den and a ruin have somebody in them, and end when he is down 488ms
- ✓ packages/client/test/ui-valemap.test.ts (13 tests) 1883ms
-   ✓ the map of Briarvale (9)
-     ✓ finds the lake where it lies 785ms
-     ✓ draws the whole of it as one well-formed picture 1074ms
- ✓ packages/client/test/front-theatre.test.ts (4 tests) 367ms
+ ✓ packages/server/test/frontJobs.test.ts (17 tests) 20751ms
+   ✓ where they are (1)
+     ✓ on dry, level ground one gets to, off the roads, and nobody else has it 4842ms
+   ✓ people let out of cages (2)
+     ✓ one after the other, by hand, until there are enough; they run for it, and a blow stops the hand 3293ms
+     ✓ once for both of a party, and not for somebody who is nobody's friend 454ms
+   ✓ things set on fire (2)
+     ✓ burn, count once, stay black for a while, and are there again 990ms
+     ✓ and who owns the place is what it was 446ms
+   ✓ a spot that is held (5)
+     ✓ for everybody who stands by it, wave after wave, and nobody has to be asked along 488ms
+     ✓ counts for whoever fell at it as well, even if he is still on the way back when it is over 579ms
+     ✓ is over even if one of them hangs behind a rock where nobody gets to him 460ms
+     ✓ is lost when nobody stands by it any more, and nothing is lost by that 546ms
+   ✓ somebody walked along a road (4)
+     ✓ goes at a walk, waits for whoever falls behind, is set upon three times, and counts for both who came 882ms
+     ✓ fights a little himself, and when he falls one asks him again 526ms
+     ✓ gets back onto the road even if something stands all round him 367ms
+     ✓ whoever comes later joins, whoever leaves loses him, and a wagon goes on its wheels 571ms
+   ✓ tracks (2)
+     ✓ lead from spot to spot, only the next one can be read, and at the end lives somebody 380ms
+     ✓ end at a chest where nobody lives 404ms
+ ✓ packages/server/test/frontSlaves.test.ts (5 tests) 37ms
+ ✓ packages/client/test/front-feed.test.ts (6 tests) 1465ms
+   ✓ nodes in the picture (6)
+     ✓ lays out the land we have a foot in, and of the others only what somebody comes near to 1255ms
+ ✓ packages/client/test/ui-mates.test.ts (4 tests) 4ms
 
  Test Files  4 passed (4)
       Tests  32 passed (32)
-   Start at  13:47:16
-   Duration  49.39s (tests 96%, import 3%, transform 1%)
+   Start at  13:47:41
+   Duration  24.93s (tests 90%, import 7%, transform 2%)
 
