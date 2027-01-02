@@ -1,22 +1,14 @@
 
  RUN  v5.1.2 /home/runner/work/Frontier/Frontier
 
- ✓ packages/server/test/valeBalance.test.ts (20 tests) 8506ms
-   ✓ Briarvale is a fair fight (20)
-     ✓ warrior against one of its own level: wins, and notices 968ms
-     ✓ mage against one of its own level: wins, and notices 522ms
-     ✓ ranger against one of its own level: wins, and notices 543ms
-     ✓ the first enemy forgives everything, an elite does not 2033ms
-     ✓ greymaw can be beaten alone two levels late, and lasts longer than a moment against three 347ms
-     ✓ tallowick can be beaten alone two levels late, and lasts longer than a moment against three 398ms
-     ✓ silkmother can be beaten alone two levels late, and lasts longer than a moment against three 432ms
-     ✓ rusk can be beaten alone two levels late, and lasts longer than a moment against three 378ms
-     ✓ grole can be beaten alone two levels late, and lasts longer than a moment against three 319ms
-     ✓ dole can be beaten alone two levels late, and lasts longer than a moment against three 379ms
-     ✓ the Hollow King falls to two who know what they are doing 395ms
+ ✓ packages/server/test/hubDay.test.ts (7 tests) 7899ms
+   ✓ Wethercross (5)
+     ✓ is up and about at noon, in the streets and not in the walls 1707ms
+     ✓ goes home after dark, all but a few, and comes out again in the morning 813ms
+     ✓ is forgotten, all its ways, when nobody has been there for a while, and learned again 1979ms
 
  Test Files  1 passed (1)
-      Tests  20 passed (20)
-   Start at  12:26:04
-   Duration  17.14s (tests 50%, transform 42%, import 8%)
+      Tests  7 passed (7)
+   Start at  12:26:08
+   Duration  16.86s (tests 47%, transform 44%, import 9%)
 
